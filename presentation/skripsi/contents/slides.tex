@@ -52,9 +52,9 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
 \newcommand{\fullslidediagram}[2][0.56\textheight]{%
     \includegraphics[width=0.96\textwidth,height=#1,keepaspectratio]{#2}%
 }
-\newcommand{\cue}[1]{%
+\newcommand{\cue}[2][18]{%
     \par\vspace{0.10cm}%
-    {\centering\fontsize{18}{21}\selectfont\bfseries\color{ugmblue}#1\par}%
+    {\centering\fontsize{#1}{\dimexpr#1pt+3pt\relax}\selectfont\bfseries\color{ugmblue}#2\par}%
 }
 \setbeamertemplate{frametitle}{%
     \vspace*{0.22cm}\hspace*{-0.30cm}%
@@ -129,8 +129,8 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
             {\color{ugmblue}\bfseries\fontsize{20}{23}\selectfont Interval}\\[0.20cm]
             {\fontsize{16}{19}\selectfont
             \begin{tabular}{@{}l@{\hspace{0.18cm}}r@{}}
-                \textcolor{gitopsblue}{GitOps} & 1 detik \\
-                \textcolor{imperativegray}{Imperatif} & 5 detik \\
+                \textcolor{gitopsblue}{Pencatat} & 1 detik \\
+                \textcolor{imperativegray}{Pemeriksa} & 5 detik \\
             \end{tabular}}
         \end{column}
         \begin{column}{0.31\textwidth}
@@ -246,7 +246,7 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
     \vspace{0.02cm}
     \centering
     \fullslidediagram[0.56\textheight]{fig-detection-1s}
-    \cue{Deteksi mengikuti interval, bukan merek.}
+    \cue{Deteksi mengikuti interval pengamatan;\\ sisa 0,25{\fontspec{lmsans10-bold.otf}\textendash}0,32 detik belum dipisahkan.}
 \end{frame}
 
 % =============================================
@@ -257,7 +257,7 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
     \vspace{0.02cm}
     \centering
     \fullslidediagram[0.54\textheight]{fig-recovery}
-    \cue{B dan E seri; C imperatif; D GitOps.}
+    \cue[16.5]{Pada 1 detik: B dan E seri; C imperatif; D GitOps.}
 \end{frame}
 
 % =============================================
@@ -269,6 +269,8 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
     \centering
     \fullslidediagram[0.56\textheight]{fig-coverage}
     \cue{\textit{Synced} bukan berarti semua field cocok.}
+    \vspace{0.06cm}
+    {\fontsize{11}{13}\selectfont\color{imperativegray}Deskriptif; penyebab tidak diukur.\par}
 \end{frame}
 
 % =============================================
@@ -322,7 +324,7 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
     \frametitle{Backup: Skenario F}
     {\fontsize{10.5}{13}\selectfont
     \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Definisi final: \texttt{Service/invenio-web} \texttt{targetPort} diubah dari \texttt{http} ke \texttt{65535}.\par\vspace{5pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Definisi proposal berbeda: objek di namespace yang salah. Perubahan dibuat sebelum koleksi dan dicatat di Lampiran A.\par\vspace{5pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Definisi proposal berbeda: objek di namespace yang salah. Definisi berubah sebelum koleksi (Bab III).\par\vspace{5pt}
     \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ F punya baris deteksi, tetapi tidak ada baris pemulihan di hasil utama. Skor kembali 100 di kedua mode.\par\vspace{5pt}
     \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ F adalah catatan protokol dan pemeriksaan ketahanan, di luar keluarga B sampai E. Jangan dibaca sebagai hasil komparatif.\par
     }
@@ -475,7 +477,7 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
         \bottomrule
     \end{tabular}
     \end{center}
-    $\delta$ = Cliff's delta. Deteksi dan bukti: $\delta = 1{,}00$ di semua skenario; p Holm 0,0054 sampai 0,0176. C dan D memakai Mann-Whitney; B dan E memakai Wilcoxon. Analisis sensitivitas C: $\delta = 0{,}64$ $[0{,}11;\,1{,}00]$.
+    $\delta$ = Cliff's delta. Deteksi dan bukti: $\delta = 1{,}00$ di semua skenario; p Holm 0,0054 sampai 0,0176. Pada deteksi dan bukti: C dan D memakai Mann-Whitney; B dan E memakai Wilcoxon. Pada pemulihan: C Mann-Whitney; B, D, E Wilcoxon. Analisis sensitivitas C: $\delta = 0{,}64$ $[0{,}11;\,1{,}00]$.
     }
 \end{frame}
 

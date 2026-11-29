@@ -50,7 +50,7 @@ Hasil pertama: pada interval lima detik, GitOps terlihat sekitar satu detik, pro
 
 ## 13. Hasil 2
 
-Sekarang stopwatch-nya kita samakan. Pemeriksa dan pencatat sama-sama satu detik. Selisihnya tinggal 0,25 sampai 0,32 detik. Jadi deteksi mengikuti interval pemeriksaan, bukan merek. Ini bukan berarti GitOps tidak cepat; ini berarti kecepatan yang kita lihat sebelumnya sebagian besar berasal dari jadwal pembacaan.
+Sekarang stopwatch-nya kita samakan. Pemeriksa dan pencatat sama-sama satu detik. Selisihnya tinggal 0,25 sampai 0,32 detik. Jadi deteksi mengikuti interval pengamatan; sisa 0,25–0,32 detik belum dipisahkan. Ini bukan berarti GitOps tidak cepat; ini berarti kecepatan yang kita lihat sebelumnya sebagian besar berasal dari jadwal pembacaan.
 
 ## 14. Hasil 3
 
