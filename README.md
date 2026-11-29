@@ -10,7 +10,7 @@ Repository ini berisi source LaTeX untuk **Proposal Tugas Akhir** dan **Skripsi*
 
 | Butir | Nilai |
 |---|---|
-| Skripsi | 80 halaman; 0 overfull, 31 underfull |
+| Skripsi | 80 halaman; 0 overfull, 30 underfull |
 | Deck Seminar Hasil | 25 slide (15 utama + 10 backup) |
 | Batch formal | `formal-20261029` selesai 30 Oktober 2026; 210 sel terminal, 0 tertunda |
 | Baris analisis | 207 dari 211 baris mentah; 4 eksklusi terdokumentasi |
