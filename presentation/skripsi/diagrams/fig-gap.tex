@@ -1,0 +1,56 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% Event position: 0.7 s on a 0.9 cm/s scale
+\def\xzero{3.4}
+\def\scale{0.9}
+\def\xevent{4.03}
+\def\xfive{7.9}
+\def\xone{4.3}
+
+% Row 1: pemeriksa 5 detik
+\node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray] at (0.95,3.52) {Pemeriksa};
+\node[anchor=west, smalllabel] at (0.95,3.14) {tiap 5 detik};
+\draw[line width=1pt, draw=imperativegray, fill=white] (0.50,3.33) circle (0.28);
+\draw[line width=0.9pt, draw=imperativegray] (0.50,3.33) -- ++(90:0.18);
+\draw[line width=0.9pt, draw=imperativegray] (0.50,3.33) -- ++(30:0.13);
+
+\draw[axis] (\xzero,3.33) -- (12.6,3.33);
+\foreach \x in {3.4,7.9,12.4} {
+  \draw[axis] (\x,3.33) -- (\x,3.20);
+}
+\draw[line width=3pt, draw=imperativegray!35, line cap=round] (\xevent,3.33) -- (\xfive,3.33);
+\fill[okgreen] (\xfive,3.33) circle (0.09);
+\node[smalllabel, text=okgreen!60!black, anchor=south] at (\xfive,3.46) {terlihat: 5 detik};
+
+% Row 2: pencatat 1 detik
+\node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray] at (0.95,1.52) {Pencatat};
+\node[anchor=west, smalllabel] at (0.95,1.14) {tiap 1 detik};
+\draw[line width=1pt, draw=imperativegray, fill=white] (0.50,1.33) circle (0.28);
+\draw[line width=0.9pt, draw=imperativegray] (0.50,1.33) -- ++(90:0.18);
+\draw[line width=0.9pt, draw=imperativegray] (0.50,1.33) -- ++(150:0.13);
+
+\draw[axis] (\xzero,1.33) -- (12.6,1.33);
+\foreach \k in {0,...,10} {
+  \draw[axis] ({\xzero + \scale*\k},1.33) -- ({\xzero + \scale*\k},1.20);
+}
+\draw[line width=3pt, draw=recoveryorange!55, line cap=round] (\xevent,1.33) -- (\xone,1.33);
+\fill[okgreen] (\xone,1.33) circle (0.09);
+\node[smalllabel, text=okgreen!60!black, anchor=north] at (\xone,1.17) {terlihat: 1 detik};
+
+% Peristiwa
+\draw[driftred!75!black, dashed, line width=0.8pt] (\xevent,0.85) -- (\xevent,4.05);
+\node[font=\fontsize{11}{13}\selectfont\bfseries, text=driftred!65!black, anchor=south] at (\xevent,4.10) {peristiwa};
+\draw[accentarrow=driftred!75!black] (\xevent,4.05) -- (\xevent,3.55);
+
+% Axis labels
+\node[smalllabel, anchor=north] at (3.4,0.92) {0};
+\node[smalllabel, anchor=north] at (7.9,0.92) {5};
+\node[smalllabel, anchor=north] at (12.4,0.92) {10};
+\node[smalllabel, anchor=west] at (12.7,0.80) {detik};
+
+\end{tikzpicture}
+\end{document}

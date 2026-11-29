@@ -1,0 +1,57 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  loopnode/.style={card=#1, text width=2.55cm, minimum height=0.72cm,
+                   font=\fontsize{11}{13}\selectfont, text=black}
+]
+
+% Panel GitOps
+\draw[rounded corners=5pt, fill=gitopsblue!4, draw=gitopsblue!25, line width=0.8pt]
+  (0.1,0.25) rectangle (6.3,4.9);
+\node[anchor=north west, head, text=gitopsblue] at (0.4,4.75) {GitOps};
+\node[anchor=north west, subhead] at (0.4,4.40) {termostat, otomatis};
+
+\node[loopnode=gitopsblue] (gtop) at (3.2,3.18) {Baca\\keadaan};
+\node[loopnode=gitopsblue] (gbr)  at (5.0,1.18) {Selaraskan};
+\node[loopnode=gitopsblue] (gbl)  at (1.40,1.18) {Bandingkan\\deklarasi};
+
+\draw[arrow, shorten >=2pt] (gtop.south east) -- (gbr.north);
+\draw[arrow, shorten >=2pt] (gbr.west) -- (gbl.east);
+\draw[arrow, shorten >=2pt] (gbl.north) -- (gtop.south west);
+
+% Clock GitOps
+\draw[line width=1pt, draw=gitopsblue, fill=white] (3.2,2.30) circle (0.30);
+\draw[line width=0.9pt, draw=gitopsblue] (3.2,2.30) -- ++(90:0.20);
+\draw[line width=0.9pt, draw=gitopsblue] (3.2,2.30) -- ++(25:0.14);
+\foreach \a in {0,90,180,270} {
+  \draw[line width=0.6pt, draw=gitopsblue] (3.2,2.30) ++(\a:0.25) -- ++(\a:0.05);
+}
+\node[smalllabel, text=gitopsblue] at (3.2,1.80) {kapan?};
+
+% Panel imperatif
+\draw[rounded corners=5pt, fill=imperativegray!4, draw=imperativegray!25, line width=0.8pt]
+  (6.9,0.25) rectangle (13.1,4.9);
+\node[anchor=north west, head, text=imperativegray] at (7.2,4.75) {Imperatif};
+\node[anchor=north west, subhead] at (7.2,4.40) {penjaga malam, otomatis};
+
+\node[loopnode=imperativegray] (itop) at (10.0,3.18) {Baca\\checklist};
+\node[loopnode=imperativegray] (ibr)  at (11.8,1.18) {Jalankan\\runbook};
+\node[loopnode=imperativegray] (ibl)  at (8.2,1.18) {Cocokkan\\field};
+
+\draw[arrow, shorten >=2pt] (itop.south east) -- (ibr.north);
+\draw[arrow, shorten >=2pt] (ibr.west) -- (ibl.east);
+\draw[arrow, shorten >=2pt] (ibl.north) -- (itop.south west);
+
+% Clock imperatif
+\draw[line width=1pt, draw=imperativegray, fill=white] (10.0,2.30) circle (0.30);
+\draw[line width=0.9pt, draw=imperativegray] (10.0,2.30) -- ++(90:0.20);
+\draw[line width=0.9pt, draw=imperativegray] (10.0,2.30) -- ++(150:0.14);
+\foreach \a in {0,90,180,270} {
+  \draw[line width=0.6pt, draw=imperativegray] (10.0,2.30) ++(\a:0.25) -- ++(\a:0.05);
+}
+\node[smalllabel, text=imperativegray] at (10.0,1.80) {tiap 5 detik};
+
+\end{tikzpicture}
+\end{document}

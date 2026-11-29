@@ -1,0 +1,43 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% Bidang
+\fill[gitopsblue!5]  (0.3,0.7) rectangle (5.4,4.5);
+\fill[black!6]       (5.4,0.7) rectangle (7.4,4.5);
+\fill[ugmyellow!14]  (7.4,0.7) rectangle (12.9,4.5);
+
+\draw[gitopsblue, line width=1.0pt] (0.3,0.7) rectangle (7.4,4.5);
+\draw[ugmyellow!75!black, line width=1.0pt] (5.4,0.7) rectangle (12.9,4.5);
+
+% Judul bidang
+\node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=gitopsblue] at (0.55,4.35) {ArgoCD};
+\node[anchor=north west, smalllabel] at (0.55,3.98) {yang dilacak};
+\node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=ugmyellow!65!black] at (7.65,4.35) {Pemeriksa};
+\node[anchor=north west, smalllabel] at (7.65,3.98) {kontrak field};
+
+% Field bersama
+\node[font=\fontsize{8.5}{10}\selectfont, text=imperativegray, anchor=north] at (6.4,3.85) {field yang sama};
+\node[font=\fontsize{9}{11}\selectfont, anchor=north] at (6.4,3.52) {image};
+\node[font=\fontsize{9}{11}\selectfont, anchor=north] at (6.4,3.17) {ConfigMap};
+\node[font=\fontsize{9}{11}\selectfont, anchor=north] at (6.4,2.82) {Service};
+\node[font=\fontsize{9}{11}\selectfont, anchor=north] at (6.4,2.47) {memori};
+
+% Synced
+\node[chip=okgreen, text width=2.2cm, minimum height=0.50cm,
+      font=\fontsize{10}{12}\selectfont\bfseries, text=white, fill=okgreen!85!black]
+  at (2.7,3.25) {Synced};
+\node[smalllabel, text=imperativegray, anchor=north] at (2.7,2.62)
+  {tidak kembali dalam 5 menit};
+
+% Anotasi
+\node[chip=ugmyellow!70!black, text width=3.1cm, minimum height=0.58cm,
+      font=\fontsize{9.5}{11.5}\selectfont, text=black, fill=ugmyellow!28]
+  at (10.15,3.20) {anotasi SealedSecret};
+\node[smalllabel, text=okgreen!55!black, anchor=north] at (10.15,2.62)
+  {kembali 5,7 detik};
+
+\end{tikzpicture}
+\end{document}

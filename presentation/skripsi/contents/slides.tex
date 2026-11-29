@@ -1,14 +1,12 @@
 \usetheme{ugm1}
 \usepackage{array}
 \usepackage{booktabs}
-\usepackage{tabularx}
 \usepackage{amsmath}
-\usepackage{fix-cm}
 \usepackage{tikz}
 \usepackage{listings}
 \usetikzlibrary{positioning,fit,calc,arrows.meta}
 \lstset{
-    basicstyle=\ttfamily\tiny,
+    basicstyle=\ttfamily\fontsize{7.5}{9}\selectfont,
     breaklines=true,
     columns=fullflexible,
     keepspaces=true,
@@ -29,9 +27,14 @@
 \definecolor{imperativegray}{RGB}{102,102,102}
 \definecolor{driftred}{RGB}{229,115,115}
 \definecolor{okgreen}{RGB}{76,175,80}
+\definecolor{recoveryorange}{RGB}{239,108,0}
 
 % Judul lengkap harus muat di halaman sampul tema.
 \setbeamerfont{title}{size=\fontsize{13pt}{14.2}\selectfont,family=\gamasans,series=\bfseries}
+\setbeamerfont{frametitle}{size=\fontsize{24pt}{26pt}\selectfont,family=\gamasans,series=\bfseries}
+\setbeamerfont{normal text}{size=\fontsize{16pt}{19pt}\selectfont,family=\gamasans}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{16pt}{19pt}\selectfont,family=\gamasans}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{14pt}{17pt}\selectfont,family=\gamasans}
 
 % -------------------------------------------------------
 % Presentation metadata
@@ -46,25 +49,20 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
 \date{2026}
 
 \graphicspath{{diagrams/}{../proposal/diagrams/}}
-\newcommand{\fullslidediagram}[2][0.68\textheight]{%
+\newcommand{\fullslidediagram}[2][0.56\textheight]{%
     \includegraphics[width=0.96\textwidth,height=#1,keepaspectratio]{#2}%
 }
-\newcommand{\slidelead}[1]{%
-    \begin{beamercolorbox}[wd=\textwidth, sep=0.20cm, center, rounded=true]{structure}
-        \small\bfseries #1
-    \end{beamercolorbox}
-}
-\newcommand{\smallnote}[1]{%
-    \begin{beamercolorbox}[wd=\textwidth, sep=0.16cm, center, rounded=true]{frametitle}
-        \scriptsize #1
-    \end{beamercolorbox}
+\newcommand{\cue}[1]{%
+    \par\vspace{0.10cm}%
+    {\centering\fontsize{18}{21}\selectfont\bfseries\color{ugmblue}#1\par}%
 }
 \setbeamertemplate{frametitle}{%
-    \vspace*{0.52cm}\hspace*{-0.25cm}%
-    \begin{beamercolorbox}[wd=0.82\textwidth, dp=0.12cm]{frametitle}
+    \vspace*{0.22cm}\hspace*{-0.30cm}%
+    \begin{beamercolorbox}[wd=0.86\textwidth, dp=0.06cm]{frametitle}
         \usebeamerfont{frametitle}\insertframetitle\strut
     \end{beamercolorbox}%
-    \vspace*{0.10cm}%
+    \vspace*{0.00cm}\hspace*{-0.30cm}\textcolor{ugmyellow}{\rule{2.0cm}{2.4pt}}%
+    \vspace*{0.04cm}%
 }
 
 \begin{document}
@@ -76,623 +74,227 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
     \titlepage
 \end{frame}
 
-% =============================================
-% 2. Problem
-% =============================================
-{
 \usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Configuration Drift Bukan Cacat Statis}
-    \begin{columns}[T]
-        \begin{column}{0.50\textwidth}
-            \scriptsize
-            \textbf{Drift} adalah ketidakcocokan \textit{actual state} klaster dengan deklarasi acuan,
-            bukan penilaian atas kebenaran acuan.
-            \vspace{0.06cm}
 
-            \textbf{Dampaknya nyata:}
-            \begin{itemize}\setlength{\itemsep}{1pt}
-                \item 719 \textit{defect} konfigurasi pada 2.260 skrip Kubernetes;
-                      533 di antaranya (74,1\%) menyebabkan \textit{crash}, operasi salah, atau \textit{outage} (Zhang dkk., 2026).
-                \item \textit{Security misconfiguration} pada manifest \textit{open-source} berulang dalam 11 kategori (Rahman dkk., 2023).
-            \end{itemize}
-            \vspace{0.04cm}
-            \textbf{Fokus:} bagaimana dua prosedur manajemen merespons drift yang sama?
-        \end{column}
-        \begin{column}{0.46\textwidth}
-            \centering
-            \includegraphics[width=\columnwidth,height=0.50\textheight,keepaspectratio]{motivation-drift}
-        \end{column}
-    \end{columns}
+% =============================================
+% 2. Drift
+% =============================================
+\begin{frame}
+    \frametitle{Drift: dapur berubah, resep tetap}
     \vspace{0.04cm}
-    \slidelead{Drift mengubah kondisi operasional yang harus dipulihkan.}
-\end{frame}
-}
-
-% =============================================
-% 3. Gap
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Celah: Perbandingan Terkontrol pada Workload Nyata}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Perbandingan sudah ada}
-            \begin{itemize}\setlength{\itemsep}{3pt}
-                \item Shrestha dan Ali (2024) membandingkan GitOps dan Ansible pada waktu induksi, deteksi, serta pemulihan.
-                \item Kagganti Nataraja (2025) menguji perbandingan terkontrol pada Minikube satu node.
-                \item Matubber (2025) mengevaluasi GitOps dengan pembanding semi-otomatis.
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Yang belum dipisahkan}
-            \begin{itemize}\setlength{\itemsep}{3pt}
-                \item Kesetaraan konfigurasi dari kesehatan layanan yang dipakai sebagai pemeriksaan pengaman.
-                \item Waktu deteksi, ketersediaan bukti, dan waktu pemulihan yang dibedakan.
-                \item Prosedur imperatif otomatis yang tetap, terpisah dari kecepatan operator.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{0.10cm}
-    \slidelead{Kebutuhan: \textit{workload} multi-service nyata, prosedur yang dapat diulang, dan metrik yang ditetapkan sebelum pengumpulan.}
-    \vspace{0.06cm}
-    \smallnote{Kontribusi bersifat terbatas: perbandingan pada \textit{apparatus} yang diuji, bukan klaim superioritas universal.}
-\end{frame}
-}
-
-% =============================================
-% 4. Research question
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Rumusan Masalah: Satu Pertanyaan Waktu}
-    \vspace{0.04cm}
-    \begin{beamercolorbox}[wd=\textwidth, sep=0.18cm, rounded=true]{structure}
-        \scriptsize
-        Seberapa besar perbedaan waktu deteksi dan waktu pemulihan konfigurasi antara prosedur
-        imperatif otomatis dan GitOps pada setiap skenario drift, dan pada kondisi apa perbedaan
-        itu menyusut atau bertahan?
-    \end{beamercolorbox}
-    \vspace{0.14cm}
-    \begin{columns}[T]
-        \begin{column}{0.46\textwidth}
-            \begin{beamercolorbox}[wd=\textwidth, sep=0.10cm, center, rounded=true]{frametitle}
-                \scriptsize\bfseries (a) Deteksi
-            \end{beamercolorbox}
-            \vspace{0.04cm}
-            \centering\scriptsize $t_d - t_0$\\
-            sinyal pertama bahwa keadaan aktual tidak lagi cocok
-        \end{column}
-        \begin{column}{0.46\textwidth}
-            \begin{beamercolorbox}[wd=\textwidth, sep=0.10cm, center, rounded=true]{frametitle}
-                \scriptsize\bfseries (b) Pemulihan
-            \end{beamercolorbox}
-            \vspace{0.04cm}
-            \centering\scriptsize $t_r - t_0$\\
-            inventaris dan seluruh \textit{field} kembali cocok
-        \end{column}
-    \end{columns}
-    \vspace{0.14cm}
-    \smallnote{Waktu tersedianya bukti ($t_e - t_0$) dicatat sebagai diagnostik, bukan metrik utama. Pemeriksaan kecocokan konfigurasi memastikan manipulasi bekerja. A, F, dan G dilaporkan terpisah.}
-\end{frame}
-}
-
-% =============================================
-% 5. Design
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Desain: Satu \textit{Stack}, Dua Mode Berurutan}
     \centering
-    \includegraphics[width=0.98\textwidth,height=0.38\textheight,keepaspectratio]{design}
-    \vspace{0.04cm}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Yang dikendalikan:} manifest, \textit{image}, instrumen, HPA, tujuh skenario, dan kondisi awal.
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Yang membedakan:} mekanisme manajemen. ArgoCD aktif pada mode GitOps;
-            ArgoCD ditangguhkan sementara dan pemeriksa \texttt{kubectl} bekerja pada mode imperatif.
-        \end{column}
-    \end{columns}
-    \vspace{0.04cm}
-    \slidelead{Estimand: selisih antarmode pada \textit{apparatus} ini, bukan efek universal paradigma.}
-    \vspace{0.04cm}
-    \smallnote{210 sel: 7 skenario $\times$ 2 mode $\times$ 15 percobaan (10 blok waktu, 5 blok kecocokan). Urutan mode diundi sekali: GitOps lalu imperatif; tidak diacak ulang per percobaan.}
+    \fullslidediagram[0.54\textheight]{fig-drift}
+    \cue{Dapurnya berubah, resepnya tidak.}
 \end{frame}
-}
 
 % =============================================
-% 6. Drift scenarios
+% 3. Why it matters
 % =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Tujuh Skenario Drift}
-    \centering
-    \scriptsize
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.25cm}@{}}
-        \toprule
-        \textbf{Skenario} & \textbf{Intervensi} & \textbf{Batas interpretasi} \\
-        \midrule
-        A & Menurunkan replika web ke 1 & Kontrol HPA; replika dikecualikan dari pemeriksaan kecocokan \\
-        B & Mengubah tag \textit{image} kontainer web & Drift terkelola pada \textit{field} \textit{image} \\
-        C & Mengubah nilai \texttt{INSTANCE\_TAGLINE} pada ConfigMap & Drift terkelola; deklarasi tidak diubah \\
-        D & Menghapus Deployment web & Pemulihan dinilai terhadap inventaris dan nilai dasar \\
-        E & Mengubah limit memori dari \texttt{2Gi} menjadi \texttt{1536Mi} & Hanya \textit{field} yang ditetapkan yang dinilai \\
-        F & Mengubah \texttt{targetPort} Service dari \texttt{http} menjadi \texttt{65535} & Drift Service; dilaporkan terpisah dari keluarga B--E \\
-        G & Menambahkan anotasi metadata pada SealedSecret & Kasus deskriptif; mekanisme tidak diatribusikan \\
-        \bottomrule
-    \end{tabular}
-    \vspace{0.10cm}
-    \smallnote{A adalah kontrol HPA. F tidak masuk keluarga B--E. G tidak dipakai sebagai uji \textit{self-heal} ArgoCD.}
+    \frametitle{74 persen cacat berujung serius}
+    \begin{center}
+        {\fontsize{58}{64}\selectfont\bfseries\color{ugmblue}74,1\%}\\[-0.10cm]
+        {\fontsize{16}{19}\selectfont 533 dari 719 cacat konfigurasi}\\[0.18cm]
+        \begin{tikzpicture}
+            \fill[black!8] (0,0) rectangle (12.4,0.55);
+            \fill[driftred!75!black] (0,0) rectangle (9.19,0.55);
+            \node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=white]
+                at (0.22,0.275) {533};
+        \end{tikzpicture}\\[0.18cm]
+        {\fontsize{16}{19}\selectfont berujung crash, operasi salah, atau outage}
+    \end{center}
+    \cue{Ini bukan cacat kosmetik.}
 \end{frame}
-}
 
 % =============================================
-% 7. Collection flow and one trial
+% 4. Two loops
 % =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Pengumpulan dan Satu Percobaan}
-    \centering
-    \includegraphics[width=0.98\textwidth,height=0.24\textheight,keepaspectratio]{pipeline}
-    \vspace{0.04cm}
-
-    \resizebox{\textwidth}{!}{%
-    \begin{tikzpicture}[
-        node distance=0.16cm,
-        seq/.style={rectangle, rounded corners=2pt, draw=gray!55, fill=gray!5,
-                     text width=1.55cm, minimum height=0.72cm, align=center,
-                     font=\tiny, inner sep=2pt},
-        arrow/.style={-{Latex[length=1.4mm]}, draw=gray!65, line width=0.7pt}
-    ]
-        \node[seq] (gate) {Pemeriksaan\\kesiapan};
-        \node[seq, right=of gate] (inject) {Injeksi\\satu \textit{field}};
-        \node[seq, right=of inject] (sample) {Pengamatan\\1 detik};
-        \node[seq, right=of sample] (confirm) {Konfirmasi\\pemulihan};
-        \node[seq, right=of confirm] (reset) {Pemulihan\\kondisi awal};
-        \node[seq, right=of reset] (cool) {Jeda\\60 detik};
-        \draw[arrow] (gate) -- (inject);
-        \draw[arrow] (inject) -- (sample);
-        \draw[arrow] (sample) -- (confirm);
-        \draw[arrow] (confirm) -- (reset);
-        \draw[arrow] (reset) -- (cool);
-        \node[font=\tiny, text=gray!70, below=0.04cm of sample] {pemeriksa imperatif: 5 detik};
-    \end{tikzpicture}}
-    \vspace{0.04cm}
-
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Satu percobaan:} injeksi diverifikasi dengan pembacaan balik; tidak ada label skenario pada objek yang diamati.
-            Pengamatan berhenti saat pemulihan terkonfirmasi atau horizon 300 detik tercapai.
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{210 sel:} 7 skenario $\times$ 2 mode $\times$ 15 percobaan. 140 sel blok waktu (1--10) untuk metrik waktu; 70 sel blok kecocokan (11--15) untuk pemeriksaan kecocokan.
-        \end{column}
-    \end{columns}
+    \frametitle{Dua cara menjaga klaster}
     \vspace{0.02cm}
-    \smallnote{Tidak ada jeda buatan untuk menunggu respons manusia. Pemulihan kondisi awal diverifikasi sebelum percobaan berikutnya.}
+    \centering
+    \fullslidediagram[0.54\textheight]{fig-loops}
+    \cue{Otomatis keduanya; beda interval dan cakupan.}
 \end{frame}
-}
 
 % =============================================
-% 8. Detection result
+% 5. Both automated
 % =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Deteksi: Selisih Mengikuti Selang Pengamatan}
+    \frametitle{Dua-duanya otomatis}
+    \vspace{0.20cm}
     \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
+        \begin{column}{0.31\textwidth}
             \centering
-            \scriptsize
-            \begin{tabular}{@{}lrrr@{}}
-                \toprule
-                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{Selisih} \\
-                \midrule
-                B & 0,98 & 5,25 & 4,27 \\
-                C & 1,02 & 5,23 & 4,21 \\
-                D & 0,98 & 5,22 & 4,24 \\
-                E & 0,96 & 5,25 & 4,29 \\
-                F & 0,98 & 5,22 & 4,24 \\
-                \bottomrule
-            \end{tabular}
-            \par\vspace{0.08cm}
-            \raggedleft Median nilai teramati (detik); jumlah nilai per sel ada di Lampiran B.
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \begin{itemize}\setlength{\itemsep}{4pt}
-                \item GitOps 0,96--1,02 detik; imperatif 5,22--5,25 detik.
-                \item Selisih 4,21--4,29 detik, konsisten dengan pemeriksa 5 detik dan pencatat 1 detik.
-                \item Jadwal pengamatan saja dapat menghasilkan selisih hampir 5 detik.
-                \item F mengikuti pola yang sama; dilaporkan terpisah dari keluarga B--E.
-                \item Temuan: deteksi dibatasi oleh seberapa sering keadaan dibaca, bukan bahwa GitOps inheren lebih cepat.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{0.06cm}
-    \smallnote{Selisih = selisih median masing-masing mode, bukan selisih berpasangan.}
-\end{frame}
-}
-
-% =============================================
-% 9. Recovery result
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Pemulihan: Tidak Seragam}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \centering
-            \scriptsize
-            \begin{tabular}{@{}lrrr@{}}
-                \toprule
-                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{Selisih} \\
-                \midrule
-                B & 2,73 & 5,71 & 2,98 \\
-                C & 2,76 & 5,75 & 2,99 \\
-                D & 1,67 & 6,75 & 5,08 \\
-                E & 2,70 & 5,73 & 3,03 \\
-                \bottomrule
-            \end{tabular}
-            \par\vspace{0.08cm}
-            \raggedleft Median nilai teramati (detik); jumlah nilai per sel ada di Lampiran B.
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \begin{itemize}\setlength{\itemsep}{4pt}
-                \item D paling besar: 5,08 detik.
-                \item B, C, dan E berada di sekitar 3 detik: 2,98; 2,99; dan 3,03 detik.
-                \item B tidak cukup konsisten untuk dibaca sebagai perbedaan yang jelas.
-                \item C melemah pada analisis sensitivitas; arahnya tetap positif tetapi tidak stabil.
-                \item E moderat dan lebih konsisten daripada B; bukan 5 detik seperti D.
-                \item Deteksi cepat tidak otomatis berarti pemulihan cepat.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{0.06cm}
-    \smallnote{Selisih dihitung dari median masing-masing mode, bukan selisih berpasangan. Nilai teramati dan rincian uji ada di Lampiran B.}
-\end{frame}
-}
-
-% =============================================
-% 10. Pattern
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Pola: Deteksi dan Pemulihan Menjawab Hal Berbeda}
-    \begin{columns}[T]
-        \begin{column}{0.58\textwidth}
-            \centering
-            \includegraphics[width=\columnwidth,height=0.54\textheight,keepaspectratio]{r2-gaps}
-        \end{column}
-        \begin{column}{0.38\textwidth}
-            \scriptsize
-            \begin{itemize}\setlength{\itemsep}{2pt}
-                \item Selisih deteksi 4,2--4,3 detik; berdekatan dengan selang 5 detik versus 1 detik.
-                \item Selisih pemulihan: D 5,08 detik; B, C, dan E sekitar 3 detik.
-                \item Pola konsisten dengan mekanisme pengamatan, bukan bukti bahwa seluruh selisih berasal dari mekanisme itu.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{0.00cm}
-    \smallnote{Batang deteksi memakai B--E; F mengikuti pola yang sama dan dilaporkan terpisah. Pemulihan F tidak diuji sebagai hasil komparatif.}
-\end{frame}
-}
-
-% =============================================
-% 11. Scenario G
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{G: Cakupan \textit{Field}, Bukan Kegagalan ArgoCD}
-    \begin{columns}[T]
-        \begin{column}{0.50\textwidth}
-            \scriptsize
-            \textbf{Intervensi:} anotasi metadata pada SealedSecret; nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis.
-            \vspace{0.06cm}
-
-            \textbf{Mode GitOps:}
-            \begin{itemize}\setlength{\itemsep}{2pt}
-                \item Anotasi tidak kembali dalam 300 detik.
-                \item Skor kecocokan tetap 75.
-                \item 15 pengamatan berhenti sebelum peristiwa: 10 blok waktu dan 5 blok kecocokan.
-            \end{itemize}
-            \vspace{0.04cm}
-            \textbf{Mode imperatif:} anotasi kembali dengan median 5,73 detik dan skor 100.
-        \end{column}
-        \begin{column}{0.46\textwidth}
-            \scriptsize
-            \textbf{Mekanisme yang paling mungkin:} ArgoCD tidak memperlakukan anotasi tambahan sebagai drift terkelola, konsisten dengan cakupan \textit{diff} dan \textit{client-side apply}.
-            \vspace{0.06cm}
-
-            Mekanisme itu belum diukur; atribusinya tetap tidak diketahui. Tidak ada bukti bahwa G disebabkan masalah izin.
-            \vspace{0.06cm}
-
-            \textbf{Pelajaran:} rekonsiliasi hanya menegakkan \textit{field} yang benar-benar tercakup pengendali. Sebelum mengandalkan pemulihan otomatis, tetapkan dan verifikasi cakupan \textit{field}, termasuk metadata dan anotasi.
-        \end{column}
-    \end{columns}
-    \vspace{0.04cm}
-    \slidelead{G adalah kasus batas deskriptif, bukan uji \textit{self-heal} dan bukan generalisasi kegagalan ArgoCD.}
-\end{frame}
-}
-
-% =============================================
-% 12. Configuration match
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Pemeriksaan Kecocokan Konfigurasi: Predikat, Bukan Perbandingan}
-    \begin{columns}[T]
-        \begin{column}{0.50\textwidth}
-            \scriptsize
-            \textbf{Empat sumber daya yang diperiksa}
-            \begin{itemize}\setlength{\itemsep}{1pt}
-                \item \texttt{Deployment/invenio-web}
-                \item \texttt{ConfigMap/}\\
-                      \texttt{invenio-app-config-6dg2chdbh4}
-                \item \texttt{Service/invenio-web}
-                \item \texttt{SealedSecret/invenio-app-secrets}
-            \end{itemize}
-            \vspace{0.06cm}
-            \textbf{Skor 100:} keempat sumber daya ada dan seluruh \textit{field} terpilihnya cocok.
-            Satu ketidakcocokan menghasilkan 75. \textit{Field} dinamis seperti \texttt{/spec/replicas} dikecualikan karena dimiliki HPA.
-        \end{column}
-        \begin{column}{0.46\textwidth}
-            \centering
-            \scriptsize
-            \resizebox{\columnwidth}{!}{%
-            \begin{tabular}{@{}cccc@{}}
-                \toprule
-                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{Catatan} \\
-                \midrule
-                A & 100 / 100 / 100 & 100 / 100 / 100 & Replika dimiliki HPA \\
-                B--F & 100 / 75 / 100 & 100 / 75 / 100 & Kembali ke 100 \\
-                G & 100 / 75 / \textbf{75} & 100 / 75 / 100 & Anotasi SealedSecret \\
-                \bottomrule
+            {\color{ugmblue}\bfseries\fontsize{20}{23}\selectfont Interval}\\[0.20cm]
+            {\fontsize{16}{19}\selectfont
+            \begin{tabular}{@{}l@{\hspace{0.18cm}}r@{}}
+                \textcolor{gitopsblue}{GitOps} & 1 detik \\
+                \textcolor{imperativegray}{Imperatif} & 5 detik \\
             \end{tabular}}
-            \par\vspace{0.08cm}
-            \raggedleft Format: kondisi awal / pascainjeksi / pascapemulihan. $n=5$ per skenario per mode.
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \centering
+            {\color{ugmblue}\bfseries\fontsize{20}{23}\selectfont Cakupan}\\[0.20cm]
+            {\fontsize{16}{19}\selectfont
+            \begin{tabular}{@{}l@{\hspace{0.18cm}}r@{}}
+                \textcolor{gitopsblue}{GitOps} & dilacak \\
+                \textcolor{imperativegray}{Imperatif} & kontrak \\
+            \end{tabular}}
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \centering
+            {\color{ugmblue}\bfseries\fontsize{20}{23}\selectfont Jalur}\\[0.20cm]
+            {\fontsize{16}{19}\selectfont
+            \begin{tabular}{@{}l@{\hspace{0.18cm}}r@{}}
+                \textcolor{gitopsblue}{GitOps} & selaras \\
+                \textcolor{imperativegray}{Imperatif} & runbook \\
+            \end{tabular}}
         \end{column}
     \end{columns}
-    \vspace{0.04cm}
-    \slidelead{B--F kembali ke 100 pada kedua mode; G satu-satunya asimetri. Pemeriksaan ini tidak diuji antarmode dan bukan hasil komparatif.}
+    \vspace{0.35cm}
+    \cue{Bukan manusia lawan mesin.}
 \end{frame}
-}
 
 % =============================================
-% 13. Recommendation
+% 6. Existing comparisons
 % =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Rekomendasi: Kontekstual, Bukan Universal}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{GitOps layak dipertimbangkan untuk}
-            \begin{itemize}\setlength{\itemsep}{4pt}
-                \item pengamatan berkelanjutan;
-                \item jejak audit berbasis Git;
-                \item alur tinjauan perubahan.
-            \end{itemize}
-            \vspace{0.08cm}
-            Namun, selisih waktu deteksinya harus diverifikasi pada selang pengamatan yang benar-benar dipakai, bukan diambil dari klaim umum.
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Pemilihan mode mempertimbangkan}
-            \begin{itemize}\setlength{\itemsep}{4pt}
-                \item lama penyimpangan yang dapat ditoleransi;
-                \item selang pengamatan yang tersedia;
-                \item jalur pemulihan yang teruji;
-                \item cakupan \textit{field} yang benar-benar dikelola;
-                \item biaya operasional.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{0.12cm}
-    \slidelead{Pada jendela toleransi panjang, selisih beberapa detik mungkin tidak banyak mengubah risiko. Pada tuntutan deteksi hitungan detik, pengamatan lebih rapat dapat membantu, tetapi manfaatnya tetap perlu diverifikasi dan dibandingkan dengan biayanya.}
-\end{frame}
-}
-
-% =============================================
-% 14. Cost and overhead
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Biaya dan \textit{Overhead}: Yang Perlu Diukur}
-    \centering
-    \scriptsize
-    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}
-        \toprule
-        \textbf{Kategori} & \textbf{Metrik} & \textbf{Cara mengukur} \\
-        \midrule
-        \textit{Control plane} ArgoCD & CPU dan memori, jumlah Pod, penyimpanan, waktu aktif komponen & Metrik klaster per namespace \\
-        Git, tinjauan, CI, \textit{registry} & Jumlah \textit{commit}, waktu tunggu tinjauan, menit CI, ukuran \textit{image}, penyimpanan \textit{registry} & Log Git, data \textit{pull request}, metrik \textit{pipeline} \\
-        Observabilitas & Jumlah sampel, ukuran basis data metrik, retensi log, biaya penyimpanan & Ukuran penyimpanan dan kebijakan retensi \\
-        Operasi dan pembelajaran & Jam orang untuk RBAC, peningkatan versi, insiden, dan pelatihan & Pencatatan waktu dan wawancara \\
-        Kapasitas cadangan & \textit{Headroom} CPU, memori, dan penyimpanan untuk rollback atau dua mode & Kapasitas terpakai dibandingkan kapasitas tersedia \\
-        \bottomrule
-    \end{tabularx}
-    \vspace{0.12cm}
-    \slidelead{Penelitian ini tidak mengukur biaya. Tabel ini mencatat komponen dan metrik yang perlu diukur, bukan angka atau perkiraan harga.}
-    \vspace{0.04cm}
-    \smallnote{Tanpa data biaya, rekomendasi adopsi hanya mencakup waktu, bukan total biaya kepemilikan.}
-\end{frame}
-}
-
-% =============================================
-% 15. Unmeasured aspects
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Aspek yang Tidak Diukur}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \begin{itemize}\setlength{\itemsep}{5pt}
-                \item \textbf{Kolaborasi:} bagaimana tim berbagi dan meninjau perubahan.
-                \item \textbf{Waktu tinjauan:} lama menunggu persetujuan dan perbaikan.
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \begin{itemize}\setlength{\itemsep}{5pt}
-                \item \textbf{Jejak audit:} kelengkapan catatan perubahan dan alasannya.
-                \item \textbf{Kepemilikan insiden:} siapa yang menanggapi dan memulihkan.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{0.12cm}
-    \slidelead{Aspek-aspek itu mungkin membaik dengan GitOps, tetapi penelitian ini hanya mengukur waktu deteksi, waktu pemulihan, dan kecocokan \textit{field}. Jangan menyajikannya sebagai temuan.}
-    \vspace{0.06cm}
-    \smallnote{Pengukuran lanjutan memerlukan metode kualitatif atau campuran: wawancara, cap waktu \textit{pull request}, dan rekonstruksi jejak audit.}
-\end{frame}
-}
-
-% =============================================
-% 16. Matched-interval follow-up
-% =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}
-    \frametitle{Tindak Lanjut: Selang 1 Detik}
-    \scriptsize
-    \textbf{Desain:} 80 sel, B--E $\times$ dua mode $\times$ 10 pengulangan; pemeriksa dan pencatat 1 detik; urutan berselang-seling; batch terpisah. 79 dianalisis; satu sel imperatif C gagal sebelum injeksi.
-    \vspace{0.06cm}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \centering\scriptsize
-            \textbf{Deteksi: median (detik)}\\[2pt]
-            \begin{tabular}{@{}lrrr@{}}
-                \toprule
-                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{Selisih} \\
-                \midrule
-                B & 0,919 & 1,239 & 0,320 \\
-                C & 0,916 & 1,226 & 0,310 \\
-                D & 0,962 & 1,213 & -- \\
-                E & 0,956 & 1,227 & 0,272 \\
-                \bottomrule
-            \end{tabular}\\[2pt]
-            {\tiny $n=10$, kecuali C imperatif 9 dan D GitOps 2. Selisih D tidak dilaporkan: 8/10 pulih sebelum sinyal deteksi terpisah. Selang 5 detik: 4,2--4,3 detik.}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \centering\scriptsize
-            \textbf{Pemulihan: median (detik)}\\[2pt]
-            \begin{tabular}{@{}lrrr@{}}
-                \toprule
-                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{$\Delta$} \\
-                \midrule
-                B & 2,670 & 2,636 & $-0{,}034$ \\
-                C & 2,691 & 1,633 & $-1{,}058$ \\
-                D & 1,652 & 2,669 & $+1{,}017$ \\
-                E & 2,760 & 2,603 & $-0{,}157$ \\
-                \bottomrule
-            \end{tabular}\\[2pt]
-            {\tiny $n=10$, kecuali C imperatif 9. $\Delta$ = imperatif $-$ GitOps.}
-        \end{column}
-    \end{columns}
-    \vspace{0.04cm}
-    \raggedright\scriptsize
-    Selisih deteksi mengecil menjadi 0,25--0,32 detik saat selang pemeriksa disamakan. Pemulihan: B dan E hampir sama; C lebih cepat pada mode imperatif sekitar 1,1 detik; D lebih cepat pada GitOps sekitar 1,0 detik.
-    \vspace{0.04cm}
-    \slidelead{Deteksi sebagian besar mengikuti selang pengamatan; pemulihan bergantung skenario.}
+    \frametitle{Yang sudah dibandingkan}
     \vspace{0.02cm}
-    \smallnote{Batas: satu \textit{stack}; HPA hanya CPU (perubahan \textit{apparatus}); satu sel hilang; D terbatas; tidak digabungkan dengan batch 210 sel.}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-existing}
+    \cue{Tiga hal itu yang kita coba isi.}
 \end{frame}
-}
 
 % =============================================
-% 17. Future work
+% 7. The question
 % =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Pekerjaan Lanjutan}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Memisahkan variabel}
-            \begin{itemize}\setlength{\itemsep}{3pt}
-                \item Sekurang-kurangnya tiga \textit{stack} terisolasi untuk memisahkan efek urutan dari efek mode.
-                \item Alat GitOps kedua, misalnya Flux, dengan definisi metrik yang sama.
-                \item \textit{Workload} stateful dan stateless.
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \scriptsize
-            \textbf{Melengkapi keputusan}
-            \begin{itemize}\setlength{\itemsep}{3pt}
-                \item Biaya dan jam orang dengan metrik yang eksplisit.
-                \item Studi kualitatif: kolaborasi, tinjauan, audit, dan kepemilikan insiden.
-                \item Jendela pengamatan lebih panjang dan penyimpanan independen.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{0.12cm}
-    \slidelead{Prioritas: memisahkan variabel yang belum dapat dipisahkan, bukan menambah pengamatan pada \textit{apparatus} yang sama.}
-    \vspace{0.06cm}
-    \smallnote{Tindak lanjut 80 sel dengan selang 1 detik sudah selesai; hasilnya dilaporkan terpisah dan tidak digabungkan ke batch 210 sel.}
+    \frametitle{Pertanyaannya}
+    \begin{center}
+        {\fontsize{21}{24}\selectfont\bfseries\color{ugmblue}
+        Kalau interval pemeriksaan disamakan,\\
+        apakah selisihnya bertahan?}
+    \end{center}
+    \vspace{0.10cm}
+    \centering
+    \fullslidediagram[0.50\textheight]{fig-gap}
 \end{frame}
-}
 
 % =============================================
-% 18. Conclusion
+% 8. Design
 % =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Kesimpulan: Selang Pengamatan dan Pemulihan yang Beragam}
-    \scriptsize
-    \begin{itemize}\setlength{\itemsep}{2pt}
-        \item \textbf{Deteksi.} Selang 5 detik: 4,2--4,3 detik. Selang 1 detik: 0,25--0,32 detik. Selisih menyusut ketika selang pemeriksa disamakan; temuan utamanya tetap bahwa deteksi dibatasi oleh seberapa sering keadaan dibaca, bukan bahwa GitOps inheren lebih cepat.
-        \item \textbf{Pemulihan.} Bukan keunggulan tunggal GitOps. Pada selang 1 detik, B dan E hampir sama, C lebih cepat pada mode imperatif sekitar 1,1 detik, dan D lebih cepat pada GitOps sekitar 1,0 detik. Pada selang 5 detik, D tetap yang terbesar (5,08 detik).
-        \item \textbf{Kecocokan konfigurasi.} B--F kembali ke 100 pada kedua mode; G adalah pengecualian deskriptif. Rekonsiliasi hanya menegakkan \textit{field} yang tercakup pengendali.
-        \item \textbf{Rekomendasi dan batas.} Rekomendasi tetap kontekstual: verifikasi selang pengamatan dan cakupan \textit{field}. Tidak ada klaim superioritas universal, kelayakan adopsi, atau kesetaraan semantik; biaya dan aspek kualitatif tidak diukur.
-    \end{itemize}
+    \frametitle{Desain: satu stack, dua mode}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-design}
+    \cue{Satu stack, dua mode, deklarasi yang sama.}
+\end{frame}
+
+% =============================================
+% 9. Scenarios
+% =============================================
+\begin{frame}
+    \frametitle{Tujuh skenario}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.54\textheight]{fig-scenarios}
+    \cue{B sampai E yang diuji; A, F, G batas.}
+\end{frame}
+
+% =============================================
+% 10. One trial
+% =============================================
+\begin{frame}
+    \frametitle{Satu percobaan, 210 sel}
     \vspace{0.04cm}
-    \slidelead{Satu pertanyaan waktu, dua metrik, dan batas klaim yang eksplisit.}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-trial}
+    \cue{Satu injeksi per percobaan.}
 \end{frame}
-}
 
 % =============================================
-% 19. Closing
+% 11. Measures
 % =============================================
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Terima Kasih}
-    \vspace{0.16cm}
-    \begin{enumerate}\setlength{\itemsep}{7pt}
-        \item \textbf{Perbandingan terkontrol pada \textit{workload} multi-service nyata:} satu \textit{stack} InvenioRDM, dua mode berurutan, tujuh skenario drift.
-        \item \textbf{Protokol yang dapat diaudit:} definisi waktu deteksi dan pemulihan, pemeriksaan kecocokan konfigurasi, serta penanganan pengamatan yang berhenti sebelum peristiwa.
-        \item \textbf{Hasil yang dibatasi:} selisih deteksi mengikuti selang pengamatan; pemulihan tidak seragam; G adalah batas cakupan \textit{field}.
-    \end{enumerate}
-    \vspace{0.18cm}
-    \begin{beamercolorbox}[wd=0.92\textwidth, sep=0.20cm, center, rounded=true]{structure}
-        \normalsize\bfseries Diskusi dan pertanyaan
-    \end{beamercolorbox}
+    \frametitle{Yang diukur}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-measure}
+    \cue{Kesehatan cuma pemeriksaan pengaman.}
 \end{frame}
-}
+
+% =============================================
+% 12. Detection 5 s
+% =============================================
+\begin{frame}
+    \frametitle{Hasil 1: GitOps terlihat 4 detik lebih cepat}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-detection}
+    \cue{GitOps 1 detik; imperatif 5,2 detik.}
+\end{frame}
+
+% =============================================
+% 13. Detection 1 s
+% =============================================
+\begin{frame}
+    \frametitle{Hasil 2: selisih tinggal 0,3 detik}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-detection-1s}
+    \cue{Deteksi mengikuti interval, bukan merek.}
+\end{frame}
+
+% =============================================
+% 14. Recovery
+% =============================================
+\begin{frame}
+    \frametitle{Hasil 3: pemulihan tidak seragam}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.54\textheight]{fig-recovery}
+    \cue{B dan E seri; C imperatif; D GitOps.}
+\end{frame}
+
+% =============================================
+% 15. Coverage
+% =============================================
+\begin{frame}
+    \frametitle{Hasil 4: \textit{Synced} bukan cocok}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-coverage}
+    \cue{\textit{Synced} bukan berarti semua field cocok.}
+\end{frame}
+
+% =============================================
+% 16. Implications
+% =============================================
+\begin{frame}
+    \frametitle{Sebelum memilih}
+    \vspace{0.02cm}
+    \centering
+    \fullslidediagram[0.56\textheight]{fig-decision}
+    \cue{Jangan beli paradigma hanya karena kecepatan.}
+\end{frame}
+
+% =============================================
+% 17. Limits and conclusion
+% =============================================
+\begin{frame}
+    \frametitle{Tiga hal yang perlu diingat}
+    \begin{center}
+        {\fontsize{26}{30}\selectfont\bfseries\color{ugmblue} Deteksi itu stopwatch.}\\[0.10cm]
+        {\fontsize{26}{30}\selectfont\bfseries\color{ugmblue} Pemulihan itu jalur.}\\[0.10cm]
+        {\fontsize{26}{30}\selectfont\bfseries\color{ugmblue} Cakupan field itu batas.}\\[0.35cm]
+        {\fontsize{14}{17}\selectfont
+        \parbox{0.92\textwidth}{\centering
+        Batas: satu stack; mode berurutan; pemulihan itu kecocokan field, bukan kesehatan layanan; penyebab G belum dipastikan.}}
+    \end{center}
+\end{frame}
 
 % =============================================
 % BACKUP SLIDES
@@ -700,118 +302,53 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
 \appendix
 
 % ---------------------------------------------
-% B1: Proof, code, reproduction
+% B1: A control
 % ---------------------------------------------
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}[fragile]
-    \frametitle{Backup: Bukti, Kode, dan Reproduksi}
-    \begin{columns}[T]
-        \begin{column}{0.47\textwidth}
-            \tiny
-            \textbf{Sesi pengumpulan \texttt{formal-20261029}}
-            \begin{itemize}\setlength{\itemsep}{1pt}
-                \item 210 sel terminal; 211 baris mentah; 207 baris analisis.
-                \item 4 baris dikecualikan: 2 kegagalan instrumentasi, 1 \textit{baseline} yang diulang, 1 penghentian sesi.
-                \item Peta klaim: \texttt{docs/reproducibility/}\allowbreak\texttt{claim-traceability.md}.
-            \end{itemize}
-            \vspace{0.04cm}
-            \textbf{Identitas:} koleksi \texttt{thesis-collection-20261029} (\texttt{3572f3c}); analisis \texttt{thesis-analysis-20261030} (\texttt{a1d43ea}); sensitivitas \texttt{thesis-sensitivity-20261030} (\texttt{6cfc99e}).
-        \end{column}
-        \begin{column}{0.49\textwidth}
-            \tiny
-            \textbf{Reproduksi analisis}
-            \begin{lstlisting}
-D=experiments/formal-20261029
-python3 experiments/analysis/analyze_live.py \
-  --in $D/formal-20261029.analysis.jsonl \
-  --rows $D/formal-20261029.rows.jsonl \
-  --out /tmp/formal-20261029-rerun \
-  --bootstrap 2000 --seed 20261029 --alpha 0.05
-            \end{lstlisting}
-            Hanya \texttt{SHA256SUMS} yang berbeda; tujuh keluaran lain identik.
-
-            \textbf{Data mentah} lokal dan diabaikan Git. Verifikasi:
-            \begin{lstlisting}
-cd experiments/formal-20261029
-shasum -a 256 -c SHA256SUMS
-            \end{lstlisting}
-        \end{column}
-    \end{columns}
-    \vspace{0.02cm}
-    \smallnote{Angka berasal dari keluaran beku; data mentah tidak dikomit. Checksum membuktikan integritas byte, bukan kelayakan publikasi.}
-\end{frame}
-}
-
-% ---------------------------------------------
-% B2: Follow-up identity
-% ---------------------------------------------
-{
-\usebackgroundtemplate{\backgroundcontent}
-\begin{frame}[fragile]
-    \frametitle{Backup: Identitas Tindak Lanjut}
-    \begin{columns}[T]
-        \begin{column}{0.47\textwidth}
-            \tiny
-            \textbf{Batch \texttt{matched1s-20261127b}}
-            \begin{itemize}\tiny\setlength{\itemsep}{1pt}
-                \item 80 sel direncanakan; 80 terminal; 79 dianalisis.
-                \item 1 kegagalan instrumentasi: imperatif C-r02, API Kubernetes \textit{time-out} sebelum injeksi.
-                \item Satu sel hilang; tidak ada imputasi.
-                \item Revisi live \texttt{2aff56d8}; render SHA-256 \texttt{ffff8d73b5a7ba09324582928a1a5e6597c30}\allowbreak\texttt{f1430d185bc38dc852aac541efa}.
-            \end{itemize}
-            \vspace{0.04cm}
-            \textbf{Batch pertama} \texttt{matched1s-20261127} tidak dianalisis: revisi \texttt{81ddd25} tidak cocok dengan render \texttt{2aff56d8}. Batch \texttt{b} adalah batch yang dianalisis.
-        \end{column}
-        \begin{column}{0.49\textwidth}
-            \tiny
-            \textbf{Reproduksi analisis}
-            \begin{lstlisting}
-B=experiments/live/runs/matched1s-20261127b
-python3 experiments/analysis/analyze_live.py \
-  --in $B/matched1s-20261127b.analysis.jsonl \
-  --rows $B/matched1s-20261127b.rows.jsonl \
-  --out experiments/analysis-matched1s-20261127b \
-  --bootstrap 2000 --seed 20261127 --alpha 0.05
-            \end{lstlisting}
-            \textbf{Desain:} pemeriksa dan pencatat 1 detik; B--E; 10 pengulangan; urutan berselang-seling; satu \textit{stack}.
-        \end{column}
-    \end{columns}
-    \vspace{0.02cm}
-    \smallnote{Data mentah dan keluaran analisis tersimpan lokal dan diabaikan Git. Batch ini terpisah dan tidak digabungkan dengan batch 210 sel.}
-\end{frame}
-}
-
-% ---------------------------------------------
-% B3: Measurement boundaries
-% ---------------------------------------------
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Backup: Batas Pengukuran}
-    \small
-    \begin{itemize}\setlength{\itemsep}{5pt}
-        \item Atribusi pelaku perubahan memerlukan audit API server untuk menghubungkan perubahan dengan pelakunya. Audit itu tidak tersedia pada lingkungan penelitian, sehingga atribusi tidak diukur.
-        \item Selang pengamatan 1 detik (pencatat) dan 5 detik (pemeriksa imperatif); horizon 300 detik. Deteksi tidak dapat dipisahkan dari selang.
-        \item Kesehatan layanan adalah pemeriksaan pengaman sebelum injeksi dan setelah pemulihan; tidak diskor dan tidak dibandingkan.
-        \item Satu \textit{stack}, urutan mode tetap, dan pengulangan yang berbagi periode: hasilnya ringkasan deskriptif, bukan estimasi populasi atau kausal.
-        \item Waktu tersedianya bukti adalah diagnostik; pada mode imperatif $t_e=t_d$ menurut konstruksi, pada GitOps berasal dari kolektor independen.
-    \end{itemize}
-    \vspace{0.10cm}
-    \slidelead{Ketiadaan atribusi adalah batas \textit{apparatus}, bukan hasil yang disembunyikan.}
+    \frametitle{Backup: Kontrol A (HPA)}
+    {\fontsize{10}{12.5}\selectfont
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Intervensi: replika web diturunkan ke 1, di bawah minimum HPA 2.\par\vspace{5pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ HPA aktif di kedua mode dan memiliki \texttt{/spec/replicas}; field itu dikecualikan dari kontrak field statis.\par\vspace{5pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Skor kecocokan tetap 100 sepanjang pengamatan. Tidak ada hasil waktu untuk A.\par\vspace{5pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ A adalah kontrol prosedural untuk pengendali bersama, bukan hasil efikasi.\par
+    }
 \end{frame}
-}
+
+% ---------------------------------------------
+% B2: F protocol
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: Skenario F}
+    {\fontsize{10.5}{13}\selectfont
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Definisi final: \texttt{Service/invenio-web} \texttt{targetPort} diubah dari \texttt{http} ke \texttt{65535}.\par\vspace{5pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Definisi proposal berbeda: objek di namespace yang salah. Perubahan dibuat sebelum koleksi dan dicatat di Lampiran A.\par\vspace{5pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ F punya baris deteksi, tetapi tidak ada baris pemulihan di hasil utama. Skor kembali 100 di kedua mode.\par\vspace{5pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ F adalah catatan protokol dan pemeriksaan ketahanan, di luar keluarga B sampai E. Jangan dibaca sebagai hasil komparatif.\par
+    }
+\end{frame}
+
+% ---------------------------------------------
+% B3: G descriptive
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: Mengapa G deskriptif}
+    {\fontsize{9.5}{12}\selectfont
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Intervensi: anotasi metadata pada SealedSecret; nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis.\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Mode GitOps: anotasi tidak kembali dalam 300 detik; skor kecocokan tetap 75; 15 pengamatan berhenti sebelum peristiwa (10 blok waktu, 5 blok kecocokan).\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Mode imperatif: anotasi kembali, median 5,73 detik; skor 100.\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Mekanisme belum diukur. Cakupan diff dan client-side apply adalah penjelasan yang paling mungkin, bukan hasil. Tidak ada bukti masalah izin.\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ G adalah kasus batas deskriptif, bukan uji self-heal dan bukan generalisasi kegagalan ArgoCD. Rekonsiliasi hanya menegakkan field yang tercakup pengendali.\par
+    }
+\end{frame}
 
 % ---------------------------------------------
 % B4: Cell accounting
 % ---------------------------------------------
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Backup: Akuntansi Sel dan Pengamatan yang Berhenti}
-    \centering
-    \scriptsize
-    \begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{8.2cm}@{}}
+    \frametitle{Backup: Akuntansi sel}
+    {\fontsize{9.5}{11.5}\selectfont
+    \begin{center}
+    \begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{8.4cm}@{}}
         \toprule
         \textbf{Kategori} & \textbf{Jumlah} & \textbf{Komposisi} \\
         \midrule
@@ -822,55 +359,200 @@ python3 experiments/analysis/analyze_live.py \
         Baris dieksklusi & 4 & 2 kegagalan instrumentasi; 1 penghentian sesi; 1 kegagalan \textit{baseline} \\
         \bottomrule
     \end{tabular}
-    \par\vspace{0.30cm}
+    \end{center}
+    \vspace{0.15cm}
+    Tiga sel tidak menghasilkan baris analisis. Satu sel C pengulangan 8 dianalisis melalui percobaan ulang setelah kegagalan \textit{baseline} pra-injeksi.\\
+    Seluruh 15 kejadian pemulihan yang berhenti sebelum peristiwa berasal dari mode GitOps pada skenario G. Tidak ada imputasi.
+    }
+\end{frame}
+
+% ---------------------------------------------
+% B5: Detection tables
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: Deteksi tepat}
+    {\fontsize{9}{11}\selectfont
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
-            \raggedright\scriptsize
-            Tiga sel tidak menghasilkan baris analisis. Satu sel C pengulangan 8 dianalisis melalui percobaan ulang setelah kegagalan \textit{baseline} pra-injeksi.
+            \centering
+            \textbf{Interval 5 detik: median (detik)}\\[2pt]
+            \begin{tabular}{@{}lrrr@{}}
+                \toprule
+                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{Selisih} \\
+                \midrule
+                B & 0,98 & 5,25 & 4,27 \\
+                C & 1,02 & 5,23 & 4,21 \\
+                D & 0,98 & 5,22 & 4,24 \\
+                E & 0,96 & 5,25 & 4,29 \\
+                F & 0,98 & 5,22 & 4,24 \\
+                \bottomrule
+            \end{tabular}\\[3pt]
+            {\fontsize{8.5}{10.5}\selectfont Selisih = selisih median masing-masing mode; bukan selisih berpasangan.}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \raggedright\scriptsize
-            Seluruh 15 kejadian pemulihan yang berhenti sebelum peristiwa berasal dari mode GitOps pada skenario G. Tidak ada nilai yang diubah menjadi kegagalan atau nol.
+            \centering
+            \textbf{Interval 1 detik: median (detik)}\\[2pt]
+            \begin{tabular}{@{}lrrr@{}}
+                \toprule
+                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{Selisih} \\
+                \midrule
+                B & 0,919 & 1,239 & 0,320 \\
+                C & 0,916 & 1,226 & 0,310 \\
+                D & 0,962 & 1,213 & tidak dilap. \\
+                E & 0,956 & 1,227 & 0,272 \\
+                \bottomrule
+            \end{tabular}\\[3pt]
+            {\fontsize{8.5}{10.5}\selectfont $n=10$, kecuali C imperatif 9 dan D GitOps 2. D tidak dilaporkan: hanya 2 nilai GitOps. Batch terpisah; tidak digabung.}
         \end{column}
     \end{columns}
+    \vspace{0.12cm}
+    Batch 1 detik: 80 sel direncanakan, 80 terminal, 79 dianalisis.\\
+    Satu sel imperatif C gagal sebelum injeksi.\\
+    HPA batch ini hanya CPU.
+    }
 \end{frame}
-}
 
 % ---------------------------------------------
-% B5: Scenario G
+% B6: Recovery tables
 % ---------------------------------------------
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Backup: Mengapa Skenario G Deskriptif?}
-    \small
-    \begin{itemize}\setlength{\itemsep}{5pt}
-        \item Intervensi G adalah anotasi metadata pada SealedSecret; nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis.
-        \item Mode imperatif memulihkan anotasi melalui pemeriksa generik. Mode GitOps tidak memulihkannya dalam 300 detik.
-        \item Keluaran baris mencatat pengendali pemulihan sebagai \texttt{unattributed}.
-        \item Penelitian ini tidak menyimpulkan apakah penyebabnya cakupan \textit{field} ArgoCD, perilaku pengendali SealedSecret, atau faktor lain.
-        \item Karena mekanismenya tidak teratribusi, G tidak dipakai sebagai uji \textit{self-heal} dan tidak digabungkan ke keluarga B--E.
-    \end{itemize}
+    \frametitle{Backup: Pemulihan tepat}
+    {\fontsize{9}{11}\selectfont
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Interval 5 detik: median (detik)}\\[2pt]
+            \begin{tabular}{@{}lrrr@{}}
+                \toprule
+                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & \textbf{Selisih} \\
+                \midrule
+                B & 2,73 & 5,71 & 2,98 \\
+                C & 2,76 & 5,75 & 2,99 \\
+                D & 1,67 & 6,75 & 5,08 \\
+                E & 2,70 & 5,73 & 3,03 \\
+                \bottomrule
+            \end{tabular}\\[3pt]
+            {\fontsize{8.5}{10.5}\selectfont Selisih = selisih median masing-masing mode.}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Interval 1 detik: median (detik)}\\[2pt]
+            \begin{tabular}{@{}lrrr@{}}
+                \toprule
+                \textbf{Skenario} & \textbf{GitOps} & \textbf{Imperatif} & $\Delta$ \\
+                \midrule
+                B & 2,670 & 2,636 & $-0{,}034$ \\
+                C & 2,691 & 1,633 & $-1{,}058$ \\
+                D & 1,652 & 2,669 & $+1{,}017$ \\
+                E & 2,760 & 2,603 & $-0{,}157$ \\
+                \bottomrule
+            \end{tabular}\\[3pt]
+            {\fontsize{8.5}{10.5}\selectfont $\Delta$ = imperatif $-$ GitOps; negatif berarti imperatif lebih cepat.}
+        \end{column}
+    \end{columns}
+    \vspace{0.12cm}
+    Pada interval 5 detik, keempat skenario terlihat lebih cepat dengan GitOps. Pada interval 1 detik, B dan E hampir seri, C lebih cepat pada mode imperatif, D lebih cepat pada GitOps. Selisih batch utama sebagian besar adalah penalti \textit{polling}; sisanya bergantung jalur (interpretasi, bukan mekanisme terukur).
+    }
 \end{frame}
-}
 
 % ---------------------------------------------
-% B6: Main references
+% B7: Effect sizes and tests
 % ---------------------------------------------
-{
-\usebackgroundtemplate{\backgroundcontent}
 \begin{frame}
-    \frametitle{Backup: Rujukan Utama}
-    \scriptsize
-    \begin{itemize}\setlength{\itemsep}{4pt}
-        \item Kagganti Nataraja, P. (2025). \textit{A Security-Centric Analysis of Declarative and Imperative Deployment Approaches in Kubernetes-Based Application Environments}. National College of Ireland.
-        \item Matubber, M. E. (2025). \textit{Managing 5G Kubernetes Infrastructures Using GitOps Principles}. KTH Royal Institute of Technology.
-        \item Pohjola, O. (2025). \textit{Mitigating Configuration Drift in Infrastructure-as-Code Systems}. Aalto University.
-        \item Rahman, A., Shamim, S. I., Bose, D. B., dkk. (2023). Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study. \textit{ACM TOSEM}.
-        \item Shrestha, R. dan Ali, A. A. N. (2024). Configuration Management in Kubernetes Environments: A GitOps Approach. \textit{IEEE/ACM UCC}.
-        \item Zhang, Y., Paul, U., d'Amorim, M., dan Rahman, A. (2026). Configuration Defects in Kubernetes. \textit{IEEE TSE}, 52(3), 1125-1144.
-    \end{itemize}
+    \frametitle{Backup: Uji dan ukuran efek}
+    {\fontsize{9.5}{12}\selectfont
+    Keluarga uji: B, C, D, E $\times$ 3 metrik = 12 perbandingan; Holm; $\alpha = 0{,}05$.
+    \begin{center}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Pemulihan} & \textbf{p Holm} & $\delta$ & \textbf{95\% CI} \\
+        \midrule
+        B & 0,0195 & 0,48 & $[-0{,}08;\,1{,}00]$ \\
+        C & 0,0176 & 0,75 & $[0{,}25;\,1{,}00]$ \\
+        D & 0,0176 & 1,00 & $[1{,}00;\,1{,}00]$ \\
+        E & 0,0176 & 0,86 & $[0{,}64;\,1{,}00]$ \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    $\delta$ = Cliff's delta. Deteksi dan bukti: $\delta = 1{,}00$ di semua skenario; p Holm 0,0054 sampai 0,0176. C dan D memakai Mann-Whitney; B dan E memakai Wilcoxon. Analisis sensitivitas C: $\delta = 0{,}64$ $[0{,}11;\,1{,}00]$.
+    }
 \end{frame}
-}
+
+% ---------------------------------------------
+% B8: Measurement definitions
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: Definisi pengukuran}
+    {\fontsize{8.8}{11}\selectfont
+    \begin{center}
+    \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.6cm}@{}}
+        \toprule
+        \textbf{Simbol} & \textbf{Definisi} \\
+        \midrule
+        $t_0$ & Tepat sebelum perintah injeksi pertama. \\
+        $t_d$ & Pembacaan atau evaluasi pertama yang selesai dan memenuhi jendela sinyal drift. GitOps: ArgoCD \texttt{OutOfSync}, fase operasi, atau condition; imperatif: beda field dari pemeriksa. \\
+        $t_e$ & Evaluasi beda field pertama yang selesai dan mengidentifikasi resource serta field. Imperatif: $t_e = t_d$ menurut konstruksi; GitOps: kolektor independen, bisa mendahului $t_d$. \\
+        $t_r$ & Observasi pertama saat inventaris dan semua field yang dicek cocok, dikonfirmasi observasi all-match berikutnya. \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    \vspace{0.12cm}
+    Pemulihan berarti kecocokan field dan inventaris, bukan kesehatan layanan. Kesehatan layanan adalah pemeriksaan pengaman sebelum injeksi dan setelah pemulihan; tidak diskor dan tidak dibandingkan.\\
+    Kedua mode otomatis. Mode imperatif adalah pemeriksa dan runbook tetap, bukan operator manusia.
+    }
+\end{frame}
+
+% ---------------------------------------------
+% B9: Reproduction and evidence
+% ---------------------------------------------
+\begin{frame}[fragile]
+    \frametitle{Backup: Bukti dan reproduksi}
+    {\fontsize{9}{11}\selectfont
+    \begin{columns}[T]
+        \begin{column}{0.46\textwidth}
+            {\fontsize{8.6}{10.6}\selectfont
+            \textbf{Sesi \texttt{formal-20261029}}\par\vspace{2pt}
+            \noindent\hangindent=0.35cm\hangafter=1 \textbullet\ 210 sel terminal; 211 baris mentah; 207 baris analisis.\par\vspace{2pt}
+            \noindent\hangindent=0.35cm\hangafter=1 \textbullet\ 4 baris dikecualikan: 2 kegagalan instrumentasi, 1 \textit{baseline} diulang, 1 penghentian sesi.\par\vspace{2pt}
+            \noindent\hangindent=0.35cm\hangafter=1 \textbullet\ Peta klaim: \texttt{docs/reproducibility/}\allowbreak\texttt{claim-traceability.md}.\par\vspace{5pt}
+            \textbf{Identitas:} koleksi \texttt{thesis-collection-20261029} (\texttt{3572f3c}); analisis \texttt{thesis-analysis-20261030} (\texttt{a1d43ea}); sensitivitas \texttt{thesis-sensitivity-20261030} (\texttt{6cfc99e}).\par\vspace{4pt}
+            {\fontsize{8}{9.5}\selectfont Angka berasal dari keluaran beku. Data mentah tidak dikomit; checksum membuktikan integritas byte, bukan kelayakan publikasi.}
+            }
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \textbf{Reproduksi analisis}
+            \begin{lstlisting}
+D=experiments/formal-20261029
+python3 experiments/analysis/analyze_live.py \
+  --in $D/formal-20261029.analysis.jsonl \
+  --rows $D/formal-20261029.rows.jsonl \
+  --out /tmp/formal-20261029-rerun \
+  --bootstrap 2000 --seed 20261029 --alpha 0.05
+            \end{lstlisting}
+            Hanya \texttt{SHA256SUMS} yang berbeda; tujuh keluaran lain identik.\par\vspace{3pt}
+            \textbf{Data mentah} lokal dan diabaikan Git. Verifikasi:
+            \begin{lstlisting}
+cd experiments/formal-20261029
+shasum -a 256 -c SHA256SUMS
+            \end{lstlisting}
+            Batch tindak lanjut: \texttt{matched1s-20261127b}; 80 sel, 80 terminal, 79 dianalisis.
+        \end{column}
+    \end{columns}
+    }
+\end{frame}
+
+% ---------------------------------------------
+% B10: References
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: Rujukan utama}
+    {\fontsize{8.8}{11}\selectfont
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Kagganti Nataraja, P. (2025). \textit{A Security-Centric Analysis of Declarative and Imperative Deployment Approaches in Kubernetes-Based Application Environments}. National College of Ireland.\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Matubber, M. E. (2025). \textit{Managing 5G Kubernetes Infrastructures Using GitOps Principles}. KTH Royal Institute of Technology.\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Rahman, A., Shamim, S. I., Bose, D. B., dkk. (2023). Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study. \textit{ACM TOSEM}.\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Shrestha, R. dan Ali, A. A. N. (2024). Configuration Management in Kubernetes Environments: A GitOps Approach. \textit{IEEE/ACM UCC}.\par\vspace{4pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Zhang, Y., Paul, U., d'Amorim, M., dan Rahman, A. (2026). Configuration Defects in Kubernetes. \textit{IEEE TSE}, 52(3), 1125-1144.\par
+    }
+\end{frame}
 
 \end{document}
