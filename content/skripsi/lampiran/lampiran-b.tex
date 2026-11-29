@@ -18,7 +18,7 @@ Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap,
     \hline
     Nilai $p$ & Peluang mengamati selisih sebesar atau lebih ekstrem dari yang teramati bila tidak ada perbedaan sistematis. Nilai ini bukan ukuran besarnya perbedaan. \\
     \hline
-    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama nilai $p$ agar perbedaan yang kecil tetapi konsisten tidak disalahartikan sebagai perbedaan yang praktis. \\
+    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama median di Bab IV, sedangkan nilai $p$ di lampiran ini hanya pemeriksaan tambahan. \\
     \hline
     Interval kepercayaan (IK) & Rentang nilai yang masuk akal bagi suatu estimasi pada tingkat keyakinan tertentu. Interval ini bukan rentang nilai populasi yang pasti. \\
     \hline
@@ -26,7 +26,7 @@ Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap,
     \hline
     Mann--Whitney U & Uji nonparametrik tidak berpasangan untuk membandingkan dua kelompok. Pada penelitian ini uji ini dipakai bila pasangan lengkap tidak tersedia. \\
     \hline
-    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. \\
+    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. Dipakai sebagai pemeriksaan tambahan, bukan dasar klaim populasi. \\
     \hline
     Cliff's $\delta$ & Ukuran efek nonparametrik dari $-1$ sampai $1$. Nilai $1$ berarti seluruh pengamatan satu kelompok lebih besar daripada kelompok lain. \\
     \hline
@@ -58,6 +58,8 @@ Tiga durasi didefinisikan dari waktu monotonik:
 Waktu bukti adalah diagnostik, bukan metrik utama. Pada mode imperatif, $t_e=t_d$ menurut konstruksi karena pemeriksa mengevaluasi kontrak yang sama dengan evaluator. Pada mode GitOps, $t_e$ berasal dari kolektor independen yang membaca perbedaan \textit{field}; karena itu $t_e$ dapat mendahului $t_d$. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol.
 
 \section{Tabel Uji Lengkap}
+
+\noindent\textbf{Pemeriksaan tambahan.} Uji \textit{Wilcoxon}, \textit{Mann--Whitney}, dan koreksi Holm dilaporkan sebagai pemeriksaan tambahan yang eksploratif; hasilnya tidak dipakai untuk klaim populasi atau sebab-akibat.
 
 Uji \textit{Wilcoxon signed-rank} dipakai bila setiap blok skenario-pengulangan memiliki kedua mode dan kedua nilai teramati. Bila pasangan lengkap tidak tersedia, \textit{Mann--Whitney U} dengan koreksi ikatan dipakai dan selisih berpasangan tidak tersedia; aturan ini ditetapkan sebelum analisis. Keluarga 12 hipotesis B--E ditetapkan sebelum pengumpulan, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
 
