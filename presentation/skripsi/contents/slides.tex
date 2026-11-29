@@ -90,7 +90,6 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \begin{beamercolorbox}[wd=0.86\textwidth, dp=0.06cm]{frametitle}
         \usebeamerfont{frametitle}\insertframetitle\strut
     \end{beamercolorbox}%
-    \vspace*{0.00cm}\hspace*{-0.30cm}\textcolor{ugmyellow}{\rule{2.0cm}{2.4pt}}%
     \vspace*{0.04cm}%
 }
 
@@ -140,10 +139,11 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \begin{frame}
     \frametitle{Dua mekanisme}
     \centering
-    \fullslidediagram[0.34\textheight]{fig-mechanism}
-    \vspace{0.16cm}
+    \fullslidediagram[0.36\textheight]{fig-mechanism}
+    \vspace{0.10cm}
 
-    {\fontsize{14}{16}\selectfont
+    {\fontsize{13}{15.5}\selectfont
+    \renewcommand{\arraystretch}{1.25}
     \begin{tabular}{@{}l l l@{}}
         \toprule
         & \textbf{\textcolor{gitopsblue}{GitOps}} & \textbf{\textcolor{imperativegray}{Imperatif}} \\
@@ -153,8 +153,8 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         Koreksi & sync             & patch / apply \\
         \bottomrule
     \end{tabular}}
-    \par\vspace{0.10cm}
-    {\fontsize{12}{14}\selectfont\color{imperativegray}Keduanya otomatis; tidak ada operator manusia.}
+    \par\vspace{0.08cm}
+    {\fontsize{11.5}{14}\selectfont\color{imperativegray}Keduanya otomatis; tidak ada operator manusia.}
 \end{frame}
 
 % =============================================
@@ -172,14 +172,15 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Pertanyaan penelitian}
-    \begin{center}
-        {\fontsize{18}{21.5}\selectfont\bfseries\color{ugmblue}
-        Kalau interval pemeriksaan disamakan,\\
-        apakah selisihnya bertahan?}
-    \end{center}
-    \vspace{0.06cm}
+    {\fontsize{14.5}{17.5}\selectfont
+    \begin{enumerate}
+        \item \textbf{Seberapa besar selisih waktu deteksi dan pemulihan antara GitOps dan prosedur imperatif?}
+        \item Kalau interval pemeriksaan disamakan,\\ apakah selisihnya bertahan?
+    \end{enumerate}}
+    \vspace{0.02cm}
     \centering
-    \fullslidediagram[0.52\textheight]{fig-gap}
+    {\fontsize{10.5}{12.5}\selectfont\color{imperativegray}Tindak lanjut: satu peristiwa, dua interval baca.}\\[0.02cm]
+    \fullslidediagram[0.42\textheight]{fig-gap}
 \end{frame}
 
 % =============================================
@@ -257,52 +258,32 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 13. Scenario G
-% =============================================
-\begin{frame}
-    \frametitle{Kasus batas: skenario G}
-    \centering
-    \fullslidediagram[0.48\textheight]{fig-coverage}
-    \par\vspace{0.10cm}
-    {\fontsize{14}{17}\selectfont \textit{Synced} bukan berarti semua field cocok.}
-    \par\vspace{0.04cm}
-    {\fontsize{11}{13}\selectfont\color{imperativegray}
-    Deskriptif; penyebab tidak diukur. Rekonsiliasi hanya menegakkan field yang tercakup pengendali.}
-\end{frame}
-
-% =============================================
-% 14. Implications and limits
+% 13. Implications and limits
 % =============================================
 \begin{frame}
     \frametitle{Implikasi dan batas}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
-            {\color{ugmblue}\bfseries\fontsize{15}{18}\selectfont Implikasi}\\[0.18cm]
-            {\fontsize{14}{17}\selectfont
-            \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
-            \begin{itemize}
-                \item Deteksi mengikuti interval pemeriksaan.
-                \item Pemulihan bergantung jalur koreksi.
-                \item Cakupan field membatasi rekonsiliasi.
-                \item GitOps untuk audit dan review perubahan.
-            \end{itemize}}
+            {\color{ugmblue}\bfseries\fontsize{14.5}{17.5}\selectfont Implikasi}\\[0.10cm]
+            {\fontsize{12}{14.5}\selectfont\raggedright
+            \noindent\hangindent=0.42cm\hangafter=1 \textbullet\ Deteksi mengikuti interval pemeriksaan.\par\vspace{3pt}
+            \noindent\hangindent=0.42cm\hangafter=1 \textbullet\ Pemulihan bergantung jalur koreksi.\par\vspace{3pt}
+            \noindent\hangindent=0.42cm\hangafter=1 \textbullet\ Cakupan field membatasi rekonsiliasi.\par\vspace{3pt}
+            \noindent\hangindent=0.42cm\hangafter=1 \textbullet\ GitOps untuk audit dan review perubahan.\par
+            }
         \end{column}
         \begin{column}{0.48\textwidth}
-            {\color{ugmblue}\bfseries\fontsize{15}{18}\selectfont Batas}\\[0.18cm]
-            {\fontsize{14}{17}\selectfont
-            \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
-            \begin{itemize}
-                \item Satu stack InvenioRDM; mode berurutan.
-                \item Pemulihan = field cocok, bukan kesehatan layanan.
-                \item G deskriptif; penyebab belum diukur.
-                \item Eksploratif; tanpa estimasi populasi.
-            \end{itemize}}
+            {\color{ugmblue}\bfseries\fontsize{14.5}{17.5}\selectfont Batas}\\[0.10cm]
+            {\fontsize{12}{14.5}\selectfont\raggedright
+            \noindent\hangindent=0.42cm\hangafter=1 \textbullet\ Satu stack InvenioRDM; mode berurutan; pemulihan = field cocok, bukan kesehatan layanan; eksploratif, tanpa estimasi populasi.\par\vspace{3pt}
+            \noindent\hangindent=0.42cm\hangafter=1 \textbullet\ G: anotasi SealedSecret tidak kembali di GitOps; deskriptif, penyebab tidak diukur; cakupan field yang dikelola.\par
+            }
         \end{column}
     \end{columns}
 \end{frame}
 
 % =============================================
-% 15. Conclusion
+% 14. Conclusion
 % =============================================
 \begin{frame}
     \frametitle{Kesimpulan}
@@ -354,18 +335,46 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % B3: G descriptive
 % ---------------------------------------------
 \begin{frame}
-    \frametitle{Backup: Mengapa G deskriptif}
-    {\fontsize{9.5}{12}\selectfont
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Intervensi: anotasi metadata pada SealedSecret; nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis.\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Mode GitOps: anotasi tidak kembali dalam 300 detik; skor kecocokan tetap 75; 15 pengamatan berhenti sebelum peristiwa (10 blok waktu, 5 blok kecocokan).\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Mode imperatif: anotasi kembali, median 5,73 detik; skor 100.\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Mekanisme belum diukur. Cakupan diff dan client-side apply adalah penjelasan yang paling mungkin, bukan hasil. Tidak ada bukti masalah izin.\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ G adalah kasus batas deskriptif, bukan uji self-heal dan bukan generalisasi kegagalan ArgoCD. Rekonsiliasi hanya menegakkan field yang tercakup pengendali.\par
+    \frametitle{Backup: Kasus G}
+    \centering
+    \fullslidediagram[0.46\textheight]{fig-coverage}
+    \par\vspace{0.04cm}
+    {\fontsize{9.5}{11.8}\selectfont
+    \raggedright
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Intervensi: anotasi metadata pada SealedSecret; \texttt{spec.encryptedData} tidak dibaca atau ditulis. GitOps: anotasi tidak kembali dalam 300 detik, skor 75, 15 observasi tersensor (10 waktu, 5 kecocokan). Imperatif: kembali, median 5,73 detik, skor 100.\par\vspace{3pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Penyebab tidak diukur; kemungkinan cakupan diff/client-side apply, tanpa bukti masalah izin. Deskriptif, bukan uji \textit{self-heal}; \texttt{Synced} bukan semua field cocok.\par
     }
 \end{frame}
 
 % ---------------------------------------------
-% B4: Cell accounting
+% B4: Mechanism and failure modes
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: Mekanisme dan failure modes}
+    {\fontsize{10.5}{13}\selectfont
+    \begin{columns}[T]
+        \begin{column}{0.50\textwidth}
+            {\color{gitopsblue}\bfseries\fontsize{11.5}{13.5}\selectfont GitOps}\par\vspace{2pt}
+            \texttt{argo\_signal()} membaca \texttt{OutOfSync}, fase operasi, atau condition. Kolektor 1 detik; $t_d$ adalah sinyal status pertama.\par\vspace{8pt}
+            {\color{imperativegray}\bfseries\fontsize{11.5}{13.5}\selectfont Imperatif}\par\vspace{2pt}
+            \texttt{field\_diffs()} pada empat resource. Pemeriksa 5 detik; \texttt{repair()} melakukan patch/apply/anotasi. $t_e=t_d$ menurut konstruksi.
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            {\color{ugmblue}\bfseries\fontsize{11.5}{13.5}\selectfont Failure modes}\par\vspace{2pt}
+            2 kegagalan instrumentasi, 1 \textit{baseline} diulang, 1 sesi berhenti. Tanpa imputasi; kegagalan perintah menandai \texttt{imperative.failed}.\par\vspace{8pt}
+            {\color{ugmblue}\bfseries\fontsize{11.5}{13.5}\selectfont Kode}\par\vspace{2pt}
+            {\fontsize{10}{12.6}\selectfont\ttfamily
+            experiments/live/contract.py\\
+            experiments/live/harness.py\\
+            experiments/live/scenarios.py\\
+            experiments/live/timeline.py\par}
+        \end{column}
+    \end{columns}
+    }
+\end{frame}
+
+% ---------------------------------------------
+% B5: Cell accounting
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: Akuntansi sel}
@@ -390,7 +399,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B5: Detection tables
+% B6: Detection tables
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: Deteksi tepat}
@@ -436,7 +445,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B6: Recovery tables
+% B7: Recovery tables
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: Pemulihan tepat}
@@ -479,7 +488,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B7: Effect sizes and tests
+% B8: Effect sizes and tests
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: Uji dan ukuran efek}
@@ -502,7 +511,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B8: Measurement definitions
+% B9: Measurement definitions
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: Definisi pengukuran}
@@ -526,7 +535,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B9: Reproduction and evidence
+% B10: Reproduction and evidence
 % ---------------------------------------------
 \begin{frame}[fragile]
     \frametitle{Backup: Bukti dan reproduksi}
@@ -565,7 +574,7 @@ shasum -a 256 -c SHA256SUMS
 \end{frame}
 
 % ---------------------------------------------
-% B10: References
+% B11: References
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: Rujukan utama}

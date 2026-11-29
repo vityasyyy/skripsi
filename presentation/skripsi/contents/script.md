@@ -2,7 +2,7 @@
 
 ## 1. Judul
 
-Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan hasil penelitian tentang perbandingan prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Studinya memakai satu stack InvenioRDM dan tujuh skenario drift. Pertanyaan utamanya: kalau interval pemeriksaan disamakan, apakah selisih waktu antara kedua prosedur masih bertahan?
+Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan hasil penelitian tentang perbandingan prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Studinya memakai satu stack InvenioRDM dan tujuh skenario drift. Pertanyaan utamanya: seberapa besar selisih waktu deteksi dan pemulihan antara GitOps dan prosedur imperatif? Pertanyaan tindak lanjutnya: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan?
 
 ## 2. Configuration drift
 
@@ -30,9 +30,9 @@ Yang belum dilakukan: memisahkan waktu deteksi dan pemulihan, mengontrol interva
 
 ## 6. Pertanyaan penelitian
 
-Pertanyaannya: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan?
+Pertanyaan utamanya: seberapa besar selisih waktu deteksi dan pemulihan antara GitOps dan prosedur imperatif? Pertanyaan tindak lanjutnya: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan?
 
-Ini perlu diuji karena prosedur imperatif baru membaca keadaan setiap lima detik. Sebagian selisih waktu bisa berasal dari jadwal pembacaan itu, bukan dari cara kerja GitOps. Karena itu saya menjalankan batch utama dengan pemeriksa lima detik, lalu batch tindak lanjut dengan pemeriksa dan pencatat satu detik.
+Pertanyaan kedua perlu diuji karena prosedur imperatif baru membaca keadaan setiap lima detik. Sebagian selisih waktu bisa berasal dari jadwal pembacaan itu, bukan dari cara kerja GitOps. Karena itu saya menjalankan batch utama dengan pemeriksa lima detik, lalu batch tindak lanjut dengan pemeriksa dan pencatat satu detik. Timeline kecil di slide ini menggambarkan pertanyaan tindak lanjut itu.
 
 ## 7. Desain eksperimen
 
@@ -44,7 +44,7 @@ Jumlahnya 210 sel: tujuh skenario, dua mode, lima belas pengulangan. 140 sel unt
 
 Skenarionya tujuh. B sampai E adalah keluarga uji: mengganti tag image, mengubah ConfigMap, menghapus Deployment, dan mengubah limit memori. Keempatnya diuji secara formal dan masuk keluarga B–E.
 
-A adalah kontrol HPA: replika web diturunkan, tetapi HPA aktif di kedua mode dan memiliki field replika. Jadi A bukan hasil efikasi; ia memastikan pemulihan bukan berasal dari HPA. F adalah catatan protokol: targetPort Service diubah, dan definisinya berubah sebelum koleksi. G adalah batas cakupan field: anotasi pada SealedSecret. A, F, dan G berada di luar keluarga uji.
+A adalah kontrol HPA: replika web diturunkan, tetapi HPA aktif di kedua mode dan memiliki field replika. Jadi A bukan hasil efikasi; ia memastikan pemulihan bukan berasal dari HPA. F adalah catatan protokol: targetPort Service diubah, dan definisinya berubah sebelum koleksi. G adalah batas cakupan field: anotasi pada SealedSecret; rinciannya ada di backup. A, F, dan G berada di luar keluarga uji.
 
 ## 9. Yang diukur
 
@@ -70,23 +70,17 @@ Pemulihan tidak mengikuti pola deteksi. Pada interval lima detik, keempat skenar
 
 Tetapi setelah interval disamakan, hasilnya berbeda. B dan E hampir seri: minus 0,034 dan minus 0,157 detik. C lebih cepat pada mode imperatif, minus 1,058 detik. D lebih cepat pada GitOps, plus 1,017 detik. Jadi keunggulan GitOps di batch utama sebagian besar berasal dari penalti polling. Sisanya bergantung jalur koreksi: objek dibuat ulang atau field ditambal. Ini interpretasi, bukan mekanisme yang sudah diukur secara terpisah.
 
-## 13. Kasus batas: skenario G
-
-Skenario G menunjukkan batas lain. Intervensinya anotasi metadata pada SealedSecret; nilai spec.encryptedData tidak dibaca atau ditulis.
-
-Pada mode GitOps, anotasi tidak kembali dalam 300 detik, walaupun ArgoCD melaporkan Synced. Skor kecocokan tetap 75, dan ada 15 pengamatan yang berhenti sebelum peristiwa: 10 blok waktu dan 5 blok kecocokan. Pada mode imperatif, anotasi kembali dengan median 5,73 detik dan skor kembali 100.
-
-Penyebabnya belum diukur. Cakupan diff ArgoCD dan client-side apply adalah penjelasan yang paling mungkin, tetapi bukan hasil pengukuran, dan tidak ada bukti masalah izin. Yang bisa kita simpulkan: rekonsiliasi hanya menegakkan field yang benar-benar tercakup pengendali. Synced bukan berarti semua field cocok. G adalah kasus batas deskriptif, bukan uji self-heal.
-
-## 14. Implikasi dan batas
+## 13. Implikasi dan batas
 
 Ada tiga hal yang perlu diperiksa sebelum memilih mekanisme. Pertama, seberapa sering keadaan dibaca. Deteksi mengikuti interval pemeriksaan. Kedua, field mana yang benar-benar dijaga. Cakupan field membatasi apa yang bisa dipulihkan. Ketiga, jalur koreksi apa yang dipakai. Pemulihan bergantung pada apakah objek dibuat ulang atau field ditambal.
 
+Satu batas tambahan datang dari skenario G: anotasi SealedSecret tidak kembali di GitOps. Ini deskriptif; penyebab tidak diukur; kemungkinan cakupan diff dan client-side apply, tanpa bukti masalah izin. Yang bisa kita simpulkan: cakupan field yang dikelola membatasi rekonsiliasi.
+
 GitOps layak dipertimbangkan kalau kita butuh audit dan tinjauan perubahan di Git. Tetapi keputusan itu tidak boleh hanya berdasar kecepatan deteksi.
 
-Batas penelitiannya: satu stack InvenioRDM, mode berurutan, pemulihan berarti kecocokan field bukan kesehatan layanan, G deskriptif, dan studinya eksploratif sehingga tidak ada estimasi populasi atau kausal.
+Batas penelitiannya: satu stack InvenioRDM, mode berurutan, pemulihan berarti kecocokan field bukan kesehatan layanan, dan studinya eksploratif sehingga tidak ada estimasi populasi atau kausal.
 
-## 15. Kesimpulan
+## 14. Kesimpulan
 
 Kesimpulannya empat. Deteksi mengikuti interval pemeriksaan: selisih 4,2 sampai 4,3 detik pada lima detik, dan tinggal 0,25 sampai 0,32 detik pada satu detik. Pemulihan tidak seragam: B dan E seri, C lebih cepat pada imperatif, D lebih cepat pada GitOps. Cakupan field membatasi rekonsiliasi, dan Synced bukan berarti semua field cocok. Batasnya satu stack, mode berurutan, dan desain eksploratif.
 
