@@ -1,5 +1,14 @@
 \chapter{HASIL DAN ANALISIS}
 
+\begin{center}
+\fbox{\begin{minipage}{0.93\textwidth}
+\small
+\textbf{Apa yang ditunjukkan bab ini.} Pertama, waktu deteksi mengikuti interval pemeriksaan: selisih 4,2--4,3 detik pada pemeriksa 5 detik menyusut menjadi 0,25--0,32 detik pada pemeriksa 1 detik. Kedua, pemulihan bergantung jalur: pada selang 1 detik B dan E hampir sama, C lebih cepat pada mode imperatif, dan D lebih cepat pada GitOps. Ketiga, rekonsiliasi hanya menegakkan \textit{field} yang dicakup pengendali, seperti ditunjukkan skenario G.
+
+\textbf{Apa yang tidak ditunjukkan.} Bab ini tidak memberi estimasi populasi, hubungan sebab-akibat, atau peringkat universal antara kedua mode.
+\end{minipage}}
+\end{center}
+
 \section{Data yang Dianalisis}
 \label{sec:akuntansi-sel}
 
@@ -29,7 +38,7 @@ Pengumpulan data menghasilkan 210 sel dari tujuh skenario, dua mode, dan lima be
 
 Empat baris yang dikecualikan bukan empat sel yang hilang. Tiga sel tidak menghasilkan baris analisis. Dua di antaranya, yaitu satu percobaan GitOps pada skenario C, pengulangan ke-1, dan satu percobaan imperatif pada skenario G, pengulangan ke-5, berstatus kegagalan instrumentasi karena kolektor tidak menghasilkan sampel awal atau pembacaan metrik node gagal ketika metrics-server tidak tersedia. Sel ketiga adalah percobaan GitOps pada skenario C, pengulangan ke-2: percobaannya lengkap dan teramati, tetapi proses pengumpulan berhenti dengan kode keluar bukan nol, sehingga baris itu dikecualikan secara konservatif. Baris keempat adalah percobaan \textit{baseline} GitOps pada skenario C, pengulangan ke-8, yang gagal karena Application \texttt{invenio-bootstrap} tidak Synced/Healthy; kegagalan itu terjadi sebelum injeksi dan diulang sekali sesuai aturan. Karena sel C, pengulangan ke-8, tetap dianalisis melalui percobaan ulang, sel itu bukan sel yang kehilangan baris analisis. Tidak ada nilai yang diberi imputasi, tidak ada pengamatan yang berhenti sebelum peristiwa yang diubah menjadi kegagalan, dan tidak ada nilai hilang yang diganti nol.
 
-Pemeriksaan kecocokan konfigurasi memakai empat sumber daya terpilih, yaitu \texttt{Deployment/invenio-web}, \texttt{ConfigMap/invenio-app-config-6dg2chdbh4}, \texttt{Service/invenio-web}, dan \texttt{SealedSecret/invenio-app-secrets}. Skor 100 berarti keempat sumber daya ada dan seluruh \textit{field} terpilihnya cocok dengan deklarasi; satu ketidakcocokan menghasilkan skor 75. Pada skenario B--F, median skor kembali ke 100 pada kedua mode setelah injeksi menurunkannya ke 75. Skenario A tetap 100 sepanjang pengamatan karena \texttt{/spec/replicas} dimiliki HPA dan dikecualikan dari pemeriksaan statis. Skenario G adalah satu-satunya asimetri: GitOps tetap 75, sedangkan mode imperatif kembali ke 100. Pemeriksaan ini bukan perbandingan antarmode; tabel audit lengkap ada pada Tabel~\ref{tab:audit-kecocokan} di Lampiran~\ref{app:audit-kecocokan}.
+Pemeriksaan kecocokan konfigurasi memakai empat sumber daya terpilih, yaitu \texttt{Deployment/invenio-web}, \texttt{ConfigMap/invenio-app-config-6dg2chdbh4}, \texttt{Service/invenio-web}, dan \texttt{SealedSecret/invenio-app-secrets}. Skor 100 berarti keempat sumber daya ada dan seluruh \textit{field} terpilihnya cocok dengan deklarasi; satu ketidakcocokan menghasilkan skor 75. Pada skenario B--F, median skor kembali ke 100 pada kedua mode setelah injeksi menurunkannya ke 75. Skenario A tetap 100 sepanjang pengamatan karena \texttt{/spec/replicas} dimiliki HPA dan dikecualikan dari pemeriksaan statis. Tidak ada hasil waktu untuk A; yang dilaporkan hanya skornya. Skenario G adalah satu-satunya asimetri: GitOps tetap 75, sedangkan mode imperatif kembali ke 100. Pemeriksaan ini bukan perbandingan antarmode; tabel audit lengkap ada pada Tabel~\ref{tab:audit-kecocokan} di Lampiran~\ref{app:audit-kecocokan}.
 
 \input{diagrams/fig-analysis-flow}
 
@@ -62,7 +71,7 @@ Pertanyaan penelitian waktu membandingkan waktu deteksi pada pengulangan 1 sampa
 
 Waktu deteksi GitOps berada pada 0,96--1,02 detik, sedangkan mode imperatif berada pada 5,22--5,25 detik. Selisihnya 4,21--4,29 detik, atau sekitar 4,2--4,3 detik. Pemeriksa imperatif membaca keadaan setiap 5 detik, sedangkan pencatat membaca setiap 1 detik. Jadwal pengamatan saja dapat menghasilkan selisih hampir 5 detik: perubahan dapat terjadi tepat setelah pemeriksa membaca, lalu baru terbaca pada putaran berikutnya, sementara pencatat sudah melihatnya lebih awal. Selisih teramati 4,2--4,3 detik konsisten dengan kedua selang itu; angka itu bukan estimasi murni kecepatan respons pengendali.
 
-Pola itu menunjukkan bahwa waktu deteksi dibatasi oleh seberapa sering keadaan dibaca. Setiap mode memakai selang pengamatan yang berbeda, sehingga data ini tidak dapat memisahkan kecepatan respons pengendali dari selang pengamatannya. Temuan yang dapat dipertahankan adalah bahwa deteksi GitOps lebih cepat pada sinyal yang teramati dengan pencatat 1 detik, bukan bahwa GitOps secara inheren lebih cepat dalam semua konfigurasi. Skenario F menunjukkan pola yang sama dan dilaporkan sebagai deskripsi, bukan sebagai bagian keluarga B--E.
+Pola itu menunjukkan bahwa waktu deteksi dibatasi oleh seberapa sering keadaan dibaca. Setiap mode memakai selang pengamatan yang berbeda, sehingga data ini tidak dapat memisahkan kecepatan respons pengendali dari selang pengamatannya. Temuan yang dapat dipertahankan adalah bahwa deteksi GitOps lebih cepat pada sinyal yang teramati dengan pencatat 1 detik, bukan bahwa GitOps secara inheren lebih cepat dalam semua konfigurasi. Skenario F menunjukkan pola deteksi yang sama; barisnya ada di Tabel~\ref{tab:hasil-deteksi} dan skornya kembali ke 100 pada kedua mode, tetapi pemulihan F tidak dilaporkan sebagai hasil komparatif. Bagian~\ref{sec:tindak-lanjut-selang} menguji penjelasan interval ini dengan pemeriksa 1 detik.
 
 \section{Waktu Pemulihan}
 \label{sec:waktu-pemulihan}
@@ -89,28 +98,16 @@ Waktu pemulihan diukur sampai inventaris dan seluruh \textit{field} yang diperik
   \end{tabularx}
 \end{table}
 
-Hasil pemulihan tidak seragam. Selisih median paling besar pada D, yaitu 5,08 detik. Pada B, C, dan E, selisihnya berada di sekitar 3 detik: 2,98; 2,99; dan 3,03 detik. Pada B, selisih itu tidak cukup konsisten untuk dibaca sebagai perbedaan yang jelas. Pada C, arahnya positif pada analisis primer tetapi melemah pada analisis sensitivitas. Pada E, arahnya lebih konsisten daripada B. Pola ini menunjukkan bahwa kecepatan deteksi tidak otomatis berarti kecepatan pemulihan. Skenario F juga kembali ke skor 100 pada kedua mode, tetapi waktu F tidak dimasukkan ke keluarga B--E dan tidak diuji sebagai hasil komparatif.
+Hasil pemulihan tidak seragam. Selisih median paling besar pada D, yaitu 5,08 detik. Pada B, C, dan E, selisihnya berada di sekitar 3 detik: 2,98; 2,99; dan 3,03 detik. Pada B, selisih itu tidak cukup konsisten untuk dibaca sebagai perbedaan yang jelas. Pada C, arahnya positif pada analisis primer tetapi melemah pada analisis sensitivitas. Pada E, arahnya lebih konsisten daripada B. Pola ini menunjukkan bahwa kecepatan deteksi tidak otomatis berarti kecepatan pemulihan.
+
+\noindent\textbf{Interpretasi.} Pada selang 5 detik, pemeriksa menambah waktu tunggu sampai 5 detik sebelum koreksi dimulai, sehingga GitOps tampak lebih cepat di keempat skenario. Pada selang 1 detik, tambahan waktu itu mengecil: B dan E hampir sama, C lebih cepat pada mode imperatif karena \textit{field} ConfigMap ditambal langsung, dan D lebih cepat pada GitOps karena objek dibuat ulang (Tabel~\ref{tab:tindak-lanjut-pemulihan}). Sisa selisihnya bergantung jalur, dan penelitian ini tidak mengukur waktu internal pengendali.
 
 \noindent\footnotesize Selisih pada Tabel~\ref{tab:hasil-deteksi} dan Tabel~\ref{tab:hasil-pemulihan} dihitung dari median masing-masing mode, bukan selisih berpasangan. Jumlah nilai teramati, status pengamatan, dan selisih berpasangan ada pada Lampiran B.\normalsize
-
-\section{Kasus G}
-\label{sec:kasus-g}
-
-Skenario G adalah kasus batas yang paling informatif. Pada mode GitOps, anotasi metadata yang ditambahkan pada SealedSecret tidak dipulihkan dalam 300 detik. Sepuluh pengamatan blok waktu dan lima pengamatan blok kecocokan berakhir pada batas itu, dan skor kecocokan GitOps tetap 75. Deteksi GitOps pada G juga tidak menghasilkan sinyal yang dapat dipakai dalam 300 detik, sehingga G tidak masuk tabel median deteksi. Pada mode imperatif, anotasi itu dipulihkan dengan median 5,73 detik dan skor kembali ke 100.
-
-Temuan ini bukan kegagalan instrumentasi: barisnya tercatat sebagai pengamatan yang berakhir sebelum peristiwa terjadi, bukan sebagai kesalahan. Mekanisme yang paling mungkin adalah ArgoCD tidak memperlakukan anotasi tambahan sebagai \textit{drift} terkelola karena cakupan \textit{diff} dan \textit{client-side apply}; pembanding independen melihat anotasi itu, sedangkan pengendali GitOps tidak memulihkannya. Mekanisme itu belum diukur secara langsung, sehingga atribusinya tetap tidak diketahui dan tidak ada bukti bahwa G disebabkan masalah izin.
-
-Pelajaran praktisnya bukan bahwa ArgoCD gagal memulihkan seluruh \textit{drift}, melainkan bahwa rekonsiliasi hanya menegakkan \textit{field} yang benar-benar tercakup oleh pengendali. Sebelum mengandalkan pemulihan otomatis, organisasi perlu menetapkan \textit{field} mana yang menjadi tanggung jawab otomasi, termasuk metadata dan anotasi, lalu memverifikasi cakupan itu pada konfigurasi yang dipakai.
-
-\section{Dapatkah Hasil Ini Dipercaya?}
-\label{sec:batas-kepercayaan}
-
-Hasil ini berasal dari satu \textit{stack} pada satu klaster, dengan urutan mode yang tetap dan tanpa pengacakan ulang per percobaan. Pengulangan berbagi \textit{stack} dan periode yang sama, sehingga pengulangan tidak sepenuhnya independen. Angka pada Bab IV adalah ringkasan deskriptif, bukan estimasi populasi dan bukan estimasi kausal. Perbedaan waktu deteksi juga bercampur dengan perbedaan selang pengamatan, sehingga tidak dapat dibaca sebagai efek murni dari jenis pengendali. Karena itu, hasilnya berlaku untuk \textit{apparatus}, protokol, dan cakupan \textit{field} yang diuji.
 
 \section{Uji Tindak Lanjut dengan Selang Setara}
 \label{sec:tindak-lanjut-selang}
 
-Uji tindak lanjut memakai sesi pengumpulan terpisah untuk memeriksa apakah selisih deteksi pada Bagian~\ref{sec:waktu-deteksi} sebagian besar berasal dari selang pemeriksaan. Sesi itu merencanakan 80 sel: skenario B--E, dua mode, dan sepuluh pengulangan per skenario per mode. Pemeriksa imperatif dijalankan pada selang 1 detik, sama dengan selang pencatat, dan urutan mode dibuat berselang-seling dalam setiap pasangan skenario-pengulangan. Dari 80 sel terminal, 79 sel dianalisis; satu percobaan imperatif pada skenario C, pengulangan ke-2, gagal instrumentasi karena batas waktu API Kubernetes sebelum injeksi dan dipertahankan sebagai baris yang dikecualikan, bukan diulang. Sesi itu memakai render baru yang identitasnya dicatat pada Lampiran~\ref{sec:tindak-lanjut-lampiran}; perubahan \textit{apparatus}-nya adalah HPA \texttt{invenio-web} yang hanya memakai metrik CPU, sedangkan empat sumber daya terpilih identik dengan render pengumpulan utama. Data uji tindak lanjut tidak digabung dengan 210 sel utama.
+Bagian sebelumnya menunjukkan bahwa pemulihan tidak seragam. Pertanyaan yang tersisa adalah berapa banyak selisih deteksi berasal dari interval pemeriksaan. Uji tindak lanjut memakai sesi pengumpulan terpisah untuk menjawabnya. Sesi itu merencanakan 80 sel: skenario B--E, dua mode, dan sepuluh pengulangan per skenario per mode. Pemeriksa imperatif dijalankan pada selang 1 detik, sama dengan selang pencatat, dan urutan mode dibuat berselang-seling dalam setiap pasangan skenario-pengulangan. Dari 80 sel terminal, 79 sel dianalisis; satu percobaan imperatif pada skenario C, pengulangan ke-2, gagal instrumentasi karena batas waktu API Kubernetes sebelum injeksi dan dipertahankan sebagai baris yang dikecualikan, bukan diulang. Sesi itu memakai render baru yang identitasnya dicatat pada Lampiran~\ref{sec:tindak-lanjut-lampiran}; perubahan setup-nya adalah HPA \texttt{invenio-web} yang hanya memakai metrik CPU, sedangkan empat sumber daya terpilih identik dengan render pengumpulan utama. Data uji tindak lanjut tidak digabung dengan 210 sel utama.
 
 Tabel~\ref{tab:tindak-lanjut-deteksi} menyajikan median waktu deteksi. Dengan selang pemeriksa 1 detik, median GitOps berada pada 0,92--0,96 detik dan median mode imperatif pada 1,21--1,24 detik. Selisihnya 0,25--0,32 detik, jauh lebih kecil daripada 4,2--4,3 detik pada pemeriksa 5 detik. Pada skenario D, hanya dua percobaan GitOps yang menghasilkan sinyal deteksi terpisah; delapan percobaan lainnya sudah pulih sebelum sinyal itu tercatat, sehingga selisih D tidak dilaporkan. Angka pada tabel adalah median per mode, bukan selisih berpasangan.
 
@@ -162,13 +159,25 @@ Tabel~\ref{tab:tindak-lanjut-pemulihan} menyajikan median waktu pemulihan. Pada 
 
 Pola deteksi mendukung penjelasan bahwa selisih 4,2--4,3 detik pada pemeriksa 5 detik sebagian besar berasal dari selang pengamatan: ketika kedua mode diamati pada selang 1 detik, selisihnya turun menjadi sekitar 0,3 detik. Sisa selisih 0,25--0,32 detik masih dapat mencakup perbedaan jadwal pemeriksaan, waktu evaluasi, atau respons pengendali, dan rancangan ini tidak memisahkan komponen itu. Pemulihan tetap bergantung pada skenario: B dan E hampir sama, C lebih cepat pada mode imperatif, dan D lebih cepat pada GitOps. Kecepatan deteksi karena itu tidak dapat dipakai untuk menyimpulkan kecepatan pemulihan.
 
-Hasil uji tindak lanjut tetap terbatas pada satu \textit{stack}, satu sesi pengumpulan, dan satu urutan mode yang berselang-seling tetapi tetap berurutan. Satu sel imperatif pada skenario C tidak dianalisis, dan deteksi D hanya didukung dua nilai GitOps; kedua hal itu membatasi perbandingan pada C dan D. Perubahan HPA juga membuat \textit{apparatus} tidak identik sepenuhnya dengan pengumpulan utama, meskipun empat \textit{field} terpilih yang dipakai dalam analisis tetap sama. Karena sesi itu terpisah dan tidak digabung dengan 210 sel utama, hasilnya adalah keterangan tambahan yang eksploratif, bukan estimasi populasi atau klaim kausal.
+Hasil uji tindak lanjut tetap terbatas pada satu \textit{stack}, satu sesi pengumpulan, dan satu urutan mode yang berselang-seling tetapi tetap berurutan. Satu sel imperatif pada skenario C tidak dianalisis, dan deteksi D hanya didukung dua nilai GitOps; kedua hal itu membatasi perbandingan pada C dan D. Perubahan HPA juga membuat setup tidak identik sepenuhnya dengan pengumpulan utama, meskipun empat \textit{field} terpilih yang dipakai dalam analisis tetap sama. Karena sesi itu terpisah dan tidak digabung dengan 210 sel utama, hasilnya adalah keterangan tambahan yang eksploratif, bukan estimasi populasi atau klaim kausal.
+
+\section{Kasus G}
+\label{sec:kasus-g}
+
+Skenario G adalah kasus batas yang paling informatif. Pada mode GitOps, anotasi metadata yang ditambahkan pada SealedSecret tidak dipulihkan dalam 300 detik. Sepuluh pengamatan blok waktu dan lima pengamatan blok kecocokan berakhir pada batas itu, dan skor kecocokan GitOps tetap 75. Deteksi GitOps pada G juga tidak menghasilkan sinyal yang dapat dipakai dalam 300 detik, sehingga G tidak masuk tabel median deteksi. Pada mode imperatif, anotasi itu dipulihkan dengan median 5,73 detik dan skor kembali ke 100.
+
+Temuan ini bukan kegagalan instrumentasi: barisnya tercatat sebagai pengamatan yang berakhir sebelum peristiwa terjadi, bukan sebagai kesalahan. Mekanisme yang paling mungkin adalah ArgoCD tidak memperlakukan anotasi tambahan sebagai \textit{drift} terkelola karena cakupan \textit{diff} dan \textit{client-side apply}; pembanding independen melihat anotasi itu, sedangkan pengendali GitOps tidak memulihkannya. Mekanisme itu belum diukur secara langsung, sehingga penyebabnya tetap tidak diketahui dan tidak ada bukti bahwa G disebabkan masalah izin.
+
+Pelajaran praktisnya bukan bahwa ArgoCD gagal memulihkan seluruh \textit{drift}, melainkan bahwa rekonsiliasi hanya menegakkan \textit{field} yang benar-benar tercakup oleh pengendali. Sebelum mengandalkan pemulihan otomatis, organisasi perlu menetapkan \textit{field} mana yang menjadi tanggung jawab otomasi, termasuk metadata dan anotasi, lalu memverifikasi cakupan itu pada konfigurasi yang dipakai.
+
+\section{Dapatkah Hasil Ini Dipercaya?}
+\label{sec:batas-kepercayaan}
+
+Hasil ini berasal dari satu \textit{stack} pada satu klaster, dengan urutan mode yang tetap, dan pengulangan berbagi \textit{stack} serta periode yang sama. Angka pada Bab IV karena itu adalah ringkasan deskriptif, bukan estimasi populasi atau kausal. Uji tindak lanjut memisahkan sebagian besar efek selang pengamatan, tetapi sisa 0,25--0,32 detik belum dipisahkan menjadi jadwal pemeriksaan, waktu evaluasi, atau respons pengendali.
 
 \section{Apa Artinya}
 \label{sec:apa-artinya}
 
-Temuan utama Bab IV adalah bahwa selisih waktu deteksi konsisten dengan selang pengamatan. Pencatat membaca keadaan setiap detik, sedangkan pemeriksa imperatif setiap lima detik; selisih 4,2--4,3 detik konsisten dengan selisih kedua selang itu dan bukan estimasi murni respons pengendali. Perbedaan deteksi karena itu bukan sifat umum GitOps, melainkan sifat konfigurasi pengamatan yang dipakai dalam penelitian ini.
+Hasil Bab IV menunjuk tiga hal yang perlu dipertimbangkan bersama. Deteksi mengikuti seberapa sering keadaan dibaca, jadi selisih besar antarmode sebagian dapat diciptakan oleh interval pemeriksaan. Pemulihan mengikuti jalur koreksi tiap skenario, jadi deteksi cepat tidak menjamin pemulihan cepat. Rekonsiliasi hanya menegakkan \textit{field} yang dicakup pengendali, jadi status \textit{Synced} bukan jaminan seluruh \textit{field} cocok.
 
-Pemulihan memberi gambar yang berbeda. Pada B dan C, perbedaan antarmode lebih kecil dan pada B tidak cukup konsisten untuk disebut perbedaan yang jelas. Pada D, perbedaannya besar; pada E, perbedaannya moderat tetapi arahnya konsisten. Pemilihan mode karena itu perlu mempertimbangkan skenario drift, lama penyimpangan yang dapat ditoleransi, selang pengamatan yang tersedia, dan cakupan \textit{field} yang benar-benar dikelola. Deteksi cepat tidak dengan sendirinya menjawab apakah pemulihan juga cepat.
-
-Uji tindak lanjut dengan selang 1 detik menurunkan selisih deteksi dari 4,2--4,3 detik menjadi sekitar 0,3 detik. Pemulihan tetap tidak seragam: B dan E hampir sama, C lebih cepat pada mode imperatif, dan D lebih cepat pada GitOps. Pola ini memperkuat penjelasan bahwa deteksi dibatasi selang pengamatan, sekaligus menunjukkan bahwa pemulihan tidak dapat disimpulkan dari deteksi.
+Pemilihan mode karena itu bergantung pada skenario \textit{drift} yang paling penting, lama penyimpangan yang dapat ditoleransi, interval pemeriksaan yang tersedia, dan cakupan \textit{field} yang benar-benar dikelola. Pada selang pengamatan yang lebih rapat, selisih deteksi mengecil; pada skenario dengan jalur koreksi berbeda, arah keunggulan pemulihan dapat berbalik.

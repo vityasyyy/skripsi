@@ -5,14 +5,14 @@
 
 Lampiran ini memuat artefak, perintah, dan skema data yang digunakan pada pengumpulan data formal, beserta pemetaan antara keterbatasan penelitian dan cara penanganannya. Seluruh nilai yang dicantumkan telah disanitasi: tidak ada nilai Secret, kredensial, nama objek privat, maupun URL bertanda tangan di dalam lampiran ini.
 
-\section{Identitas \textit{Apparatus} yang Ditetapkan}
+\section{Identitas Setup yang Ditetapkan}
 
 Identitas yang mengikat seluruh data pada Bab IV dirangkum pada Tabel~\ref{tab:lampiran-identitas}. Nilai-nilai ini ditetapkan sebelum pengumpulan dan tidak berubah selama eksperimen berlangsung.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Identitas \textit{apparatus} pada pengumpulan formal}
+  \caption{Identitas setup pada pengumpulan formal}
   \label{tab:lampiran-identitas}
   \begin{tabularx}{\textwidth}{|l|X|}
     \hline
@@ -110,11 +110,11 @@ Setiap percobaan menulis satu berkas baris JSON dengan \textit{field} berikut, d
     \hline
     \texttt{r1\_baseline}, \texttt{r1\_first}, \texttt{r1\_last} & Skor kecocokan konfigurasi pada tiga titik \\
     \hline
-    \texttt{recovery\_controller} & Penanda atribusi pemulihan; nilai \texttt{unattributed} berarti mekanisme tidak diketahui \\
+    \texttt{recovery\_controller} & Penanda apakah penyebab pemulihan diketahui; nilai \texttt{unattributed} berarti mekanisme tidak diketahui \\
     \hline
     \texttt{timing\_convention} & Penanda konvensi waktu agar data antar-konvensi tidak tercampur \\
     \hline
-    \texttt{baseline\_sha256} & Sidik jari kondisi awal untuk mendeteksi perubahan \textit{apparatus} \\
+    \texttt{baseline\_sha256} & Sidik jari kondisi awal untuk mendeteksi perubahan setup \\
     \hline
   \end{tabularx}
 \end{table}
@@ -170,7 +170,7 @@ Tabel~\ref{tab:lampiran-keterbatasan} menyatakan setiap keterbatasan, cara penan
   \endhead
   \hline
   \endfoot
-  Satu klaster, satu \textit{stack}, satu implementasi GitOps & Seluruh klaim dibatasi pada \textit{apparatus} yang diuji; identitas \textit{apparatus} ditetapkan dan dilaporkan & Generalisasi ke lingkungan lain tidak dapat ditarik \\
+  Satu klaster, satu \textit{stack}, satu implementasi GitOps & Seluruh klaim dibatasi pada setup yang diuji; identitas setup ditetapkan dan dilaporkan & Generalisasi ke lingkungan lain tidak dapat ditarik \\
   \hline
   Kedua mode berurutan pada \textit{stack} yang sama & Urutan diundi dengan angka acak, pemeriksaan kesiapan \textit{baseline}, prosedur pemulihan kondisi awal, dan jeda 60 detik; urutan dilaporkan & Efek urutan dan beban latar tidak dihilangkan, hanya dikurangi \\
   \hline
@@ -255,7 +255,7 @@ Tabel ini memindahkan audit pemeriksaan kecocokan konfigurasi dari Bab IV ke lam
   \end{tabularx}
 \end{table}
 
-Skor 100 adalah predikat pemulihan. Tabel ini tidak diuji dan tidak dipakai untuk membandingkan mode; nilainya hanya menunjukkan apakah manipulasi bekerja pada kontrak \textit{field} yang ditetapkan.
+Skor 100 adalah patokan pemulihan. Tabel ini tidak diuji dan tidak dipakai untuk membandingkan mode; nilainya hanya menunjukkan apakah manipulasi bekerja pada kontrak \textit{field} yang ditetapkan.
 
 \noindent\footnotesize Pada skenario G mode GitOps, nilai 75 adalah sampel terakhir pada batas 300 detik, bukan kondisi setelah pemulihan.\normalsize
 
@@ -265,11 +265,10 @@ Proposal menetapkan judul dan beberapa definisi yang kemudian diperbarui sebelum
 
 \begin{enumerate}
   \item \textbf{Judul.} Istilah ``Prosedur Imperatif Terotomasi'' diganti menjadi ``Prosedur Imperatif'' agar tidak menyiratkan otomasi yang tidak diukur. % style-allow: proposal-history
-  \item \textbf{Skenario F.} Proposal menyebut objek di namespace yang salah; definisi final adalah drift \texttt{targetPort} pada \texttt{Service/invenio-web} yang dideklarasikan. Perubahan ini menempatkan F dalam jangkauan kedua mode dan dilaporkan terpisah dari keluarga efikasi B--E.
-  \item \textbf{Skenario G.} Proposal menyebut anotasi sintetis pada Secret; definisi final adalah anotasi pada SealedSecret hidup. Nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis, dan mekanisme pemulihan GitOps tetap tidak diatribusikan.
+  \item \textbf{Skenario G.} Proposal menyebut anotasi sintetis pada Secret; definisi final adalah anotasi pada SealedSecret hidup. Nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis, dan mekanisme pemulihan GitOps tetap tidak diukur.
 \end{enumerate}
 
-Ketiga perubahan ditetapkan sebelum pengumpulan 29--30 Oktober 2026 (UTC) dan tidak mengubah data yang dianalisis. Proposal tidak disunting karena merupakan artefak historis; catatan ini menjadi jejak perbedaannya.
+Kedua perubahan ditetapkan sebelum pengumpulan 29--30 Oktober 2026 (UTC) dan tidak mengubah data yang dianalisis. Perubahan definisi F dicatat pada Bab III §Intervensi dan Skenario. Proposal tidak disunting karena merupakan artefak historis; catatan ini menjadi jejak perbedaannya.
 
 \section{Sumber dan Lisensi Logo Diagram}
 
@@ -306,4 +305,4 @@ Seluruh artefak yang dirujuk pada lampiran ini telah dihasilkan oleh eksperimen 
 \subsection{Ketersediaan Artefak dan \textit{Provenance}}
 \label{subsec:provenance}
 
-Revisi instrumen pengumpulan yang ditetapkan adalah \texttt{\seqsplit{3572f3c1c11d3abc8b63882c4348b1b803d4256f}}. Analisis primer memakai kode analisis revisi \texttt{a1d43ea}; analisis sensitivitas memakai berkas \path{experiments/sensitivity/} yang ditambahkan pada revisi \texttt{6cfc99e}. Keduanya bukan revisi pengumpulan dan tidak menggantikan identitas instrumen. Dataset mentah, berkas bukti per percobaan, dan tabel LaTeX hasil analisis disimpan di luar dokumen ini bersama checksum SHA-256 masing-masing. Dengan demikian, integritas berkas dapat diverifikasi ulang tanpa memuat data sensitif ke dalam dokumen, dan revisi instrumentasi dapat dibedakan dari kode yang dipakai setelah pengumpulan.
+Revisi instrumen pengumpulan yang ditetapkan adalah \texttt{\seqsplit{3572f3c1c11d3abc8b63882c4348b1b803d4256f}}. Analisis primer memakai kode analisis revisi \texttt{a1d43ea}; analisis sensitivitas memakai berkas \path{experiments/sensitivity/} yang ditambahkan pada revisi \texttt{6cfc99e}. Keduanya bukan revisi pengumpulan dan tidak menggantikan identitas instrumen. Dataset mentah, berkas bukti per percobaan, dan tabel LaTeX hasil analisis disimpan di luar dokumen ini bersama checksum SHA-256 masing-masing. Jadi integritas berkas dapat diverifikasi ulang tanpa memuat data sensitif ke dalam dokumen, dan revisi instrumentasi dapat dibedakan dari kode yang dipakai setelah pengumpulan.
