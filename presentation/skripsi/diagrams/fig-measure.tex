@@ -3,44 +3,41 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.2) rectangle (12.9,3.45);
+\useasboundingbox (0,0.55) rectangle (13.1,3.15);
 
-\def\xzero{1.50}
-\def\xtd{4.70}
-\def\xte{6.00}
-\def\xend{11.20}
+\def\xzero{1.70}
+\def\xtd{5.40}
+\def\xte{6.90}
+\def\xend{11.90}
 
 % Axis
-\draw[axis] (\xzero,1.75) -- (\xend,1.75);
+\draw[axis] (\xzero,1.90) -- (\xend,1.90);
 
-% Marks
-\foreach \x in {\xzero,\xtd,\xte,\xend}{
-  \draw[axis] (\x,1.63) -- (\x,1.87);
+% Marks and symbols
+\foreach \x/\sym/\col in {\xzero/{$t_0$}/black,\xtd/{$t_d$}/gitopsblue,\xte/{$t_e$}/imperativegray,\xend/{$t_r$}/recoveryorange}{
+  \draw[axis, draw=\col] (\x,1.78) -- (\x,2.02);
+  \node[value, text=\col, anchor=south] at (\x,2.06) {\sym};
 }
-\node[value, text=black, anchor=south] at (\xzero,1.92) {$t_0$};
-\node[value, text=gitopsblue, anchor=south] at (\xtd,1.92) {$t_d$};
-\node[value, text=imperativegray, anchor=south] at (\xte,1.92) {$t_e$};
-\node[value, text=recoveryorange, anchor=south] at (\xend,1.92) {$t_r$};
+
+% Short definitions below the axis
+\node[smalllabel, anchor=north] at (\xzero,1.74) {injeksi};
+\node[smalllabel, anchor=north] at (\xtd,1.74) {sinyal drift};
+\node[smalllabel, anchor=north] at (\xte,1.42) {field dikenali};
+\node[smalllabel, anchor=north] at (\xend,1.74) {semua cocok};
 
 % Detection span
-\draw[gitopsblue, line width=0.9pt] (\xzero,2.90) -- (\xtd,2.90);
-\draw[gitopsblue, line width=0.9pt] (\xzero,2.90) -- (\xzero,2.75);
-\draw[gitopsblue, line width=0.9pt] (\xtd,2.90) -- (\xtd,2.75);
+\draw[gitopsblue, line width=0.9pt] (\xzero,2.55) -- (\xtd,2.55);
+\draw[gitopsblue, line width=0.9pt] (\xzero,2.55) -- (\xzero,2.40);
+\draw[gitopsblue, line width=0.9pt] (\xtd,2.55) -- (\xtd,2.40);
 \node[font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue, anchor=south]
-  at ({(\xzero+\xtd)/2},2.95) {deteksi $= t_d - t_0$};
+  at ({(\xzero+\xtd)/2},2.58) {deteksi $= t_d - t_0$};
 
 % Recovery span
-\draw[recoveryorange, line width=0.9pt] (\xzero,0.62) -- (\xend,0.62);
-\draw[recoveryorange, line width=0.9pt] (\xzero,0.62) -- (\xzero,0.77);
-\draw[recoveryorange, line width=0.9pt] (\xend,0.62) -- (\xend,0.77);
+\draw[recoveryorange, line width=0.9pt] (\xzero,0.95) -- (\xend,0.95);
+\draw[recoveryorange, line width=0.9pt] (\xzero,0.95) -- (\xzero,1.10);
+\draw[recoveryorange, line width=0.9pt] (\xend,0.95) -- (\xend,1.10);
 \node[font=\fontsize{11}{13}\selectfont\bfseries, text=recoveryorange, anchor=north]
-  at ({(\xzero+\xend)/2},0.57) {pemulihan $= t_r - t_0$};
-
-% Definition rows
-\node[smalllabel, anchor=west] at (\xzero,1.34)
-  {$t_0$ injeksi \ \textperiodcentered\ \ $t_d$ drift terbaca};
-\node[smalllabel, anchor=west] at (\xzero,1.02)
-  {$t_e$ field teridentifikasi \ \textperiodcentered\ \ $t_r$ semua field cocok};
+  at ({(\xzero+\xend)/2},0.90) {pemulihan $= t_r - t_0$};
 
 \end{tikzpicture}
 \end{document}

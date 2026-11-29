@@ -3,45 +3,59 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.3) rectangle (12.9,4.5);
+\useasboundingbox (0,0.25) rectangle (13.2,5.02);
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
 
-% Deklarasi
-\draw[card=ugmblue] (0.2,2.40) rectangle (2.90,4.40);
-\node[anchor=north west, font=\fontsize{11}{13}\selectfont\bfseries, text=ugmblue]
-  at (0.40,4.22) {DEKLARASI};
-\node[anchor=north west, smalllabel, align=center, text width=2.1cm] at (0.40,3.86) {manifest\\yang sama};
+% Faktor sel
+\node[anchor=center, font=\fontsize{12.5}{15}\selectfont, text=black] at (6.60,4.72)
+  {7 skenario $\times$ 2 mode $\times$ 15 pengulangan = \textbf{210 sel}};
 
-% Satu stack
-\draw[card=gitopsblue] (3.20,2.40) rectangle (6.20,4.40);
-\node[anchor=north west, font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue]
-  at (3.40,4.22) {SATU STACK};
-\node[anchor=north west, smalllabel] at (3.40,3.86) {InvenioRDM};
-\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (3.40,3.10) {HPA aktif};
+% Strip 15 pengulangan
+\def\sq{0.62}
+\foreach \i in {1,...,15}{
+  \pgfmathsetmacro{\x}{0.30+(\i-1)*\sq}
+  \ifnum\i<11
+    \draw[fill=gitopsblue!14, draw=gitopsblue, line width=0.7pt, rounded corners=1.5pt]
+      (\x,3.10) rectangle ++(\sq-0.05,0.62);
+  \else
+    \draw[fill=recoveryorange!14, draw=recoveryorange, line width=0.7pt, rounded corners=1.5pt]
+      (\x,3.10) rectangle ++(\sq-0.05,0.62);
+  \fi
+}
+\draw[gitopsblue!70, line width=0.7pt] (0.30,3.88) -- (6.45,3.88);
+\draw[gitopsblue!70, line width=0.7pt] (0.30,3.88) -- (0.30,3.75);
+\draw[gitopsblue!70, line width=0.7pt] (6.45,3.88) -- (6.45,3.75);
+\node[smalllabel, anchor=south, text=gitopsblue] at (3.37,3.90)
+  {10 waktu (1 s.d. 10)};
 
-% GitOps
-\draw[card=gitopsblue] (7.00,3.50) rectangle (12.80,4.40);
-\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue] at (7.20,4.05) {GitOps};
-\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (7.20,3.68) {ArgoCD aktif; 7$\times$15 sel};
+\draw[recoveryorange!80, line width=0.7pt] (6.70,3.88) -- (9.55,3.88);
+\draw[recoveryorange!80, line width=0.7pt] (6.70,3.88) -- (6.70,3.75);
+\draw[recoveryorange!80, line width=0.7pt] (9.55,3.88) -- (9.55,3.75);
+\node[smalllabel, anchor=south, text=recoveryorange!85!black] at (8.12,3.90)
+  {5 kecocokan (11 s.d. 15)};
 
-% Reset
-\draw[card=imperativegray] (7.00,2.45) rectangle (12.80,3.35);
-\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=imperativegray] at (7.20,3.00) {Reset};
-\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (7.20,2.63) {kondisi awal; jeda 60 detik};
+\node[anchor=north, font=\fontsize{10.5}{12.5}\selectfont\bfseries, text=gitopsblue] at (3.37,2.92)
+  {140 sel waktu};
+\node[anchor=north, font=\fontsize{10.5}{12.5}\selectfont\bfseries, text=recoveryorange!85!black] at (8.12,2.92)
+  {70 sel kecocokan};
 
-% Imperatif
-\draw[card=imperativegray] (7.00,1.20) rectangle (12.80,2.30);
-\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=imperativegray] at (7.20,2.05) {Imperatif};
-\node[anchor=north west, font=\fontsize{10}{12}\selectfont, text=black, align=left] at (7.20,1.68) {ArgoCD dijeda; cek 5 detik};
+% Urutan lengan
+\draw[card=gitopsblue, fill=gitopsblue!7] (0.30,0.95) rectangle (4.05,2.05);
+\node[anchor=center, font=\fontsize{11}{13}\selectfont, text=black, align=center] at (2.17,1.50)
+  {\textbf{GitOps}\\105 sel};
 
-% Arus
-\draw[arrow] (2.90,3.40) -- (3.20,3.40);
-\draw[arrow] (6.20,3.92) -- (7.00,3.92);
+\draw[card=imperativegray, fill=black!3] (4.65,0.95) rectangle (8.55,2.05);
+\node[anchor=center, font=\fontsize{10.5}{12.5}\selectfont, text=black, align=center] at (6.60,1.50)
+  {\textbf{Reset + verifikasi}\\jeda 60 detik};
 
-% Akuntansi sel
-\node[anchor=west, font=\fontsize{10}{12}\selectfont\bfseries, text=ugmblue] at (0.20,0.85)
-  {210 sel = 7 skenario $\times$ 2 mode $\times$ 15 pengulangan};
-\node[anchor=west, smalllabel] at (0.20,0.50)
-  {140 sel waktu \ \textperiodcentered\ \ 70 sel kecocokan};
+\draw[card=imperativegray, fill=black!3] (9.15,0.95) rectangle (12.90,2.05);
+\node[anchor=center, font=\fontsize{11}{13}\selectfont, text=black, align=center] at (11.02,1.50)
+  {\textbf{Imperatif}\\105 sel};
+
+\draw[arrow] (4.05,1.50) -- (4.65,1.50);
+\draw[arrow] (8.55,1.50) -- (9.15,1.50);
+\node[smalllabel, anchor=north] at (6.60,0.88) {urutan mode diundi sekali};
 
 \end{tikzpicture}
 \end{document}

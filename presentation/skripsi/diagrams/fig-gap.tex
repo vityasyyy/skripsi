@@ -3,53 +3,29 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0,0.02) rectangle (13.1,1.80);
 
-% Event position: 0.7 s on a 0.9 cm/s scale
-\def\xzero{3.4}
-\def\scale{0.9}
-\def\xevent{4.03}
-\def\xfive{7.9}
-\def\xone{4.3}
+\def\xzero{4.70}
+\def\scale{0.80}
 
-% Row 1: pemeriksa 5 detik
-\node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray] at (0.95,3.52) {Pemeriksa};
-\node[anchor=west, smalllabel] at (0.95,3.14) {tiap 5 detik};
-\draw[line width=1pt, draw=imperativegray, fill=white] (0.50,3.33) circle (0.28);
-\draw[line width=0.9pt, draw=imperativegray] (0.50,3.33) -- ++(90:0.18);
-\draw[line width=0.9pt, draw=imperativegray] (0.50,3.33) -- ++(30:0.13);
+% Row 1: checker, 5 s
+\node[anchor=west, font=\fontsize{10.8}{12.8}\selectfont, text=black] at (0.10,1.18)
+  {\textbf{Pemeriksa} (5 dtk)};
+\draw[axis] (\xzero,1.15) -- (12.80,1.15);
+\draw[line width=2.6pt, draw=imperativegray!30, line cap=round] ({5.10},{1.15}) -- ({9.10},{1.15});
+\fill[okgreen] (9.10,1.15) circle (0.10);
+\node[smalllabel, text=okgreen!60!black, anchor=south] at (9.10,1.27) {terlihat};
 
-\draw[axis] (\xzero,3.33) -- (12.6,3.33);
-\foreach \x in {3.4,7.9,12.4} {
-  \draw[axis] (\x,3.33) -- (\x,3.20);
-}
-\draw[line width=3pt, draw=imperativegray!35, line cap=round] (\xevent,3.33) -- (\xfive,3.33);
-\fill[okgreen] (\xfive,3.33) circle (0.09);
-\node[smalllabel, text=okgreen!60!black, anchor=south] at (\xfive,3.46) {terlihat: 5 detik};
+% Row 2: recorder, 1 s
+\node[anchor=west, font=\fontsize{10.8}{12.8}\selectfont, text=black] at (0.10,0.48)
+  {\textbf{Pencatat} (1 dtk)};
+\draw[axis] (\xzero,0.45) -- (12.80,0.45);
+\draw[line width=2.6pt, draw=recoveryorange!55, line cap=round] ({5.10},{0.45}) -- ({5.90},{0.45});
+\fill[okgreen] (5.90,0.45) circle (0.10);
+\node[smalllabel, text=okgreen!60!black, anchor=south] at (5.90,0.57) {terlihat};
 
-% Row 2: pencatat 1 detik
-\node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray] at (0.95,1.52) {Pencatat};
-\node[anchor=west, smalllabel] at (0.95,1.14) {tiap 1 detik};
-\draw[line width=1pt, draw=imperativegray, fill=white] (0.50,1.33) circle (0.28);
-\draw[line width=0.9pt, draw=imperativegray] (0.50,1.33) -- ++(90:0.18);
-\draw[line width=0.9pt, draw=imperativegray] (0.50,1.33) -- ++(150:0.13);
-
-\draw[axis] (\xzero,1.33) -- (12.6,1.33);
-\foreach \k in {0,...,10} {
-  \draw[axis] ({\xzero + \scale*\k},1.33) -- ({\xzero + \scale*\k},1.20);
-}
-\draw[line width=3pt, draw=recoveryorange!55, line cap=round] (\xevent,1.33) -- (\xone,1.33);
-\fill[okgreen] (\xone,1.33) circle (0.09);
-\node[smalllabel, text=okgreen!60!black, anchor=south] at (\xone,1.46) {terlihat: 1 detik};
-
-% Peristiwa
-\draw[driftred!75!black, dashed, line width=0.8pt] (\xevent,0.85) -- (\xevent,4.05);
-\node[font=\fontsize{11}{13}\selectfont\bfseries, text=driftred!65!black, anchor=south] at (\xevent,4.10) {peristiwa};
-\draw[accentarrow=driftred!75!black] (\xevent,4.05) -- (\xevent,3.55);
-
-% Axis labels
-\node[smalllabel, anchor=north] at (3.4,0.92) {0};
-\node[smalllabel, anchor=north] at (7.9,0.92) {5};
-\node[smalllabel, anchor=north] at (12.4,0.92) {10};
+% Event
+\draw[driftred!75!black, dashed, line width=0.8pt] (5.10,0.12) -- (5.10,1.55);
 
 \end{tikzpicture}
 \end{document}
