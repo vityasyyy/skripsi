@@ -18,7 +18,7 @@ Ada dua cara menjaga dapur tetap sesuai resep. GitOps seperti termostat: pengend
 
 ## 5. Dua-duanya otomatis
 
-Jadi ini bukan manusia lawan mesin. Kedua prosedur berjalan sendiri. Perbedaannya ada di tiga hal: interval pemeriksaan, cakupan field, dan jalur pemulihan. GitOps menyelaraskan ke deklarasi; prosedur imperatif menjalankan langkah yang sudah ditulis. Kita akan mengukur ketiganya, bukan menganggap salah satu lebih pintar.
+Jadi ini bukan manusia lawan mesin. Kedua prosedur berjalan sendiri. Perbedaannya ada di tiga hal: interval pemeriksaan, cakupan field, dan jalur pemulihan. GitOps menyelaraskan ke deklarasi; prosedur imperatif menjalankan langkah yang sudah ditulis. Kita akan mengukur waktu deteksi dan pemulihan, lalu membaca peran interval, cakupan, dan jalur koreksi, bukan menganggap salah satu lebih pintar.
 
 ## 6. Perbandingan yang sudah ada
 
