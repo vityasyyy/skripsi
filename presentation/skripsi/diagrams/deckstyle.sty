@@ -1,0 +1,40 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{deckstyle}
+
+\RequirePackage{fontspec}
+\setsansfont{Gama-Sans}[
+  Path=../fonts/,
+  Extension=.otf,
+  UprightFont=*-Regular,
+  BoldFont=*-Bold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-Bold-Italic
+]
+\renewcommand{\familydefault}{\sfdefault}
+
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+
+\definecolor{ugmblue}{HTML}{194168}
+\definecolor{ugmyellow}{HTML}{f6d648}
+\definecolor{gitopsblue}{RGB}{51,108,229}
+\definecolor{imperativegray}{RGB}{102,102,102}
+\definecolor{driftred}{RGB}{229,115,115}
+\definecolor{okgreen}{RGB}{76,175,80}
+\definecolor{recoveryorange}{RGB}{239,108,0}
+
+\tikzset{
+  card/.style={rounded corners=3pt, draw=#1, fill=#1!6, line width=0.9pt,
+               align=center, inner sep=4pt},
+  chip/.style={rounded corners=3pt, draw=#1, fill=#1!8, line width=0.8pt,
+               align=center, inner sep=3pt},
+  arrow/.style={-{Latex[length=2mm]}, line width=0.9pt, draw=gray!65},
+  accentarrow/.style={-{Latex[length=2mm]}, line width=1.1pt, draw=#1},
+  axis/.style={line width=0.7pt, draw=imperativegray},
+  grid/.style={line width=0.4pt, draw=imperativegray!18},
+  label/.style={font=\fontsize{11}{13}\selectfont, text=imperativegray},
+  smalllabel/.style={font=\fontsize{9}{11}\selectfont, text=imperativegray},
+  value/.style={font=\fontsize{11}{13}\selectfont\bfseries},
+  head/.style={font=\fontsize{15}{17}\selectfont\bfseries, text=ugmblue},
+  subhead/.style={font=\fontsize{11}{13}\selectfont, text=imperativegray}
+}

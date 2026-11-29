@@ -1,0 +1,39 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% Resep
+\draw[card=ugmblue] (0.2,0.7) rectangle (4.4,4.7);
+\node[anchor=north west, head] at (0.45,4.52) {RESEP};
+\node[anchor=north west, subhead] at (0.45,4.10) {deklarasi di Git};
+\node[anchor=west, label, text=black] at (0.45,3.28) {image: web:v1};
+\node[anchor=west, label, text=black] at (0.45,2.66) {ConfigMap: tagline};
+\node[anchor=west, label, text=black] at (0.45,2.04) {Service: http};
+\node[anchor=west, smalllabel, text=okgreen!70!black] at (0.45,1.28) {\textbf{tidak berubah}};
+
+% Dapur
+\draw[card=driftred!80!black] (8.8,0.7) rectangle (13.0,4.7);
+\node[anchor=north west, head, text=driftred!65!black] at (9.05,4.52) {DAPUR};
+\node[anchor=north west, subhead] at (9.05,4.10) {keadaan di klaster};
+\node[anchor=west, label, text=black] at (9.05,3.28) {image: web:v2};
+\node[anchor=west, label, text=black] at (9.05,2.66) {ConfigMap: tagline};
+\node[anchor=west, label, text=black] at (9.05,2.04) {Service: http};
+\node[anchor=west, smalllabel, text=driftred!65!black] at (9.05,1.28) {\textbf{1 field berubah}};
+
+% Drift
+\draw[{Latex[length=2mm]}-{Latex[length=2mm]}, line width=1.1pt, draw=driftred!75!black]
+  (4.7,2.66) -- (8.5,2.66);
+\node[above, font=\fontsize{14}{16}\selectfont\bfseries, text=driftred!65!black]
+  at (6.6,2.78) {drift};
+\node[below, smalllabel, align=center] at (6.6,2.50) {keadaan aktual\\beda dari deklarasi};
+
+% Mutasi
+\node[chip=driftred!80!black, text width=3.2cm, minimum height=0.55cm,
+      font=\fontsize{10}{12}\selectfont, text=driftred!65!black] (mut) at (6.6,0.30)
+  {perubahan manual};
+\draw[accentarrow=driftred!80!black] (mut.east) -- ++(1.0,0) |- (10.9,0.70);
+
+\end{tikzpicture}
+\end{document}
