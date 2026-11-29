@@ -11,12 +11,12 @@ Repository ini berisi source LaTeX untuk **Proposal Tugas Akhir** dan **Skripsi*
 | Butir | Nilai |
 |---|---|
 | Skripsi | 80 halaman; 0 overfull, 30 underfull |
-| Deck Seminar Hasil | 25 slide (14 utama + 11 backup) |
+| Deck Seminar Hasil | 27 slide (16 utama + 11 backup) |
 | Batch formal | `formal-20261029` selesai 30 Oktober 2026; 210 sel terminal, 0 tertunda |
 | Baris analisis | 207 dari 211 baris mentah; 4 eksklusi terdokumentasi |
 | Analisis beku | Tujuh keluaran direproduksi identik dengan seed `20261029` |
 | View tesis | `experiments/analysis/rq2_report.py`; `--check-frozen` PENDING tanpa `live_analysis.json` lokal |
-| Run live baru | Tidak ada; batch formal berikutnya memerlukan izin dan pembekuan baru |
+| Run live terakhir | Batch tindak lanjut `matched1s-20261127b` (80 sel); batch formal berikutnya memerlukan izin dan pembekuan baru |
 
 Angka hasil dan batas interpretasinya ada di
 [`docs/reproducibility/formal-20261029-results.md`](docs/reproducibility/formal-20261029-results.md).
@@ -152,7 +152,7 @@ Setiap push ke `main`/`master` yang mengubah berkas LaTeX, `Makefile`, atau work
 
 ## Deck Seminar Hasil
 
-`presentation/skripsi/main.pdf` adalah deck Seminar Hasil 25 slide: 14 slide utama dan 11 slide backup. Alurnya configuration drift, dua mekanisme, celah penelitian, desain satu stack dua mode, tujuh skenario, definisi pengukuran, deteksi pada interval 5 detik dan 1 detik, pemulihan, implikasi, lalu kesimpulan. Backup memuat tabel angka, kontrol A, skenario F, kasus G, mekanisme dan failure modes, akuntansi sel, definisi pengukuran, dan langkah reproduksi. Build lokal: `make presentation-skripsi`; build Docker: `make presentation-skripsi-docker`.
+`presentation/skripsi/main.pdf` adalah deck Seminar Hasil 27 slide: 16 slide utama dan 11 slide backup. Setiap slide utama memakai judul, satu sampai dua baris kalimat pemandu, visual atau tabel, dan catatan kecil di bawah. Alurnya configuration drift, dampak drift, dua prosedur otomatis, perbandingan sebelumnya, pertanyaan penelitian, alur satu sel, desain sel, tujuh skenario, definisi pengukuran, deteksi pada pemeriksa 5 detik dan 1 detik, pemulihan, implikasi, batas, lalu kesimpulan. Prosedur imperatif dijelaskan sebagai checker dan runbook tetap tanpa operator, bukan GitOps dan bukan operator manusia. Backup memuat tabel angka, kontrol A, skenario F, kasus G, mekanisme dan failure modes, akuntansi sel, definisi pengukuran, uji dan ukuran efek, serta langkah reproduksi. Build lokal: `make presentation-skripsi`; build Docker: `make presentation-skripsi-docker`.
 
 ## Release
 

@@ -3,6 +3,7 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0,0.35) rectangle (13.1,4.45);
 
 \def\xzero{2.0}
 \def\scale{1.75}
@@ -21,8 +22,9 @@
 % Rows
 \foreach \row/\name/\git/\imp in {%
   3.30/B/0.98/5.25,
-  2.30/C/1.02/5.23,
-  1.30/E/0.96/5.25}{
+  2.55/C/1.02/5.23,
+  1.80/D/0.98/5.22,
+  1.05/E/0.96/5.25}{
   \node[font=\fontsize{13}{15}\selectfont\bfseries, anchor=east] at (1.55,\row) {\name};
   \draw[imperativegray!35, line width=1.4pt] ({\xzero+\scale*\git},\row) -- ({\xzero+\scale*\imp},\row);
   \fill[gitopsblue] ({\xzero+\scale*\git},\row) circle (0.10);
@@ -40,14 +42,14 @@
   {4,2 sampai 4,3 detik};
 
 % Reference line 5 s
-\draw[imperativegray, dashed, line width=0.8pt] ({\xzero+\scale*5},1.10) -- ({\xzero+\scale*5},4.05);
+\draw[imperativegray, dashed, line width=0.8pt] ({\xzero+\scale*5},0.95) -- ({\xzero+\scale*5},4.05);
 \node[smalllabel, anchor=south] at ({\xzero+\scale*5},4.06) {interval 5 detik};
 
 % Legend
-\fill[gitopsblue] (0.55,4.22) circle (0.09);
-\node[smalllabel, anchor=west] at (0.70,4.22) {GitOps};
-\fill[imperativegray] (2.55,4.22) circle (0.09);
-\node[smalllabel, anchor=west] at (2.70,4.22) {Imperatif};
+\fill[gitopsblue] (0.55,4.20) circle (0.09);
+\node[smalllabel, anchor=west] at (0.70,4.20) {GitOps};
+\fill[imperativegray] (2.55,4.20) circle (0.09);
+\node[smalllabel, anchor=west] at (2.70,4.20) {Imperatif};
 
 \end{tikzpicture}
 \end{document}
