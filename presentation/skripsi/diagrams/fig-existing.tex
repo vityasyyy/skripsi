@@ -3,6 +3,7 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0.1,0.45) rectangle (12.9,4.45);
 
 % Tiga kartu
 \foreach \x/\name/\what/\how in {%
@@ -12,22 +13,22 @@
   \draw[card=gitopsblue] (\x,2.20) rectangle ({\x+4.00},4.40);
   \node[anchor=north west, font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue]
     at ({\x+0.20},4.22) {\name};
-  \node[anchor=west, font=\fontsize{9.5}{11.5}\selectfont, text=black]
+  \node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black]
     at ({\x+0.20},3.55) {\what};
-  \node[anchor=west, font=\fontsize{8.5}{10.5}\selectfont, text=imperativegray]
+  \node[anchor=west, font=\fontsize{10}{12}\selectfont, text=imperativegray]
     at ({\x+0.20},3.10) {\how};
 }
 
 % Pita celah
 \draw[rounded corners=4pt, fill=driftred!7, draw=driftred!50, line width=0.8pt]
-  (0.20,0.50) rectangle (12.80,1.70);
+  (0.20,0.60) rectangle (12.80,1.75);
 \node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=driftred!65!black]
-  at (0.45,1.42) {Yang belum};
-\node[anchor=west, font=\fontsize{9}{11}\selectfont, text=black] at (2.90,1.38)
+  at (0.45,1.48) {Yang belum};
+\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (2.90,1.43)
   {deteksi dan pemulihan dipisah};
-\node[anchor=west, font=\fontsize{9}{11}\selectfont, text=black] at (2.90,1.00)
+\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (2.90,1.08)
   {interval pemeriksaan dikontrol};
-\node[anchor=west, font=\fontsize{9}{11}\selectfont, text=black] at (2.90,0.62)
+\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (2.90,0.73)
   {workload multi-service nyata};
 
 \end{tikzpicture}

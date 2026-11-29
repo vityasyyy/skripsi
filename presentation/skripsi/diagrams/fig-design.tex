@@ -1,50 +1,47 @@
 \documentclass[tikz,border=3pt]{standalone}
 \usepackage{deckstyle}
-\usepackage{graphicx}
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0,0.3) rectangle (12.9,4.5);
 
 % Deklarasi
-\draw[card=ugmblue] (0.2,2.20) rectangle (2.80,4.30);
-\node[anchor=north west, font=\fontsize{12}{14}\selectfont\bfseries, text=ugmblue] at (0.40,4.12) {DEKLARASI};
-\node[anchor=north west, subhead] at (0.40,3.75) {satu sumber};
-\node[anchor=west, label, text=black] at (0.40,3.15) {objek render};
+\draw[card=ugmblue] (0.2,2.40) rectangle (2.90,4.40);
+\node[anchor=north west, font=\fontsize{11}{13}\selectfont\bfseries, text=ugmblue]
+  at (0.40,4.22) {DEKLARASI};
+\node[anchor=north west, smalllabel, align=center, text width=2.1cm] at (0.40,3.86) {manifest\\yang sama};
 
 % Satu stack
-\draw[card=gitopsblue] (3.20,2.20) rectangle (6.20,4.30);
-\node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=gitopsblue] at (3.40,4.12) {SATU STACK};
-\node[anchor=north west, subhead] at (3.40,3.75) {InvenioRDM};
-\node[anchor=west, label, text=black] at (3.40,3.15) {HPA aktif};
-\node at (5.60,2.72) {\includegraphics[height=0.50cm]{logos/kubernetes.png}};
+\draw[card=gitopsblue] (3.20,2.40) rectangle (6.20,4.40);
+\node[anchor=north west, font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue]
+  at (3.40,4.22) {SATU STACK};
+\node[anchor=north west, smalllabel] at (3.40,3.86) {InvenioRDM};
+\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (3.40,3.10) {HPA aktif};
 
 % GitOps
-\draw[card=gitopsblue] (7.20,3.35) rectangle (12.70,4.25);
-\node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=gitopsblue] at (7.40,3.80) {GitOps};
-\node[anchor=west, smalllabel, text=black] at (9.55,3.92) {ArgoCD aktif};
-\node[anchor=west, smalllabel, text=black] at (9.55,3.55) {7$\times$15 sel};
+\draw[card=gitopsblue] (7.00,3.50) rectangle (12.80,4.40);
+\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue] at (7.20,4.05) {GitOps};
+\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (7.20,3.68) {ArgoCD aktif; 7$\times$15 sel};
 
 % Reset
-\draw[card=imperativegray] (7.20,2.15) rectangle (12.70,3.05);
-\node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray] at (7.40,2.60) {Reset};
-\node[anchor=west, smalllabel, text=black] at (9.55,2.72) {kondisi awal};
-\node[anchor=west, smalllabel, text=black] at (9.55,2.35) {60 detik};
+\draw[card=imperativegray] (7.00,2.45) rectangle (12.80,3.35);
+\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=imperativegray] at (7.20,3.00) {Reset};
+\node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (7.20,2.63) {kondisi awal; jeda 60 detik};
 
 % Imperatif
-\draw[card=imperativegray] (7.20,0.95) rectangle (12.70,1.85);
-\node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray] at (7.40,1.40) {Imperatif};
-\node[anchor=west, smalllabel, text=black] at (9.55,1.52) {ArgoCD dijeda};
-\node[anchor=west, smalllabel, text=black] at (9.55,1.15) {pemeriksa 5 detik};
+\draw[card=imperativegray] (7.00,1.20) rectangle (12.80,2.30);
+\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=imperativegray] at (7.20,2.05) {Imperatif};
+\node[anchor=north west, font=\fontsize{10}{12}\selectfont, text=black, align=left] at (7.20,1.68) {ArgoCD dijeda; cek 5 detik};
 
 % Arus
-\draw[arrow] (2.80,3.25) -- (3.20,3.25);
-\draw[arrow] (6.20,3.80) -- (7.20,3.80);
-\draw[arrow] (9.95,3.35) -- (9.95,3.05);
-\draw[arrow] (9.95,2.15) -- (9.95,1.85);
+\draw[arrow] (2.90,3.40) -- (3.20,3.40);
+\draw[arrow] (6.20,3.92) -- (7.00,3.92);
 
-% Keterangan
-\node[smalllabel, anchor=south] at (9.95,4.42) {dua mode, berurutan};
-\node[smalllabel, anchor=west] at (3.20,1.95) {satu stack dipakai bergantian};
+% Akuntansi sel
+\node[anchor=west, font=\fontsize{10}{12}\selectfont\bfseries, text=ugmblue] at (0.20,0.85)
+  {210 sel = 7 skenario $\times$ 2 mode $\times$ 15 pengulangan};
+\node[anchor=west, smalllabel] at (0.20,0.50)
+  {140 sel waktu \ \textperiodcentered\ \ 70 sel kecocokan};
 
 \end{tikzpicture}
 \end{document}

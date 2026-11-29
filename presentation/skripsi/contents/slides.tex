@@ -29,33 +29,62 @@
 \definecolor{okgreen}{RGB}{76,175,80}
 \definecolor{recoveryorange}{RGB}{239,108,0}
 
-% Judul lengkap harus muat di halaman sampul tema.
+% The theme title is 16 pt and the theme subtitle 7 pt; the long title needs
+% 13 pt, and the subtitle must stay readable next to the author block.
 \setbeamerfont{title}{size=\fontsize{13pt}{14.2}\selectfont,family=\gamasans,series=\bfseries}
-\setbeamerfont{frametitle}{size=\fontsize{24pt}{26pt}\selectfont,family=\gamasans,series=\bfseries}
-\setbeamerfont{normal text}{size=\fontsize{16pt}{19pt}\selectfont,family=\gamasans}
-\setbeamerfont{itemize/enumerate body}{size=\fontsize{16pt}{19pt}\selectfont,family=\gamasans}
-\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{14pt}{17pt}\selectfont,family=\gamasans}
+\setbeamerfont{subtitle}{size=\fontsize{12pt}{14}\selectfont,family=\gamasans}
+\setbeamerfont{frametitle}{size=\fontsize{20pt}{23pt}\selectfont,family=\gamasans,series=\bfseries}
+\setbeamerfont{normal text}{size=\fontsize{15pt}{18.5pt}\selectfont,family=\gamasans}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{15pt}{18.5pt}\selectfont,family=\gamasans}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{13pt}{16pt}\selectfont,family=\gamasans}
 
 % -------------------------------------------------------
 % Presentation metadata
 % -------------------------------------------------------
 \title{\texorpdfstring{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}{Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}}
-\subtitle{Seminar Hasil\texorpdfstring{\\}{} Studi Kasus InvenioRDM}
-\author{Muhammad Argya Vityasy\texorpdfstring{\\[3pt]}{, }%
-NIM: 23/522547/PA/22475\texorpdfstring{\\[2pt]}{, }%
-Dosen Pembimbing: Guntur Budi Herwanto, S.Kom., M.Cs.\texorpdfstring{\\[2pt]}{, }%
-Dosen Penguji 1: Dr.\ techn.\ Kabul Kurniawan, S.Kom., M.Cs.\texorpdfstring{\\[2pt]}{, }%
-Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
+\subtitle{Seminar Hasil\texorpdfstring{\\}{ }Studi Kasus InvenioRDM}
+\author{Muhammad Argya Vityasy\texorpdfstring{\quad}{, }NIM 23/522547/PA/22475\texorpdfstring{\\}{, }%
+Pembimbing: Guntur Budi Herwanto, S.Kom., M.Cs.\texorpdfstring{\\}{, }%
+Penguji 1: Arif Nurwidyantoro, S.Kom., M.Cs., Ph.D.\texorpdfstring{\\}{, }%
+Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \date{2026}
 
 \graphicspath{{diagrams/}{../proposal/diagrams/}}
 \newcommand{\fullslidediagram}[2][0.56\textheight]{%
     \includegraphics[width=0.96\textwidth,height=#1,keepaspectratio]{#2}%
 }
-\newcommand{\cue}[2][18]{%
-    \par\vspace{0.10cm}%
-    {\centering\fontsize{#1}{\dimexpr#1pt+3pt\relax}\selectfont\bfseries\color{ugmblue}#2\par}%
+
+% The theme hardcodes a 6.2 pt author block on the title page. Keep the theme
+% layout, but set the names and examiners at a readable size.
+\setbeamertemplate{title page}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw [fill=ugmbackgroundblue,draw=none] (current page.south west) rectangle (\paperwidth,\paperheight);
+        \draw [white,thick] (current page.south west) +(5.25, 7.75) -- +(15.25,7.75);
+        \draw [white,very thick] (current page.south west) +(0.75, 3.75) -- +(1.75,3.75);
+        \draw (current page.south west) +(0.6, 8.5) node[anchor=north west] {
+            \includegraphics[width=4cm]{themes/ugm1/images/ugm-horizontal-white.png}};
+        \draw (current page.south west) +(\paperwidth+0.2cm, -0.1) node[anchor=south east] {
+            \includegraphics[width=11.5cm]{themes/ugm1/images/title-image.png}};
+        \draw [fill=ugmyellow,draw=none] (current page.south west) +(0,0) rectangle +(\paperwidth+0.3,0.25);
+        \draw (current page.south west) +(0.6, 0.9) node[anchor=north west]
+            {\usebeamerfont{title page ugmurl}\usebeamercolor[fg]{title page ugmurl}ugm.ac.id};
+        \draw (current page.south west) +(8.85, 0.9) node[anchor=north west]
+            {\usebeamerfont{title page ugmtagline}\usebeamercolor[fg]{title page ugmtagline}LOCALLY ROOTED, GLOBALLY RESPECTED};
+        \draw (current page.south west) +(0.6, 6.15) node[anchor=north west] {\usebeamerfont{title}\usebeamercolor[fg]{title}
+        \begin{minipage}[c]{12cm}
+        \inserttitle
+        \end{minipage}};
+        \draw (current page.south west) +(0.6, 3.76) node[anchor=north west] {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}
+        \begin{minipage}[c]{7.4cm}
+        \insertsubtitle
+        \end{minipage}};
+        \draw (current page.south west) +(0.6, 2.72) node[anchor=north west] {\fontsize{8pt}{10pt}\selectfont\gamasans\color{white}
+        \begin{minipage}[c]{12cm}
+        \insertauthor
+        \end{minipage}};
+    \end{tikzpicture}
 }
+
 \setbeamertemplate{frametitle}{%
     \vspace*{0.22cm}\hspace*{-0.30cm}%
     \begin{beamercolorbox}[wd=0.86\textwidth, dp=0.06cm]{frametitle}
@@ -77,225 +106,216 @@ Dosen Penguji 2: Aina Musdholifah, S.Kom., M.Kom., Ph.D.}
 \usebackgroundtemplate{\backgroundcontent}
 
 % =============================================
-% 2. Drift
+% 2. Desired vs actual state
 % =============================================
 \begin{frame}
-    \frametitle{Drift: dapur berubah, resep tetap}
-    \vspace{0.04cm}
+    \frametitle{Configuration drift}
+    \vspace{0.10cm}
     \centering
-    \fullslidediagram[0.54\textheight]{fig-drift}
-    \cue{Dapurnya berubah, resepnya tidak.}
+    \fullslidediagram[0.58\textheight]{fig-drift}
 \end{frame}
 
 % =============================================
-% 3. Why it matters
+% 3. Why drift matters
 % =============================================
 \begin{frame}
-    \frametitle{74 persen cacat berujung serius}
+    \frametitle{Dampak drift: 74,1 persen}
     \begin{center}
-        {\fontsize{58}{64}\selectfont\bfseries\color{ugmblue}74,1\%}\\[-0.10cm]
-        {\fontsize{16}{19}\selectfont 533 dari 719 cacat konfigurasi}\\[0.18cm]
+        {\fontsize{54}{58}\selectfont\bfseries\color{ugmblue}74,1\%}\\[-0.08cm]
+        {\fontsize{15}{18}\selectfont 533 dari 719 cacat konfigurasi}\\[0.22cm]
         \begin{tikzpicture}
-            \fill[black!8] (0,0) rectangle (12.4,0.55);
-            \fill[driftred!75!black] (0,0) rectangle (9.19,0.55);
+            \fill[black!8] (0,0) rectangle (11.4,0.50);
+            \fill[driftred!75!black] (0,0) rectangle (8.45,0.50);
             \node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=white]
-                at (0.22,0.275) {533};
-        \end{tikzpicture}\\[0.18cm]
-        {\fontsize{16}{19}\selectfont berujung crash, operasi salah, atau outage}
+                at (0.20,0.25) {533};
+        \end{tikzpicture}\\[0.20cm]
+        {\fontsize{15}{18}\selectfont berujung crash, operasi salah, atau outage}\\[0.30cm]
+        {\fontsize{11}{13}\selectfont\color{imperativegray}Zhang dkk. (2026), 2.260 skrip Kubernetes.}
     \end{center}
-    \cue{Ini bukan cacat kosmetik.}
 \end{frame}
 
 % =============================================
-% 4. Two loops
+% 4. Mechanism
 % =============================================
 \begin{frame}
-    \frametitle{Dua cara menjaga klaster}
-    \vspace{0.02cm}
+    \frametitle{Dua mekanisme}
     \centering
-    \fullslidediagram[0.54\textheight]{fig-loops}
-    \cue{Otomatis keduanya; beda interval dan cakupan.}
+    \fullslidediagram[0.34\textheight]{fig-mechanism}
+    \vspace{0.16cm}
+
+    {\fontsize{14}{16}\selectfont
+    \begin{tabular}{@{}l l l@{}}
+        \toprule
+        & \textbf{\textcolor{gitopsblue}{GitOps}} & \textbf{\textcolor{imperativegray}{Imperatif}} \\
+        \midrule
+        Pemicu  & event / periodik & poll 5 detik \\
+        Cakupan & field diff       & kontrak field \\
+        Koreksi & sync             & patch / apply \\
+        \bottomrule
+    \end{tabular}}
+    \par\vspace{0.10cm}
+    {\fontsize{12}{14}\selectfont\color{imperativegray}Keduanya otomatis; tidak ada operator manusia.}
 \end{frame}
 
 % =============================================
-% 5. Both automated
+% 5. Existing comparisons
 % =============================================
 \begin{frame}
-    \frametitle{Dua-duanya otomatis}
-    \vspace{0.20cm}
-    \begin{columns}[T]
-        \begin{column}{0.31\textwidth}
-            \centering
-            {\color{ugmblue}\bfseries\fontsize{20}{23}\selectfont Interval}\\[0.20cm]
-            {\fontsize{16}{19}\selectfont
-            \begin{tabular}{@{}l@{\hspace{0.18cm}}r@{}}
-                \textcolor{gitopsblue}{Pencatat} & 1 detik \\
-                \textcolor{imperativegray}{Pemeriksa} & 5 detik \\
-            \end{tabular}}
-        \end{column}
-        \begin{column}{0.31\textwidth}
-            \centering
-            {\color{ugmblue}\bfseries\fontsize{20}{23}\selectfont Cakupan}\\[0.20cm]
-            {\fontsize{16}{19}\selectfont
-            \begin{tabular}{@{}l@{\hspace{0.18cm}}r@{}}
-                \textcolor{gitopsblue}{GitOps} & dilacak \\
-                \textcolor{imperativegray}{Imperatif} & kontrak \\
-            \end{tabular}}
-        \end{column}
-        \begin{column}{0.31\textwidth}
-            \centering
-            {\color{ugmblue}\bfseries\fontsize{20}{23}\selectfont Jalur}\\[0.20cm]
-            {\fontsize{16}{19}\selectfont
-            \begin{tabular}{@{}l@{\hspace{0.18cm}}r@{}}
-                \textcolor{gitopsblue}{GitOps} & selaras \\
-                \textcolor{imperativegray}{Imperatif} & runbook \\
-            \end{tabular}}
-        \end{column}
-    \end{columns}
-    \vspace{0.35cm}
-    \cue{Bukan manusia lawan mesin.}
-\end{frame}
-
-% =============================================
-% 6. Existing comparisons
-% =============================================
-\begin{frame}
-    \frametitle{Yang sudah dibandingkan}
-    \vspace{0.02cm}
+    \frametitle{Perbandingan sebelumnya}
+    \vspace{0.08cm}
     \centering
-    \fullslidediagram[0.56\textheight]{fig-existing}
-    \cue{Tiga hal itu yang kita coba isi.}
+    \fullslidediagram[0.58\textheight]{fig-existing}
 \end{frame}
 
 % =============================================
-% 7. The question
+% 6. The question
 % =============================================
 \begin{frame}
-    \frametitle{Pertanyaannya}
+    \frametitle{Pertanyaan penelitian}
     \begin{center}
-        {\fontsize{21}{24}\selectfont\bfseries\color{ugmblue}
+        {\fontsize{18}{21.5}\selectfont\bfseries\color{ugmblue}
         Kalau interval pemeriksaan disamakan,\\
         apakah selisihnya bertahan?}
     \end{center}
-    \vspace{0.10cm}
+    \vspace{0.06cm}
     \centering
-    \fullslidediagram[0.50\textheight]{fig-gap}
+    \fullslidediagram[0.52\textheight]{fig-gap}
 \end{frame}
 
 % =============================================
-% 8. Design
+% 7. Design
 % =============================================
 \begin{frame}
-    \frametitle{Desain: satu stack, dua mode}
-    \vspace{0.02cm}
+    \frametitle{Desain eksperimen}
+    \vspace{0.06cm}
     \centering
-    \fullslidediagram[0.56\textheight]{fig-design}
-    \cue{Satu stack, dua mode, deklarasi yang sama.}
+    \fullslidediagram[0.60\textheight]{fig-design}
 \end{frame}
 
 % =============================================
-% 9. Scenarios
+% 8. Scenarios
 % =============================================
 \begin{frame}
     \frametitle{Tujuh skenario}
-    \vspace{0.02cm}
+    \vspace{0.06cm}
     \centering
-    \fullslidediagram[0.54\textheight]{fig-scenarios}
-    % Gama Sans has no U+2013; borrow the en dash from Latin Modern Sans.
-    \cue{B{\fontspec{lmsans10-bold.otf}\textendash}E diuji; A kontrol, F catatan, G batas.}
+    \fullslidediagram[0.58\textheight]{fig-scenarios}
 \end{frame}
 
 % =============================================
-% 10. One trial
-% =============================================
-\begin{frame}
-    \frametitle{Satu percobaan, 210 sel}
-    \vspace{0.04cm}
-    \centering
-    \fullslidediagram[0.56\textheight]{fig-trial}
-    \cue{Satu injeksi per percobaan.}
-\end{frame}
-
-% =============================================
-% 11. Measures
+% 9. Measures
 % =============================================
 \begin{frame}
     \frametitle{Yang diukur}
-    \vspace{0.02cm}
     \centering
-    \fullslidediagram[0.56\textheight]{fig-measure}
-    \cue{Kesehatan cuma pemeriksaan pengaman.}
+    \fullslidediagram[0.50\textheight]{fig-measure}
+    \par\vspace{0.14cm}
+    {\fontsize{14}{17}\selectfont
+    Satu percobaan: gerbang kesiapan, injeksi satu field, amati tiap detik, konfirmasi, reset, jeda 60 detik.}
 \end{frame}
 
 % =============================================
-% 12. Detection 5 s
+% 10. Detection 5 s
 % =============================================
 \begin{frame}
-    \frametitle{Hasil 1: GitOps terlihat 4 detik lebih cepat}
-    \vspace{0.02cm}
+    \frametitle{Deteksi pada interval 5 detik}
     \centering
-    \fullslidediagram[0.56\textheight]{fig-detection}
-    \cue{GitOps 1 detik; imperatif 5,2 detik.}
+    \fullslidediagram[0.54\textheight]{fig-detection}
+    \par\vspace{0.10cm}
+    {\fontsize{14}{17}\selectfont Selisih 4,21-4,29 detik pada B-E.}
+    \par\vspace{0.02cm}
+    {\fontsize{11}{13}\selectfont\color{imperativegray}
+    D dan F 4,24 detik. Median 0,96-1,02 detik lawan 5,22-5,25 detik.}
 \end{frame}
 
 % =============================================
-% 13. Detection 1 s
+% 11. Detection 1 s
 % =============================================
 \begin{frame}
-    \frametitle{Hasil 2: selisih tinggal 0,3 detik}
-    \vspace{0.02cm}
+    \frametitle{Deteksi pada interval 1 detik}
     \centering
-    \fullslidediagram[0.56\textheight]{fig-detection-1s}
-    \cue{Deteksi mengikuti interval pengamatan;\\ sisa 0,25{\fontspec{lmsans10-bold.otf}\textendash}0,32 detik belum dipisahkan.}
+    \fullslidediagram[0.54\textheight]{fig-detection-1s}
+    \par\vspace{0.10cm}
+    {\fontsize{14}{17}\selectfont Selisih 0,25-0,32 detik pada B, C, dan E.}
+    \par\vspace{0.02cm}
+    {\fontsize{11}{13}\selectfont\color{imperativegray}
+    D tidak dilaporkan: hanya 2 nilai GitOps. Batch terpisah dari 210 sel.}
 \end{frame}
 
 % =============================================
-% 14. Recovery
+% 12. Recovery
 % =============================================
 \begin{frame}
-    \frametitle{Hasil 3: pemulihan tidak seragam}
-    \vspace{0.02cm}
+    \frametitle{Pemulihan}
     \centering
-    \fullslidediagram[0.54\textheight]{fig-recovery}
-    \cue[16.5]{Pada 1 detik: B dan E seri; C imperatif; D GitOps.}
+    \fullslidediagram[0.52\textheight]{fig-recovery}
+    \par\vspace{0.08cm}
+    {\fontsize{14}{17}\selectfont Pada 1 detik: B dan E seri; C imperatif; D GitOps.}
+    \par\vspace{0.02cm}
+    {\fontsize{11}{13}\selectfont\color{imperativegray}
+    $\Delta$ (imperatif $-$ GitOps): B $-0{,}034$; C $-1{,}058$; D $+1{,}017$; E $-0{,}157$ detik; negatif = imperatif lebih cepat.}
 \end{frame}
 
 % =============================================
-% 15. Coverage
+% 13. Scenario G
 % =============================================
 \begin{frame}
-    \frametitle{Hasil 4: \textit{Synced} bukan cocok}
-    \vspace{0.02cm}
+    \frametitle{Kasus batas: skenario G}
     \centering
-    \fullslidediagram[0.56\textheight]{fig-coverage}
-    \cue{\textit{Synced} bukan berarti semua field cocok.}
-    \vspace{0.06cm}
-    {\fontsize{11}{13}\selectfont\color{imperativegray}Deskriptif; penyebab tidak diukur.\par}
+    \fullslidediagram[0.48\textheight]{fig-coverage}
+    \par\vspace{0.10cm}
+    {\fontsize{14}{17}\selectfont \textit{Synced} bukan berarti semua field cocok.}
+    \par\vspace{0.04cm}
+    {\fontsize{11}{13}\selectfont\color{imperativegray}
+    Deskriptif; penyebab tidak diukur. Rekonsiliasi hanya menegakkan field yang tercakup pengendali.}
 \end{frame}
 
 % =============================================
-% 16. Implications
+% 14. Implications and limits
 % =============================================
 \begin{frame}
-    \frametitle{Sebelum memilih}
-    \vspace{0.02cm}
-    \centering
-    \fullslidediagram[0.56\textheight]{fig-decision}
-    \cue{Jangan beli paradigma hanya karena kecepatan.}
+    \frametitle{Implikasi dan batas}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            {\color{ugmblue}\bfseries\fontsize{15}{18}\selectfont Implikasi}\\[0.18cm]
+            {\fontsize{14}{17}\selectfont
+            \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+            \begin{itemize}
+                \item Deteksi mengikuti interval pemeriksaan.
+                \item Pemulihan bergantung jalur koreksi.
+                \item Cakupan field membatasi rekonsiliasi.
+                \item GitOps untuk audit dan review perubahan.
+            \end{itemize}}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            {\color{ugmblue}\bfseries\fontsize{15}{18}\selectfont Batas}\\[0.18cm]
+            {\fontsize{14}{17}\selectfont
+            \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+            \begin{itemize}
+                \item Satu stack InvenioRDM; mode berurutan.
+                \item Pemulihan = field cocok, bukan kesehatan layanan.
+                \item G deskriptif; penyebab belum diukur.
+                \item Eksploratif; tanpa estimasi populasi.
+            \end{itemize}}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 % =============================================
-% 17. Limits and conclusion
+% 15. Conclusion
 % =============================================
 \begin{frame}
-    \frametitle{Tiga hal yang perlu diingat}
+    \frametitle{Kesimpulan}
+    {\fontsize{15}{19}\selectfont
+    \begin{itemize}
+        \item Deteksi mengikuti interval: selisih 4,2-4,3 detik pada 5 detik, tinggal 0,25-0,32 detik pada 1 detik.
+        \item Pemulihan tidak seragam: B dan E seri, C lebih cepat pada imperatif, D lebih cepat pada GitOps.
+        \item Cakupan field membatasi rekonsiliasi: \textit{Synced} bukan semua field cocok.
+        \item Batas: satu stack, mode berurutan, eksploratif.
+    \end{itemize}}
+    \vspace{0.35cm}
     \begin{center}
-        {\fontsize{26}{30}\selectfont\bfseries\color{ugmblue} Deteksi itu stopwatch.}\\[0.10cm]
-        {\fontsize{26}{30}\selectfont\bfseries\color{ugmblue} Pemulihan itu jalur.}\\[0.10cm]
-        {\fontsize{26}{30}\selectfont\bfseries\color{ugmblue} Cakupan field itu batas.}\\[0.35cm]
-        {\fontsize{14}{17}\selectfont
-        \parbox{0.92\textwidth}{\centering
-        Batas: satu stack; mode berurutan; pemulihan itu kecocokan field, bukan kesehatan layanan; penyebab G belum dipastikan.}}
+        {\fontsize{16}{19}\selectfont Terima kasih.}
     \end{center}
 \end{frame}
 

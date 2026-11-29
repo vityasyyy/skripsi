@@ -2,68 +2,92 @@
 
 ## 1. Judul
 
-Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya membandingkan dua cara menjaga konfigurasi klaster Kubernetes: prosedur imperatif otomatis dan GitOps. Studinya satu kasus, InvenioRDM, dengan tujuh skenario drift. Pertanyaannya sederhana: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan?
+Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan hasil penelitian tentang perbandingan prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Studinya memakai satu stack InvenioRDM dan tujuh skenario drift. Pertanyaan utamanya: kalau interval pemeriksaan disamakan, apakah selisih waktu antara kedua prosedur masih bertahan?
 
-## 2. Drift
+## 2. Configuration drift
 
-Bayangkan dapur dan resep. Resep bilang satu sendok garam; dapur memakai dua. Dapurnya berubah, resepnya tidak. Di klaster, resep itu deklarasi di Git, dapur itu keadaan aktual. Drift adalah selisih antara keduanya. Kita tidak menilai resepnya benar atau salah; kita hanya melihat apakah dapur masih mengikuti resep.
+Saya mulai dari definisinya. Klaster Kubernetes punya dua keadaan: desired state dan actual state. Desired state adalah manifest yang kita simpan di Git. Actual state adalah keadaan objek yang benar-benar ada di klaster. Configuration drift terjadi ketika keduanya berbeda.
 
-## 3. Kenapa penting
+Contohnya di slide ini. Manifest menulis image web:v1, tetapi di klaster image-nya sudah web:v2 karena ada perubahan manual. Field lain masih sama. Kita tidak menilai apakah manifest-nya benar; kita hanya memeriksa apakah field di klaster masih cocok dengan manifest.
 
-Kenapa ini penting? Studi Zhang dan kawan-kawan mencatat 719 cacat konfigurasi di 2.260 skrip Kubernetes. 533 di antaranya, atau 74,1 persen, berujung crash, operasi yang salah, atau outage. Jadi ini bukan cacat kosmetik. Cacat konfigurasi bisa menghentikan layanan.
+## 3. Dampak drift
 
-## 4. Dua cara
+Kenapa ini penting? Zhang dan kawan-kawan menemukan 719 cacat konfigurasi pada 2.260 skrip Kubernetes. 533 di antaranya, atau 74,1 persen, berujung crash, operasi yang salah, atau outage. Artinya, masalah konfigurasi bukan hanya soal kerapian berkas; dampaknya sampai ke keandalan layanan.
 
-Ada dua cara menjaga dapur tetap sesuai resep. GitOps seperti termostat: pengendali membaca keadaan, membandingkan dengan deklarasi, lalu menyelaraskan. Prosedur imperatif seperti penjaga malam dengan checklist: pemeriksa otomatis membaca daftar field, mencocokkan, lalu menjalankan runbook. Dua-duanya otomatis. Yang berbeda: seberapa sering mereka melihat, dan apa yang mereka lihat.
+## 4. Dua mekanisme
 
-## 5. Dua-duanya otomatis
+Ada dua mekanisme yang kita bandingkan. Yang pertama GitOps. ArgoCD menjalankan reconciliation loop: ia membandingkan desired state di Git dengan actual state di klaster, lalu melakukan sync atau self-heal. Pemicunya bisa event, bisa periodik. Yang dibandingkan adalah field yang dilacak ArgoCD.
 
-Jadi ini bukan manusia lawan mesin. Kedua prosedur berjalan sendiri. Perbedaannya ada di tiga hal: interval pemeriksaan, cakupan field, dan jalur pemulihan. GitOps menyelaraskan ke deklarasi; prosedur imperatif menjalankan langkah yang sudah ditulis. Kita akan mengukur waktu deteksi dan pemulihan, lalu membaca peran interval, cakupan, dan jalur koreksi, bukan menganggap salah satu lebih pintar.
+Yang kedua prosedur imperatif. Deklarasinya dibekukan, lalu sebuah pemeriksa membaca kontrak field setiap lima detik dan menghitung diff. Kalau ada beda, runbook kubectl menjalankan patch atau apply ke Kubernetes API. Keduanya otomatis; tidak ada operator manusia yang menunggu di depan layar.
 
-## 6. Perbandingan yang sudah ada
+Tabel di bawah merangkum tiga perbedaan: pemicu, cakupan field, dan cara koreksi. Ini yang akan kita ukur, bukan sekadar memilih salah satu paradigma.
 
-Perbandingan sudah ada. Shrestha dan Ali membandingkan GitOps dengan Ansible. Kagganti Nataraja menguji di Minikube satu node. Matubber mengevaluasi GitOps dengan pembanding semi-otomatis. Yang belum: memisahkan deteksi dan pemulihan, mengontrol interval pemeriksaan, dan memakai workload multi-service nyata. Di situ kita masuk.
+## 5. Perbandingan sebelumnya
 
-## 7. Pertanyaannya
+Perbandingan seperti ini sudah pernah dilakukan. Shrestha dan Ali membandingkan GitOps dengan Ansible dan melihat induksi, deteksi, serta pemulihan. Kagganti Nataraja menguji di Minikube satu node. Matubber mengevaluasi GitOps dengan pembanding semi-otomatis.
 
-Pertanyaannya: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan? Ini pertanyaan yang adil. Kalau GitOps memang lebih cepat karena cara kerjanya, selisihnya harus tetap ada saat stopwatch kedua prosedur disetel sama. Kalau selisihnya hilang, berarti sebelumnya kita mengukur stopwatch, bukan merek.
+Yang belum dilakukan: memisahkan waktu deteksi dan pemulihan, mengontrol interval pemeriksaan, dan memakai workload multi-service yang nyata. Tiga hal itu yang penelitian ini coba isi.
 
-## 8. Desain
+## 6. Pertanyaan penelitian
 
-Desainnya satu stack InvenioRDM, dua mode berurutan. Deklarasinya sama. Mode GitOps memakai ArgoCD aktif. Setelah itu kita reset, lalu mode imperatif dengan ArgoCD ditangguhkan dan pemeriksa lima detik menjalankan runbook. Bukan dua deployment; satu stack dipakai bergantian. Urutannya diundi sekali, jadi efek periode tidak sepenuhnya terpisah. Itu batas yang kita akui.
+Pertanyaannya: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan?
 
-## 9. Skenario
+Ini perlu diuji karena prosedur imperatif baru membaca keadaan setiap lima detik. Sebagian selisih waktu bisa berasal dari jadwal pembacaan itu, bukan dari cara kerja GitOps. Karena itu saya menjalankan batch utama dengan pemeriksa lima detik, lalu batch tindak lanjut dengan pemeriksa dan pencatat satu detik.
 
-Tujuh skenario. B sampai E adalah keluarga uji: tag image, ConfigMap, Deployment dihapus, dan limit memori. A adalah kontrol HPA: replika diturunkan, tapi HPA memiliki field itu, jadi bukan hasil efikasi. F adalah catatan protokol: targetPort Service diubah. G adalah batas cakupan field: anotasi SealedSecret. A, F, G tidak masuk keluarga B sampai E.
+## 7. Desain eksperimen
 
-## 10. Satu percobaan
+Desainnya satu stack InvenioRDM, dua mode yang dijalankan berurutan. Deklarasinya sama untuk kedua mode. Mode GitOps memakai ArgoCD aktif. Setelah itu stack di-reset ke kondisi awal dan diberi jeda 60 detik, lalu mode imperatif dijalankan dengan ArgoCD dijeda dan pemeriksa lima detik.
 
-Satu percobaan: gerbang kesiapan, injeksi satu field, pengamatan tiap detik, konfirmasi pemulihan, reset, lalu jeda 60 detik. Tujuh skenario, dua mode, lima belas pengulangan: 210 sel. Seratus empat puluh sel untuk waktu, tujuh puluh untuk pemeriksaan kecocokan. Tidak ada jeda buatan untuk menunggu manusia.
+Jumlahnya 210 sel: tujuh skenario, dua mode, lima belas pengulangan. 140 sel untuk pengukuran waktu dan 70 sel untuk pemeriksaan kecocokan. Karena mode dijalankan berurutan, efek periode tidak sepenuhnya terpisah; itu salah satu batas yang saya akui.
 
-## 11. Yang diukur
+## 8. Tujuh skenario
 
-Yang kita ukur: t0 sebelum injeksi, td saat drift pertama terlihat, te saat field yang salah ketahuan, dan tr saat semua field cocok lagi. Deteksi adalah td minus t0; pemulihan adalah tr minus t0. Kesehatan layanan hanya pemeriksaan pengaman, bukan metrik. Kalau layanan sehat tapi field belum cocok, itu belum pulih.
+Skenarionya tujuh. B sampai E adalah keluarga uji: mengganti tag image, mengubah ConfigMap, menghapus Deployment, dan mengubah limit memori. Keempatnya diuji secara formal dan masuk keluarga B–E.
 
-## 12. Hasil 1
+A adalah kontrol HPA: replika web diturunkan, tetapi HPA aktif di kedua mode dan memiliki field replika. Jadi A bukan hasil efikasi; ia memastikan pemulihan bukan berasal dari HPA. F adalah catatan protokol: targetPort Service diubah, dan definisinya berubah sebelum koleksi. G adalah batas cakupan field: anotasi pada SealedSecret. A, F, dan G berada di luar keluarga uji.
 
-Hasil pertama: pada interval lima detik, GitOps terlihat sekitar satu detik, prosedur imperatif sekitar lima koma dua detik. Selisihnya 4,2 sampai 4,3 detik. Angka ini yang membuat GitOps terlihat jauh lebih cepat. Tapi ingat, pemeriksa imperatif baru membaca setiap lima detik.
+## 9. Yang diukur
 
-## 13. Hasil 2
+Untuk setiap percobaan, kita mencatat empat titik. t0 tepat sebelum perintah injeksi. td adalah pembacaan pertama yang selesai dan memenuhi sinyal drift. te adalah evaluasi field pertama yang mengidentifikasi resource dan field yang salah. tr adalah observasi pertama saat inventaris dan semua field yang dicek cocok, dikonfirmasi oleh observasi berikutnya.
 
-Sekarang stopwatch-nya kita samakan. Pemeriksa dan pencatat sama-sama satu detik. Selisihnya tinggal 0,25 sampai 0,32 detik. Jadi deteksi mengikuti interval pengamatan; sisa 0,25–0,32 detik belum dipisahkan. Ini bukan berarti GitOps tidak cepat; ini berarti kecepatan yang kita lihat sebelumnya sebagian besar berasal dari jadwal pembacaan.
+Deteksi adalah td minus t0. Pemulihan adalah tr minus t0. Pemulihan di sini berarti kecocokan field, bukan kesehatan layanan. Kesehatan layanan hanya dipakai sebagai gerbang keselamatan sebelum injeksi dan setelah pemulihan. Pada mode imperatif, te sama dengan td karena pemeriksa yang sama menghitung diff dan mengidentifikasi field.
 
-## 14. Hasil 3
+## 10. Deteksi pada interval 5 detik
 
-Pemulihan tidak mengikuti pola yang sama. Pada interval satu detik, B dan E hampir seri. C lebih cepat pada prosedur imperatif, sekitar satu koma satu detik. D lebih cepat pada GitOps, sekitar satu detik. Jadi pemulihan bergantung jalur: apakah objek dibuat ulang atau field ditambal. Kita sebut ini interpretasi, bukan mekanisme yang sudah diukur.
+Hasil pertama, interval lima detik. GitOps mendeteksi sekitar 0,96 sampai 1,02 detik. Prosedur imperatif sekitar 5,22 sampai 5,25 detik. Selisihnya 4,21 sampai 4,29 detik pada B–E; D dan F juga 4,24 detik.
 
-## 15. Hasil 4
+Angka ini konsisten dengan pemeriksa lima detik dan pencatat satu detik. Jadi selisih besar ini sebagian besar adalah penalti polling, bukan estimasi murni kecepatan pengendali.
 
-Skenario G menunjukkan batas lain. Anotasi SealedSecret tidak kembali dalam lima menit pada mode GitOps, walaupun ArgoCD melaporkan Synced. Skor kecocokan tetap 75, dan lima belas pengamatan berhenti sebelum peristiwa. Prosedur imperatif mengembalikannya sekitar 5,7 detik. Artinya Synced bukan berarti semua field cocok. Rekonsiliasi hanya menjaga field yang benar-benar tercakup pengendali. Kita tidak menyimpulkan penyebabnya; cakupan diff dan client-side apply hanya penjelasan yang paling mungkin, belum diukur.
+## 11. Deteksi pada interval 1 detik
 
-## 16. Implikasi
+Batch kedua menyamakan interval. Pemeriksa dan pencatat sama-sama membaca setiap satu detik. GitOps mendeteksi sekitar 0,916 sampai 0,962 detik, imperatif sekitar 1,213 sampai 1,239 detik. Selisihnya tinggal 0,25 sampai 0,32 detik pada B, C, dan E.
 
-Jadi sebelum memilih, cek tiga hal. Seberapa sering keadaan dicek? Field mana yang benar-benar dijaga? Siapa yang memperbaiki, dan seberapa cepat? GitOps layak dipertimbangkan kalau kita butuh jejak audit dan tinjauan perubahan. Tapi jangan membeli paradigma hanya karena kecepatan; kecepatannya bisa jadi stopwatch.
+D tidak dilaporkan karena hanya ada dua nilai GitOps. Batch ini juga terpisah: 80 sel direncanakan, 80 terminal, 79 dianalisis, dan satu sel imperatif C gagal sebelum injeksi. Datanya tidak digabung dengan batch 210 sel.
 
-## 17. Batas dan kesimpulan
+## 12. Pemulihan
 
-Tiga hal yang kita bawa pulang. Deteksi itu stopwatch. Pemulihan itu jalur. Cakupan field itu batas. Batas penelitian: satu stack, mode berurutan, pemulihan berarti kecocokan field bukan kesehatan layanan, dan penyebab G belum dipastikan. Terima kasih; saya siap menerima pertanyaan.
+Pemulihan tidak mengikuti pola deteksi. Pada interval lima detik, keempat skenario terlihat lebih cepat dengan GitOps; selisihnya 2,98 sampai 5,08 detik.
+
+Tetapi setelah interval disamakan, hasilnya berbeda. B dan E hampir seri: minus 0,034 dan minus 0,157 detik. C lebih cepat pada mode imperatif, minus 1,058 detik. D lebih cepat pada GitOps, plus 1,017 detik. Jadi keunggulan GitOps di batch utama sebagian besar berasal dari penalti polling. Sisanya bergantung jalur koreksi: objek dibuat ulang atau field ditambal. Ini interpretasi, bukan mekanisme yang sudah diukur secara terpisah.
+
+## 13. Kasus batas: skenario G
+
+Skenario G menunjukkan batas lain. Intervensinya anotasi metadata pada SealedSecret; nilai spec.encryptedData tidak dibaca atau ditulis.
+
+Pada mode GitOps, anotasi tidak kembali dalam 300 detik, walaupun ArgoCD melaporkan Synced. Skor kecocokan tetap 75, dan ada 15 pengamatan yang berhenti sebelum peristiwa: 10 blok waktu dan 5 blok kecocokan. Pada mode imperatif, anotasi kembali dengan median 5,73 detik dan skor kembali 100.
+
+Penyebabnya belum diukur. Cakupan diff ArgoCD dan client-side apply adalah penjelasan yang paling mungkin, tetapi bukan hasil pengukuran, dan tidak ada bukti masalah izin. Yang bisa kita simpulkan: rekonsiliasi hanya menegakkan field yang benar-benar tercakup pengendali. Synced bukan berarti semua field cocok. G adalah kasus batas deskriptif, bukan uji self-heal.
+
+## 14. Implikasi dan batas
+
+Ada tiga hal yang perlu diperiksa sebelum memilih mekanisme. Pertama, seberapa sering keadaan dibaca. Deteksi mengikuti interval pemeriksaan. Kedua, field mana yang benar-benar dijaga. Cakupan field membatasi apa yang bisa dipulihkan. Ketiga, jalur koreksi apa yang dipakai. Pemulihan bergantung pada apakah objek dibuat ulang atau field ditambal.
+
+GitOps layak dipertimbangkan kalau kita butuh audit dan tinjauan perubahan di Git. Tetapi keputusan itu tidak boleh hanya berdasar kecepatan deteksi.
+
+Batas penelitiannya: satu stack InvenioRDM, mode berurutan, pemulihan berarti kecocokan field bukan kesehatan layanan, G deskriptif, dan studinya eksploratif sehingga tidak ada estimasi populasi atau kausal.
+
+## 15. Kesimpulan
+
+Kesimpulannya empat. Deteksi mengikuti interval pemeriksaan: selisih 4,2 sampai 4,3 detik pada lima detik, dan tinggal 0,25 sampai 0,32 detik pada satu detik. Pemulihan tidak seragam: B dan E seri, C lebih cepat pada imperatif, D lebih cepat pada GitOps. Cakupan field membatasi rekonsiliasi, dan Synced bukan berarti semua field cocok. Batasnya satu stack, mode berurutan, dan desain eksploratif.
+
+Terima kasih. Saya siap menerima pertanyaan.

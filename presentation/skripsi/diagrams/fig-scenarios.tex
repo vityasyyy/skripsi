@@ -3,6 +3,7 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0.1,0.12) rectangle (12.9,4.78);
 
 % Keluarga uji B--E
 \foreach \x/\letter/\what in {%
@@ -10,25 +11,18 @@
   3.30/C/{ConfigMap},
   6.40/D/{Deployment\\dihapus},
   9.50/E/{limit memori}}{
-  \draw[card=gitopsblue] (\x,2.40) rectangle ({\x+2.90},4.20);
-  \node[anchor=north, font=\fontsize{16}{18}\selectfont\bfseries, text=gitopsblue]
-    at ({\x+1.45},4.05) {\letter};
-  \node[anchor=center, font=\fontsize{9.5}{11.5}\selectfont, text=black, align=center, text width=2.6cm]
-    at ({\x+1.45},3.25) {\what};
+  \draw[card=gitopsblue] (\x,2.35) rectangle ({\x+2.90},4.15);
+  \node[anchor=north, font=\fontsize{15}{17}\selectfont\bfseries, text=gitopsblue]
+    at ({\x+1.45},4.00) {\letter};
+  \node[anchor=center, font=\fontsize{10}{12}\selectfont, text=black, align=center, text width=2.60cm]
+    at ({\x+1.45},3.15) {\what};
 }
 
-% D: dua baris
-\draw[card=gitopsblue] (6.40,2.40) rectangle (9.30,4.20);
-\node[anchor=north, font=\fontsize{16}{18}\selectfont\bfseries, text=gitopsblue]
-  at (7.85,4.05) {D};
-\node[anchor=north, font=\fontsize{9.5}{11.5}\selectfont, text=black, align=center, text width=2.6cm]
-  at (7.85,3.55) {Deployment\\dihapus};
-
 % Bracket keluarga
-\draw[gitopsblue!55, line width=0.7pt] (0.20,4.38) -- (12.40,4.38);
-\draw[gitopsblue!55, line width=0.7pt] (0.20,4.38) -- (0.20,4.26);
-\draw[gitopsblue!55, line width=0.7pt] (12.40,4.38) -- (12.40,4.26);
-\node[smalllabel, anchor=south, text=gitopsblue] at (6.30,4.40) {keluarga uji B sampai E};
+\draw[gitopsblue!55, line width=0.7pt] (0.20,4.30) -- (12.40,4.30);
+\draw[gitopsblue!55, line width=0.7pt] (0.20,4.30) -- (0.20,4.18);
+\draw[gitopsblue!55, line width=0.7pt] (12.40,4.30) -- (12.40,4.18);
+\node[smalllabel, anchor=south, text=gitopsblue] at (6.30,4.32) {keluarga uji B sampai E};
 
 % Kontrol dan batas
 \foreach \x/\letter/\what in {%
@@ -37,16 +31,16 @@
   8.50/G/{batas cakupan}}{
   \draw[card=imperativegray] (\x,0.80) rectangle ({\x+3.80},1.80);
   \node[anchor=west, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray]
-    at ({\x+0.20},1.45) {\letter};
-  \node[anchor=west, font=\fontsize{9.5}{11.5}\selectfont, text=black]
-    at ({\x+0.75},1.30) {\what};
+    at ({\x+0.20},1.30) {\letter};
+  \node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black]
+    at ({\x+0.80},1.30) {\what};
 }
 
 % Bracket di luar keluarga
 \draw[imperativegray!45, line width=0.7pt] (0.20,0.55) -- (12.30,0.55);
 \draw[imperativegray!45, line width=0.7pt] (0.20,0.55) -- (0.20,0.67);
 \draw[imperativegray!45, line width=0.7pt] (12.30,0.55) -- (12.30,0.67);
-\node[smalllabel, anchor=north] at (6.25,0.50) {di luar keluarga};
+\node[smalllabel, anchor=north] at (6.25,0.50) {di luar keluarga uji};
 
 \end{tikzpicture}
 \end{document}
