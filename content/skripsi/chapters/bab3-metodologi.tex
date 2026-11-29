@@ -2,13 +2,13 @@
 
 \section{Desain Penelitian}
 
-Penelitian ini merupakan studi kasus komparatif terkontrol atas dua mode manajemen pada satu \textit{stack} InvenioRDM mirip produksi. Mode non-GitOps yang diukur adalah prosedur imperatif otomatis berbasis \texttt{kubectl}. Pemeriksa berkala (\textit{checker}) membandingkan \textit{actual state} dengan deklarasi, menyimpan perbedaan yang teramati, lalu menjalankan \textit{runbook} koreksi yang telah ditetapkan. Mode GitOps memakai ArgoCD dengan \textit{auto-sync} dan \textit{self-heal} aktif.
+Penelitian ini memakai desain studi kasus komparatif terkontrol atas dua mode manajemen pada satu \textit{stack} InvenioRDM mirip produksi. Mode non-GitOps yang diukur adalah prosedur imperatif otomatis berbasis \texttt{kubectl}. Pemeriksa berkala (\textit{checker}) membandingkan \textit{actual state} dengan deklarasi, menyimpan perbedaan yang teramati, lalu menjalankan \textit{runbook} koreksi yang telah ditetapkan. Mode GitOps memakai ArgoCD dengan \textit{auto-sync} dan \textit{self-heal} aktif.
 
 Kedua mode bukan dua \textit{deployment} terpisah. Pada setiap pengujian mode imperatif, \textit{auto-sync} dan \textit{self-heal} ArgoCD pada \texttt{apps} dan \texttt{invenio-bootstrap} ditangguhkan sementara \citep{argocd2025sync}, sedangkan pemeriksa dan \textit{runbook} otomatis bekerja dengan \texttt{kubectl}. Setelah pengujian selesai, ArgoCD dipulihkan dan diverifikasi. Pada mode GitOps, ArgoCD tetap aktif. Tidak ada eksekusi paralel, \textit{stack} kembar, atau operator yang menunggu, mengetik, atau memilih tindakan korektif selama pengukuran, sehingga waktu reaksi manusia bukan variabel penelitian. Mode imperatif bekerja pada tingkat prosedur, bukan kinerja operator.
 
-Estimand penelitian adalah selisih hasil antarmode dalam konteks beban uji InvenioRDM dan \textit{apparatus} yang diuji, bukan efek universal seluruh paradigma imperatif atau GitOps. Lingkungan, manifest, \textit{image}, dan instrumen ditetapkan sebelum pengumpulan dan tidak diubah selama pengumpulan. Identitas teknis lengkap untuk reproduksi dicatat pada Lampiran A.
+Penelitian ini mengukur selisih hasil antarmode dalam konteks beban uji InvenioRDM dan setup yang diuji, bukan efek universal seluruh paradigma imperatif atau GitOps. Lingkungan, manifest, \textit{image}, dan instrumen ditetapkan sebelum pengumpulan dan tidak diubah selama pengumpulan. Identitas teknis lengkap untuk reproduksi dicatat pada Lampiran A.
 
-HPA normal aktif pada kedua mode, dan skenario A menjadi kontrol respons HPA yang tidak digabungkan ke estimasi efikasi ArgoCD pada B sampai E. Skenario F adalah drift \texttt{targetPort} pada Service yang dideklarasikan dan dilaporkan terpisah. Skenario G adalah kasus deskriptif yang tidak dipakai sebagai uji \textit{self-heal} ArgoCD karena mekanisme yang menjelaskan hasilnya tidak diatribusikan. Rincian ketiga skenario ada pada Bagian~\ref{sec:intervensi-skenario}.
+HPA normal aktif pada kedua mode, dan skenario A menjadi kontrol respons HPA yang tidak digabungkan ke estimasi efikasi ArgoCD pada B sampai E. Skenario F adalah drift \texttt{targetPort} pada Service yang dideklarasikan dan dilaporkan terpisah. Skenario G adalah kasus deskriptif yang tidak dipakai sebagai uji \textit{self-heal} ArgoCD karena penyebab hasilnya tidak diukur. Rincian ketiga skenario ada pada Bagian~\ref{sec:intervensi-skenario}.
 
 \section{Rancangan Perbandingan}
 
@@ -27,7 +27,7 @@ Setiap sel mengikuti urutan yang sama. Pemeriksaan kondisi awal dilakukan, lalu 
 
 Urutan mode dan skenario diundi satu kali dengan angka acak sebelum pengumpulan. Pengulangan berjalan berurutan, sehingga desain ini bukan eksperimen yang diacak penuh per sel. Objek yang diukur adalah respons \textit{drift} pada \textit{stack} yang telah berjalan, bukan \textit{deployment} awal dari kondisi kosong.
 
-Injeksi, mekanisme manajemen, dan evaluator merupakan bagian yang dibedakan secara eksplisit. Hasil hanya ditafsirkan untuk konfigurasi \textit{apparatus} yang dicatat saat pengumpulan. HPA adalah pengendali bersama pada kedua mode.
+Injeksi, mekanisme manajemen, dan evaluator dibedakan secara eksplisit. Hasil hanya ditafsirkan untuk konfigurasi setup yang dicatat saat pengumpulan. HPA adalah pengendali bersama pada kedua mode.
 
 \section{Alur Penelitian}
 
@@ -35,7 +35,7 @@ Pengumpulan data berlangsung pada 29--30 Oktober 2026 (UTC), melalui protokol ya
 
 \input{diagrams/fig-pipeline}
 
-Gambar~\ref{fig:bagan-alir-eksperimen} menempatkan penetapan \textit{apparatus} dan validasi sebelum pengumpulan. Pemulihan kondisi awal disyaratkan di antara pengulangan. Tidak ada jeda buatan setelah injeksi untuk menunggu respons manusia, dan batas pengamatan 300 detik dipakai pada setiap pengujian.
+Gambar~\ref{fig:bagan-alir-eksperimen} menempatkan penetapan setup dan validasi sebelum pengumpulan. Pemulihan kondisi awal disyaratkan di antara pengulangan. Tidak ada jeda buatan setelah injeksi untuk menunggu respons manusia, dan batas pengamatan 300 detik dipakai pada setiap pengujian.
 
 \section{Beban Uji dan Lingkungan}
 
@@ -85,25 +85,45 @@ Intervensi adalah satu perubahan terkontrol terhadap kondisi sumber daya dalam s
     \hline
     F & Mengubah \texttt{targetPort} Service web dari \texttt{http} menjadi \texttt{65535} & Drift pada Service yang dideklarasikan; berada dalam jangkauan kedua mode; dilaporkan terpisah dan tidak masuk keluarga B--E \\
     \hline
-    G & Menambahkan anotasi metadata pada SealedSecret & Kasus deskriptif; nilai terenkripsi tidak disentuh; mode GitOps tidak memulihkan dalam 300 detik dan pengendali tidak diatribusikan \\
+    G & Menambahkan anotasi metadata pada SealedSecret & Kasus deskriptif; nilai terenkripsi tidak disentuh; mode GitOps tidak memulihkan dalam 300 detik dan penyebabnya tidak diukur \\
     \hline
   \end{tabularx}
 \end{table}
 
-Pemisahan analisis mengikuti kepemilikan \textit{field}: A berada di bawah kendali HPA, sedangkan B--G menyentuh \textit{field} yang ditetapkan pada kontrak pemeriksaan kecocokan. Karena itu, menggabungkan A, F, atau G ke keluarga efikasi B--E akan mengaburkan mekanisme yang sebenarnya dinilai.
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Peta peran skenario dalam analisis}
+  \label{tab:peta-skenario}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    Skenario & Peran & Masuk keluarga B--E? & Dilaporkan di mana & Catatan \\
+    \hline
+    A & Kontrol prosedural HPA & Tidak & Bab III dan Bab IV, skor saja & Tanpa hasil waktu; replika HPA dikecualikan \\
+    \hline
+    B--E & Keluarga efikasi & Ya & Bab IV & 12 perbandingan; uji di Lampiran B \\
+    \hline
+    F & Catatan protokol dan ketahanan deskriptif & Tidak & Baris deteksi; definisi di Bab III & Definisi berubah sebelum koleksi \\
+    \hline
+    G & Kasus batas & Tidak & Bab IV §Kasus G & Anotasi tidak dipulihkan dalam 300 detik \\
+    \hline
+  \end{tabularx}
+\end{table}
 
-Pada skenario A, \texttt{/spec/replicas} web dimiliki HPA dan dikecualikan dari kesetaraan statis, sehingga respons diukur terhadap keputusan HPA yang teramati, bukan angka replika tetap. Tidak adanya status OutOfSync tidak berarti deteksi nol, dan HPA dapat memulihkan replika tanpa sinyal ArgoCD. Hasil A dilaporkan sebagai kontrol HPA terpisah dan tidak dipakai sebagai ukuran efikasi ArgoCD atau imperatif. HPA web dibatasi 2--4 replika dan pada beban tinggi pernah mencapai plafon 4, sehingga A hanya menguji pemulihan replika yang diturunkan ke 1, di bawah minimum 2. HPA mengembalikannya ke rentang 2--4. A tidak menguji perilaku di atas \texttt{maxReplicas}=4 dan tidak dapat memisahkan kerja HPA dari efek beban yang sedang berlangsung.
+Tabel~\ref{tab:peta-skenario} merangkum peran setiap skenario. Pemisahan analisis mengikuti kepemilikan \textit{field}: A berada di bawah kendali HPA, sedangkan B--G menyentuh \textit{field} yang ditetapkan pada kontrak pemeriksaan kecocokan. Karena itu, menggabungkan A, F, atau G ke keluarga efikasi B--E akan mengaburkan mekanisme yang sebenarnya dinilai.
 
-Pada skenario F, intervensi adalah perubahan \texttt{targetPort} pada \texttt{Service/invenio-web} yang dideklarasikan. \textit{Field} itu berada dalam jangkauan kedua mode. Pemulihan F juga mensyaratkan tidak ada residu di namespace karantina \texttt{exp-invenio-drift}, dan pemeriksaan residu merupakan pemeriksaan pengaman \textit{apparatus}, bukan intervensi tambahan. F dilaporkan terpisah karena keluarga 12 hipotesis B sampai E telah ditetapkan sebelum pengumpulan.
+Pada skenario A, \texttt{/spec/replicas} web dimiliki HPA dan dikecualikan dari kesetaraan statis, sehingga skor kecocokan tetap 100 sepanjang pengamatan. A adalah kontrol prosedural untuk pengendali bersama: pemulihan oleh HPA tidak boleh dibaca sebagai hasil salah satu mode. Tidak ada hasil waktu yang dilaporkan untuk A. Tidak adanya status OutOfSync tidak berarti deteksi nol, dan HPA dapat memulihkan replika tanpa sinyal ArgoCD. HPA web dibatasi 2--4 replika dan pada beban tinggi pernah mencapai plafon 4, sehingga A hanya menguji pemulihan replika yang diturunkan ke 1, di bawah minimum 2. HPA mengembalikannya ke rentang 2--4. A tidak menguji perilaku di atas \texttt{maxReplicas}=4 dan tidak dapat memisahkan kerja HPA dari efek beban yang sedang berlangsung.
 
-Pada skenario G, perubahan berupa penambahan anotasi metadata pada SealedSecret, dan nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis. Pemeriksa imperatif generik membandingkan seluruh \textit{field} yang ditetapkan, termasuk anotasi, lalu memulihkannya. Pada mode GitOps, anotasi tidak dipulihkan dalam 300 detik. Mekanisme yang paling mungkin adalah ArgoCD tidak memperlakukan anotasi tambahan sebagai \textit{drift} terkelola, konsisten dengan \textit{client-side apply} dan cakupan \textit{diff} Application. Pembanding independen \textit{harness} tetap melihat anotasi itu, tetapi pengendali GitOps tidak memulihkannya. Mekanisme itu belum diukur secara langsung, sehingga atribusinya tetap tidak diketahui; tidak ada bukti bahwa ini masalah izin. G dilaporkan sebagai kasus batas deskriptif dan tidak digabungkan ke estimasi efikasi B sampai E.
+Pada skenario F, versi proposal menempatkan objek di namespace yang salah. Sebelum koleksi, definisi itu diganti menjadi perubahan \texttt{targetPort} pada \texttt{Service/invenio-web} yang dideklarasikan, sehingga \textit{field} sasaran berada dalam jangkauan kedua mode. Pemulihan F juga mensyaratkan tidak ada residu di namespace karantina \texttt{exp-invenio-drift}; pemeriksaan residu itu adalah pemeriksaan pengaman setup, bukan intervensi tambahan. F tetap di luar keluarga 12 hipotesis B sampai E yang telah ditetapkan sebelum pengumpulan.
+
+Pada skenario G, perubahan berupa penambahan anotasi metadata pada SealedSecret, dan nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis. Pemeriksa imperatif generik membandingkan seluruh \textit{field} yang ditetapkan, termasuk anotasi, lalu memulihkannya. Pada mode GitOps, anotasi tidak dipulihkan dalam 300 detik. Mekanisme yang paling mungkin adalah ArgoCD tidak memperlakukan anotasi tambahan sebagai \textit{drift} terkelola, konsisten dengan \textit{client-side apply} dan cakupan \textit{diff} Application. Pembanding independen \textit{harness} tetap melihat anotasi itu, tetapi pengendali GitOps tidak memulihkannya. Mekanisme itu belum diukur secara langsung, sehingga penyebabnya tetap tidak diketahui; tidak ada bukti bahwa ini masalah izin. G dilaporkan sebagai kasus batas deskriptif dan tidak digabungkan ke estimasi efikasi B sampai E.
 
 \section{Definisi Variabel dan Metrik}
 
 \subsection{Pemeriksaan Kecocokan Konfigurasi}
 \label{subsec:kecocokan-konfigurasi}
 
-Kesetaraan konfigurasi dinilai dengan aturan yang sama pada kedua mode, dan sebelum pengumpulan skema \textit{field} yang diperiksa serta inventaris sumber daya yang diharapkan ditetapkan. Pemeriksaan ini berfungsi untuk memastikan manipulasi bekerja, bukan sebagai pertanyaan komparatif. Skor 100 adalah predikat pemulihan: keempat sumber daya terpilih ada dan seluruh \textit{field} terpilihnya cocok dengan deklarasi. Karena pemeriksa dan evaluator memakai kontrak yang sama, skenario B--F harus kembali ke 100 bila prosedur bekerja. Rumus skor dan rincian teknisnya ada pada Lampiran B.
+Kesetaraan konfigurasi dinilai dengan aturan yang sama pada kedua mode, dan sebelum pengumpulan skema \textit{field} yang diperiksa serta inventaris sumber daya yang diharapkan ditetapkan. Pemeriksaan ini berfungsi untuk memastikan manipulasi bekerja, bukan sebagai pertanyaan komparatif. Skor 100 adalah patokan pemulihan: keempat sumber daya terpilih ada dan seluruh \textit{field} terpilihnya cocok dengan deklarasi. Karena pemeriksa dan evaluator memakai kontrak yang sama, skenario B--F harus kembali ke 100 bila prosedur bekerja. Rumus skor dan rincian teknisnya ada pada Lampiran B.
 
 Evaluator menghitung skor dari pembacaan \textit{actual state} dan inventaris yang sama bentuknya untuk kedua mode, dan status \textit{Synced} ArgoCD bukan pengganti aturan kesetaraan. \textit{Field} dinamis yang tidak relevan bagi deklarasi dikecualikan secara eksplisit. Penyebut skor adalah empat sumber daya terpilih, sehingga satu ketidakcocokan menghasilkan skor 75. Nilai dicatat pada kondisi awal, sampel lengkap pertama setelah injeksi, dan sampel lengkap terakhir yang memenuhi jendela pengamatan. Skor tidak merekonstruksi kondisi drift yang tidak sempat teramati, sehingga nilai yang dilaporkan adalah nilai sampel yang benar-benar terbaca.
 
@@ -134,7 +154,7 @@ Bukti waktu bersifat asimetris. Pada mode imperatif, pemeriksa mengevaluasi kont
 
 Perbedaan selang pengamatan menjadi bagian dari temuan, bukan gangguan yang dapat diabaikan. Pemeriksa imperatif membaca keadaan setiap lima detik, sedangkan pencatat membaca setiap satu detik. Selisih waktu deteksi yang teramati karena itu tidak dapat dipisahkan dari selisih selang pengamatan. Perbandingan deteksi dibaca sebagai perbedaan sinyal yang teramati pada selang masing-masing, bukan sebagai estimasi murni kecepatan pengendali.
 
-Konsekuensi urutan eksekusi dan independensi pengulangan dibahas pada §Rancangan Perbandingan; nilai $p$ adalah hasil uji eksploratif yang tidak ditafsirkan sebagai estimasi populasi atau kausal. Kesehatan layanan dipakai sebagai pemeriksaan pengaman sebelum injeksi dan pemeriksaan setelah pemulihan, bukan sebagai metrik komparatif.
+Konsekuensi urutan eksekusi dan independensi pengulangan dibahas pada §Rancangan Perbandingan; uji di Lampiran B adalah pemeriksaan tambahan yang tidak ditafsirkan sebagai estimasi populasi atau kausal. Kesehatan layanan dipakai sebagai pemeriksaan pengaman sebelum injeksi dan pemeriksaan setelah pemulihan, bukan sebagai metrik komparatif.
 
 \section{Protokol Pengulangan dan Penanganan Kegagalan}
 
@@ -153,9 +173,9 @@ Percobaan dengan respons injeksi sukses tetapi tanpa bukti bahwa perubahan \text
 
 \section{Analisis Data}
 
-Penelitian merencanakan 15 pengulangan per skenario per mode, yaitu 10 pengulangan blok waktu dan 5 pengulangan blok kecocokan, sehingga totalnya $7 \times 2 \times 15 = 210$ sel pada satu kasus. Pembacaan skor kecocokan tetap disimpan pada setiap percobaan sebagai bukti status. Lima pengulangan blok kecocokan diarahkan pada pemeriksaan predikat pemulihan; F dan G menjalani protokol yang sama, tetapi hasil waktunya dilaporkan deskriptif dan tidak digabungkan ke estimasi efikasi. Pengambilan sampel berlangsung pada interval nominal satu detik, dan target 210 sel bukan hasil analisis daya serta bukan jaminan kecukupan daya untuk setiap skenario \citep{dyba2006power,kitchenham2024small}.
+Penelitian merencanakan 15 pengulangan per skenario per mode, yaitu 10 pengulangan blok waktu dan 5 pengulangan blok kecocokan, sehingga totalnya $7 \times 2 \times 15 = 210$ sel pada satu kasus. Pembacaan skor kecocokan tetap disimpan pada setiap percobaan sebagai bukti status. Lima pengulangan blok kecocokan diarahkan pada pemeriksaan patokan pemulihan; F dan G menjalani protokol yang sama, tetapi hasil waktunya dilaporkan deskriptif dan tidak digabungkan ke estimasi efikasi. Pengambilan sampel berlangsung pada interval nominal satu detik, dan target 210 sel bukan hasil analisis daya serta bukan jaminan kecukupan daya untuk setiap skenario \citep{dyba2006power,kitchenham2024small}.
 
-Analisis dilakukan per skenario. Uji \textit{Wilcoxon signed-rank} dua sisi dipakai bila pasangan lengkap tersedia; bila tidak, \textit{Mann--Whitney U} dua sisi dengan koreksi ikatan dipakai sebagai analisis eksploratif. Ukuran efek dilaporkan sebagai Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap}, dan pengamatan yang berhenti sebelum peristiwa dianalisis dengan Kaplan--Meier serta RMST. Keluarga 12 hipotesis B--E ditetapkan sebelum pengumpulan dan dikoreksi Holm; A, F, dan G tidak ditambahkan. Aturan pemilihan uji, definisi istilah, tabel lengkap, analisis sensitivitas, dan panduan membaca hasil ada pada Lampiran B.
+Kami menganalisis per skenario. Naskah ini melaporkan median sebagai ringkasan utama. Ukuran efek dan uji \textit{Wilcoxon}, \textit{Mann--Whitney}, serta koreksi Holm ada di Lampiran B sebagai pemeriksaan tambahan, bukan sebagai dasar klaim populasi. Ukuran efek dihitung sebagai Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap}, dan pengamatan yang berhenti sebelum peristiwa dianalisis dengan Kaplan--Meier serta RMST. Desain ini adalah studi kasus komparatif dengan satu \textit{stack}, urutan mode tetap, dan pengulangan yang tidak sepenuhnya independen. Karena itu, nilai $p$ tidak ditafsirkan sebagai estimasi kausal atau estimasi populasi; yang kami klaim adalah pola deskriptif pada setup yang diuji. Keluarga 12 perbandingan B--E ditetapkan sebelum pengumpulan dan dilaporkan sebagai himpunan deskriptif; A, F, dan G tidak ditambahkan. Aturan pemilihan uji, definisi istilah, tabel lengkap, analisis sensitivitas, dan panduan membaca hasil ada pada Lampiran B.
 
 \section{Ancaman terhadap Validitas dan Keterbatasan Rancangan}
 
@@ -163,7 +183,7 @@ Analisis dilakukan per skenario. Uji \textit{Wilcoxon signed-rank} dua sisi dipa
 
 Validitas konstruk dibatasi oleh tujuh skenario, definisi \textit{field} yang dibandingkan, interval pencatat 1 detik, interval pemeriksa imperatif 5 detik, horizon 300 detik, dan kriteria kesehatan. Pemeriksaan kecocokan konfigurasi mengukur kesetaraan \textit{field} terpilih terhadap acuan, bukan kebenaran semantik atau keamanan konfigurasi. Pengamatan berkala memberikan waktu deteksi pada resolusi instrumen, bukan waktu kejadian kontinu yang persis. Selisih deteksi GitOps dan imperatif konsisten dengan perbedaan selang pengamatan, tetapi rancangan ini tidak mengisolasi komponen itu.
 
-Skenario A dibatasi oleh plafon HPA 4 replika dan tidak menguji perilaku di atas plafon. Skenario F adalah drift Service yang dapat diperbaiki kedua mode tetapi tidak masuk keluarga efikasi. G tidak dapat digeneralisasi sebagai ukuran \textit{self-healing} karena pengendali pemulihan GitOps-nya tidak teratribusi, dan mekanisme yang menjelaskan hasil G juga tidak diatribusikan.
+Skenario A dibatasi oleh plafon HPA 4 replika dan tidak menguji perilaku di atas plafon. Skenario F adalah drift Service yang dapat diperbaiki kedua mode tetapi tidak masuk keluarga efikasi. G tidak dapat digeneralisasi sebagai ukuran \textit{self-healing} karena penyebab pemulihan GitOps-nya tidak diketahui; mekanisme yang menjelaskan hasil G juga tidak diukur.
 
 \subsection{Validitas Internal}
 

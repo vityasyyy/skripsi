@@ -18,7 +18,7 @@ Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap,
     \hline
     Nilai $p$ & Peluang mengamati selisih sebesar atau lebih ekstrem dari yang teramati bila tidak ada perbedaan sistematis. Nilai ini bukan ukuran besarnya perbedaan. \\
     \hline
-    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama nilai $p$ agar perbedaan yang kecil tetapi konsisten tidak disalahartikan sebagai perbedaan yang praktis. \\
+    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama median di Bab IV, sedangkan nilai $p$ di lampiran ini hanya pemeriksaan tambahan. \\
     \hline
     Interval kepercayaan (IK) & Rentang nilai yang masuk akal bagi suatu estimasi pada tingkat keyakinan tertentu. Interval ini bukan rentang nilai populasi yang pasti. \\
     \hline
@@ -26,7 +26,7 @@ Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap,
     \hline
     Mann--Whitney U & Uji nonparametrik tidak berpasangan untuk membandingkan dua kelompok. Pada penelitian ini uji ini dipakai bila pasangan lengkap tidak tersedia. \\
     \hline
-    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. \\
+    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. Dipakai sebagai pemeriksaan tambahan, bukan dasar klaim populasi. \\
     \hline
     Cliff's $\delta$ & Ukuran efek nonparametrik dari $-1$ sampai $1$. Nilai $1$ berarti seluruh pengamatan satu kelompok lebih besar daripada kelompok lain. \\
     \hline
@@ -58,6 +58,8 @@ Tiga durasi didefinisikan dari waktu monotonik:
 Waktu bukti adalah diagnostik, bukan metrik utama. Pada mode imperatif, $t_e=t_d$ menurut konstruksi karena pemeriksa mengevaluasi kontrak yang sama dengan evaluator. Pada mode GitOps, $t_e$ berasal dari kolektor independen yang membaca perbedaan \textit{field}; karena itu $t_e$ dapat mendahului $t_d$. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol.
 
 \section{Tabel Uji Lengkap}
+
+\noindent\textbf{Pemeriksaan tambahan.} Uji \textit{Wilcoxon}, \textit{Mann--Whitney}, dan koreksi Holm dilaporkan sebagai pemeriksaan tambahan yang eksploratif; hasilnya tidak dipakai untuk klaim populasi atau sebab-akibat.
 
 Uji \textit{Wilcoxon signed-rank} dipakai bila setiap blok skenario-pengulangan memiliki kedua mode dan kedua nilai teramati. Bila pasangan lengkap tidak tersedia, \textit{Mann--Whitney U} dengan koreksi ikatan dipakai dan selisih berpasangan tidak tersedia; aturan ini ditetapkan sebelum analisis. Keluarga 12 hipotesis B--E ditetapkan sebelum pengumpulan, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
 
@@ -247,7 +249,7 @@ Uji tindak lanjut memakai sesi pengumpulan terpisah dengan 80 sel yang direncana
     \hline
     SHA-256 render & \texttt{\seqsplit{ffff8d73b5a7ba09324582928a1a5e6597c30f1430d185bc38dc852aac541efa}} \\
     \hline
-    Perubahan \textit{apparatus} & HPA \texttt{invenio-web} hanya memakai metrik CPU; empat sumber daya terpilih identik dengan render \texttt{\seqsplit{81ddd259780e0e6aef333811a0126f86d70a094e}} \\
+    Perubahan setup & HPA \texttt{invenio-web} hanya memakai metrik CPU; empat sumber daya terpilih identik dengan render \texttt{\seqsplit{81ddd259780e0e6aef333811a0126f86d70a094e}} \\
     \hline
     Penggabungan & Tidak digabung dengan 210 sel utama \\
     \hline
@@ -338,4 +340,4 @@ Tabel~\ref{tab:lampiran-b-tindak-lanjut-efek} memuat ukuran efek dan selisih med
 
 Sesi pertama dengan pengenal \texttt{matched1s-20261127} berhenti pada percobaan imperatif skenario E, pengulangan ke-1, karena revisi sumber aktif sudah bergerak dari \texttt{81ddd259780e0e6aef333811a0126f86d70a094e}. Sesi itu tidak mencapai injeksi dan disimpan sebagai bukti, bukan sebagai data yang dianalisis; sesi yang dianalisis adalah \texttt{matched1s-20261127b}.
 
-Uji tindak lanjut ini eksploratif dan berlaku untuk satu \textit{stack}, satu \textit{apparatus}, dan satu urutan mode. Data tidak digabung dengan 210 sel utama, dan hasilnya bukan estimasi populasi atau klaim kausal. Deteksi D tidak diestimasi; pemulihan D dapat diuji karena kedua mode memiliki sepuluh nilai. Perubahan HPA membuat \textit{apparatus} tidak identik sepenuhnya, meskipun empat \textit{field} terpilih yang dianalisis tetap sama.
+Uji tindak lanjut ini eksploratif dan berlaku untuk satu \textit{stack}, satu setup, dan satu urutan mode. Data tidak digabung dengan 210 sel utama, dan hasilnya bukan estimasi populasi atau klaim kausal. Deteksi D tidak diestimasi; pemulihan D dapat diuji karena kedua mode memiliki sepuluh nilai. Perubahan HPA membuat setup tidak identik sepenuhnya, meskipun empat \textit{field} terpilih yang dianalisis tetap sama.
