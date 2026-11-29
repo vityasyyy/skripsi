@@ -11,7 +11,7 @@ Repository ini berisi source LaTeX untuk **Proposal Tugas Akhir** dan **Skripsi*
 | Butir | Nilai |
 |---|---|
 | Skripsi | 80 halaman; 0 overfull, 30 underfull |
-| Deck Seminar Hasil | 25 slide (15 utama + 10 backup) |
+| Deck Seminar Hasil | 25 slide (14 utama + 11 backup) |
 | Batch formal | `formal-20261029` selesai 30 Oktober 2026; 210 sel terminal, 0 tertunda |
 | Baris analisis | 207 dari 211 baris mentah; 4 eksklusi terdokumentasi |
 | Analisis beku | Tujuh keluaran direproduksi identik dengan seed `20261029` |
@@ -152,7 +152,7 @@ Setiap push ke `main`/`master` yang mengubah berkas LaTeX, `Makefile`, atau work
 
 ## Deck Seminar Hasil
 
-`presentation/skripsi/main.pdf` adalah deck Seminar Hasil 25 slide: 15 slide utama dan 10 slide backup. Alurnya configuration drift, dua mekanisme, celah penelitian, desain satu stack dua mode, tujuh skenario, definisi pengukuran, deteksi pada interval 5 detik dan 1 detik, pemulihan, kasus batas G, implikasi, lalu kesimpulan. Backup memuat tabel angka, kontrol A, skenario F, akuntansi sel, definisi pengukuran, dan langkah reproduksi. Build lokal: `make presentation-skripsi`; build Docker: `make presentation-skripsi-docker`.
+`presentation/skripsi/main.pdf` adalah deck Seminar Hasil 25 slide: 14 slide utama dan 11 slide backup. Alurnya configuration drift, dua mekanisme, celah penelitian, desain satu stack dua mode, tujuh skenario, definisi pengukuran, deteksi pada interval 5 detik dan 1 detik, pemulihan, implikasi, lalu kesimpulan. Backup memuat tabel angka, kontrol A, skenario F, kasus G, mekanisme dan failure modes, akuntansi sel, definisi pengukuran, dan langkah reproduksi. Build lokal: `make presentation-skripsi`; build Docker: `make presentation-skripsi-docker`.
 
 ## Release
 

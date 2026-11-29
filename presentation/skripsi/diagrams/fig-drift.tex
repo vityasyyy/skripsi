@@ -8,29 +8,29 @@
 \draw[card=ugmblue] (0.2,0.75) rectangle (5.6,4.45);
 \node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=ugmblue]
   at (0.45,4.28) {DESIRED STATE};
-\node[anchor=north west, subhead] at (0.45,3.92) {manifest di Git};
-\node[anchor=west, label, text=black] at (0.45,3.30) {image: web:v1};
-\node[anchor=west, label, text=black] at (0.45,2.75) {ConfigMap: tagline};
-\node[anchor=west, label, text=black] at (0.45,2.20) {Service: http};
+\node[anchor=north west, subhead] at (0.45,3.72) {manifest di Git};
+\node[anchor=west, label, text=black] at (0.45,3.00) {image: web:v1};
+\node[anchor=west, label, text=black] at (0.45,2.50) {ConfigMap: tagline};
+\node[anchor=west, label, text=black] at (0.45,2.00) {Service: http};
 \node[anchor=west, smalllabel, text=okgreen!65!black] at (0.45,1.20) {tidak berubah};
 
 % Actual state
 \draw[card=driftred!80!black] (7.4,0.75) rectangle (12.8,4.45);
 \node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=driftred!65!black]
   at (7.65,4.28) {ACTUAL STATE};
-\node[anchor=north west, subhead] at (7.65,3.92) {klaster};
-\node[anchor=west, label, text=black] at (7.65,3.30) {image: web:v2};
-\node[anchor=west, label, text=black] at (7.65,2.75) {ConfigMap: tagline};
-\node[anchor=west, label, text=black] at (7.65,2.20) {Service: http};
+\node[anchor=north west, subhead] at (7.65,3.72) {klaster};
+\node[anchor=west, label, text=black] at (7.65,3.00) {image: web:v2};
+\node[anchor=west, label, text=black] at (7.65,2.50) {ConfigMap: tagline};
+\node[anchor=west, label, text=black] at (7.65,2.00) {Service: http};
 \node[anchor=west, smalllabel, text=driftred!65!black] at (7.65,1.20) {1 field berbeda};
 
 % Drift
 \draw[{Latex[length=2mm]}-{Latex[length=2mm]}, line width=1.1pt, draw=driftred!75!black]
-  (5.85,2.75) -- (7.15,2.75);
+  (5.85,2.50) -- (7.15,2.50);
 \node[above, font=\fontsize{12}{14}\selectfont\bfseries, text=driftred!65!black]
-  at (6.5,2.82) {drift};
-\node[chip=driftred!80!black, text width=3.4cm, minimum height=0.5cm,
-      font=\fontsize{10}{12}\selectfont, text=driftred!65!black] at (6.5,0.35)
+  at (6.5,2.57) {drift};
+\node[chip=driftred!80!black, text width=3.2cm, minimum height=0.5cm,
+      font=\fontsize{10}{12}\selectfont, text=driftred!65!black] at (6.5,0.15)
   {perubahan manual};
 
 \end{tikzpicture}

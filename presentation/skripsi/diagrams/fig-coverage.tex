@@ -3,44 +3,43 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.45) rectangle (12.9,4.5);
+\useasboundingbox (0,0.35) rectangle (12.9,3.85);
 
 % Panels
 \draw[rounded corners=4pt, fill=gitopsblue!5, draw=gitopsblue!35, line width=0.8pt]
-  (0.2,0.75) rectangle (4.7,4.35);
+  (0.2,0.45) rectangle (4.7,3.75);
 \draw[rounded corners=4pt, fill=black!4, draw=imperativegray!30, line width=0.8pt]
-  (4.9,0.75) rectangle (8.3,4.35);
+  (4.9,0.45) rectangle (8.3,3.75);
 \draw[rounded corners=4pt, fill=ugmyellow!12, draw=ugmyellow!60!black, line width=0.8pt]
-  (8.5,0.75) rectangle (12.8,4.35);
+  (8.5,0.45) rectangle (12.8,3.75);
 
 % Headers
 \node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=gitopsblue]
-  at (0.45,4.18) {ArgoCD};
-\node[anchor=north west, smalllabel] at (0.45,3.82) {field yang dibandingkan};
+  at (0.45,3.62) {ArgoCD};
+\node[anchor=north west, smalllabel] at (0.45,2.88) {field yang dibandingkan};
 \node[anchor=north west, font=\fontsize{11}{13}\selectfont\bfseries, text=imperativegray]
-  at (5.10,4.18) {Field bersama};
+  at (5.10,3.62) {Field bersama};
 \node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=ugmyellow!55!black]
-  at (8.75,4.18) {Pemeriksa};
-\node[anchor=north west, smalllabel] at (8.75,3.82) {kontrak field};
+  at (8.75,3.62) {Pemeriksa};
+\node[anchor=north west, smalllabel] at (8.75,2.88) {kontrak field};
 
 % Shared fields
-\foreach \y/\f in {3.30/image, 2.90/ConfigMap, 2.50/Service, 2.10/memori}{
+\foreach \y/\f in {2.75/image, 2.30/ConfigMap, 1.85/Service, 1.40/memori}{
   \node[anchor=west, font=\fontsize{10}{12}\selectfont, text=black] at (5.10,\y) {\f};
 }
 
 % ArgoCD result
-\node[chip=okgreen, text width=2.2cm, minimum height=0.55cm,
+\node[chip=okgreen, text width=2.1cm,
       font=\fontsize{10}{12}\selectfont\bfseries, text=white, fill=okgreen!85!black]
-  at (2.45,2.95) {Synced};
-\node[smalllabel, text=black, align=center, text width=4.0cm] at (2.45,2.15)
+  at (2.45,1.85) {Synced};
+\node[anchor=north, font=\fontsize{9.2}{11}\selectfont, text=black, align=center, text width=4.0cm] at (2.45,1.55)
   {anotasi SealedSecret\\tidak kembali\\dalam 300 detik};
-\node[smalllabel, text=imperativegray] at (2.45,1.15) {skor kecocokan tetap 75};
 
 % Pemeriksa result
-\node[chip=ugmyellow!70!black, text width=3.9cm, minimum height=0.55cm,
+\node[chip=ugmyellow!70!black, text width=3.3cm,
       font=\fontsize{10}{12}\selectfont, text=black, fill=ugmyellow!30]
-  at (10.65,2.95) {anotasi SealedSecret};
-\node[smalllabel, text=okgreen!55!black] at (10.65,2.05) {kembali, median 5,73 detik};
+  at (10.65,1.85) {anotasi SealedSecret};
+\node[smalllabel, text=okgreen!55!black] at (10.65,1.18) {kembali, median 5,73 detik};
 
 \end{tikzpicture}
 \end{document}

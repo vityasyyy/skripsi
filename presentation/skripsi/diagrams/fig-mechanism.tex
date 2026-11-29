@@ -3,38 +3,36 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm,
-  step/.style={card=#1, text width=2.4cm, minimum height=1.0cm,
-               inner sep=2pt, font=\fontsize{11}{13}\selectfont,
+  step/.style={card=#1, text width=2.3cm, minimum height=1.1cm,
+               font=\linespread{1.05}\fontsize{10.5}{12.6}\selectfont,
                text=black, align=center}
 ]
 
 % GitOps row
-\node[anchor=east, font=\fontsize{12}{14}\selectfont\bfseries, text=gitopsblue]
-  at (0.95,2.80) {GitOps};
+\node[anchor=west, font=\fontsize{10.5}{12.5}\selectfont\bfseries, text=gitopsblue]
+  at (0.02,2.55) {GitOps};
 
-\node[step=gitopsblue] (g1) at (2.35,2.80) {\textbf{Git}\\desired state};
-\node[step=gitopsblue] (g2) at (5.40,2.80) {\textbf{ArgoCD}\\diff, sync};
-\node[step=gitopsblue] (g3) at (8.45,2.80) {\textbf{Kubernetes}\\API};
-\node[step=gitopsblue] (g4) at (11.50,2.80) {\textbf{Klaster}};
+\node[step=gitopsblue] (g1) at (3.33,2.55) {\textbf{Git}\\desired state};
+\node[step=gitopsblue] (g2) at (6.28,2.55) {\textbf{ArgoCD}\\diff, sync};
+\node[step=gitopsblue] (g3) at (9.23,2.55) {\textbf{Kubernetes}\\API};
+\node[step=gitopsblue] (g4) at (12.18,2.55) {\textbf{Klaster}};
 
 \draw[arrow] (g1) -- (g2);
 \draw[arrow] (g2) -- (g3);
 \draw[arrow] (g3) -- (g4);
 
 % Imperative row
-\node[anchor=east, font=\fontsize{12}{14}\selectfont\bfseries, text=imperativegray]
-  at (0.95,1.35) {Imperatif};
+\node[anchor=west, font=\fontsize{10.5}{12.5}\selectfont\bfseries, text=imperativegray]
+  at (0.02,1.02) {Imperatif};
 
-\node[step=imperativegray, text width=2.0cm] (i1) at (2.05,1.35) {\textbf{Deklarasi}\\statis};
-\node[step=imperativegray, text width=2.2cm] (i2) at (4.61,1.35) {\textbf{Pemeriksa}\\diff 5 detik};
-\node[step=imperativegray, text width=2.0cm] (i3) at (7.17,1.35) {\textbf{Runbook}\\kubectl};
-\node[step=imperativegray, text width=2.2cm] (i4) at (9.73,1.35) {\textbf{Kubernetes}\\API};
-\node[step=imperativegray, text width=1.5cm] (i5) at (12.04,1.35) {\textbf{Klaster}};
+\node[step=imperativegray] (i1) at (3.33,1.02) {\textbf{Deklarasi}\\statis};
+\node[step=imperativegray] (i2) at (6.28,1.02) {\textbf{Pemeriksa}\\diff 5 detik};
+\node[step=imperativegray] (i3) at (9.23,1.02) {\textbf{Runbook}\\kubectl ke API};
+\node[step=imperativegray] (i4) at (12.18,1.02) {\textbf{Klaster}};
 
 \draw[arrow] (i1) -- (i2);
 \draw[arrow] (i2) -- (i3);
 \draw[arrow] (i3) -- (i4);
-\draw[arrow] (i4) -- (i5);
 
 \end{tikzpicture}
 \end{document}
