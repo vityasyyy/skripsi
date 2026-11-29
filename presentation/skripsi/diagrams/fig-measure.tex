@@ -3,50 +3,44 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0,0.2) rectangle (12.9,3.45);
 
-% Timeline
-\draw[axis] (0.8,2.55) -- (12.5,2.55);
+\def\xzero{1.50}
+\def\xtd{4.70}
+\def\xte{6.00}
+\def\xend{11.20}
 
-% t0
-\draw[axis] (1.2,2.45) -- (1.2,2.65);
-\node[value, text=black, anchor=south] at (1.2,2.68) {$t_0$};
-\node[smalllabel, anchor=north] at (1.2,2.40) {sebelum injeksi};
+% Axis
+\draw[axis] (\xzero,1.75) -- (\xend,1.75);
 
-% td
-\draw[axis] (5.5,2.45) -- (5.5,2.65);
-\node[value, text=gitopsblue, anchor=south] at (5.5,2.68) {$t_d$};
-\node[smalllabel, anchor=south west, text=gitopsblue] at (5.75,2.90) {drift terlihat};
+% Marks
+\foreach \x in {\xzero,\xtd,\xte,\xend}{
+  \draw[axis] (\x,1.63) -- (\x,1.87);
+}
+\node[value, text=black, anchor=south] at (\xzero,1.92) {$t_0$};
+\node[value, text=gitopsblue, anchor=south] at (\xtd,1.92) {$t_d$};
+\node[value, text=imperativegray, anchor=south] at (\xte,1.92) {$t_e$};
+\node[value, text=recoveryorange, anchor=south] at (\xend,1.92) {$t_r$};
 
-% te
-\fill[imperativegray] (5.5,1.90) -- (5.65,1.75) -- (5.5,1.60) -- (5.35,1.75) -- cycle;
-\node[value, text=imperativegray, anchor=west] at (5.75,1.75) {$t_e$};
-\node[smalllabel, anchor=west] at (5.75,1.50) {bukti field};
-\draw[imperativegray, dashed, line width=0.7pt, {Latex[length=1.5mm]}-{Latex[length=1.5mm]}]
-  (5.5,1.98) -- (5.5,2.42);
-\node[font=\fontsize{9}{11}\selectfont, text=imperativegray, anchor=west] at (5.95,2.05)
-  {urutan bisa berbeda};
+% Detection span
+\draw[gitopsblue, line width=0.9pt] (\xzero,2.90) -- (\xtd,2.90);
+\draw[gitopsblue, line width=0.9pt] (\xzero,2.90) -- (\xzero,2.75);
+\draw[gitopsblue, line width=0.9pt] (\xtd,2.90) -- (\xtd,2.75);
+\node[font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue, anchor=south]
+  at ({(\xzero+\xtd)/2},2.95) {deteksi $= t_d - t_0$};
 
-% tr
-\draw[axis] (10.9,2.45) -- (10.9,2.65);
-\node[value, text=recoveryorange, anchor=south] at (10.9,2.68) {$t_r$};
-\node[smalllabel, anchor=north] at (10.9,2.40) {semua cocok};
-\fill[okgreen] (12.15,2.55) circle (0.07);
-\draw[okgreen, dashed, line width=0.8pt, -{Latex[length=1.5mm]}] (10.95,2.55) -- (12.05,2.55);
-\node[font=\fontsize{9}{11}\selectfont, text=okgreen!60!black, anchor=south] at (12.15,2.68) {dicek lagi};
+% Recovery span
+\draw[recoveryorange, line width=0.9pt] (\xzero,0.62) -- (\xend,0.62);
+\draw[recoveryorange, line width=0.9pt] (\xzero,0.62) -- (\xzero,0.77);
+\draw[recoveryorange, line width=0.9pt] (\xend,0.62) -- (\xend,0.77);
+\node[font=\fontsize{11}{13}\selectfont\bfseries, text=recoveryorange, anchor=north]
+  at ({(\xzero+\xend)/2},0.57) {pemulihan $= t_r - t_0$};
 
-% Detection bracket
-\draw[gitopsblue, line width=0.9pt] (1.2,3.40) -- (5.5,3.40);
-\draw[gitopsblue, line width=0.9pt] (1.2,3.40) -- (1.2,3.25);
-\draw[gitopsblue, line width=0.9pt] (5.5,3.40) -- (5.5,3.25);
-\node[font=\fontsize{12}{14}\selectfont\bfseries, text=gitopsblue, anchor=south]
-  at (3.35,3.45) {deteksi $= t_d - t_0$};
-
-% Recovery bracket
-\draw[recoveryorange, line width=0.9pt] (1.2,0.80) -- (10.9,0.80);
-\draw[recoveryorange, line width=0.9pt] (1.2,0.80) -- (1.2,0.95);
-\draw[recoveryorange, line width=0.9pt] (10.9,0.80) -- (10.9,0.95);
-\node[font=\fontsize{12}{14}\selectfont\bfseries, text=recoveryorange, anchor=north]
-  at (6.05,0.72) {pemulihan $= t_r - t_0$};
+% Definition rows
+\node[smalllabel, anchor=west] at (\xzero,1.34)
+  {$t_0$ injeksi \ \textperiodcentered\ \ $t_d$ drift terbaca};
+\node[smalllabel, anchor=west] at (\xzero,1.02)
+  {$t_e$ field teridentifikasi \ \textperiodcentered\ \ $t_r$ semua field cocok};
 
 \end{tikzpicture}
 \end{document}

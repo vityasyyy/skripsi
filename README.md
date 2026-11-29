@@ -10,8 +10,8 @@ Repository ini berisi source LaTeX untuk **Proposal Tugas Akhir** dan **Skripsi*
 
 | Butir | Nilai |
 |---|---|
-| Skripsi | 73 halaman; 0 overfull, 17 underfull |
-| Deck sidang | 22 slide |
+| Skripsi | 80 halaman; 0 overfull, 31 underfull |
+| Deck Seminar Hasil | 25 slide (15 utama + 10 backup) |
 | Batch formal | `formal-20261029` selesai 30 Oktober 2026; 210 sel terminal, 0 tertunda |
 | Baris analisis | 207 dari 211 baris mentah; 4 eksklusi terdokumentasi |
 | Analisis beku | Tujuh keluaran direproduksi identik dengan seed `20261029` |
@@ -52,7 +52,7 @@ Provenance dan reproduksi:
 make proposal          # Kompilasi proposal
 make skripsi           # Kompilasi skripsi
 make presentation      # Kompilasi deck proposal
-make presentation-skripsi # Kompilasi deck sidang skripsi
+make presentation-skripsi # Kompilasi deck Seminar Hasil skripsi
 make check-experiments # Tes, lint, dan coverage apparatus
 make thesis-style      # Audit gaya report-only (tidak menggagalkan build)
 make all               # Kompilasi proposal, skripsi, dan kedua deck
@@ -107,7 +107,7 @@ skripsi/
 │
 ├── presentation/
 │   ├── proposal/                    # Deck proposal
-│   └── skripsi/                     # Deck sidang skripsi
+│   └── skripsi/                     # Deck Seminar Hasil
 │
 ├── experiments/
 │   ├── live/                        # Harness dan orkestrator batch
@@ -140,7 +140,7 @@ skripsi/
 
 ## CI/CD
 
-Setiap push ke `main`/`master` yang mengubah berkas LaTeX, `Makefile`, atau workflow akan memicu GitHub Actions untuk mengompilasi proposal, skripsi, deck proposal, dan deck sidang skripsi. Empat PDF tersedia sebagai artifact di halaman Actions. Pada push, workflow juga membuat rilis GitHub bernama **Tugas Akhir** dengan aset `proposal.pdf`, `skripsi.pdf`, `proposal-presentation.pdf`, dan `skripsi-presentation.pdf`.
+Setiap push ke `main`/`master` yang mengubah berkas LaTeX, `Makefile`, atau workflow akan memicu GitHub Actions untuk mengompilasi proposal, skripsi, deck proposal, dan deck Seminar Hasil. Empat PDF tersedia sebagai artifact di halaman Actions. Pada push, workflow juga membuat rilis GitHub bernama **Tugas Akhir** dengan aset `proposal.pdf`, `skripsi.pdf`, `proposal-presentation.pdf`, dan `skripsi-presentation.pdf`.
 
 ---
 
@@ -150,9 +150,9 @@ Setiap push ke `main`/`master` yang mengubah berkas LaTeX, `Makefile`, atau work
 
 ---
 
-## Deck Sidang
+## Deck Seminar Hasil
 
-`presentation/skripsi/main.pdf` adalah deck sidang skripsi 22 slide: satu pertanyaan waktu, satu slide validitas R1, satu slide hasil waktu, dan batas klaim eksplisit. Build lokal: `make presentation-skripsi`; build Docker: `make presentation-skripsi-docker`.
+`presentation/skripsi/main.pdf` adalah deck Seminar Hasil 25 slide: 15 slide utama dan 10 slide backup. Alurnya configuration drift, dua mekanisme, celah penelitian, desain satu stack dua mode, tujuh skenario, definisi pengukuran, deteksi pada interval 5 detik dan 1 detik, pemulihan, kasus batas G, implikasi, lalu kesimpulan. Backup memuat tabel angka, kontrol A, skenario F, akuntansi sel, definisi pengukuran, dan langkah reproduksi. Build lokal: `make presentation-skripsi`; build Docker: `make presentation-skripsi-docker`.
 
 ## Release
 
