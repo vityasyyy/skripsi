@@ -103,14 +103,14 @@ Intervensi adalah satu perubahan terkontrol terhadap kondisi sumber daya dalam s
     \hline
     B--E & Keluarga efikasi & Ya & Bab IV & 12 perbandingan; uji di Lampiran B \\
     \hline
-    F & Catatan protokol dan ketahanan deskriptif & Tidak & Baris deteksi dan Lampiran A & Definisi berubah sebelum koleksi \\
+    F & Catatan protokol dan ketahanan deskriptif & Tidak & Baris deteksi; definisi di Bab III & Definisi berubah sebelum koleksi \\
     \hline
     G & Kasus batas & Tidak & Bab IV §Kasus G & Anotasi tidak dipulihkan dalam 300 detik \\
     \hline
   \end{tabularx}
 \end{table}
 
-Pemisahan analisis mengikuti kepemilikan \textit{field}: A berada di bawah kendali HPA, sedangkan B--G menyentuh \textit{field} yang ditetapkan pada kontrak pemeriksaan kecocokan. Karena itu, menggabungkan A, F, atau G ke keluarga efikasi B--E akan mengaburkan mekanisme yang sebenarnya dinilai.
+Tabel~\ref{tab:peta-skenario} merangkum peran setiap skenario. Pemisahan analisis mengikuti kepemilikan \textit{field}: A berada di bawah kendali HPA, sedangkan B--G menyentuh \textit{field} yang ditetapkan pada kontrak pemeriksaan kecocokan. Karena itu, menggabungkan A, F, atau G ke keluarga efikasi B--E akan mengaburkan mekanisme yang sebenarnya dinilai.
 
 Pada skenario A, \texttt{/spec/replicas} web dimiliki HPA dan dikecualikan dari kesetaraan statis, sehingga skor kecocokan tetap 100 sepanjang pengamatan. A adalah kontrol prosedural untuk pengendali bersama: pemulihan oleh HPA tidak boleh dibaca sebagai hasil salah satu mode. Tidak ada hasil waktu yang dilaporkan untuk A. Tidak adanya status OutOfSync tidak berarti deteksi nol, dan HPA dapat memulihkan replika tanpa sinyal ArgoCD. HPA web dibatasi 2--4 replika dan pada beban tinggi pernah mencapai plafon 4, sehingga A hanya menguji pemulihan replika yang diturunkan ke 1, di bawah minimum 2. HPA mengembalikannya ke rentang 2--4. A tidak menguji perilaku di atas \texttt{maxReplicas}=4 dan tidak dapat memisahkan kerja HPA dari efek beban yang sedang berlangsung.
 
@@ -175,7 +175,7 @@ Percobaan dengan respons injeksi sukses tetapi tanpa bukti bahwa perubahan \text
 
 Penelitian merencanakan 15 pengulangan per skenario per mode, yaitu 10 pengulangan blok waktu dan 5 pengulangan blok kecocokan, sehingga totalnya $7 \times 2 \times 15 = 210$ sel pada satu kasus. Pembacaan skor kecocokan tetap disimpan pada setiap percobaan sebagai bukti status. Lima pengulangan blok kecocokan diarahkan pada pemeriksaan patokan pemulihan; F dan G menjalani protokol yang sama, tetapi hasil waktunya dilaporkan deskriptif dan tidak digabungkan ke estimasi efikasi. Pengambilan sampel berlangsung pada interval nominal satu detik, dan target 210 sel bukan hasil analisis daya serta bukan jaminan kecukupan daya untuk setiap skenario \citep{dyba2006power,kitchenham2024small}.
 
-Kami menganalisis per skenario. Naskah ini melaporkan median dan ukuran efek sebagai ringkasan utama; uji \textit{Wilcoxon}, \textit{Mann--Whitney}, dan koreksi Holm ada di Lampiran B sebagai pemeriksaan tambahan, bukan sebagai dasar klaim populasi. Ukuran efek dihitung sebagai Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap}, dan pengamatan yang berhenti sebelum peristiwa dianalisis dengan Kaplan--Meier serta RMST. Desain ini adalah studi kasus komparatif dengan satu \textit{stack}, urutan mode tetap, dan pengulangan yang tidak sepenuhnya independen. Karena itu, nilai $p$ tidak ditafsirkan sebagai estimasi kausal atau estimasi populasi; yang kami klaim adalah pola deskriptif pada setup yang diuji. Keluarga 12 perbandingan B--E ditetapkan sebelum pengumpulan dan dilaporkan sebagai himpunan deskriptif; A, F, dan G tidak ditambahkan. Aturan pemilihan uji, definisi istilah, tabel lengkap, analisis sensitivitas, dan panduan membaca hasil ada pada Lampiran B.
+Kami menganalisis per skenario. Naskah ini melaporkan median sebagai ringkasan utama. Ukuran efek dan uji \textit{Wilcoxon}, \textit{Mann--Whitney}, serta koreksi Holm ada di Lampiran B sebagai pemeriksaan tambahan, bukan sebagai dasar klaim populasi. Ukuran efek dihitung sebagai Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap}, dan pengamatan yang berhenti sebelum peristiwa dianalisis dengan Kaplan--Meier serta RMST. Desain ini adalah studi kasus komparatif dengan satu \textit{stack}, urutan mode tetap, dan pengulangan yang tidak sepenuhnya independen. Karena itu, nilai $p$ tidak ditafsirkan sebagai estimasi kausal atau estimasi populasi; yang kami klaim adalah pola deskriptif pada setup yang diuji. Keluarga 12 perbandingan B--E ditetapkan sebelum pengumpulan dan dilaporkan sebagai himpunan deskriptif; A, F, dan G tidak ditambahkan. Aturan pemilihan uji, definisi istilah, tabel lengkap, analisis sensitivitas, dan panduan membaca hasil ada pada Lampiran B.
 
 \section{Ancaman terhadap Validitas dan Keterbatasan Rancangan}
 
