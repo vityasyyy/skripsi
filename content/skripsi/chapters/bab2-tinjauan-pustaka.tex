@@ -46,7 +46,57 @@ ArgoCD menyediakan pengendali aplikasi yang membandingkan sumber daya teramati d
 
 Rekonsiliasi GitOps memiliki batas yang perlu dinyatakan. Cakupan \textit{diff} ArgoCD hanya mencakup \textit{field} yang dibandingkan, dan semantik \textit{apply} seperti \textit{client-side apply} dapat mempertahankan anotasi atau \textit{field} yang tidak dinyatakan. Cakupan pengendali juga bergantung pada jenis sumber daya dan pengendali yang aktif, sehingga tidak semua \textit{field} berada di bawah kendali agen. GitOps hanya menegakkan \textit{field} yang dideklarasikan; \textit{drift} di luar deklarasi dapat bertahan meskipun status aplikasi Synced. Karena itu, GitOps bukan penghapus \textit{drift} universal \citep{argocd2024}.
 
-Metrik organisasi seperti \textit{deployment frequency}, \textit{lead time for changes}, \textit{time to restore service}, dan \textit{change failure rate} tidak identik dengan pengukuran penelitian ini \citep{forsgren2018accelerate}. Metrik itu berguna untuk menilai kinerja organisasi, tetapi tidak membuktikan bahwa satu prosedur selalu lebih unggul. Penelitian ini memakai konstruk yang lebih terbatas, yaitu kesetaraan \textit{field} konfigurasi, waktu deteksi, dan waktu pemulihan.
+Metrik organisasi seperti \textit{deployment frequency}, \textit{lead time for changes}, \textit{time to restore service}, dan \textit{change failure rate} tidak identik dengan pengukuran penelitian ini \citep{forsgren2018accelerate}. Metrik itu berguna untuk menilai kinerja organisasi, tetapi tidak membuktikan bahwa satu prosedur selalu lebih unggul. Penelitian ini memakai konstruk yang lebih terbatas, yaitu kesetaraan \textit{field} konfigurasi, waktu deteksi, waktu pemulihan, dan waktu rollback.
+
+\section{Mekanisme Rekonsiliasi: \textit{Watch} dan \textit{Poll}}
+\label{sec:mekanisme-rekonsiliasi}
+
+Perbedaan kedua mode tidak hanya terletak pada pemilik keputusan koreksi, tetapi juga pada cara sinyal drift muncul. GitOps memakai \textit{watch} terhadap perubahan objek klaster, sedangkan prosedur imperatif memakai pemeriksaan berkala. Perbedaan jalur ini menentukan mengapa selang rekonsiliasi yang dikonfigurasi tidak selalu sama dengan waktu deteksi yang teramati.
+
+\subsection{Jalur \textit{watch} pada ArgoCD}
+
+Pada ArgoCD v2.12.0, \textit{live state cache} berlangganan pembaruan objek dari API Kubernetes. Ketika sebuah objek berubah, \textit{cluster cache} memanggil \textit{callback} pembaruan objek di \texttt{controller/cache/cache.go}; \textit{callback} itu diteruskan ke \texttt{ApplicationController.handleObjectUpdated} di \texttt{controller/appcontroller.go}. Handler memetakan objek ke Application yang mengelolanya, memilih tingkat perbandingan, lalu memanggil \texttt{requestAppRefresh}. Permintaan itu masuk ke antrean penyegaran dan diproses oleh \texttt{processAppRefreshQueueItem}, yang menjalankan \texttt{CompareAppState} di \texttt{controller/state.go}. Jika kebijakan aplikasi mengizinkan, hasil perbandingan dapat memicu \texttt{autoSync} atau \texttt{selfHeal} \citep{argocd2024source, argocd2024}.
+
+Jalur itu menjelaskan mengapa reaksi dapat terjadi sebelum interval \textit{resync} periodik. Nilai \texttt{timeout.reconciliation} mengatur penyegaran periodik sebagai jaring pengaman, bukan satu-satunya pemicu perbandingan. Pada apparatus yang direncanakan, nilai itu disetel 30 detik melalui \path{k8s/infra/argocd/patches/argocd-cm.yaml} \citep{invenioGitops2026}. Nilai itu adalah konfigurasi apparatus, bukan hasil pengukuran penelitian ini. Reaksi aktual tetap bergantung pada antrean pengendali, waktu perbandingan, pembaruan status, dan resolusi pengamat; karena itu jalur \textit{watch} membuat deteksi cepat mungkin terjadi, tetapi tidak menjamin nilai tertentu.
+
+\subsection{Jalur \textit{poll} pada prosedur imperatif}
+
+Prosedur imperatif memakai pemeriksa terpisah yang membaca keadaan aktual pada interval tetap, membandingkannya dengan manifest beku, lalu menjalankan \textit{runbook} koreksi yang telah ditetapkan. Tidak ada \textit{watch} objek yang memicu pemeriksaan; periode \textit{poll} menjadi batas bawah reaksi. Waktu deteksi karena itu mencakup setidaknya satu interval pemeriksaan ditambah waktu baca dan evaluasi. Waktu pemulihan bergantung pada jalur koreksi yang dijalankan, misalnya \textit{patch} pada \textit{field} tertentu, pembuatan ulang objek yang hilang, atau penerapan manifest acuan.
+
+Pemeriksa dapat dipercepat, tetapi percepatan itu menambah beban baca dan evaluasi. Karena itu rancangan baru memakai 1 detik sebagai kondisi primer dan 5 detik sebagai analisis sensitivitas, bukan mencampur kedua interval dalam satu perbandingan.
+
+\input{diagrams/fig-control-loop}
+
+Gambar~\ref{fig:kontrol-loop-imperatif-gitops} membandingkan kedua jalur. Pada GitOps, perubahan objek memicu penyegaran aplikasi melalui \textit{watch}; pada prosedur imperatif, pemeriksa membaca keadaan pada interval tetap. Pengamat netral berada di luar kedua jalur dan tidak ikut mengoreksi.
+
+\subsection{Mengapa 30 detik dan 1 detik tidak bertentangan}
+
+Nilai \texttt{timeout.reconciliation} 30 detik dan deteksi sekitar 1 detik tidak saling meniadakan karena keduanya mengukur hal berbeda. Nilai 30 detik adalah interval penyegaran periodik; jalur \textit{watch} dapat memicu perbandingan lebih awal ketika objek berubah. Sebaliknya, deteksi 1 detik bukan bukti bahwa \textit{resync} periodik berjalan setiap detik. Yang dapat dikatakan dari mekanisme adalah bahwa deteksi event-driven dapat mendahului jadwal periodik; besaran waktunya tetap harus diukur.
+
+Batch pendahuluan tidak mengukur nilai \texttt{timeout.reconciliation} secara terpisah, sehingga hubungan antara konfigurasi 30 detik dan deteksi sekitar 1 detik pada batch itu dibaca sebagai penjelasan mekanisme, bukan sebagai hasil pengukuran. Rancangan baru mencatat konfigurasi itu, mengamati sinyal ArgoCD, dan mengukur waktunya dengan pengamat yang sama untuk kedua lengan.
+
+\subsection{Konsekuensi untuk perbandingan}
+
+Jika satu lengan diamati setiap detik sementara lengan lain memeriksa setiap lima detik, selisih waktu dapat berasal dari jadwal pengamatan, bukan dari mekanisme. Jika kedua lengan memakai manifest yang berbeda, selisih dapat berasal dari deklarasi acuan. Jika otoritas koreksinya berbeda, selisih dapat berasal dari kewenangan, bukan dari cara kerja pengendali. Karena itu perbandingan mekanisme memerlukan pengamat yang netral, manifest yang sama, dan otoritas koreksi yang setara.
+
+\section{Prinsip Kesetaraan Perbandingan}
+\label{sec:prinsip-kesetaraan}
+
+\subsection{Pengamat netral}
+
+Pengamat netral adalah instrumen yang berada di luar jalur koreksi kedua lengan. Ia membaca \textit{watch} objek dan melakukan pembacaan keadaan penuh setiap satu detik, mencatat sinyal yang dihasilkan masing-masing mekanisme, dan tidak pernah menulis ke klaster. Pengamat memakai kontrak \textit{field} yang sama untuk kedua lengan, sehingga perbedaan yang dilaporkan bukan akibat perbedaan alat ukur. Resolusi satu detik adalah batas resolusi pengamatan, bukan klaim bahwa setiap kejadian terjadi tepat pada satu detik.
+
+\subsection{Manifest beku yang sama}
+
+Kedua lengan memakai satu hasil render manifest yang dibekukan dengan SHA-256. GitOps memakai manifest itu sebagai \textit{desired state} di Git, sedangkan prosedur imperatif memakai salinan baca-saja dengan byte yang sama sebagai acuan pemeriksa dan \textit{runbook}. Tidak ada manifest kedua yang dapat diedit terpisah. Dengan cara ini, perbedaan hasil tidak berasal dari nilai deklarasi yang berbeda.
+
+\subsection{Otoritas koreksi setara}
+
+Kedua lengan diberi kewenangan untuk mengubah himpunan sumber daya dan \textit{field} yang sama. Prosedur imperatif menjalankan \textit{runbook} tetap; GitOps menjalankan sinkronisasi atau \textit{self-heal} terhadap deklarasi yang sama. Tidak ada lengan yang menerima identitas skenario, label injeksi, atau petunjuk koreksi yang tidak tersedia bagi lengan lain. ``Setara'' di sini bersifat prosedural: kedua lengan dapat mencapai keadaan acuan yang sama, meskipun kode dan jalur koreksinya berbeda.
+
+\subsection{Batas biaya eksplisit}
+
+Biaya yang diukur dibatasi pada pemakaian CPU dan memori komponen kontrol masing-masing lengan dalam jendela pengukuran yang ditetapkan. Hosting Git, CI, \textit{registry}, penyimpanan, observabilitas, lisensi, waktu orang, dan biaya organisasi berada di luar batas itu. Batas ini mencegah hasil biaya kontrol dibaca sebagai total biaya kepemilikan.
 
 \section{\textit{Runbook} dan Standardisasi Prosedur}
 
@@ -62,15 +112,15 @@ Utami dan Al Fatta membahas model \textit{deployment} deklaratif berbasis tarik 
 
 Perbandingan penelitian perlu dibaca sesuai tujuan, alat, lingkungan, konfigurasi, dan hasil yang dilaporkan. Penelitian ini tidak menyatakan bahwa studi terdahulu tidak terkontrol, tidak memakai statistik, atau tidak memiliki pembanding, karena pernyataan seperti itu memerlukan pemeriksaan penuh terhadap setiap sumber, bukan hanya abstrak.
 
-\input{diagrams/fig-control-loop}
+Perbedaan mekanisme pada kedua mode telah diuraikan pada §Mekanisme Rekonsiliasi. Studi-studi di atas memberi konteks tentang GitOps dan pembanding imperatif, tetapi tidak dipakai sebagai bukti bahwa salah satu prosedur selalu lebih unggul.
 
-Gambar~\ref{fig:kontrol-loop-imperatif-gitops} memperlihatkan bahwa perbedaan kedua mode terletak pada pemilik keputusan koreksi: pemeriksa eksternal membandingkan \textit{actual state} lalu menjalankan \textit{runbook} tetap, sedangkan ArgoCD membandingkan dan merekonsiliasi di dalam klaster. Keduanya sama-sama otomatis; Bab I menjelaskan mengapa hasilnya tidak dibaca sebagai perbandingan kecepatan manusia.
-
-\section{Mengapa Deteksi dan Pemulihan Dipisahkan}
+\section{Mengapa Deteksi, Pemulihan, dan Rollback Dipisahkan}
 
 Deteksi dan pemulihan adalah dua proses yang berbeda. Deteksi menandai bahwa keadaan aktual tidak lagi cocok dengan deklarasi; pemulihan membawa seluruh \textit{field} yang diperiksa kembali cocok. Sebuah mode dapat mendeteksi cepat tetapi memulihkan lambat, atau sebaliknya. Karena itu, penelitian ini mengukur keduanya secara terpisah dan tidak menyimpulkan salah satunya dari yang lain.
 
-Waktu tersedianya bukti juga dicatat sebagai diagnostik; perbedaan mekanismenya dijelaskan pada Bab III §Waktu Deteksi, Bukti, dan Pemulihan.
+Rollback adalah proses ketiga yang tidak identik dengan pemulihan drift. Pemulihan membawa keadaan kembali ke manifest yang sedang berlaku, sedangkan rollback mengembalikan keadaan ke manifest acuan sebelumnya setelah perubahan yang disengaja. Waktu rollback bergantung pada ketersediaan revisi sebelumnya, otoritas koreksi, dan jalur yang dipakai untuk menerapkannya. Karena itu rollback diukur sebagai skenario tersendiri, bukan disimpulkan dari waktu pemulihan.
+
+Waktu tersedianya bukti juga dicatat sebagai diagnostik; perbedaan mekanismenya dijelaskan pada Bab III §Definisi Variabel dan Metrik. Biaya kontrol adalah dimensi terpisah dari ketiga waktu itu dan dibatasi pada komponen yang benar-benar diukur, bukan total biaya kepemilikan.
 
 \section{Klasifikasi Beban Uji}
 
@@ -81,10 +131,10 @@ Aplikasi Kubernetes dapat dikelompokkan berdasarkan karakteristik arsitektur dan
   \item \textit{workload} komposit multi-service, yaitu aplikasi yang terdiri atas banyak komponen saling bergantung, termasuk layanan, \textit{ingress}, \textit{Transport Layer Security} (TLS), Secret, pemantauan, cadangan, dan kebijakan keamanan.
 \end{enumerate}
 
-Beban uji formal penelitian ini adalah InvenioRDM, sebuah aplikasi repositori ilmiah multi-service yang mencakup layanan web, basis data, antrean, pencarian, \textit{object storage}, dan komponen pendukung lain. Kompleksitas dependensi membuat \textit{workload} ini relevan untuk menguji drift. Beban uji merupakan konteks pengukuran, bukan dasar untuk menggeneralisasi hasil ke seluruh \textit{workload} multi-service.
+Beban uji penelitian ini adalah InvenioRDM, sebuah aplikasi repositori ilmiah multi-service yang mencakup layanan web, basis data, antrean, pencarian, \textit{object storage}, dan komponen pendukung lain. Kompleksitas dependensi membuat \textit{workload} ini relevan untuk menguji drift. Beban uji merupakan konteks pengukuran, bukan dasar untuk menggeneralisasi hasil ke seluruh \textit{workload} multi-service.
 
 \section{Ruang Kontribusi Penelitian}
 
-Kontribusi yang diklaim bersifat terbatas dan dapat diperiksa. Pertama, penelitian ini menyediakan perbandingan empiris pada \textit{deployment} InvenioRDM multi-service nyata, bukan \textit{workload} sintetis. Kedua, dua mode dijalankan berurutan pada satu \textit{stack} mirip produksi, dan mode imperatif didefinisikan sebagai penangguhan sementara ArgoCD ditambah pemeriksa serta \textit{runbook} \texttt{kubectl}. Ketiga, waktu deteksi dan pemulihan diukur terpisah, sedangkan pemeriksaan kecocokan konfigurasi dipakai untuk memastikan manipulasi bekerja dan tidak disajikan sebagai hasil komparatif. Keempat, hasilnya dibatasi pada kasus dan setup yang diuji, bukan klaim superioritas GitOps universal.
+Kontribusi yang diklaim bersifat terbatas dan dapat diperiksa. Pertama, penelitian ini menyediakan perbandingan terkontrol pada \textit{deployment} InvenioRDM multi-service nyata, bukan \textit{workload} sintetis. Kedua, mekanisme rekonsiliasi \textit{watch} dan \textit{poll} dijelaskan dari jalur kode serta konfigurasi apparatus, lalu diuji dengan sinyal yang benar-benar teramati. Ketiga, kedua lengan memakai manifest beku yang sama, pengamat netral, dan otoritas koreksi yang setara, sehingga perbedaan tidak berasal dari deklarasi atau resolusi pengamatan yang berbeda. Keempat, waktu deteksi, pemulihan, dan rollback diukur terpisah, sedangkan biaya kontrol dibatasi pada komponen yang benar-benar diukur. Kelima, hasilnya dibatasi pada kasus dan setup yang diuji, bukan klaim superioritas GitOps universal.
 
-Hasil pada Bab IV hanya berlaku untuk skenario, \textit{workload}, konfigurasi, dan resolusi instrumentasi yang diuji.
+Hasil pada Bab IV hanya berlaku untuk skenario, \textit{workload}, konfigurasi, dan resolusi instrumentasi yang diuji. Skenario G dilaporkan sebagai kasus batas, dan audit serta kebijakan keamanan tidak diukur.

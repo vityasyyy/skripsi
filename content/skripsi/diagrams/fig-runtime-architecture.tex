@@ -14,6 +14,6 @@
     Kubernetes & ArgoCD & Git & InvenioRDM & Prometheus & MinIO
   \end{tabular}}
 
-  \caption{Arsitektur runtime setup: Git sebagai sumber deklarasi, ArgoCD di namespace \texttt{argocd}, InvenioRDM di namespace \texttt{invenio}, layanan data PostgreSQL, OpenSearch, dan Redis, Prometheus untuk pemantauan metrik, serta MinIO dan PVC sebagai penyimpanan persisten. Logo komponen dicantumkan sebagai legenda di bawah gambar.}
+  \caption{Arsitektur runtime setup: Git sebagai sumber deklarasi beku, ArgoCD di namespace \texttt{argocd} dengan jalur \textit{watch}, InvenioRDM di namespace \texttt{invenio}, layanan data PostgreSQL, OpenSearch, dan Redis, Prometheus untuk pemantauan metrik, serta MinIO dan PVC sebagai penyimpanan persisten. Pengamat netral membaca sinyal ArgoCD dan keadaan penuh setiap 1 detik tanpa mengoreksi. Logo komponen dicantumkan sebagai legenda di bawah gambar.}
   \label{fig:arsitektur-runtime}
 \end{figure}

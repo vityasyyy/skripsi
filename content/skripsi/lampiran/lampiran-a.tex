@@ -3,16 +3,53 @@
 \chapter*{LAMPIRAN A}
 \addcontentsline{toc}{chapter}{LAMPIRAN A}
 
-Lampiran ini memuat artefak, perintah, dan skema data yang digunakan pada pengumpulan data formal, beserta pemetaan antara keterbatasan penelitian dan cara penanganannya. Seluruh nilai yang dicantumkan telah disanitasi: tidak ada nilai Secret, kredensial, nama objek privat, maupun URL bertanda tangan di dalam lampiran ini.
+Lampiran ini memuat identitas batch baru, artefak, perintah, dan skema data dari batch pendahuluan 210 sel serta tindak lanjut 80 sel, beserta pemetaan antara keterbatasan penelitian dan cara penanganannya. Batch pendahuluan bukan data primer rancangan baru; Bab IV §Studi Pendahuluan merangkumnya sebagai konteks perancangan. Seluruh nilai yang dicantumkan telah disanitasi: tidak ada nilai Secret, kredensial, nama objek privat, maupun URL bertanda tangan di dalam lampiran ini.
 
-\section{Identitas Setup yang Ditetapkan}
+\section{Identitas Batch Baru}
+\label{sec:lampiran-identitas-baru}
 
-Identitas yang mengikat seluruh data pada Bab IV dirangkum pada Tabel~\ref{tab:lampiran-identitas}. Nilai-nilai ini ditetapkan sebelum pengumpulan dan tidak berubah selama eksperimen berlangsung.
+Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas batch baru. Nilai yang belum tersedia ditandai \texttt{TBD} dan diisi sebelum pengumpulan; tabel ini tidak memuat perkiraan.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Identitas setup pada pengumpulan formal}
+  \caption{Identitas batch baru yang ditetapkan sebelum pengumpulan}
+  \label{tab:lampiran-identitas-baru}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.6cm}|X|}
+    \hline
+    Butir & Nilai \\
+    \hline
+    Sesi pengumpulan & \texttt{TBD} \\
+    \hline
+    Tanggal sesi & \texttt{TBD} \\
+    \hline
+    Manifest beku SHA-256 & \texttt{TBD} \\
+    \hline
+    Jumlah objek render & \texttt{TBD} \\
+    \hline
+    Kontrak \textit{field} (empat sumber daya) & \texttt{TBD} \\
+    \hline
+    Jumlah pengulangan per skenario per lengan & \texttt{TBD} \\
+    \hline
+    Horizon pengamatan dan jeda antarpercobaan & \texttt{TBD} \\
+    \hline
+    Jendela, alat, dan satuan biaya kontrol & \texttt{TBD} \\
+    \hline
+    Tingkat $\alpha$ dan jumlah resampling \textit{bootstrap} & \texttt{TBD} \\
+    \hline
+    Versi runtime selain ArgoCD v2.12.0 & \texttt{TBD} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{Identitas Setup Batch Pendahuluan}
+
+Identitas batch pendahuluan yang dirujuk pada Bab IV §Studi Pendahuluan dirangkum pada Tabel~\ref{tab:lampiran-identitas}. Nilai-nilai ini ditetapkan sebelum pengumpulan dan tidak berubah selama batch berlangsung.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Identitas setup batch pendahuluan}
   \label{tab:lampiran-identitas}
   \begin{tabularx}{\textwidth}{|l|X|}
     \hline
@@ -73,7 +110,7 @@ python3 -B experiments/analysis/analyze_live.py \
   --out experiments/analysis-formal-20261029 --seed 20261029
 \end{lstlisting}
 
-Tampilan waktu yang dipakai Bab IV dibangun dari keluaran analisis yang ditetapkan dengan perintah berikut. Perintah ini tidak mengubah analisis primer; ia hanya memilih medan waktu, menghitung cacah kecocokan konfigurasi, dan menurunkan selisih deskriptif $t_r-t_d$.
+Tampilan waktu yang dipakai Bab IV §Studi Pendahuluan dibangun dari keluaran analisis yang ditetapkan dengan perintah berikut. Perintah ini tidak mengubah analisis batch pendahuluan; ia hanya memilih medan waktu, menghitung cacah kecocokan konfigurasi, dan menurunkan selisih deskriptif $t_r-t_d$.
 
 \begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,numbers=none]
 python3 experiments/analysis/rq2_report.py \
@@ -126,7 +163,7 @@ Nama \textit{field} pada Tabel~\ref{tab:lampiran-skema} dipertahankan dari skema
 \section{Baris yang Dikecualikan}
 \label{sec:lampiran-eksklusi}
 
-Analisis menerima 207 dari 211 baris mentah. Empat baris yang tidak diterima bukan empat sel yang hilang: tiga sel tidak menghasilkan baris analisis, dan satu sel tetap dianalisis melalui percobaan ulang. Tabel~\ref{tab:lampiran-eksklusi} mencantumkan identitas mentahnya agar Bab IV dapat memakai deskripsi biasa.
+Analisis menerima 207 dari 211 baris mentah. Empat baris yang tidak diterima bukan empat sel yang hilang: tiga sel tidak menghasilkan baris analisis, dan satu sel tetap dianalisis melalui percobaan ulang. Tabel~\ref{tab:lampiran-eksklusi} mencantumkan identitas mentahnya agar Bab IV §Studi Pendahuluan dapat memakai deskripsi biasa.
 
 \begin{table}[H]
   \centering
@@ -196,7 +233,7 @@ Tabel~\ref{tab:lampiran-keterbatasan} menyatakan setiap keterbatasan, cara penan
 
 \section{Verifikasi Pemulihan Berkas dari Artefak Cadangan}
 
-Selain pengukuran waktu pada Bab IV, dilakukan satu pemeriksaan terpisah untuk menjawab pertanyaan yang tidak diukur oleh pemeriksaan kecocokan konfigurasi maupun blok waktu: apakah byte berkas benar-benar dapat dipulihkan dari artefak cadangan, bukan dari salinan sumber yang sedang aktif. Pemeriksaan ini menggunakan identitas khusus yang hanya boleh membaca bucket cadangan dan menulis ke bucket uji terpisah, tanpa hak menghapus.
+Selain pengukuran waktu pada studi pendahuluan, dilakukan satu pemeriksaan terpisah untuk menjawab pertanyaan yang tidak diukur oleh pemeriksaan kecocokan konfigurasi maupun blok waktu: apakah byte berkas benar-benar dapat dipulihkan dari artefak cadangan, bukan dari salinan sumber yang sedang aktif. Pemeriksaan ini menggunakan identitas khusus yang hanya boleh membaca bucket cadangan dan menulis ke bucket uji terpisah, tanpa hak menghapus.
 
 Pemulihan dilakukan dari titik cadangan \texttt{\seqsplit{20261029T121353Z-4d0b1d71a53f}} ke bucket uji privat, kemudian objek hasil pemulihan dibaca kembali dan di-\textit{hash} secara independen, bukan hanya mengandalkan laporan alat.
 
@@ -227,7 +264,7 @@ Perlu ditegaskan batas hasil ini. Verifikasi membuktikan bahwa byte berkas dapat
 \section{Audit Pemeriksaan Kecocokan Konfigurasi}
 \label{app:audit-kecocokan}
 
-Tabel ini memindahkan audit pemeriksaan kecocokan konfigurasi dari Bab IV ke lampiran, bukan sebagai hasil komparatif. Nilai adalah median skor pada blok kecocokan (lima pengulangan per skenario per mode), dengan format kondisi awal / pascainjeksi / sampel terakhir.
+Tabel ini memindahkan audit pemeriksaan kecocokan konfigurasi dari studi pendahuluan ke lampiran, bukan sebagai hasil komparatif. Nilai adalah median skor pada blok kecocokan (lima pengulangan per skenario per mode), dengan format kondisi awal / pascainjeksi / sampel terakhir.
 
 \begin{table}[H]
   \centering
@@ -261,7 +298,7 @@ Skor 100 adalah patokan pemulihan. Tabel ini tidak diuji dan tidak dipakai untuk
 
 \section{Catatan Perubahan dari Proposal}
 
-Proposal menetapkan judul dan beberapa definisi yang kemudian diperbarui sebelum pengumpulan formal. Perubahan dicatat di sini agar naskah skripsi dan proposal historis dapat dibaca bersama tanpa menyunting proposal.
+Proposal menetapkan judul dan beberapa definisi yang kemudian diperbarui sebelum batch pendahuluan. Perubahan dicatat di sini agar naskah skripsi dan proposal historis dapat dibaca bersama tanpa menyunting proposal.
 
 \begin{enumerate}
   \item \textbf{Judul.} Istilah ``Prosedur Imperatif Terotomasi'' diganti menjadi ``Prosedur Imperatif'' agar tidak menyiratkan otomasi yang tidak diukur. % style-allow: proposal-history

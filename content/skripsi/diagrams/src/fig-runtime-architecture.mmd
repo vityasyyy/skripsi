@@ -1,17 +1,20 @@
 flowchart LR
-  GIT["Repositori Git<br/>deklarasi tetap"]
+  GIT["Repositori Git<br/>manifest beku"]
   subgraph K8S["Klaster Kubernetes RKE2"]
-    ARGO["ArgoCD<br/>namespace argocd<br/>auto-sync, self-heal"]
+    ARGO["ArgoCD<br/>namespace argocd<br/>watch, auto-sync, self-heal"]
     WEB["InvenioRDM<br/>namespace invenio<br/>web, worker, scheduler<br/>HPA 2-4 replika"]
     DATA["Layanan data<br/>PostgreSQL, OpenSearch,<br/>Redis"]
     STORE["MinIO dan PVC<br/>penyimpanan persisten"]
     PROM["Prometheus<br/>pemantauan metrik"]
   end
+  OBS["Pengamat netral<br/>watch + keadaan penuh 1 dtk"]
   GIT --> ARGO
   ARGO --> WEB
   WEB -->|"data"| DATA
   WEB -->|"berkas"| STORE
   WEB -. "metrik" .-> PROM
+  ARGO -. "sinyal lengan" .-> OBS
+  WEB -. "keadaan penuh" .-> OBS
   classDef ext fill:#eef2f7,stroke:#64748b,color:#14212b;
   classDef gitops fill:#e8f0ff,stroke:#2563eb,color:#14212b;
   classDef app fill:#e8f0ff,stroke:#2563eb,color:#14212b;
@@ -24,3 +27,4 @@ flowchart LR
   class DATA data;
   class PROM obs;
   class STORE store;
+  class OBS obs;

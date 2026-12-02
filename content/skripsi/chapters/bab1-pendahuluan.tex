@@ -10,67 +10,77 @@ Dua cara umum merespons drift adalah prosedur imperatif dan GitOps. Pada prosedu
 
 Studi komparatif tentang GitOps sudah ada. Shrestha dan Ali membandingkan waktu induksi, penemuan, dan pemulihan drift antara GitOps dan Ansible \citep{shrestha2024configuration}; Kagganti Nataraja mendeskripsikan perbandingan terkontrol pada Minikube satu node \citep{kaggantinataraja2025security}; Matubber mengevaluasi manajemen infrastruktur Kubernetes dan menyertakan pembanding semi-otomatis \citep{matubber2025managing}. Studi-studi itu menunjukkan bahwa perbandingan terkontrol bukan hal baru, sehingga penelitian ini tidak mengklaim sebagai yang pertama dan tidak berangkat dari anggapan bahwa GitOps selalu lebih unggul.
 
-Celah yang dituju lebih sempit: diperlukan pengukuran pada \textit{workload} multi-service nyata yang memisahkan waktu deteksi dari waktu pemulihan, serta tidak mencampur kesetaraan konfigurasi dengan kesehatan layanan. Bab II menjelaskan mengapa waktu deteksi dan waktu pemulihan dipisahkan. Penelitian ini memisahkan keduanya pada satu \textit{stack} InvenioRDM yang mirip produksi (\textit{production-like}) dengan tujuh skenario drift dan dua mode manajemen. Mode non-GitOps memakai pemeriksa dan \textit{runbook} \texttt{kubectl} otomatis, sedangkan mode GitOps memakai ArgoCD; kedua mode berjalan berurutan pada \textit{stack} yang sama, sehingga perbandingan tidak memerlukan dua \textit{deployment} terpisah.
+Celah yang dituju lebih sempit daripada ``GitOps versus imperatif'' secara umum. Perbandingan dapat menjadi tidak setara bila resolusi pengamatan berbeda, sumber manifest berbeda, otoritas koreksi berbeda, dan biaya kontrol tidak dibatasi. Batch pendahuluan penelitian ini menunjukkan bahwa selisih deteksi mengecil ketika pemeriksa imperatif dijalankan pada resolusi yang sama dengan pencatat; hasil itu dilaporkan sebagai konteks perancangan pada Bab IV, bukan sebagai hasil akhir. Batch itu belum memisahkan mekanisme rekonsiliasi dari artefak pengamatan secara penuh dan belum menyamakan manifest serta otoritas koreksi. Karena itu, penelitian ini menempatkan mekanisme sebagai objek utama, bukan selisih waktu sebagai kesimpulan yang berdiri sendiri.
 
-Kami memakai istilah ``terkontrol'' secara terbatas. Protokol, cara injeksi, cara pengukuran, dan setup ditetapkan sebelum pengujian dan tidak diubah selama pengumpulan. Urutan mode diacak satu kali dengan angka acak: GitOps dijalankan lebih dahulu, lalu imperatif. Urutan skenario yang terwujud adalah E, A, G, D, C, F, B, dan pengulangan berjalan berurutan. Urutan itu tidak diacak ulang per percobaan; konsekuensinya dibahas pada Bab III §Rancangan Perbandingan dan Bab V §Keterbatasan.
+ArgoCD memakai jalur \textit{watch} untuk bereaksi terhadap perubahan objek di klaster. Pada versi v2.12.0, \textit{live state cache} menerima pembaruan objek, memanggil \texttt{handleObjectUpdated} pada \textit{application controller}, lalu meneruskan permintaan penyegaran melalui \texttt{requestAppRefresh} dan \texttt{processAppRefreshQueueItem} sampai \texttt{CompareAppState} dijalankan; hasil perbandingan itu yang dapat memicu \texttt{autoSync} atau \texttt{selfHeal} \citep{argocd2024source}. Nilai \texttt{timeout.reconciliation} sebesar 30 detik pada apparatus adalah interval \textit{resync} periodik, bukan satu-satunya jalur deteksi. Konfigurasi itu menjelaskan mengapa deteksi sekitar satu detik mungkin terjadi meskipun \textit{resync} periodiknya 30 detik. Penelitian ini tidak mengklaim bahwa nilai 30 detik telah diukur pada batch pendahuluan; nilai itu adalah konfigurasi apparatus dari repositori \textit{stack} \citep{invenioGitops2026}, dan perilaku aktualnya menjadi objek pengukuran rancangan baru.
+
+Rancangan baru memakai satu pengamat netral yang membaca \textit{watch} dan keadaan penuh setiap satu detik, pemeriksa imperatif terpisah, serta satu manifest beku yang sama untuk kedua lengan. Skenario drift B sampai G dijalankan, ditambah skenario rollback H. Pemeriksa imperatif dijalankan pada 1 detik sebagai kondisi primer dan 5 detik sebagai analisis sensitivitas. Batas biaya ditetapkan pada biaya kontrol yang benar-benar diukur, bukan total biaya kepemilikan. Dengan cara ini, perbedaan yang teramati dapat dibaca sebagai perbedaan mekanisme dan jalur koreksi, bukan sebagai perbedaan resolusi pengamatan atau sumber deklarasi.
+
+Kami memakai istilah ``terkontrol'' secara terbatas. Protokol, cara injeksi, cara pengukuran, dan setup ditetapkan sebelum pengujian dan tidak diubah selama pengumpulan. Urutan lengan dan skenario ditetapkan serta dicatat sebelum pengumpulan; pengulangan berjalan berurutan dan tidak diacak ulang per percobaan. Karena satu \textit{stack} dipakai bergantian, perlakuan tidak terisolasi dari beban latar dan dependensi bersama. Konsekuensinya dibahas pada Bab III dan Bab V.
 
 Rancangan ini membatasi klaim sejak awal: satu klaster dan satu \textit{stack} tidak mewakili semua organisasi, jadi hasilnya adalah studi kasus komparatif terkontrol yang eksploratif dan berlaku untuk setup, protokol, dan cakupan \textit{field} yang benar-benar diuji.
 
 \section{Rumusan Masalah}
 
-Penelitian ini diarahkan oleh satu pertanyaan penelitian tentang waktu.
+Penelitian ini tidak dirumuskan sebagai pertanyaan tentang mode mana yang lebih unggul. Rumusan yang dipakai adalah tujuan analisis berikut.
 
 \begin{quote}
-Seberapa besar perbedaan waktu deteksi dan waktu pemulihan konfigurasi antara prosedur imperatif otomatis dan GitOps pada setiap skenario drift, dan pada kondisi apa perbedaan itu menyusut atau bertahan?
+Penelitian ini menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol antara prosedur imperatif otomatis dan GitOps pada klaster Kubernetes, dengan menempatkan perilaku rekonsiliasi ArgoCD sebagai objek utama analisis.
 \end{quote}
 
-Kedua komponen waktu dioperasionalkan sebagai berikut:
+Tiga dimensi itu dioperasionalkan sebagai berikut:
 \begin{enumerate}
-  \item \textbf{Deteksi:} $t_d - t_0$, yaitu waktu sampai sinyal deteksi pertama yang memenuhi jendela pengamatan.
-  \item \textbf{Pemulihan:} $t_r - t_0$, yaitu waktu sampai inventaris dan seluruh \textit{field} yang diperiksa kembali cocok dengan deklarasi, dikonfirmasi oleh observasi berikutnya.
+  \item \textbf{Mekanisme rekonsiliasi:} cara sinyal drift muncul dan cara koreksi dijalankan, yaitu \textit{watch} berbasis kejadian pada GitOps dibandingkan \textit{poll} berkala pada prosedur imperatif. Mekanisme dijelaskan dari jalur kode dan konfigurasi apparatus, lalu diuji melalui sinyal yang benar-benar teramati.
+  \item \textbf{Ketepatan waktu:} waktu deteksi $t_d-t_0$, waktu pemulihan $t_r-t_0$, dan waktu rollback $t_H-t_0$ pada skenario H. Ketiganya diukur oleh pengamat netral yang sama untuk kedua lengan.
+  \item \textbf{Biaya kontrol:} pemakaian CPU dan memori komponen kontrol masing-masing lengan dalam jendela pengukuran yang ditetapkan. Biaya di luar batas itu, termasuk hosting Git, CI, penyimpanan, observabilitas, dan waktu orang, tidak diukur.
 \end{enumerate}
 
-Waktu tersedianya bukti, $t_e - t_0$, dicatat sebagai diagnostik dan bukan sebagai metrik utama; penjelasan mekanismenya ada pada Bab III §Waktu Deteksi, Bukti, dan Pemulihan.
+Deteksi didefinisikan sebagai sinyal drift pertama yang dihasilkan mekanisme lengan dan terbaca oleh pengamat netral, bukan sebagai pembacaan keadaan penuh oleh pengamat itu sendiri. Pemulihan didefinisikan sebagai kecocokan inventaris dan seluruh \textit{field} kontrak terhadap manifest beku, dikonfirmasi oleh observasi berikutnya. Rollback didefinisikan sebagai kembalinya keadaan ke manifest acuan sebelumnya setelah rollback dipicu. Definisi rinci ada pada Bab III.
 
-Rancangan awal memakai pemeriksa 5 detik, dan di situ selisih deteksi terlihat besar: 4,2--4,3 detik. Sesi tindak lanjut kemudian menjalankan pemeriksa 1 detik untuk menguji berapa banyak selisih itu berasal dari interval pemeriksaan; selisihnya menyusut menjadi 0,25--0,32 detik. Pada pemulihan, keunggulan GitOps di pengumpulan utama sebagian besar juga berasal dari waktu tunggu pemeriksa, dan sisa selisihnya bergantung jalur koreksi. Kami membacanya sebagai interpretasi, bukan mekanisme yang diukur langsung.
-
-Pemeriksaan kecocokan konfigurasi dipakai untuk memastikan manipulasi bekerja, bukan untuk menjawab pertanyaan komparatif. Skor 100 berarti keempat sumber daya terpilih ada dan seluruh \textit{field} terpilihnya cocok dengan deklarasi. Pemeriksa dan evaluator memakai kontrak yang sama, sehingga skenario B--F harus kembali ke 100 bila prosedur bekerja; kegagalan konvergensi akan menunjukkan masalah manipulasi, bukan perbedaan yang menguntungkan salah satu mode. Skenario A adalah kontrol prosedural HPA, F adalah drift \texttt{targetPort} pada Service yang dideklarasikan, dan G adalah kasus batas deskriptif yang penyebabnya tidak diukur. Ketiganya dilaporkan terpisah dari keluarga uji B sampai E, dan tidak adanya status OutOfSync tidak ditafsirkan sebagai waktu deteksi nol.
-
-Kesehatan layanan (\textit{Running}/\textit{Ready}) bukan jawaban penelitian. Status itu dipakai sebagai pemeriksaan pengaman sebelum injeksi dan pemeriksaan setelah pemulihan; kesehatan tidak diskor, tidak dibandingkan antarmode, dan tidak masuk skor kecocokan konfigurasi.
+Rancangan tidak menetapkan sebelumnya mode mana yang lebih baik. Skenario G tetap diperlakukan sebagai kasus batas deskriptif, sedangkan audit jejak perubahan dan kebijakan keamanan tidak diukur. Batch pendahuluan 210 sel dan tindak lanjut 80 sel dilaporkan sebagai konteks pada Bab IV §Studi Pendahuluan dan Lampiran; batch itu bukan data primer rancangan baru.
 
 \section{Batasan Masalah}
 
 Ruang lingkup penelitian dibatasi sebagai berikut.
-
 \begin{enumerate}
-  \item Perbandingan mencakup satu prosedur imperatif otomatis berbasis \texttt{kubectl} dan satu implementasi GitOps berbasis ArgoCD, tanpa mengukur waktu reaksi manusia; prosedur imperatif adalah versi otomatis dan konservatif, sehingga hasil tidak mewakili kecepatan operator atau semua implementasi kedua paradigma.
-  \item Beban uji adalah satu \textit{stack} InvenioRDM multi-service pada satu klaster Kubernetes di namespace \texttt{invenio}, tanpa \textit{stack} kembar atau eksekusi paralel; karena \textit{stack} yang sama dipakai bergantian, perlakuan tidak terisolasi dari beban latar dan dependensi bersama.
-  \item Intervensi terbatas pada tujuh skenario yang didefinisikan pada Tabel~\ref{tab:skenario-intervensi}; skenario A adalah kontrol HPA, F adalah drift Service yang dilaporkan terpisah, dan G adalah kasus deskriptif.
-  \item Pemeriksaan kecocokan konfigurasi menilai kesetaraan inventaris dan \textit{field} deklaratif yang ditetapkan dengan aturan yang sama pada kedua mode, tetapi tidak menilai kebenaran semantik atau keamanan konfigurasi; nilai Secret tidak dipublikasikan.
-  \item Sampel berisi 15 pengulangan per skenario per mode, yaitu 10 pengulangan blok waktu dan 5 pengulangan blok kecocokan, dengan total 210 sel; jumlah itu bukan jaminan kecukupan daya, dan pengamatan yang berhenti sebelum peristiwa terjadi, kegagalan injeksi, serta kegagalan instrumentasi dilaporkan terpisah tanpa imputasi.
-  \item Hasil bersifat eksploratif karena desain satu kasus, urutan mode yang tetap, dan pengulangan yang tidak sepenuhnya independen, sehingga ringkasan pada Bab IV dibaca sebagai pola deskriptif dan bukan estimasi populasi.
+  \item Perbandingan mencakup satu prosedur imperatif otomatis berbasis \texttt{kubectl} dan satu implementasi GitOps berbasis ArgoCD v2.12.0, tanpa mengukur waktu reaksi manusia. Prosedur imperatif adalah versi otomatis dan konservatif, sehingga hasil tidak mewakili kecepatan operator atau semua implementasi kedua paradigma.
+  \item Beban uji adalah satu \textit{stack} InvenioRDM multi-service pada satu klaster Kubernetes di namespace \texttt{invenio}, tanpa \textit{stack} kembar atau eksekusi paralel. Karena \textit{stack} yang sama dipakai bergantian, perlakuan tidak terisolasi dari beban latar dan dependensi bersama.
+  \item Intervensi terbatas pada skenario B sampai G dan rollback H yang didefinisikan pada Tabel~\ref{tab:skenario-intervensi}. Skenario G adalah kasus batas; skenario H mengukur rollback, bukan deteksi drift biasa.
+  \item Kedua lengan memakai satu manifest beku yang sama, satu kontrak \textit{field}, dan satu pengamat netral. Perbedaan perlakuan terletak pada mekanisme perbandingan dan koreksi, bukan pada deklarasi acuan atau resolusi pengamatan.
+  \item Pemeriksa imperatif dijalankan pada 1 detik sebagai kondisi primer dan 5 detik sebagai analisis sensitivitas. Pengamat netral membaca \textit{watch} dan keadaan penuh setiap 1 detik. Jumlah pengulangan, horizon pengamatan, tanggal sesi, dan versi runtime selain ArgoCD v2.12.0 ditetapkan sebelum uji kering apparatus dan dicatat pada Bab III serta Lampiran.
+  \item Pemeriksaan kecocokan konfigurasi menilai kesetaraan inventaris dan \textit{field} deklaratif yang ditetapkan dengan aturan yang sama pada kedua lengan, tetapi tidak menilai kebenaran semantik atau keamanan konfigurasi. Nilai Secret tidak dipublikasikan.
+  \item Biaya yang diukur hanya biaya kontrol dalam batas yang dinyatakan pada Bab III. Total biaya kepemilikan, waktu orang, dan biaya organisasi tidak diukur.
+  \item Hasil bersifat eksploratif karena desain satu kasus, urutan lengan yang tetap, dan pengulangan yang tidak sepenuhnya independen, sehingga ringkasan pada Bab IV dibaca sebagai pola deskriptif dan bukan estimasi populasi.
 \end{enumerate}
 
 \section{Tujuan Penelitian}
 
-Penelitian ini bertujuan mengevaluasi perbedaan waktu deteksi dan waktu pemulihan antara prosedur imperatif otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD pada beban uji multi-service InvenioRDM. Pemeriksaan kecocokan konfigurasi dipakai untuk memastikan manipulasi bekerja, bukan sebagai hasil komparatif. Kesehatan layanan (\textit{Running}/\textit{Ready}) dipakai sebagai pemeriksaan pengaman sebelum injeksi dan pemeriksaan setelah pemulihan. Penelitian ini tidak menetapkan sebelumnya mode mana yang lebih baik.
+Penelitian ini bertujuan menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol antara prosedur imperatif otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD pada beban uji multi-service InvenioRDM. Secara lebih spesifik, tujuan penelitian adalah:
+\begin{enumerate}
+  \item menjelaskan perbedaan jalur rekonsiliasi \textit{watch} dan \textit{poll} serta menunjukkan bagaimana konfigurasi \texttt{timeout.reconciliation} berhubungan dengan perilaku deteksi yang teramati;
+  \item mengukur waktu deteksi, waktu pemulihan, dan waktu rollback pada resolusi pengamatan yang sama untuk kedua lengan; dan
+  \item mengukur biaya kontrol dalam batas yang dinyatakan, tanpa memperluasnya menjadi klaim total biaya kepemilikan.
+\end{enumerate}
+
+Penelitian ini tidak menetapkan sebelumnya mode mana yang lebih baik dan tidak menggunakan hasilnya untuk memberikan peringkat universal.
 
 \section{Manfaat Penelitian}
 
 Hasil penelitian ini diharapkan dapat:
 \begin{enumerate}
   \item memberikan deskripsi empiris yang dibatasi pada \textit{workload}, skenario, dan konfigurasi yang benar-benar diuji;
-  \item mendokumentasikan definisi pengukuran serta aturan penanganan pengamatan yang berhenti sebelum peristiwa terjadi agar dapat ditinjau dan direplikasi; dan
-  \item menyediakan informasi kontekstual bagi praktisi, termasuk biaya dan aspek yang belum diukur, tanpa mengubah hasil satu kasus menjadi rekomendasi universal tentang GitOps atau manajemen imperatif.
+  \item mendokumentasikan protokol perbandingan yang menyamakan manifest, resolusi pengamatan, dan otoritas koreksi agar dapat ditinjau dan direplikasi;
+  \item memisahkan klaim mekanisme dari klaim kinerja, termasuk menjelaskan mengapa deteksi GitOps dapat terjadi lebih cepat daripada interval \textit{resync} periodiknya; dan
+  \item menyediakan informasi kontekstual bagi praktisi, termasuk batas biaya dan aspek yang belum diukur, tanpa mengubah hasil satu kasus menjadi rekomendasi universal tentang GitOps atau manajemen imperatif.
 \end{enumerate}
 
 \section{Sistematika Penulisan}
 
 Skripsi ini disusun sebagai berikut:
 \begin{itemize}
-  \item Bab I menjelaskan latar belakang, rumusan masalah, batasan, tujuan, manfaat, dan sistematika penulisan.
-  \item Bab II membahas konsep drift, pendekatan manajemen konfigurasi, studi empiris terkait, serta ruang kontribusi yang dibatasi.
-  \item Bab III menjelaskan rancangan perbandingan, \textit{workload}, skenario, definisi metrik, protokol, analisis, dan ancaman validitas.
-  \item Bab IV menyajikan data yang dianalisis, waktu deteksi, waktu pemulihan, kasus G, batas kepercayaan, dan interpretasi.
-  \item Bab V merangkum kesimpulan, rekomendasi kontekstual, biaya dan \textit{overhead}, aspek yang tidak diukur, keterbatasan, dan pekerjaan lanjutan.
+  \item Bab I menjelaskan latar belakang, rumusan masalah sebagai tujuan analisis, batasan, tujuan, manfaat, dan sistematika penulisan.
+  \item Bab II membahas konsep drift, dasar teknis, mekanisme rekonsiliasi \textit{watch} dan \textit{poll}, prinsip kesetaraan perbandingan, studi empiris terkait, serta ruang kontribusi yang dibatasi.
+  \item Bab III menjelaskan kontrak perbandingan, pengamat netral, pemeriksa imperatif, manifest beku, skenario B--H, protokol rollback, definisi metrik, batas biaya, analisis, dan ancaman validitas.
+  \item Bab IV menyajikan data yang dianalisis, waktu deteksi, waktu pemulihan, rollback, biaya kontrol, kasus G, validitas, interpretasi, dan studi pendahuluan sebagai konteks.
+  \item Bab V merangkum kesimpulan, peta kapabilitas, biaya dan \textit{overhead}, aspek yang tidak diukur, keterbatasan, dan pekerjaan lanjutan.
 \end{itemize}

@@ -1,6 +1,6 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{diagrams/fig-control-loop.pdf}
-  \caption{Dua siklus kendali: mode imperatif menjalankan pemeriksa dan prosedur \texttt{kubectl} tetap setiap 5 detik, sedangkan mode GitOps membiarkan ArgoCD membandingkan keadaan aktual dengan deklarasi di Git lalu menyelaraskannya secara otomatis; selang rekonsiliasi internal ArgoCD tidak diukur.}
+  \caption{Dua jalur rekonsiliasi: GitOps memakai \textit{watch} objek ArgoCD v2.12.0 melalui \texttt{liveStateCache}, \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, dan \texttt{CompareAppState}, dengan \texttt{timeout.reconciliation} 30 detik sebagai \textit{fallback} periodik; prosedur imperatif memakai pemeriksa 1 detik (primer) atau 5 detik (sensitivitas) dan \textit{runbook} \texttt{kubectl} tetap. Pengamat netral dibahas di teks dan tidak digambarkan di sini.}
   \label{fig:kontrol-loop-imperatif-gitops}
 \end{figure}

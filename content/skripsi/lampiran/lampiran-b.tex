@@ -3,14 +3,14 @@
 \chapter*{LAMPIRAN B}
 \addcontentsline{toc}{chapter}{LAMPIRAN B}
 
-Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap, analisis sensitivitas, dan panduan membaca hasil. Bab IV memakai ringkasan median; angka rinci dan istilah teknis ditempatkan di sini agar narasi Bab IV tetap dapat dibaca tanpa latar belakang statistik.
+Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap, analisis sensitivitas, dan panduan membaca hasil dari batch pendahuluan. Batch itu bukan data primer rancangan baru. Bab IV §Studi Pendahuluan memakai ringkasan median; angka rinci dan istilah teknis ditempatkan di sini agar narasi Bab IV tetap dapat dibaca tanpa latar belakang statistik.
 
 \section{Definisi Istilah}
 
 \begin{table}[H]
   \centering
   \footnotesize
-  \caption{Istilah statistik yang dipakai pada Bab III dan Lampiran B}
+  \caption{Istilah statistik yang dipakai pada Lampiran B (batch pendahuluan)}
   \label{tab:lampiran-b-istilah}
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
     \hline
@@ -18,7 +18,7 @@ Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap,
     \hline
     Nilai $p$ & Peluang mengamati selisih sebesar atau lebih ekstrem dari yang teramati bila tidak ada perbedaan sistematis. Nilai ini bukan ukuran besarnya perbedaan. \\
     \hline
-    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama median di Bab IV, sedangkan nilai $p$ di lampiran ini hanya pemeriksaan tambahan. \\
+    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama median di Bab IV §Studi Pendahuluan, sedangkan nilai $p$ di lampiran ini hanya pemeriksaan tambahan. \\
     \hline
     Interval kepercayaan (IK) & Rentang nilai yang masuk akal bagi suatu estimasi pada tingkat keyakinan tertentu. Interval ini bukan rentang nilai populasi yang pasti. \\
     \hline
@@ -55,7 +55,7 @@ Tiga durasi didefinisikan dari waktu monotonik:
   \text{bukti} = t_e - t_0, \qquad
   \text{pemulihan} = t_r - t_0.
 \]
-Waktu bukti adalah diagnostik, bukan metrik utama. Pada mode imperatif, $t_e=t_d$ menurut konstruksi karena pemeriksa mengevaluasi kontrak yang sama dengan evaluator. Pada mode GitOps, $t_e$ berasal dari kolektor independen yang membaca perbedaan \textit{field}; karena itu $t_e$ dapat mendahului $t_d$. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol.
+Waktu bukti adalah diagnostik, bukan metrik utama. Pada batch pendahuluan, mode imperatif membuat $t_e=t_d$ menurut konstruksi karena pemeriksa mengevaluasi kontrak yang sama dengan evaluator, sedangkan mode GitOps memakai kolektor independen yang membaca perbedaan \textit{field}; karena itu $t_e$ dapat mendahului $t_d$. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol. Rancangan baru memakai definisi pada Bab III §Definisi Variabel dan Metrik.
 
 \section{Tabel Uji Lengkap}
 
