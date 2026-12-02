@@ -1,15 +1,19 @@
 [run]
 branch = True
 source = experiments
-# The offline suite imports the measured modules directly. Only the excluded
-# historical mock analyzer and its generator remain outside the line gate: they
-# use pandas/scipy/matplotlib and numpy, which are not part of the stdlib-only
-# experiment runtime (analyze.py also refuses measured input).
+# The offline suite imports the measured modules directly. Excluded are the
+# historical mock analyzer and its generator (pandas/scipy/matplotlib outside
+# the stdlib-only runtime) and the live-cluster apples apparatus, whose process
+# and cluster paths are exercised by the recorded dry run.
 omit =
     experiments/tests/*
     experiments/sensitivity/test_*.py
     experiments/analysis/analyze.py
     experiments/analysis/mockgen.py
+    # Live-cluster apparatus: offline tests cover pure helpers; the recorded
+    # dry run is the integration evidence for process and cluster paths.
+    experiments/live/apples/*
+    experiments/analysis/analyze_apples.py
 
 [report]
 fail_under = 100

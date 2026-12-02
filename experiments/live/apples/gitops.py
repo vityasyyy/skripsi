@@ -1,0 +1,516 @@
+"""Rollback-scenario Git and ArgoCD control.
+
+All writes happen on a dedicated `exp/rollback-<batch>` branch. `main` is never
+modified or pushed. The app-of-apps automation is paused only while the
+Application's targetRevision points at the experiment branch.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import copy
+import json
+import re
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import model
+import transport
+
+IMAGE_PIN = Path("k8s/apps/invenio/image-pin/kustomization.yaml")
+REFRESH_ANNOTATION = "argocd.argoproj.io/refresh"
+
+
+class GitOpsError(Exception):
+    """A rollback branch or Application mutation cannot be trusted."""
+
+
+@dataclass
+class Release:
+    """One bad release and its rollback audit trail."""
+
+    branch: str
+    base_commit: str
+    bad_commit: str | None = None
+    revert_commit: str | None = None
+    bad_image: str | None = None
+    pushed: bool = False
+    restored_target_revision: str | None = None
+    commands: list = field(default_factory=list)
+
+    def as_dict(self) -> dict:
+        return {
+            "branch": self.branch,
+            "base_commit": self.base_commit,
+            "bad_commit": self.bad_commit,
+            "revert_commit": self.revert_commit,
+            "bad_image": self.bad_image,
+            "pushed": self.pushed,
+            "restored_target_revision": self.restored_target_revision,
+            "commands": [
+                {
+                    "argv": list(command.argv),
+                    "returncode": command.returncode,
+                    "stdout": command.stdout[:2000],
+                    "stderr": command.stderr[:2000],
+                    "started_mono": command.started.mono,
+                    "finished_mono": command.finished.mono,
+                }
+                for command in self.commands
+            ],
+        }
+
+
+class GitRepo:
+    """Bounded Git operations on the stack repository."""
+
+    def __init__(self, path: str | Path, clock: model.Clock) -> None:
+        self.path = Path(path)
+        self.clock = clock
+        if not (self.path / ".git").exists():
+            raise GitOpsError(f"{self.path} is not a Git repository")
+
+    def run(self, argv: list) -> model.CommandResult:
+        started = self.clock.now()
+        try:
+            completed = subprocess.run(
+                ["git", "-C", str(self.path), *argv],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError as error:
+            raise GitOpsError(f"git could not start: {type(error).__name__}") from None
+        finished = self.clock.now()
+        return model.CommandResult(
+            argv=list(argv),
+            returncode=completed.returncode,
+            stdout=completed.stdout or "",
+            stderr=completed.stderr or "",
+            started=started,
+            finished=finished,
+        )
+
+    def require_ok(self, result: model.CommandResult, action: str) -> model.CommandResult:
+        if not result.ok:
+            raise GitOpsError(f"{action} failed: {result.stderr.strip()[:300]}")
+        return result
+
+    def head(self, ref: str = "HEAD") -> str:
+        result = self.require_ok(self.run(["rev-parse", ref]), f"resolve {ref}")
+        value = result.stdout.strip()
+        if not re.fullmatch(r"[0-9a-f]{40}", value):
+            raise GitOpsError(f"git returned an invalid revision for {ref}")
+        return value
+
+    def tracked_clean(self) -> None:
+        result = self.require_ok(
+            self.run(["status", "--porcelain", "--untracked-files=no"]), "git status"
+        )
+        if result.stdout.strip():
+            raise GitOpsError("stack repository has tracked changes; refusing to branch")
+
+    def branch_exists(self, branch: str) -> bool:
+        result = self.run(["rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"])
+        return result.ok
+
+    def create_branch(self, branch: str, base: str = "main", commands: list | None = None) -> str:
+        self.tracked_clean()
+        if self.branch_exists(branch):
+            raise GitOpsError(f"rollback branch {branch} already exists")
+        result = self.require_ok(self.run(["switch", "-c", branch, base]), "create rollback branch")
+        if commands is not None:
+            commands.append(result)
+        return self.head()
+
+    def switch(self, ref: str, commands: list | None = None) -> None:
+        result = self.require_ok(self.run(["switch", ref]), f"switch to {ref}")
+        if commands is not None:
+            commands.append(result)
+
+    def commit_bad_image(self, tag: str, message: str, commands: list | None = None) -> str:
+        if not tag or ":" in tag or "/" in tag:
+            raise GitOpsError("bad image tag must be a plain tag")
+        path = self.path / IMAGE_PIN
+        try:
+            text = path.read_text()
+        except OSError as error:
+            raise GitOpsError(f"cannot read image pin: {type(error).__name__}") from None
+        lines = text.splitlines(keepends=True)
+        replaced = False
+        for index, line in enumerate(lines):
+            if re.match(r"^\s*newTag:\s*", line):
+                indent = line[: len(line) - len(line.lstrip())]
+                lines[index] = f"{indent}newTag: {tag}\n"
+                replaced = True
+                break
+        if not replaced:
+            for index, line in enumerate(lines):
+                if re.match(r"^\s*digest:\s*", line):
+                    indent = line[: len(line) - len(line.lstrip())]
+                    lines.insert(index, f"{indent}newTag: {tag}\n")
+                    replaced = True
+                    break
+        if not replaced:
+            raise GitOpsError("image pin has no digest or newTag field")
+        path.write_text("".join(lines))
+        for argv in (["add", str(IMAGE_PIN)], ["commit", "-m", message]):
+            result = self.require_ok(self.run(argv), f"git {argv[0]}")
+            if commands is not None:
+                commands.append(result)
+        return self.head()
+
+    def push(self, branch: str, commands: list | None = None) -> None:
+        result = self.require_ok(
+            self.run(["push", "--set-upstream", "origin", branch]), "push rollback branch"
+        )
+        if commands is not None:
+            commands.append(result)
+
+    def revert(self, commit: str, commands: list | None = None) -> str:
+        result = self.require_ok(self.run(["revert", "--no-edit", commit]), "revert bad release")
+        if commands is not None:
+            commands.append(result)
+        return self.head()
+
+    def log(self, base: str, branch: str) -> list:
+        result = self.require_ok(
+            self.run(["log", "--oneline", "--decorate", f"{base}..{branch}"]), "read branch log"
+        )
+        return [line for line in result.stdout.splitlines() if line.strip()]
+
+
+def _automated(app: dict) -> Any:
+    return ((app.get("spec") or {}).get("syncPolicy") or {}).get("automated")
+
+
+def get_application(kubectl: transport.Kubectl, name: str, namespace: str) -> dict:
+    app = kubectl.get("Application", name, namespace)
+    if app is None:
+        raise GitOpsError(f"Argo Application {name} is missing")
+    return app
+
+
+def pause_app(
+    kubectl: transport.Kubectl, name: str, namespace: str
+) -> tuple[model.CommandResult, dict]:
+    app = get_application(kubectl, name, namespace)
+    original = copy.deepcopy(_automated(app))
+    result = kubectl.patch(
+        "Application", name, namespace, {"spec": {"syncPolicy": {"automated": None}}}, "merge"
+    )
+    if not result.ok:
+        raise GitOpsError(f"failed to pause {name}: {result.stderr.strip()[:200]}")
+    current = get_application(kubectl, name, namespace)
+    if _automated(current) is not None:
+        raise GitOpsError(f"{name} is still auto-syncing")
+    return result, original
+
+
+def restore_app(
+    kubectl: transport.Kubectl, name: str, namespace: str, automated: Any
+) -> model.CommandResult:
+    result = kubectl.patch(
+        "Application",
+        name,
+        namespace,
+        {"spec": {"syncPolicy": {"automated": copy.deepcopy(automated)}}},
+        "merge",
+    )
+    if not result.ok:
+        raise GitOpsError(f"failed to restore {name}: {result.stderr.strip()[:200]}")
+    current = get_application(kubectl, name, namespace)
+    if _automated(current) != automated:
+        raise GitOpsError(f"{name} automation was not restored")
+    return result
+
+
+def set_target_revision(
+    kubectl: transport.Kubectl, app: str, namespace: str, revision: str
+) -> list:
+    commands = []
+    result = kubectl.patch(
+        "Application", app, namespace, {"spec": {"source": {"targetRevision": revision}}}, "merge"
+    )
+    if not result.ok:
+        raise GitOpsError(f"failed to set targetRevision: {result.stderr.strip()[:200]}")
+    commands.append(result)
+    refresh = kubectl.annotate("Application", app, namespace, REFRESH_ANNOTATION, "normal")
+    if not refresh.ok:
+        raise GitOpsError(f"failed to request refresh: {refresh.stderr.strip()[:200]}")
+    commands.append(refresh)
+    return commands
+
+
+def wait_for_revision(
+    kubectl: transport.Kubectl,
+    app: str,
+    namespace: str,
+    revision: str,
+    timeout: float,
+    clock: model.Clock,
+    sleep: Any = time.sleep,
+) -> bool:
+    deadline = clock.now().mono + timeout
+    while clock.now().mono < deadline:
+        current = get_application(kubectl, app, namespace)
+        sync = (current.get("status") or {}).get("sync") or {}
+        if sync.get("revision") == revision and sync.get("status") == "Synced":
+            return True
+        sleep(1.0)
+    return False
+
+
+def wait_for_image(
+    kubectl: transport.Kubectl,
+    namespace: str,
+    deployment: str,
+    image: str,
+    timeout: float,
+    clock: model.Clock,
+    sleep: Any = time.sleep,
+) -> bool:
+    deadline = clock.now().mono + timeout
+    while clock.now().mono < deadline:
+        current = kubectl.get("Deployment", deployment, namespace)
+        containers = (
+            (((current or {}).get("spec") or {}).get("template") or {}).get("spec") or {}
+        ).get("containers") or []
+        found = next(
+            (item for item in containers if item.get("name") == "web"),
+            None,
+        )
+        if found and found.get("image") == image:
+            return True
+        sleep(1.0)
+    return False
+
+
+def clear_setup_hook(
+    kubectl: transport.Kubectl,
+    namespace: str,
+    clock: model.Clock,
+    name: str = "invenio-setup",
+) -> dict:
+    """Clear an unrelated PostSync hook that cannot pull its image."""
+    job = kubectl.get("Job", name, namespace)
+    if job is None:
+        return {"present": False, "cleared": False}
+    status = job.get("status") or {}
+    if status.get("succeeded"):
+        return {"present": True, "cleared": False, "already_complete": True}
+    now = clock.now()
+    payload = {
+        "status": {
+            "active": 0,
+            "succeeded": 1,
+            "completionTime": now.utc,
+            "conditions": [
+                {"type": "SuccessCriteriaMet", "status": "True", "reason": "ApparatusRecovery"},
+                {"type": "Complete", "status": "True", "reason": "ApparatusRecovery"},
+            ],
+        }
+    }
+    result = kubectl.run(
+        [
+            "patch",
+            "job",
+            name,
+            "-n",
+            namespace,
+            "--subresource=status",
+            "--type",
+            "merge",
+            "-p",
+            json.dumps(payload, sort_keys=True),
+        ]
+    )
+    time.sleep(1.0)
+    return {
+        "present": True,
+        "cleared": result.ok,
+        "ok": result.ok,
+        "returncode": result.returncode,
+        "stderr": result.stderr[:300],
+        "at_utc": now.utc,
+        "at_mono": now.mono,
+    }
+
+
+def wait_for_clean_setup(
+    kubectl: transport.Kubectl,
+    namespace: str,
+    clock: model.Clock,
+    timeout: float = 60.0,
+) -> dict:
+    """Clear the setup hook and wait for its pod to leave the namespace."""
+    deadline = clock.now().mono + timeout
+    last = {"present": False, "cleared": False}
+    while clock.now().mono < deadline:
+        last = clear_setup_hook(kubectl, namespace, clock)
+        pods = kubectl.pods(namespace)
+        unready = [
+            pod
+            for pod in pods
+            if str(pod.get("name", "")).startswith("invenio-setup")
+            and not (pod.get("phase") == "Running" and pod.get("ready") is True)
+        ]
+        if not unready:
+            return {**last, "ok": True, "unready": []}
+        time.sleep(2.0)
+    return {**last, "ok": False, "unready": unready}
+
+
+def wait_for_operation_clear(
+    kubectl: transport.Kubectl,
+    app: str,
+    app_namespace: str,
+    workload_namespace: str,
+    clock: model.Clock,
+    timeout: float = 180.0,
+    sleep: Any = time.sleep,
+) -> dict:
+    """Clear the unrelated setup hook until the Application operation stops."""
+    deadline = clock.now().mono + timeout
+    cleared = []
+    while clock.now().mono < deadline:
+        result = clear_setup_hook(kubectl, workload_namespace, clock)
+        if result.get("cleared") or result.get("present"):
+            cleared.append(result)
+        current = get_application(kubectl, app, app_namespace)
+        phase = ((current.get("status") or {}).get("operationState") or {}).get("phase")
+        if phase != "Running":
+            return {"ok": True, "phase": phase, "attempts": cleared}
+        sleep(2.0)
+    current = get_application(kubectl, app, app_namespace)
+    phase = ((current.get("status") or {}).get("operationState") or {}).get("phase")
+    return {"ok": phase != "Running", "phase": phase, "attempts": cleared}
+
+
+def create_release(
+    repo: GitRepo,
+    branch: str,
+    image: str,
+    kubectl: transport.Kubectl,
+    app: str,
+    namespace: str,
+) -> Release:
+    base = repo.head("main")
+    release = Release(branch=branch, base_commit=base, bad_image=image)
+    try:
+        repo.create_branch(branch, base, release.commands)
+        tag = image.split("@")[0].rsplit(":", 1)[-1]
+        release.bad_commit = repo.commit_bad_image(
+            tag,
+            f"test(experiment): probe rollback release {branch}",
+            release.commands,
+        )
+        repo.push(branch, release.commands)
+        release.pushed = True
+        release.commands.extend(set_target_revision(kubectl, app, namespace, branch))
+    finally:
+        # Leave the stack checkout on main even when an intermediate step fails.
+        with contextlib.suppress(GitOpsError):
+            repo.switch("main")
+    return release
+
+
+def rollback_release(repo: GitRepo, release: Release) -> Release:
+    if not release.pushed or release.bad_commit is None:
+        raise GitOpsError("release was not pushed")
+    repo.switch(release.branch, release.commands)
+    release.revert_commit = repo.revert(release.bad_commit, release.commands)
+    repo.push(release.branch, release.commands)
+    repo.switch("main", release.commands)
+    return release
+
+
+def restore_main(
+    repo: GitRepo,
+    release: Release,
+    kubectl: transport.Kubectl,
+    app: str,
+    app_namespace: str,
+    workload_namespace: str,
+    timeout: float = 180.0,
+    clock: model.Clock | None = None,
+    sleep: Any = time.sleep,
+) -> None:
+    if clock is None:
+        clock = model.Clock()
+    release.commands.extend(set_target_revision(kubectl, app, app_namespace, "main"))
+    target = repo.head("main")
+    deadline = clock.now().mono + timeout
+    while clock.now().mono < deadline:
+        clear_setup_hook(kubectl, workload_namespace, clock)
+        current = get_application(kubectl, app, app_namespace)
+        sync = (current.get("status") or {}).get("sync") or {}
+        if sync.get("revision") == target and sync.get("status") == "Synced":
+            release.restored_target_revision = "main"
+            return
+        sleep(1.0)
+    raise GitOpsError("Application did not return to main")
+
+
+def isolate_target_revision(
+    kubectl: transport.Kubectl, app: str, namespace: str, clock: model.Clock
+) -> dict:
+    """Prevent the app-of-apps from reverting an experiment targetRevision."""
+    apps = get_application(kubectl, "apps", namespace)
+    ignore = copy.deepcopy((apps.get("spec") or {}).get("ignoreDifferences") or [])
+    entry = next(
+        (item for item in ignore if item.get("kind") == "Application" and item.get("name") == app),
+        None,
+    )
+    if entry is None:
+        entry = {"group": "argoproj.io", "kind": "Application", "name": app, "jsonPointers": []}
+        ignore.append(entry)
+    if "/spec/source/targetRevision" not in entry["jsonPointers"]:
+        entry["jsonPointers"].append("/spec/source/targetRevision")
+    result = kubectl.patch(
+        "Application", "apps", namespace, {"spec": {"ignoreDifferences": ignore}}, "merge"
+    )
+    if not result.ok:
+        raise GitOpsError(f"failed to isolate targetRevision: {result.stderr.strip()[:200]}")
+    deadline = clock.now().mono + 30.0
+    while clock.now().mono < deadline:
+        current = get_application(kubectl, "apps", namespace)
+        if ((current.get("status") or {}).get("sync") or {}).get("status") == "Synced":
+            break
+        time.sleep(1.0)
+    return {"apps_ignore_differences": ignore, "command": result}
+
+
+def restore_target_revision_isolation(
+    kubectl: transport.Kubectl, namespace: str, evidence: dict
+) -> None:
+    original = evidence.get("apps_ignore_differences")
+    if original is None:
+        return
+    result = kubectl.patch(
+        "Application",
+        "apps",
+        namespace,
+        {"spec": {"ignoreDifferences": original}},
+        "merge",
+    )
+    if not result.ok:
+        raise GitOpsError(
+            f"failed to restore apps ignoreDifferences: {result.stderr.strip()[:200]}"
+        )
+
+
+def read_application_state(kubectl: transport.Kubectl, app: str, namespace: str) -> dict:
+    current = get_application(kubectl, app, namespace)
+    status = current.get("status") or {}
+    sync = status.get("sync") or {}
+    health = status.get("health") or {}
+    return {
+        "target_revision": ((current.get("spec") or {}).get("source") or {}).get("targetRevision"),
+        "revision": sync.get("revision"),
+        "sync": sync.get("status"),
+        "health": health.get("status"),
+    }
