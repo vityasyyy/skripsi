@@ -49,13 +49,13 @@ Skor kecocokan konfigurasi dihitung dari empat sumber daya terpilih. Setiap sumb
 \]
 Dengan empat sumber daya, satu ketidakcocokan menghasilkan skor 75 dan seluruh kecocokan menghasilkan skor 100. Skor dicatat pada kondisi awal, sampel lengkap pertama setelah injeksi, dan sampel lengkap terakhir yang memenuhi jendela pengamatan.
 
-Tiga durasi didefinisikan dari waktu monotonik:
+Pada batch pendahuluan, tiga durasi didefinisikan dari waktu monotonik:
 \[
   \text{deteksi} = t_d - t_0, \qquad
   \text{bukti} = t_e - t_0, \qquad
   \text{pemulihan} = t_r - t_0.
 \]
-Waktu bukti adalah diagnostik, bukan metrik utama. Pada batch pendahuluan, mode imperatif membuat $t_e=t_d$ menurut konstruksi karena pemeriksa mengevaluasi kontrak yang sama dengan evaluator, sedangkan mode GitOps memakai kolektor independen yang membaca perbedaan \textit{field}; karena itu $t_e$ dapat mendahului $t_d$. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol. Rancangan baru memakai definisi pada Bab III §Definisi Variabel dan Metrik.
+Waktu bukti adalah diagnostik, bukan metrik utama. Pada batch pendahuluan, $t_e$ adalah sinyal pengendali pertama; nilainya dapat berbeda dari $t_d$ karena pengamat dan pengendali membaca pada jalur yang berbeda. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol. Rancangan baru tidak memakai $t_e$; sinyal pengendali dicatat sebagai $t_s$, dan definisi lengkapnya ada pada Bab III §Definisi Variabel dan Metrik.
 
 \section{Tabel Uji Lengkap}
 

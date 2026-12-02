@@ -5,10 +5,10 @@ sequenceDiagram
   participant P as Pemeriksa imperatif (1 dtk primer)
   participant A as ArgoCD (watch)
   H->>K: t0: injeksi
-  K-->>H: ta: baca balik
+  K-->>H: ti: baca balik
   O->>O: watch + sampel keadaan penuh 1 detik
-  P->>P: poll 1 detik primer, 5 detik sensitivitas
+  P->>P: poll 1 detik primer, 5 detik sensitivitas B--E
   A->>A: event watch -> refresh -> CompareAppState
-  Note over O,P: pengamat mencatat sinyal lengan dan keadaan, pemeriksa terpisah dari pengamat
-  Note over K,A: t_d = sinyal mekanisme pertama, t_e = identifikasi field, t_r = all-match + konfirmasi
-  Note over H,A: horizon pengamatan TBD, pengamatan berhenti bukan nilai nol
+  Note over O,P: td = observasi pertama pengamat atas ketidakcocokan kontrak
+  Note over O,A: ts = sinyal pengendali pertama (diagnostik), ta = penulisan korektif pertama
+  Note over H,A: tr = seluruh field cocok dan dikonfirmasi, horizon pengamatan TBD

@@ -29,7 +29,9 @@ Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas batch baru. Nilai ya
     \hline
     Kontrak \textit{field} (empat sumber daya) & \texttt{TBD} \\
     \hline
-    Jumlah pengulangan per skenario per lengan & \texttt{TBD} \\
+    Matriks sel & 180 sel: 140 sel B--H $\times$ dua lengan $\times$ 10 pengulangan pada 1 dtk; 40 sel B--E $\times$ dua lengan $\times$ 5 pengulangan pada 5 dtk \\
+    \hline
+    Urutan lengan & Berselang-seling per pasangan skenario-pengulangan; urutan diacak per pasangan dengan benih \texttt{TBD} \\
     \hline
     Horizon pengamatan dan jeda antarpercobaan & \texttt{TBD} \\
     \hline
@@ -124,9 +126,9 @@ python3 experiments/analysis/rq2_report.py \
 
 Analisis sensitivitas untuk percobaan GitOps pada skenario C, pengulangan ke-2, dijalankan terpisah dengan skrip di \path{experiments/sensitivity/}. Skrip itu hanya membaca berkas mentah yang ditetapkan dan tidak mengubah analisis primer; hasilnya dilaporkan pada Lampiran B §Analisis Sensitivitas.
 
-\section{Skema Data per Percobaan}
+\section{Skema Data Batch Pendahuluan}
 
-Setiap percobaan menulis satu berkas baris JSON dengan \textit{field} berikut, dirangkum pada Tabel~\ref{tab:lampiran-skema}. \textit{Field} waktu disimpan ganda: cap waktu UTC untuk keterbacaan dan waktu monotonik untuk perhitungan selang, sehingga perubahan jam dinding tidak memengaruhi durasi.
+Skema ini berasal dari batch pendahuluan. Setiap percobaan menulis satu berkas baris JSON dengan \textit{field} berikut, dirangkum pada Tabel~\ref{tab:lampiran-skema}. Rancangan baru memakai $t_d$, $t_s$, $t_a$, $t_r$, dan $t_H$ serta tidak memakai status \texttt{unattributed}. \textit{Field} waktu disimpan ganda: cap waktu UTC untuk keterbacaan dan waktu monotonik untuk perhitungan selang, sehingga perubahan jam dinding tidak memengaruhi durasi.
 
 \begin{table}[htbp]
   \centering
@@ -147,7 +149,7 @@ Setiap percobaan menulis satu berkas baris JSON dengan \textit{field} berikut, d
     \hline
     \texttt{r1\_baseline}, \texttt{r1\_first}, \texttt{r1\_last} & Skor kecocokan konfigurasi pada tiga titik \\
     \hline
-    \texttt{recovery\_controller} & Penanda apakah penyebab pemulihan diketahui; nilai \texttt{unattributed} berarti mekanisme tidak diketahui \\
+    \texttt{recovery\_controller} & Penanda lama batch pendahuluan; nilai \texttt{unattributed} tidak dipakai pada rancangan baru \\
     \hline
     \texttt{timing\_convention} & Penanda konvensi waktu agar data antar-konvensi tidak tercampur \\
     \hline
@@ -215,7 +217,7 @@ Tabel~\ref{tab:lampiran-keterbatasan} menyatakan setiap keterbatasan, cara penan
   \hline
   Satu domain kegagalan penyimpanan & Dinyatakan bahwa penyimpanan primer dan cadangan berbagi server NFS yang sama; pemulihan byte berkas dari artefak cadangan diverifikasi terpisah (Tabel~\ref{tab:lampiran-recovery}) & Pemulihan lintas kehilangan penyimpanan primer tetap tidak diuji \\
   \hline
-  Interval pengambilan sampel satu detik & Selisih deteksi teramati (4,2--4,3 detik pada B--F) dibedakan dari interval nominal pemeriksa 5 detik; pemeriksaan berkala dilaporkan sebagai faktor yang mungkin, bukan kontribusi kausal yang terisolasi & Komponen selang pengamatan dan ketanggapan pengendali belum terpisah sepenuhnya \\
+  Interval pengambilan sampel satu detik & Selisih deteksi teramati pada batch pendahuluan (4,2--4,3 detik pada B--F) dibedakan dari interval nominal pemeriksa 5 detik; pemeriksaan berkala dilaporkan sebagai faktor yang mungkin, bukan kontribusi kausal yang terisolasi & Komponen selang pengamatan dan ketanggapan pengendali belum terpisah sepenuhnya \\
   \hline
   Ketidakpastian jam antar-host & Batas kesegaran 30 detik diterapkan secara konservatif; sampel dari masa depan dianggap anomali dan menghentikan percobaan & Selang waktu absolut tidak disertifikasi secara numerik \\
   \hline

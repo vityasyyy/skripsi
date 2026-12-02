@@ -9,17 +9,17 @@ Penelitian ini menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu de
 
 Temuan empiris batch baru akan diisi setelah analisis. Kerangka temuan disusun per dimensi:
 \begin{enumerate}
-  \item \textbf{Mekanisme.} Sejauh mana pola deteksi konsisten dengan jalur \textit{watch} ArgoCD dan jalur \textit{poll} pemeriksa imperatif, dan pada kondisi apa sinyal mekanisme tidak teramati meskipun drift ada. Status: \texttt{TBD}.
+  \item \textbf{Mekanisme.} Sejauh mana pola deteksi pengamat dan sinyal pengendali $t_s$ konsisten dengan jalur \textit{watch} ArgoCD dan jalur \textit{poll} pemeriksa imperatif, dan pada kondisi apa pengendali tidak menghasilkan sinyal meskipun pengamat mendeteksi ketidakcocokan. Status: \texttt{TBD}.
   \item \textbf{Ketepatan waktu.} Besaran dan arah perbedaan waktu deteksi, pemulihan, dan rollback pada resolusi pengamatan yang sama. Status: \texttt{TBD}.
   \item \textbf{Biaya kontrol.} Besaran pemakaian CPU dan memori komponen kontrol masing-masing lengan dalam batas yang dinyatakan. Status: \texttt{TBD}.
 \end{enumerate}
 
-Temuan itu tidak akan dibaca sebagai estimasi populasi, hubungan sebab-akibat, atau peringkat universal. Skenario G tetap deskriptif, dan rollback H hanya berlaku untuk protokol yang diuji.
+Temuan itu tidak akan dibaca sebagai estimasi populasi, hubungan sebab-akibat, atau peringkat universal. Skenario F tetap catatan protokol/deskriptif, G tetap deskriptif, dan rollback H hanya berlaku untuk protokol yang diuji.
 
 \subsection{Kesimpulan Rancangan}
 \label{subsec:kesimpulan-rancangan}
 
-Tiga kesimpulan rancangan dapat dinyatakan tanpa menunggu data. Pertama, perbandingan mekanisme memerlukan manifest yang sama, pengamat yang netral, dan otoritas koreksi yang setara; tanpa itu, selisih waktu dapat berasal dari deklarasi, resolusi pengamatan, atau kewenangan. Kedua, jalur \textit{watch} ArgoCD menjelaskan mengapa deteksi dapat mendahului interval \textit{resync} periodik, tetapi nilai 30 detik adalah konfigurasi apparatus dan bukan hasil pengukuran. Ketiga, deteksi, pemulihan, dan rollback adalah peristiwa yang berbeda sehingga tidak dapat disimpulkan satu dari yang lain; biaya kontrol juga merupakan dimensi terpisah yang dibatasi pada komponen yang diukur.
+Tiga kesimpulan rancangan dapat dinyatakan tanpa menunggu data. Pertama, perbandingan mekanisme memerlukan manifest yang sama, pengamat yang netral, dan otoritas koreksi yang setara; tanpa itu, selisih waktu dapat berasal dari deklarasi, resolusi pengamatan, atau kewenangan. Kedua, jalur \textit{watch} ArgoCD menjelaskan mengapa sinyal pengendali dapat mendahului interval \textit{resync} periodik, tetapi nilai 30 detik adalah konfigurasi apparatus dan bukan hasil pengukuran. Ketiga, deteksi, pemulihan, dan rollback adalah peristiwa yang berbeda sehingga tidak dapat disimpulkan satu dari yang lain; biaya kontrol juga merupakan dimensi terpisah yang dibatasi pada komponen yang diukur.
 
 \section{Peta Kapabilitas}
 \label{sec:peta-kapabilitas}
@@ -98,7 +98,7 @@ Penelitian lanjutan dapat memakai metode kualitatif atau campuran untuk mengukur
 \section{Keterbatasan Penelitian}
 \label{sec:keterbatasan}
 
-Keterbatasan pertama berkaitan dengan cakupan kasus. Penelitian ini memakai satu klaster, satu \textit{stack} InvenioRDM mirip produksi, dan satu implementasi GitOps, yaitu ArgoCD v2.12.0. Kedua lengan dijalankan berurutan pada \textit{stack} yang sama, sehingga perlakuan tidak terisolasi dari beban latar, dependensi bersama, dan \textit{state} klaster yang berubah. Urutan lengan ditetapkan sebelum pengumpulan dan tidak diacak ulang per blok. Efek periode tidak dapat dipisahkan sepenuhnya dari efek lengan. Pengulangan juga tidak sepenuhnya independen, sehingga angka pada Bab IV adalah ringkasan deskriptif.
+Keterbatasan pertama berkaitan dengan cakupan kasus. Penelitian ini memakai satu klaster, satu \textit{stack} InvenioRDM mirip produksi, dan satu implementasi GitOps, yaitu ArgoCD v2.12.0. Kedua lengan berselang-seling pada \textit{stack} yang sama, sehingga perlakuan tidak terisolasi dari beban latar, dependensi bersama, dan \textit{state} klaster yang berubah. Urutan lengan diacak per pasangan dengan benih tercatat; efek periode tidak dapat dipisahkan sepenuhnya dari efek lengan. Pengulangan juga tidak sepenuhnya independen, sehingga angka pada Bab IV adalah ringkasan deskriptif.
 
 Keterbatasan kedua berkaitan dengan pengukuran. Pengamat netral membaca \textit{watch} dan keadaan penuh setiap satu detik; resolusi itu membatasi ketepatan waktu yang dapat dilaporkan. Sinyal deteksi GitOps dan sinyal pemeriksa imperatif tidak identik secara semantik, meskipun keduanya dibandingkan dengan manifest yang sama. Pemeriksa imperatif dijalankan pada 1 detik sebagai kondisi primer dan 5 detik sebagai analisis sensitivitas; hasil kedua kondisi tidak digabung. Horizon pengamatan, jumlah pengulangan, dan jeda antarpercobaan ditetapkan sebelum pengumpulan; nilai yang belum tersedia ditandai \texttt{TBD}.
 

@@ -23,7 +23,7 @@ Batch baru direncanakan setelah uji kering apparatus. Identitas sesi, jumlah sel
     \hline
     Kategori & Jumlah & Komposisi dan penjelasan \\
     \hline
-    Sel direncanakan & \texttt{TBD} & Tujuh skenario (B--H) $\times$ dua lengan $\times$ jumlah pengulangan \\
+    Sel direncanakan & 180 & 140 sel B--H $\times$ dua lengan $\times$ 10 pengulangan pada 1 dtk; 40 sel B--E $\times$ dua lengan $\times$ 5 pengulangan pada 5 dtk \\
     \hline
     Sel terminal & \texttt{TBD} & Sel yang mencapai status terminal \\
     \hline
@@ -41,12 +41,12 @@ Empat kategori kegagalan dibedakan: injeksi tidak valid, kegagalan instrumentasi
 \section{Waktu Deteksi}
 \label{sec:waktu-deteksi}
 
-Waktu deteksi adalah $t_d-t_0$, yaitu waktu sampai sinyal drift pertama yang dihasilkan mekanisme lengan terbaca oleh pengamat netral. Pengamat memakai resolusi satu detik untuk kedua lengan. Pemeriksa imperatif berjalan pada 1 detik pada kondisi primer; analisis sensitivitas memakai 5 detik pada blok terpisah. Tabel~\ref{tab:hasil-deteksi} disediakan sebagai kerangka hasil dan tidak memuat angka sebelum batch baru dianalisis.
+Waktu deteksi adalah $t_d-t_0$, yaitu waktu sampai observasi pertama pengamat netral yang menunjukkan ketidakcocokan kontrak, untuk kedua lengan. Pengamat memakai resolusi satu detik dan menjadi detektor; sinyal pengendali $t_s$ dicatat sebagai diagnostik. Pemeriksa imperatif berjalan pada 1 detik pada kondisi primer; analisis sensitivitas 5 detik hanya dijalankan untuk B--E. Tabel~\ref{tab:hasil-deteksi} disediakan sebagai kerangka hasil dan tidak memuat angka sebelum batch baru dianalisis.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Kerangka median waktu deteksi per skenario (detik)}
+  \caption{Kerangka median waktu deteksi keluarga primer (detik)}
   \label{tab:hasil-deteksi}
   \begin{tabularx}{\textwidth}{|c|r|r|r|>{\raggedright\arraybackslash}X|}
     \hline
@@ -60,12 +60,10 @@ Waktu deteksi adalah $t_d-t_0$, yaitu waktu sampai sinyal drift pertama yang dih
     \hline
     E & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & Batas memori diubah \\
     \hline
-    F & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & Drift Service \\
-    \hline
   \end{tabularx}
 \end{table}
 
-Analisis akan memisahkan sinyal yang dihasilkan mekanisme dari pembacaan keadaan penuh oleh pengamat. Jika pengamat melihat drift tetapi mekanisme lengan tidak menghasilkan sinyal, kejadian dicatat sebagai \textit{unattributed} dan tidak dihitung sebagai deteksi. Perbandingan 1 detik dan 5 detik dilaporkan sebagai analisis sensitivitas, bukan digabung menjadi satu estimasi.
+Analisis memisahkan $t_d$ dari $t_s$. Jika pengamat melihat ketidakcocokan tetapi pengendali tidak menghasilkan sinyal, $t_d$ tetap dilaporkan dan $t_s$ dicatat tidak teramati; itu adalah temuan mekanisme, bukan alasan membuang deteksi. F dilaporkan sebagai catatan protokol/deskriptif di luar tabel primer. Perbandingan 1 detik dan 5 detik dilaporkan sebagai analisis sensitivitas B--E, bukan digabung menjadi satu estimasi.
 
 \section{Waktu Pemulihan}
 \label{sec:waktu-pemulihan}
@@ -75,7 +73,7 @@ Waktu pemulihan adalah $t_r-t_0$, yaitu waktu sampai inventaris dan seluruh \tex
 \begin{table}[H]
   \centering
   \small
-  \caption{Kerangka median waktu pemulihan per skenario (detik)}
+  \caption{Kerangka median waktu pemulihan keluarga primer (detik)}
   \label{tab:hasil-pemulihan}
   \begin{tabularx}{\textwidth}{|c|r|r|r|>{\raggedright\arraybackslash}X|}
     \hline
@@ -89,12 +87,10 @@ Waktu pemulihan adalah $t_r-t_0$, yaitu waktu sampai inventaris dan seluruh \tex
     \hline
     E & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & Batas memori diubah \\
     \hline
-    F & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & Drift Service \\
-    \hline
   \end{tabularx}
 \end{table}
 
-Jalur koreksi dapat berbeda antarskenario: \textit{patch} pada \textit{field} tertentu, pembuatan ulang objek yang hilang, atau penerapan manifest acuan. Perbedaan jalur itu dibahas sebagai penjelasan mekanisme, bukan diukur sebagai waktu internal pengendali. Pengamatan yang berakhir sebelum pemulihan terjadi dilaporkan sebagai pengamatan yang berhenti sebelum peristiwa dan dianalisis dengan Kaplan--Meier serta RMST.
+Kedua lengan menerapkan manifest beku yang sama untuk sumber daya yang terkena. Perbedaan waktu pemulihan dibahas sebagai perbedaan kapan manifest diterapkan dan kapan keadaan kembali cocok; objek yang hilang dibuat ulang karena manifest diterapkan pada objek yang tidak ada. Perbedaan itu tidak diukur sebagai waktu internal pengendali. F dilaporkan sebagai catatan protokol/deskriptif dan tidak masuk tabel primer. Pengamatan yang berakhir sebelum pemulihan terjadi dilaporkan sebagai pengamatan yang berhenti sebelum peristiwa dan dianalisis dengan Kaplan--Meier serta RMST.
 
 \section{Rollback Skenario H}
 \label{sec:rollback-h}
@@ -117,7 +113,7 @@ Rollback diukur terpisah dari pemulihan drift. Waktu rollback adalah $t_H-t_{0,H
   \end{tabularx}
 \end{table}
 
-Keberhasilan rollback dicatat terpisah dari waktunya. Intervensi manusia di tengah rollback tidak diperbolehkan; jika terjadi, percobaan ditandai dan dilaporkan. Hasil rollback tidak digabung dengan keluarga B--F karena peristiwa awalnya adalah rollback yang disengaja.
+Keberhasilan rollback dicatat terpisah dari waktunya. Intervensi manusia di tengah rollback tidak diperbolehkan; jika terjadi, percobaan ditandai dan dilaporkan. Hasil rollback tidak digabung dengan keluarga B--E karena peristiwa awalnya adalah rollback yang disengaja.
 
 \section{Biaya Kontrol}
 \label{sec:biaya-kontrol}
@@ -168,7 +164,7 @@ Tabel~\ref{tab:hasil-g} disediakan sebagai kerangka. Jika anotasi tidak kembali,
 \section{Validitas dan Batas Kepercayaan}
 \label{sec:batas-kepercayaan}
 
-Hasil batch baru akan dibaca sebagai ringkasan deskriptif dari satu \textit{stack} pada satu klaster, dengan urutan lengan yang tetap dan pengulangan yang berbagi \textit{stack} serta periode. Manifest yang sama dan pengamat netral mengurangi perbedaan yang berasal dari deklarasi dan resolusi pengamatan, tetapi tidak menghapus perbedaan semantik sinyal, perbedaan implementasi, dan efek periode.
+Hasil batch baru akan dibaca sebagai ringkasan deskriptif dari satu \textit{stack} pada satu klaster, dengan lengan berselang-seling, urutan lengan diacak per pasangan dengan benih tercatat, dan pengulangan yang berbagi \textit{stack} serta periode. Manifest yang sama dan pengamat netral mengurangi perbedaan yang berasal dari deklarasi dan resolusi pengamatan, tetapi tidak menghapus perbedaan semantik sinyal pengendali, perbedaan implementasi, dan efek periode.
 
 Biaya kontrol dibatasi pada komponen yang dinyatakan dan tidak mencakup total biaya kepemilikan. Rollback diukur hanya untuk skenario H dan tidak membuktikan kelengkapan audit atau penegakan kebijakan keamanan. Skenario G tetap deskriptif karena mekanismenya tidak diukur.
 
@@ -180,7 +176,7 @@ Interpretasi disusun per dimensi, bukan sebagai peringkat tunggal. Untuk mekanis
 Kalimat interpretatif berikut disediakan sebagai kerangka dan baru diisi setelah data batch baru dianalisis:
 \begin{itemize}
   \item Jika deteksi GitOps lebih cepat daripada pemeriksa 1 detik, apakah pola itu konsisten dengan jalur \textit{watch} dan masih berada dalam resolusi pengamat?
-  \item Jika pemulihan berbeda antarskenario, apakah perbedaannya mengikuti jalur koreksi \textit{patch}, pembuatan ulang, atau penerapan manifest?
+  \item Jika pemulihan berbeda antarskenario, apakah perbedaannya mengikuti waktu penerapan manifest dan waktu keadaan kembali cocok?
   \item Jika rollback berhasil pada kedua lengan, berapa waktu yang dibutuhkan dan apakah ada intervensi manusia?
   \item Jika biaya kontrol berbeda, apakah perbedaannya cukup besar untuk dibaca bersama batas biaya, bukan sebagai total biaya kepemilikan?
 \end{itemize}

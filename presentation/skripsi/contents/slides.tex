@@ -187,8 +187,8 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \frametitle{Desain apples-to-apples}
     \lead{Satu manifest beku, satu pengamat netral, dan otoritas koreksi setara. Yang berbeda hanya mekanisme dan jalur koreksi.}
     \centering
-    \fullslidediagram[0.54\textheight]{fig-fairness}
-    \note{Manifest dibekukan dengan SHA-256 dan dipakai kedua lengan. Pengamat membaca \textit{watch} dan keadaan penuh setiap 1 dtk; ia tidak menulis ke klaster.}
+    \fullslidediagram[0.47\textheight]{fig-fairness}
+    \note{Manifest SHA-256 sama; pengamat mendeteksi ketidakcocokan tanpa mengoreksi; lengan berselang-seling, urutan diacak per pasangan dengan benih tercatat.}
 \end{frame}
 
 % =============================================
@@ -203,16 +203,15 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \toprule
         \textbf{Pembaca} & \textbf{Interval} & \textbf{Peran} \\
         \midrule
-        Pengamat netral & \textit{watch} + 1 dtk & membaca sinyal lengan dan keadaan penuh; tidak mengoreksi \\
-        Pemeriksa imperatif & 1 dtk primer; 5 dtk sensitivitas & menghasilkan sinyal deteksi dan koreksi \\
-        ArgoCD & \textit{watch}; 30 dtk \textit{fallback} & menghasilkan sinyal deteksi dan koreksi \\
+        Pengamat netral & \textit{watch} + 1 dtk & mendeteksi ketidakcocokan kontrak dan membaca keadaan penuh; tidak mengoreksi \\
+        Pemeriksa imperatif & 1 dtk primer; 5 dtk sensitivitas B--E & menghasilkan sinyal pengendali $t_s$ dan koreksi \\
+        ArgoCD & \textit{watch}; 30 dtk \textit{fallback} & menghasilkan sinyal pengendali $t_s$ dan koreksi \\
         \bottomrule
     \end{tabular}}
     \vspace{0.14cm}
 
-    {\fontsize{10.2}{12.6}\selectfont
-    $t_d-t_0$: sinyal drift pertama; $t_r-t_0$: seluruh \textit{field} cocok dan dikonfirmasi; $t_H-t_{0,H}$: rollback ke manifest sebelumnya. Biaya kontrol: CPU dan memori komponen kontrol dalam batas.}
-    \note{Pemulihan berarti kecocokan \textit{field} dan inventaris, bukan kesehatan layanan. Kesehatan dipakai sebagai pemeriksaan pengaman sebelum injeksi dan setelah pemulihan.}
+    {\fontsize{9.2}{11.5}\selectfont
+    $t_d$: observasi pertama pengamat atas ketidakcocokan; $t_s$: sinyal pengendali pertama (diagnostik); $t_a$: penulisan korektif pertama (diagnostik); $t_r$: seluruh \textit{field} cocok dan dikonfirmasi; $t_H$: rollback ke manifest sebelumnya.}
 \end{frame}
 
 % =============================================
@@ -220,7 +219,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Tujuh skenario}
-    \lead{B--F adalah drift terkelola; G kasus batas; H rollback.}
+    \lead{B--E adalah drift terkelola; F catatan protokol; G kasus batas; H rollback.}
     {\fontsize{10.8}{13.0}\selectfont
     \renewcommand{\arraystretch}{1.18}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{5.25cm}>{\raggedright\arraybackslash}p{3.55cm}>{\raggedright\arraybackslash}p{2.25cm}@{}}
@@ -229,9 +228,9 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \midrule
         B & tag image & drift \textit{field} image & Primer \\
         C & nilai ConfigMap & drift nilai konfigurasi & Primer \\
-        D & Deployment dihapus & pembuatan ulang objek & Primer \\
+        D & Deployment dihapus & manifest pada objek hilang & Primer \\
         E & limit memori & drift resource limit & Primer \\
-        F & Service \texttt{targetPort} & drift Service & Primer \\
+        F & Service \texttt{targetPort} & drift Service & Protokol \\
         G & anotasi SealedSecret & cakupan metadata & Batas \\
         H & rollback ke manifest sebelumnya & waktu dan keberhasilan rollback & Rollback \\
         \bottomrule
@@ -255,10 +254,9 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         C & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
         D & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
         E & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
-        F & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
         \bottomrule
     \end{tabular}}
-    \note{Deteksi dan pemulihan diukur terpisah. Analisis 5 dtk dilaporkan sebagai sensitivitas, bukan digabung dengan kondisi primer 1 dtk.}
+    \note{Keluarga primer B--E: delapan perbandingan. F dilaporkan sebagai catatan protokol/deskriptif. Analisis 5 dtk hanya untuk B--E dan tidak digabung dengan kondisi primer 1 dtk.}
 \end{frame}
 
 % =============================================
@@ -336,7 +334,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \textbf{Batas} & \textbf{Arti} \\
         \midrule
         Satu stack & InvenioRDM pada satu klaster dan satu ArgoCD v2.12.0; tidak digeneralisasi. \\
-        Lengan berurutan & Urutan tetap; efek periode tidak terpisah sepenuhnya. \\
+        Lengan berselang-seling & Urutan diacak per pasangan dengan benih tercatat; efek periode tidak terpisah sepenuhnya. \\
         Resolusi pengamat & 1 dtk membatasi ketepatan waktu yang dapat dilaporkan. \\
         Sinyal berbeda & Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. \\
         Biaya kontrol & Hanya CPU dan memori komponen yang diukur; bukan total biaya kepemilikan. \\
@@ -359,7 +357,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \textbf{Prinsip} & \textbf{Alasan} \\
         \midrule
         Manifest, pengamat, dan otoritas disamakan & Tanpa itu, selisih waktu dapat berasal dari deklarasi, resolusi, atau kewenangan. \\
-        \textit{Watch} menjelaskan anomali 30 dtk vs 1 dtk & \textit{Resync} periodik bukan satu-satunya pemicu; nilai 30 dtk adalah konfigurasi, bukan hasil ukur. \\
+        \textit{Watch} menjelaskan sinyal pengendali lebih awal & \textit{Resync} periodik bukan satu-satunya pemicu; nilai 30 dtk adalah konfigurasi, bukan hasil ukur. \\
         Deteksi, pemulihan, dan rollback dipisah & Ketiganya peristiwa berbeda; biaya kontrol juga dimensi terpisah. \\
         \bottomrule
     \end{tabular}}
@@ -514,8 +512,9 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \textbf{Simbol} & \textbf{Definisi} \\
         \midrule
         $t_0$ & Tepat sebelum perintah injeksi pertama. \\
-        $t_d$ & Pembacaan sinyal drift pertama yang dihasilkan mekanisme lengan: ArgoCD \texttt{OutOfSync}/diff/operation, atau pemeriksa imperatif. Pengamat mengonfirmasi drift melalui keadaan penuh. \\
-        $t_e$ & Pembacaan keadaan penuh pertama yang mengidentifikasi resource dan field; diagnostik, dapat mendahului $t_d$. \\
+        $t_d$ & Observasi pertama pengamat netral atas ketidakcocokan kontrak, dari \textit{watch} atau sampel keadaan penuh 1 dtk; pengamat adalah detektor. \\
+        $t_s$ & Sinyal pengendali pertama: status/diff/operasi ArgoCD atau sinyal pemeriksa imperatif; diagnostik, dapat terjadi setelah $t_d$. \\
+        $t_a$ & Penulisan API korektif pertama menuju manifest beku; diagnostik. \\
         $t_r$ & Observasi pertama saat inventaris dan semua field cocok, dikonfirmasi observasi all-match berikutnya. \\
         $t_H$ & Observasi pertama saat keadaan kembali cocok dengan $R_1$ setelah rollback dipicu. \\
         \bottomrule

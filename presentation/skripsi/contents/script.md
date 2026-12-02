@@ -18,35 +18,35 @@ Kenapa ini penting? Zhang dan kawan-kawan menemukan 719 cacat konfigurasi pada 2
 
 Ada dua cara merespons drift, dan keduanya otomatis. Yang pertama GitOps. ArgoCD memakai watch objek: ketika objek di klaster berubah, live state cache menerima pembaruan, application controller memanggil handleObjectUpdated, lalu requestAppRefresh, processAppRefreshQueueItem, dan CompareAppState. Kalau kebijakan mengizinkan, hasilnya memicu autoSync atau selfHeal.
 
-Yang kedua prosedur imperatif. Dia tidak memakai watch. Pemeriksa membaca keadaan pada interval tetap, membandingkannya dengan manifest beku, lalu menjalankan runbook kubectl. Pada kondisi primer intervalnya satu detik; pada analisis sensitivitas lima detik. Pemeriksa ini terpisah dari pengamat, dan tidak menerima identitas skenario.
+Yang kedua prosedur imperatif. Dia tidak memakai watch. Pemeriksa membaca keadaan pada interval tetap, membandingkannya dengan manifest beku, lalu menjalankan runbook kubectl. Pada kondisi primer intervalnya satu detik; analisis sensitivitas lima detik hanya untuk B--E. Pemeriksa ini terpisah dari pengamat, dan tidak menerima identitas skenario.
 
 Jadi perbedaan yang saya uji bukan label "GitOps" atau "imperatif", tetapi jalur reaksinya: watch berbasis kejadian melawan poll berkala.
 
 ## 5. Anomali 30 detik dan 1 detik
 
-Di sini sering muncul pertanyaan: kalau timeout.reconciliation ArgoCD 30 detik, kok deteksi bisa sekitar satu detik? Jawabannya, 30 detik itu interval resync periodik. Itu jaring pengaman, bukan satu-satunya pemicu. Jalur watch bisa memicu perbandingan lebih awal ketika objek berubah. Sebaliknya, deteksi satu detik bukan bukti bahwa resync berjalan setiap detik. Nilai 30 detik adalah konfigurasi apparatus dari repositori stack; batch pendahuluan tidak mengukurnya sebagai hasil. Rancangan baru mencatat konfigurasi itu dan mengukur sinyalnya.
+Di sini sering muncul pertanyaan: kalau timeout.reconciliation ArgoCD 30 detik, kok sinyal pengendali bisa sekitar satu detik? Jawabannya, 30 detik itu interval resync periodik. Itu jaring pengaman, bukan satu-satunya pemicu. Jalur watch bisa memicu perbandingan lebih awal ketika objek berubah. Sebaliknya, sinyal pengendali satu detik bukan bukti bahwa resync berjalan setiap detik. Nilai 30 detik adalah konfigurasi apparatus dari repositori stack; batch pendahuluan tidak mengukurnya sebagai hasil. Rancangan baru mencatat konfigurasi itu, mengukur ketidakcocokan oleh pengamat, dan mencatat sinyal pengendali sebagai diagnostik.
 
 ## 6. Desain apples-to-apples
 
-Supaya perbandingannya setara, ada tiga hal yang saya samakan. Pertama, satu manifest beku dengan SHA-256 dipakai kedua lengan. GitOps memakainya di Git; imperatif memakai salinan baca-saja dengan byte yang sama. Kedua, satu pengamat netral membaca watch dan keadaan penuh setiap satu detik. Pengamat tidak menulis ke klaster dan tidak mengoreksi. Ketiga, otoritas koreksi setara: kedua lengan boleh mengubah himpunan sumber daya dan field yang sama.
+Supaya perbandingannya setara, ada tiga hal yang saya samakan. Pertama, satu manifest beku dengan SHA-256 dipakai kedua lengan. GitOps memakainya di Git; imperatif memakai salinan baca-saja dengan byte yang sama. Kedua, satu pengamat netral membaca watch dan keadaan penuh setiap satu detik. Pengamat mendeteksi ketidakcocokan, tidak menulis ke klaster, dan tidak mengoreksi. Ketiga, otoritas koreksi setara: kedua lengan menerapkan manifest beku yang sama untuk sumber daya yang terkena.
 
-Yang tetap berbeda adalah mekanisme dan jalur koreksi. Itu memang objek penelitian. Kalau manifest, resolusi pengamatan, atau kewenangannya berbeda, selisih waktu bisa berasal dari hal-hal itu, bukan dari mekanisme.
+Kedua lengan berselang-seling dalam setiap pasangan skenario-pengulangan. Urutan lengan diacak per pasangan dengan benih yang dicatat. Yang tetap berbeda adalah mekanisme dan jalur koreksi. Itu memang objek penelitian. Kalau manifest, resolusi pengamatan, atau kewenangannya berbeda, selisih waktu bisa berasal dari hal-hal itu, bukan dari mekanisme.
 
 ## 7. Yang diukur
 
-Ada tiga pembaca dengan peran berbeda. Pengamat netral membaca sinyal lengan dan keadaan penuh; dia tidak mengoreksi. Pemeriksa imperatif menghasilkan sinyal deteksi dan koreksi, pada satu detik primer atau lima detik sensitivitas. ArgoCD juga menghasilkan sinyal dan koreksi lewat watch, dengan fallback 30 detik.
+Ada tiga pembaca dengan peran berbeda. Pengamat netral mendeteksi ketidakcocokan kontrak dari watch atau sampel keadaan penuh; dia tidak mengoreksi. Pemeriksa imperatif menghasilkan sinyal pengendali dan koreksi, pada satu detik primer atau lima detik sensitivitas B--E. ArgoCD juga menghasilkan sinyal pengendali dan koreksi lewat watch, dengan fallback 30 detik.
 
-Waktu deteksi adalah td minus t0, yaitu sinyal drift pertama yang dihasilkan mekanisme. Waktu pemulihan adalah tr minus t0, yaitu saat seluruh field cocok dan dikonfirmasi observasi berikutnya. Rollback punya waktu sendiri, tH. Pemulihan berarti kecocokan field dan inventaris, bukan kesehatan layanan. Kesehatan layanan hanya dipakai sebagai pemeriksaan pengaman sebelum injeksi dan setelah pemulihan.
+Waktu deteksi adalah td minus t0, yaitu observasi pertama pengamat atas ketidakcocokan kontrak, bukan sinyal pengendali. Sinyal pengendali pertama adalah ts, diagnostik. Penulisan korektif pertama adalah ta, juga diagnostik. Waktu pemulihan adalah tr minus t0, yaitu saat seluruh field cocok dan dikonfirmasi observasi berikutnya. Rollback punya waktu sendiri, tH. Pemulihan berarti kecocokan field dan inventaris, bukan kesehatan layanan.
 
 ## 8. Tujuh skenario
 
-Skenarionya tujuh. B sampai F adalah drift terkelola dan masuk keluarga primer: tag image, nilai ConfigMap, Deployment dihapus, limit memori, dan targetPort Service. G adalah kasus batas: anotasi pada SealedSecret. H adalah rollback ke manifest acuan sebelumnya.
+Skenarionya tujuh. B sampai E adalah drift terkelola dan masuk keluarga primer: tag image, nilai ConfigMap, Deployment dihapus, dan limit memori. F adalah catatan protokol/deskriptif: targetPort Service. G adalah kasus batas: anotasi pada SealedSecret. H adalah rollback ke manifest acuan sebelumnya.
 
 A dari batch pendahuluan tidak masuk himpunan baru. Datanya tetap ada di lampiran sebagai konteks, bukan hasil primer.
 
 ## 9. Hasil utama
 
-Batch baru belum dianalisis. Karena itu tabel ini sengaja kosong dan semua selnya TBD. Saya tidak akan mengisi dengan perkiraan. Yang akan dilaporkan adalah deteksi dan pemulihan untuk B sampai F, dengan kondisi primer satu detik dan analisis sensitivitas lima detik. Deteksi dan pemulihan tetap dibaca terpisah.
+Batch baru belum dianalisis. Karena itu tabel ini sengaja kosong dan semua selnya TBD. Saya tidak akan mengisi dengan perkiraan. Yang akan dilaporkan adalah deteksi dan pemulihan untuk B sampai E, delapan perbandingan, dengan kondisi primer satu detik. Analisis sensitivitas lima detik hanya untuk B--E. Matriksnya 180 sel: 140 sel satu detik dan 40 sel lima detik. F dilaporkan sebagai catatan protokol. Deteksi dan pemulihan tetap dibaca terpisah.
 
 ## 10. Rollback skenario H
 
@@ -66,7 +66,7 @@ Jadi hanya rollback yang punya status terukur. Audit, tinjauan, dan keamanan tid
 
 ## 13. Batas
 
-Batasnya jelas. Satu stack InvenioRDM pada satu klaster dengan satu ArgoCD v2.12.0. Lengan berurutan, jadi efek periode tidak terpisah sepenuhnya. Pengamat satu detik membatasi ketepatan waktu. Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. Biaya hanya biaya kontrol. G deskriptif, dan H hanya rollback. Hasil batch baru tetap TBD.
+Batasnya jelas. Satu stack InvenioRDM pada satu klaster dengan satu ArgoCD v2.12.0. Lengan berselang-seling, dan urutannya diacak per pasangan dengan benih tercatat; efek periode tetap tidak terpisah sepenuhnya. Pengamat satu detik membatasi ketepatan waktu. Sinyal pengendali ArgoCD dan sinyal pemeriksa tidak identik secara semantik. Biaya hanya biaya kontrol. G deskriptif, dan H hanya rollback. Hasil batch baru tetap TBD.
 
 ## 14. Kesimpulan rancangan
 

@@ -61,9 +61,9 @@ Jalur itu menjelaskan mengapa reaksi dapat terjadi sebelum interval \textit{resy
 
 \subsection{Jalur \textit{poll} pada prosedur imperatif}
 
-Prosedur imperatif memakai pemeriksa terpisah yang membaca keadaan aktual pada interval tetap, membandingkannya dengan manifest beku, lalu menjalankan \textit{runbook} koreksi yang telah ditetapkan. Tidak ada \textit{watch} objek yang memicu pemeriksaan; periode \textit{poll} menjadi batas bawah reaksi. Waktu deteksi karena itu mencakup setidaknya satu interval pemeriksaan ditambah waktu baca dan evaluasi. Waktu pemulihan bergantung pada jalur koreksi yang dijalankan, misalnya \textit{patch} pada \textit{field} tertentu, pembuatan ulang objek yang hilang, atau penerapan manifest acuan.
+Prosedur imperatif memakai pemeriksa terpisah yang membaca keadaan aktual pada interval tetap, membandingkannya dengan manifest beku, lalu menjalankan \textit{runbook} yang menerapkan manifest beku untuk sumber daya yang terkena. Tidak ada \textit{watch} objek yang memicu pemeriksaan; periode \textit{poll} menjadi batas bawah sinyal pengendali $t_s$. Deteksi $t_d$ tetap diukur oleh pengamat, bukan oleh pemeriksa. Waktu pemulihan bergantung pada kapan manifest diterapkan dan kapan keadaan kembali cocok.
 
-Pemeriksa dapat dipercepat, tetapi percepatan itu menambah beban baca dan evaluasi. Karena itu rancangan baru memakai 1 detik sebagai kondisi primer dan 5 detik sebagai analisis sensitivitas, bukan mencampur kedua interval dalam satu perbandingan.
+Pemeriksa dapat dipercepat, tetapi percepatan itu menambah beban baca dan evaluasi. Karena itu rancangan baru memakai 1 detik sebagai kondisi primer; analisis sensitivitas 5 detik hanya dijalankan untuk B--E.
 
 \input{diagrams/fig-control-loop}
 
@@ -71,20 +71,20 @@ Gambar~\ref{fig:kontrol-loop-imperatif-gitops} membandingkan kedua jalur. Pada G
 
 \subsection{Mengapa 30 detik dan 1 detik tidak bertentangan}
 
-Nilai \texttt{timeout.reconciliation} 30 detik dan deteksi sekitar 1 detik tidak saling meniadakan karena keduanya mengukur hal berbeda. Nilai 30 detik adalah interval penyegaran periodik; jalur \textit{watch} dapat memicu perbandingan lebih awal ketika objek berubah. Sebaliknya, deteksi 1 detik bukan bukti bahwa \textit{resync} periodik berjalan setiap detik. Yang dapat dikatakan dari mekanisme adalah bahwa deteksi event-driven dapat mendahului jadwal periodik; besaran waktunya tetap harus diukur.
+Nilai \texttt{timeout.reconciliation} 30 detik dan sinyal pengendali sekitar 1 detik tidak saling meniadakan karena keduanya mengukur hal berbeda. Nilai 30 detik adalah interval penyegaran periodik; jalur \textit{watch} dapat memicu perbandingan lebih awal ketika objek berubah. Sebaliknya, sinyal pengendali 1 detik bukan bukti bahwa \textit{resync} periodik berjalan setiap detik. Deteksi $t_d$ tetap diukur oleh pengamat; yang dapat mendahului jadwal periodik adalah sinyal pengendali $t_s$, bukan definisi deteksi.
 
-Batch pendahuluan tidak mengukur nilai \texttt{timeout.reconciliation} secara terpisah, sehingga hubungan antara konfigurasi 30 detik dan deteksi sekitar 1 detik pada batch itu dibaca sebagai penjelasan mekanisme, bukan sebagai hasil pengukuran. Rancangan baru mencatat konfigurasi itu, mengamati sinyal ArgoCD, dan mengukur waktunya dengan pengamat yang sama untuk kedua lengan.
+Batch pendahuluan tidak mengukur nilai \texttt{timeout.reconciliation} secara terpisah, sehingga hubungan antara konfigurasi 30 detik dan sinyal yang terbaca pada batch itu dibaca sebagai penjelasan mekanisme, bukan sebagai hasil pengukuran. Rancangan baru mencatat konfigurasi itu, mengamati ketidakcocokan oleh pengamat, mencatat $t_s$ sebagai diagnostik, lalu mengukur waktunya dengan pengamat yang sama untuk kedua lengan.
 
 \subsection{Konsekuensi untuk perbandingan}
 
-Jika satu lengan diamati setiap detik sementara lengan lain memeriksa setiap lima detik, selisih waktu dapat berasal dari jadwal pengamatan, bukan dari mekanisme. Jika kedua lengan memakai manifest yang berbeda, selisih dapat berasal dari deklarasi acuan. Jika otoritas koreksinya berbeda, selisih dapat berasal dari kewenangan, bukan dari cara kerja pengendali. Karena itu perbandingan mekanisme memerlukan pengamat yang netral, manifest yang sama, dan otoritas koreksi yang setara.
+Jika sinyal pengendali satu lengan dibaca pada resolusi berbeda dari lengan lain, selisih waktu dapat berasal dari jadwal pengamatan, bukan dari mekanisme. Jika kedua lengan memakai manifest yang berbeda, selisih dapat berasal dari deklarasi acuan. Jika otoritas koreksinya berbeda, selisih dapat berasal dari kewenangan, bukan dari cara kerja pengendali. Karena itu perbandingan mekanisme memerlukan pengamat yang netral, manifest yang sama, dan otoritas koreksi yang setara.
 
 \section{Prinsip Kesetaraan Perbandingan}
 \label{sec:prinsip-kesetaraan}
 
 \subsection{Pengamat netral}
 
-Pengamat netral adalah instrumen yang berada di luar jalur koreksi kedua lengan. Ia membaca \textit{watch} objek dan melakukan pembacaan keadaan penuh setiap satu detik, mencatat sinyal yang dihasilkan masing-masing mekanisme, dan tidak pernah menulis ke klaster. Pengamat memakai kontrak \textit{field} yang sama untuk kedua lengan, sehingga perbedaan yang dilaporkan bukan akibat perbedaan alat ukur. Resolusi satu detik adalah batas resolusi pengamatan, bukan klaim bahwa setiap kejadian terjadi tepat pada satu detik.
+Pengamat netral adalah instrumen yang berada di luar jalur koreksi kedua lengan. Ia membaca \textit{watch} objek dan melakukan pembacaan keadaan penuh setiap satu detik, mendeteksi ketidakcocokan kontrak, mencatat sinyal pengendali sebagai diagnostik, dan tidak pernah menulis ke klaster. Pengamat memakai kontrak \textit{field} yang sama untuk kedua lengan, sehingga perbedaan yang dilaporkan bukan akibat perbedaan alat ukur. Resolusi satu detik adalah batas resolusi pengamatan, bukan klaim bahwa setiap kejadian terjadi tepat pada satu detik.
 
 \subsection{Manifest beku yang sama}
 
@@ -92,7 +92,7 @@ Kedua lengan memakai satu hasil render manifest yang dibekukan dengan SHA-256. G
 
 \subsection{Otoritas koreksi setara}
 
-Kedua lengan diberi kewenangan untuk mengubah himpunan sumber daya dan \textit{field} yang sama. Prosedur imperatif menjalankan \textit{runbook} tetap; GitOps menjalankan sinkronisasi atau \textit{self-heal} terhadap deklarasi yang sama. Tidak ada lengan yang menerima identitas skenario, label injeksi, atau petunjuk koreksi yang tidak tersedia bagi lengan lain. ``Setara'' di sini bersifat prosedural: kedua lengan dapat mencapai keadaan acuan yang sama, meskipun kode dan jalur koreksinya berbeda.
+Kedua lengan diberi kewenangan untuk mengubah himpunan sumber daya dan \textit{field} yang sama, dan keduanya menerapkan manifest beku yang sama untuk sumber daya yang terkena. Prosedur imperatif menjalankan \textit{runbook} tetap yang menerapkan manifest beku; GitOps menjalankan sinkronisasi atau \textit{self-heal} terhadap deklarasi yang sama. Tidak ada lengan yang menerima identitas skenario, label injeksi, atau petunjuk koreksi yang tidak tersedia bagi lengan lain. ``Setara'' di sini bersifat prosedural: kedua lengan dapat mencapai keadaan acuan yang sama, meskipun kode dan jalur koreksinya berbeda.
 
 \subsection{Batas biaya eksplisit}
 
@@ -116,11 +116,11 @@ Perbedaan mekanisme pada kedua mode telah diuraikan pada §Mekanisme Rekonsilias
 
 \section{Mengapa Deteksi, Pemulihan, dan Rollback Dipisahkan}
 
-Deteksi dan pemulihan adalah dua proses yang berbeda. Deteksi menandai bahwa keadaan aktual tidak lagi cocok dengan deklarasi; pemulihan membawa seluruh \textit{field} yang diperiksa kembali cocok. Sebuah mode dapat mendeteksi cepat tetapi memulihkan lambat, atau sebaliknya. Karena itu, penelitian ini mengukur keduanya secara terpisah dan tidak menyimpulkan salah satunya dari yang lain.
+Deteksi dan pemulihan adalah dua proses yang berbeda. Deteksi menandai bahwa keadaan aktual tidak lagi cocok dengan deklarasi; pemulihan membawa seluruh \textit{field} yang diperiksa kembali cocok. Sebuah lengan dapat mendeteksi cepat tetapi memulihkan lambat, atau sebaliknya. Karena itu, penelitian ini mengukur keduanya secara terpisah dan tidak menyimpulkan salah satunya dari yang lain.
 
 Rollback adalah proses ketiga yang tidak identik dengan pemulihan drift. Pemulihan membawa keadaan kembali ke manifest yang sedang berlaku, sedangkan rollback mengembalikan keadaan ke manifest acuan sebelumnya setelah perubahan yang disengaja. Waktu rollback bergantung pada ketersediaan revisi sebelumnya, otoritas koreksi, dan jalur yang dipakai untuk menerapkannya. Karena itu rollback diukur sebagai skenario tersendiri, bukan disimpulkan dari waktu pemulihan.
 
-Waktu tersedianya bukti juga dicatat sebagai diagnostik; perbedaan mekanismenya dijelaskan pada Bab III §Definisi Variabel dan Metrik. Biaya kontrol adalah dimensi terpisah dari ketiga waktu itu dan dibatasi pada komponen yang benar-benar diukur, bukan total biaya kepemilikan.
+Sinyal pengendali $t_s$ dan penulisan korektif pertama $t_a$ dicatat sebagai diagnostik; perbedaannya dijelaskan pada Bab III §Definisi Variabel dan Metrik. Biaya kontrol adalah dimensi terpisah dari ketiga waktu itu dan dibatasi pada komponen yang benar-benar diukur, bukan total biaya kepemilikan.
 
 \section{Klasifikasi Beban Uji}
 

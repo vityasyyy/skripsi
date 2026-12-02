@@ -13,7 +13,7 @@ Naskah dan deck memakai "lengan", "pemeriksaan kecocokan konfigurasi", serta
 
 # Bagian A — Rancangan baru (apples-to-apples)
 
-## A1. Mengapa deteksi 1 detik mungkin meski `timeout.reconciliation` 30 detik?
+## A1. Mengapa sinyal pengendali bisa sekitar 1 detik meski `timeout.reconciliation` 30 detik?
 
 Karena 30 detik adalah interval *resync* periodik, bukan satu-satunya pemicu
 perbandingan. Pada ArgoCD v2.12.0, *live state cache* berlangganan pembaruan
@@ -22,36 +22,41 @@ lalu `requestAppRefresh`, `processAppRefreshQueueItem`, dan `CompareAppState`.
 Hasil perbandingan dapat memicu `autoSync` atau `selfHeal`. Jalur *watch* karena
 itu dapat mendahului jadwal periodik. Nilai 30 detik adalah konfigurasi apparatus
 dari `k8s/infra/argocd/patches/argocd-cm.yaml`, bukan hasil pengukuran batch
-pendahuluan. Rancangan baru mengukur sinyalnya dengan pengamat netral; nilai
-aktualnya belum ada dan ditandai `TBD`. Lihat Bab II §Mekanisme Rekonsiliasi dan
-Bab III §Kontrak Perbandingan yang Adil.
+pendahuluan. Rancangan baru mengukur ketidakcocokan oleh pengamat netral dan
+mencatat sinyal pengendali sebagai $t_s$; nilai aktualnya belum ada dan ditandai
+`TBD`. Lihat Bab II §Mekanisme Rekonsiliasi dan Bab III §Kontrak Perbandingan
+yang Adil.
 
 ## A2. Apa yang membuat perbandingan ini apples-to-apples sekarang?
 
 Tiga hal disamakan. Pertama, satu manifest beku dengan SHA-256 dipakai kedua
 lengan: GitOps memakainya di Git, imperatif memakai salinan baca-saja dengan byte
 yang sama. Kedua, satu pengamat netral membaca *watch* dan keadaan penuh setiap
-1 detik, tidak menulis ke klaster, dan memakai kontrak field yang sama. Ketiga,
-otoritas koreksi setara: kedua lengan boleh mengubah himpunan sumber daya dan
-field yang sama, tanpa identitas skenario atau keputusan manusia. Pemeriksa
-imperatif terpisah dari pengamat dan berjalan pada 1 detik primer serta 5 detik
-sebagai sensitivitas. Lihat Bab III §Kontrak Perbandingan yang Adil.
+1 detik, tidak menulis ke klaster, dan memakai kontrak field yang sama; pengamat
+adalah detektor. Ketiga, otoritas koreksi setara: kedua lengan menerapkan
+manifest beku yang sama untuk sumber daya yang terkena, tanpa identitas skenario
+atau keputusan manusia. Pemeriksa imperatif terpisah dari pengamat dan berjalan
+pada 1 detik primer; sensitivitas 5 detik hanya untuk B--E. Lengan
+berselang-seling per pasangan, dan urutan lengan diacak per pasangan dengan
+benih tercatat. Lihat Bab III §Kontrak Perbandingan yang Adil.
 
 ## A3. Mengapa pengamat harus netral?
 
 Karena pengamat yang merangkap pemeriksa akan membuat waktu deteksi sama dengan
-waktu pengamatan menurut konstruksi. Pengamat yang hanya membaca satu lengan
+sinyal pengendali menurut konstruksi. Pengamat yang hanya membaca satu lengan
 juga membuat resolusi kedua lengan berbeda. Pengamat netral berada di luar jalur
-koreksi, tidak menerima identitas skenario, dan membaca sinyal kedua lengan pada
-resolusi yang sama. Ia mengukur sinyal mekanisme, bukan menggantikannya. Lihat
-Bab III §Pengamat Netral.
+koreksi, tidak menerima identitas skenario, dan mendeteksi ketidakcocokan pada
+resolusi yang sama untuk kedua lengan. Sinyal pengendali $t_s$ dicatat sebagai
+diagnostik, bukan sebagai definisi deteksi. Lihat Bab III §Pengamat Netral.
 
 ## A4. Mengapa kedua lengan memakai manifest yang sama?
 
 Supaya perbedaan hasil tidak berasal dari deklarasi yang berbeda. Kalau manifest
 kedua lengan berbeda, selisih waktu bisa berasal dari nilai acuan, bukan dari
 mekanisme. Dengan manifest yang sama, yang tetap berbeda adalah cara membandingkan,
-cara memicu perbandingan, dan cara menerapkan koreksi. Itu memang objek
+cara memicu perbandingan, dan cara menerapkan manifest. Kedua lengan menerapkan
+manifest beku yang sama untuk sumber daya yang terkena; objek yang hilang dibuat
+ulang karena manifest diterapkan pada objek yang tidak ada. Itu memang objek
 penelitian. Lihat Bab III §Manifest Beku yang Sama.
 
 ## A5. Biaya apa yang diukur?
@@ -91,9 +96,13 @@ sehingga selisih deteksi sebagian berasal dari resolusi pengamatan. Batch itu
 juga belum menyamakan manifest dan otoritas koreksi secara penuh, dan belum
 mengukur rollback serta biaya kontrol. Rancangan baru menyamakan manifest,
 pengamat, dan otoritas koreksi; memakai 1 detik sebagai kondisi primer dan 5 detik
-sebagai sensitivitas; menambahkan rollback H; serta membatasi biaya kontrol.
-Batch pendahuluan tetap dilaporkan sebagai konteks di Bab IV §Studi Pendahuluan
-dan Lampiran.
+sebagai sensitivitas B--E; menambahkan rollback H; serta membatasi biaya kontrol.
+Matriksnya 180 sel: 140 sel 1 detik (B--H, dua lengan, sepuluh pengulangan) dan
+40 sel 5 detik (B--E, dua lengan, lima pengulangan). Keluarga primer adalah B--E
+(delapan perbandingan); F catatan protokol/deskriptif; G kasus batas; H rollback
+terpisah. Lengan berselang-seling, dan urutan lengan diacak per pasangan dengan
+benih tercatat. Batch pendahuluan tetap dilaporkan sebagai konteks di Bab IV
+§Studi Pendahuluan dan Lampiran.
 
 ## A9. Bagaimana rollback H didefinisikan?
 
@@ -103,16 +112,17 @@ lengan GitOps mengembalikan Git ke $R_1$ lalu ArgoCD merekonsiliasi; lengan
 imperatif menjalankan runbook yang menerapkan $R_1$ dari salinan beku. Waktu
 rollback adalah $t_H-t_{0,H}$, yaitu kecocokan penuh pertama dengan $R_1$ yang
 dikonfirmasi observasi berikutnya. Keberhasilan dan intervensi manusia dicatat
-terpisah. H tidak digabung dengan keluarga B--F. Lihat Bab III §Protokol Rollback
+terpisah. H tidak digabung dengan keluarga B--E. Lihat Bab III §Protokol Rollback
 Skenario H.
 
 ## A10. Apa arti 1 detik primer dan 5 detik sensitivitas?
 
-Kondisi primer memakai pemeriksa imperatif 1 detik dan pengamat 1 detik. Analisis
-sensitivitas memakai blok terpisah dengan pemeriksa 5 detik; hasilnya tidak
-digabung dengan kondisi primer, tetapi dibandingkan arah dan besarnya untuk
-menunjukkan seberapa besar selisih berasal dari interval pemeriksaan. Lihat
-Bab III §Analisis Data.
+Kondisi primer memakai pemeriksa imperatif 1 detik dan pengamat 1 detik pada 140
+sel (B--H, dua lengan, sepuluh pengulangan). Analisis sensitivitas B--E memakai
+blok terpisah dengan pemeriksa 5 detik pada 40 sel (B--E, dua lengan, lima
+pengulangan); hasilnya tidak digabung dengan kondisi primer, tetapi dibandingkan
+arah dan besarnya untuk menunjukkan seberapa besar selisih berasal dari interval
+pemeriksaan. Lihat Bab III §Analisis Data.
 
 ## A11. Apa yang tidak boleh diklaim?
 
@@ -131,6 +141,15 @@ memperlakukan anotasi tambahan sebagai drift terkelola karena cakupan *diff* dan
 bukan sebagai uji *self-heal* atau bukti masalah izin. Hasil batch baru masih
 `TBD`. Lihat Bab III §Intervensi dan Skenario serta Bab IV §Analisis Kasus Batas
 Skenario G.
+
+## A13. Bagaimana urutan lengan dijalankan?
+
+Kedua lengan berselang-seling dalam setiap pasangan skenario-pengulangan. Urutan
+lengan diacak per pasangan dengan benih acak yang dicatat sebelum pengumpulan.
+Pengulangan tidak sepenuhnya independen karena satu *stack* dan satu periode;
+efek periode tetap ada dan dilaporkan sebagai keterbatasan. Ini berbeda dari
+batch pendahuluan yang menjalankan seluruh satu lengan lalu lengan lain. Lihat
+Bab III §Desain Penelitian dan §Ancaman terhadap Validitas.
 
 # Bagian B — Studi pendahuluan (210 sel + 80 sel)
 
@@ -165,24 +184,26 @@ Karena prosedurnya otomatis dan konservatif, perbedaan waktu yang menguntungkan
 GitOps tidak dapat dijelaskan oleh kelambatan manusia. Waktu reaksi manusia
 tidak diukur. Lihat Bab I dan Bab III.
 
-## 4. Mengapa hanya satu stack dan dua mode berurutan?
+## 4. Mengapa hanya satu stack?
 
 Kapasitas yang tersedia hanya satu stack InvenioRDM penuh. Dua stack paralel
 akan menggandakan kebutuhan dan mengubah validitas ekologis. Konsekuensinya,
 perlakuan tidak terisolasi dari beban latar, dependensi bersama, dan efek
-periode; ini keterbatasan yang dinyatakan, bukan efek yang diabaikan. Lihat
-Bab III dan Bab V.
+periode; ini keterbatasan yang dinyatakan, bukan efek yang diabaikan. Batch
+pendahuluan menjalankan satu lengan lalu lengan lain; rancangan baru
+berselang-seling per pasangan. Lihat Bab III dan Bab V.
 
-## 5. Mengapa urutan mode tetap dan tidak diacak ulang?
+## 5. Mengapa batch pendahuluan memakai urutan tetap?
 
-Urutan mode diundi satu kali dengan angka acak untuk urutan sebelum koleksi:
-GitOps lalu imperatif. Urutan skenario yang terwujud adalah E, A, G, D, C, F, B.
-Pengulangan berjalan berurutan dan tidak diacak ulang per blok. Karena urutan
-mode tetap, efek periode tidak dapat dipisahkan sepenuhnya dari efek mode.
-Pengulangan berbagi satu stack dan satu periode, sehingga pengulangan tidak
-sepenuhnya independen dan nilai p adalah ringkasan deskriptif, bukan estimasi
-kausal atau estimasi populasi. Lihat Bab III §Kontrak Perbandingan yang Adil dan Bab IV
-§Validitas dan Batas Kepercayaan.
+Batch pendahuluan mengundi urutan mode satu kali: GitOps lalu imperatif. Urutan
+skenario yang terwujud adalah E, A, G, D, C, F, B. Pengulangan berjalan
+berurutan dan tidak diacak ulang per blok. Karena urutan mode tetap, efek
+periode tidak dapat dipisahkan sepenuhnya dari efek mode. Rancangan baru tidak
+memakai urutan tetap: lengan berselang-seling per pasangan, dan urutan lengan
+diacak per pasangan dengan benih tercatat. Pengulangan tetap tidak sepenuhnya
+independen karena satu stack dan satu periode; nilai p adalah ringkasan
+deskriptif, bukan estimasi kausal atau estimasi populasi. Lihat A13, Bab III
+§Desain Penelitian, dan Bab IV §Validitas dan Batas Kepercayaan.
 
 ## 6. Mengapa satu pertanyaan penelitian dengan dua metrik?
 
@@ -220,8 +241,7 @@ E dengan D. Lihat Bab IV §Studi Pendahuluan dan Lampiran B Tabel B.3–B.4.
 Tidak. G menunjukkan anotasi SealedSecret tidak kembali ke desired state dalam
 300 detik pada mode GitOps; skor kecocokan tetap 75 dan 15 pengamatan berhenti
 sebelum peristiwa. Mekanisme yang paling mungkin adalah cakupan diff dan
-client-side apply, tetapi mekanisme itu tidak diukur. Status formalnya
-`unattributed`; tidak ada bukti masalah izin. Pelajaran praktisnya adalah
+client-side apply, tetapi mekanisme itu tidak diukur. Status lama batch pendahuluan adalah `unattributed`; rancangan baru tidak memakai status itu, dan tidak ada bukti masalah izin. Pelajaran praktisnya adalah
 cakupan field: rekonsiliasi hanya menegakkan field yang benar-benar dikelola
 pengendali. G adalah kasus batas deskriptif, bukan uji self-heal ArgoCD. Lihat
 Bab IV §Analisis Kasus Batas Skenario G.
@@ -261,13 +281,15 @@ kegagalan instrumen dan bukan nilai nol. Tidak ada imputasi. Lihat Bab IV
 §Analisis Kasus Batas Skenario G dan Lampiran B §Pengamatan yang Berhenti Sebelum Peristiwa dan
 Analisis Kelangsungan Hidup.
 
-## 14. Mengapa ada empat baris dengan `t_e < t_d`? Apakah waktunya negatif?
+## 14. Mengapa ada empat baris dengan `t_e < t_d` pada batch pendahuluan?
 
-Tidak. `t_d` dan `t_e` berasal dari dua jalur pengamatan yang berbeda; evaluasi
-bukti dapat selesai sebelum sinyal deteksi terbaca. Selisih bertanda dilaporkan
-apa adanya, tidak dibulatkan menjadi nol. Empat baris itu semuanya GitOps:
-B-r02, B-r06, C-r04, E-r04. Lihat Bab III §Definisi Variabel dan Metrik
-dan Lampiran B §Rumus dan Definisi Teknis.
+Batch pendahuluan memakai `t_e` sebagai sinyal pengendali, sehingga `t_e` dapat
+selesai sebelum `t_d` yang dibaca pencatat. Selisih bertanda dilaporkan apa
+adanya, tidak dibulatkan menjadi nol. Empat baris itu semuanya GitOps:
+B-r02, B-r06, C-r04, E-r04. Rancangan baru tidak memakai konstruksi ini:
+`t_d` adalah observasi pengamat atas ketidakcocokan, dan sinyal pengendali
+dicatat sebagai `t_s`. Lihat A3, Bab III §Definisi Variabel dan Metrik, dan
+Lampiran B §Rumus dan Definisi Teknis.
 
 ## 15. Apa yang tidak dibuktikan oleh kesetaraan konfigurasi?
 
@@ -453,7 +475,7 @@ not claims; stop at the collection boundary.
 |---|---|---|
 | 0:00 | `git rev-parse 'thesis-collection-20261029^{commit}'` and `'thesis-analysis-20261030^{commit}'` | Collection and analysis are separate; `HEAD` is post-collection. |
 | 0:40 | `experiments/live/harness.py` (`build_contract`, `score`, baseline gate) | The contract is fixed; score 100 is the recovery predicate. |
-| 1:40 | `experiments/live/harness.py` timing endpoints and `experiments/live/sampling.py` | `t_d`, `t_e`, `t_r` come from completed observations; no imputation; 5 s checker versus 1 s recorder. |
+| 1:40 | `experiments/live/harness.py` timing endpoints and `experiments/live/sampling.py` | Batch pendahuluan: `t_d`, `t_e`, `t_r`; rancangan baru: `t_d` observer, `t_s` controller signal, `t_a` first write, `t_r` recovery; no imputation; 1 s observer, 5 s sensitivity. |
 | 2:30 | `experiments/analysis/analyze_live.py` (`analyze`, `_r1_entries`, `_comparison`, `holm_adjust`) | The analyzer selects B–E, applies the fixed fallback rule, and keeps the configuration check descriptive. |
 | 3:30 | `experiments/analysis/rq2_report.py` and `docs/defense/source-map.md` | The thesis view selects the timing fields, derives `t_r - t_d`, and maps the historical `env=manual` alias to the imperative mode while preserving `legacy_env=manual`. |
 | 4:30 | `experiments/formal-20261029/PROVENANCE.json` and `experiments/DATA.md` | Raw rows and analysis outputs are local; the checkout documents and tests the code, not a recomputation of observed numbers. |

@@ -1,13 +1,10 @@
 flowchart TB
   A["Batch baru: sel B--H"] --> B["Validasi: injeksi, instrumentasi, reset"]
-  B --> C["B--F: waktu deteksi dan pemulihan"]
-  C --> D["H: waktu dan keberhasilan rollback"]
-  D --> E["Biaya kontrol: CPU dan memori dalam batas"]
-  E --> F["G: kasus batas deskriptif"]
+  B --> C["B--E: waktu deteksi dan pemulihan"]
+  C --> D["F: catatan protokol; G: kasus batas"]
+  D --> E["H: rollback; biaya kontrol"]
   classDef count fill:#eef2f7,stroke:#64748b,color:#14212b;
   classDef branch fill:#e8f0ff,stroke:#2563eb,color:#14212b;
   classDef validity fill:#e7f7ed,stroke:#15803d,color:#14212b;
-  classDef detail fill:#f8fafc,stroke:#94a3b8,color:#14212b;
   class A,B count;
   class C,D,E branch;
-  class F detail;
