@@ -2,7 +2,7 @@
 
 ## 1. Judul
 
-Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan rancangan dan hasil penelitian tentang perbandingan terkontrol prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Fokus presentasi ini adalah mekanisme rekonsiliasi, ketepatan waktu, dan biaya kontrol. Batch final sudah selesai; hasil deskriptifnya saya laporkan, sedangkan uji inferensial dan nilai biaya tabel yang tepat masih TBD.
+Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan rancangan dan hasil penelitian tentang perbandingan terkontrol prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Fokus presentasi ini adalah mekanisme rekonsiliasi, ketepatan waktu, dan biaya kontrol. Batch final sudah selesai; hasil deskriptif, uji berpasangan, dan tabel biaya saya laporkan.
 
 ## 2. Configuration drift
 
@@ -42,7 +42,7 @@ Tidak ada lengan poll, tidak ada blok sensitivitas 5 detik, dan tidak ada skenar
 
 ## 8. Hasil utama
 
-Batch final selesai. Dari 100 sel, 95 dianalisis; lima sel I imperatif right-censored. Deteksi praktis setara: GitOps 0,107 sampai 0,110 detik, imperatif 0,100 sampai 0,125 detik. Pemulihan imperatif lebih cepat di B, C, dan E: selisih berpasangan minus 1,101, minus 0,932, dan minus 1,272 detik. D hampir sama, minus 0,087 detik. Uji inferensial dan ukuran efek masih TBD.
+Batch final selesai. Dari 100 sel, 95 dianalisis; lima sel I imperatif right-censored. Deteksi praktis setara: GitOps 0,107 sampai 0,110 detik, imperatif 0,100 sampai 0,125 detik. Pemulihan imperatif lebih cepat di B, C, dan E: selisih berpasangan minus 1,101, minus 0,932, dan minus 1,272 detik. D tidak signifikan setelah Holm, p 0,0684. Deteksi tidak signifikan di keempat skenario, Holm p 1,000; pemulihan B, C, dan E signifikan, Holm p 0,0156.
 
 ## 9. Cakupan skenario I
 
@@ -60,7 +60,7 @@ GitOps mengembalikan Git ke R1 lalu ArgoCD merekonsiliasi; imperatif menjalankan
 
 Biaya yang saya ukur adalah CPU dan memori residen komponen kontrol: control plane ArgoCD untuk GitOps, dan pemeriksa serta runbook untuk imperatif. Pengamat tidak dihitung sebagai biaya lengan. Saya juga mencatat jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian watch.
 
-Indikasinya, control plane ArgoCD memakai sekitar 0,22 core dan 730 MB; proses pemeriksa sekitar 28 MB dengan sekitar 0,01 CPU-s per sel. Nilai tabel yang tepat masih TBD karena metrik diambil dari Prometheus dengan resolusi 30 detik. Hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur. Ini biaya kontrol, bukan total biaya kepemilikan.
+Nilai per lengan: ArgoCD CPU median 0,2405 versus 0,2215 core dan memori 697,5 versus 699,9 MiB; pemeriksa CPU total 3,430 detik, median 0,010 detik, dan RSS median 26,7 MiB. Rekonsiliasi 1846 versus 1673; durasi 1770 versus 2118; permintaan API 6274 versus 0; kejadian klaster 2497 versus 1654. Prometheus 30 detik, jadi angka resolution-limited; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur.
 
 ## 12. Peta kapabilitas
 
@@ -70,10 +70,10 @@ Jadi hanya rollback yang punya status terukur. Audit, tinjauan, dan keamanan tid
 
 ## 13. Batas
 
-Batasnya jelas. Satu stack InvenioRDM pada satu klaster dengan satu ArgoCD v2.12.0. Lengan berselang-seling, dan urutannya diacak per pasangan dengan benih tercatat; efek periode tetap tidak terpisah sepenuhnya. Pengamat satu detik membatasi ketepatan waktu. Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. Biaya hanya biaya kontrol. I hanya cakupan satu label; H hanya rollback referensi image. Hasil deskriptif batch final sudah ada; uji inferensial dan nilai biaya tabel tetap TBD.
+Batasnya jelas. Satu stack InvenioRDM pada satu klaster dengan satu ArgoCD v2.12.0. Lengan berselang-seling, dan urutannya diacak per pasangan dengan benih tercatat; efek periode tetap tidak terpisah sepenuhnya. Pengamat satu detik membatasi ketepatan waktu. Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. Biaya hanya biaya kontrol. I hanya cakupan satu label; H hanya rollback referensi image. Hasil batch final dan uji berpasangan sudah ada; biaya kontrol hanya berlaku dalam batas yang diukur.
 
 ## 14. Kesimpulan rancangan
 
 Sebelum angka batch final ada, ada tiga hal yang sudah dapat dipertanggungjawabkan. Pertama, perbandingan mekanisme memerlukan manifest, pengamat, mekanisme watch, dan otoritas koreksi yang disamakan. Kedua, kedua lengan memakai watch, sehingga polling penalty dihapus dan perbedaan tersisa adalah cakupan serta jalur koreksi. Ketiga, deteksi, pemulihan, cakupan, dan rollback adalah peristiwa berbeda; biaya kontrol juga dimensi terpisah.
 
-Hasil deskriptifnya: deteksi 0,07 sampai 0,13 detik dan praktis setara; pemulihan imperatif lebih cepat di B/C/E; GitOps menang cakupan I 5/5 versus 0/5; rollback GitOps 25,574 detik versus imperatif 1,507 detik; biaya residen ArgoCD lebih besar. Uji inferensial dan nilai biaya tabel tetap TBD. Tidak ada peringkat universal antara kedua lengan. Terima kasih, saya siap menerima pertanyaan.
+Hasilnya: deteksi 0,07 sampai 0,13 detik dan tidak signifikan; pemulihan B/C/E signifikan setelah Holm, D tidak; GitOps menang cakupan I 5/5 versus 0/5; rollback GitOps 25,574 detik versus imperatif 1,507 detik; biaya residen ArgoCD 0,2405 versus 0,2215 core dan 697,5 versus 699,9 MiB. Tidak ada peringkat universal antara kedua lengan. Terima kasih, saya siap menerima pertanyaan.

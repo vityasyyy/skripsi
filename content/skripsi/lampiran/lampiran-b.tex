@@ -3,7 +3,104 @@
 \chapter*{LAMPIRAN B}
 \addcontentsline{toc}{chapter}{LAMPIRAN B}
 
-Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap, analisis sensitivitas, dan panduan membaca hasil dari batch pendahuluan. Batch itu bukan data primer rancangan baru. Bab IV §Studi Pendahuluan memakai ringkasan median; angka rinci dan istilah teknis ditempatkan di sini agar narasi Bab IV tetap dapat dibaca tanpa latar belakang statistik.
+Lampiran ini memuat hasil batch final (uji berpasangan, ukuran efek, dan biaya), definisi istilah statistik, rumus teknis, tabel uji batch pendahuluan, analisis sensitivitas, dan panduan membaca hasil. Batch pendahuluan bukan data primer rancangan final; angka rinci dan istilah teknis ditempatkan di sini agar narasi Bab IV tetap dapat dibaca tanpa latar belakang statistik.
+
+\section{Hasil Batch Final: Uji Berpasangan, Ukuran Efek, dan Biaya}
+\label{sec:lampiran-b-apples}
+
+Batch final \texttt{apples-live-20261203} menghasilkan 95 baris analisis dari 100 sel; lima sel I imperatif \textit{right-censored}. Tabel~\ref{tab:lampiran-b-apples-paired} sampai Tabel~\ref{tab:lampiran-b-apples-costs} memuat nilai uji berpasangan, ukuran efek, dan biaya. Data mentah batch bersifat lokal dan diabaikan Git; skrip analisis yang dipakai adalah \path{experiments/analysis/analyze_apples.py} dan \path{experiments/analysis/analyze_apples_paired.py}.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Uji berpasangan B--E (imperatif $-$ GitOps)}
+  \label{tab:lampiran-b-apples-paired}
+  \begin{tabularx}{\textwidth}{|c|l|c|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{1.2cm}|}
+    \hline
+    Skenario & Metrik & $n$ & Median selisih berpasangan [95\% CI] (detik) & Holm $p$ \\
+    \hline
+    B & Deteksi & 10 & +0,0047 [-0,0135; +0,0099] & 1,000 \\
+    \hline
+    B & Pemulihan & 10 & -1,1273 [-1,830; -1,067] & 0,0156 \\
+    \hline
+    C & Deteksi & 10 & -0,0126 [-0,021; +0,006] & 1,000 \\
+    \hline
+    C & Pemulihan & 10 & -1,1151 [-2,648; -0,609] & 0,0156 \\
+    \hline
+    D & Deteksi & 10 & +0,0009 [-0,005; +0,017] & 1,000 \\
+    \hline
+    D & Pemulihan & 10 & -0,0848 [-0,398; -0,045] & 0,0684 \\
+    \hline
+    E & Deteksi & 10 & +0,0094 [-0,020; +0,021] & 1,000 \\
+    \hline
+    E & Pemulihan & 10 & -1,2273 [-2,088; -0,871] & 0,0156 \\
+    \hline
+  \end{tabularx}
+  \par\smallskip
+  {\footnotesize Wilcoxon \textit{signed-rank} pada 10 blok lengkap; Holm atas delapan perbandingan; \textit{bootstrap} 2000 dengan benih 20261203. Positif berarti imperatif lebih lambat.}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Ukuran efek Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap} B--E}
+  \label{tab:lampiran-b-apples-effects}
+  \begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    Skenario & Metrik & Cliff's $\delta$ [95\% CI] & Arah \\
+    \hline
+    B & Deteksi & 0,16 [-0,38; 0,72] & Imperatif lebih lambat \\
+    \hline
+    B & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    \hline
+    C & Deteksi & -0,26 [-0,68; 0,16] & Imperatif lebih cepat \\
+    \hline
+    C & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    \hline
+    D & Deteksi & 0,28 [-0,32; 0,78] & Imperatif lebih lambat \\
+    \hline
+    D & Pemulihan & -0,82 [-1,00; -0,44] & Imperatif lebih cepat \\
+    \hline
+    E & Deteksi & 0,22 [-0,28; 0,70] & Imperatif lebih lambat \\
+    \hline
+    E & Pemulihan & -0,96 [-1,00; -0,84] & Imperatif lebih cepat \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Biaya kontrol per lengan pada batch final (50 sel per lengan)}
+  \label{tab:lampiran-b-apples-costs}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    Metrik & GitOps & Imperatif \\
+    \hline
+    Sel ($n$) & 50 & 50 \\
+    \hline
+    ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
+    \hline
+    ArgoCD memori median (MiB) & 697,5 & 699,9 \\
+    \hline
+    \textit{Checker} CPU total (detik) & -- & 3,430 \\
+    \hline
+    \textit{Checker} CPU median (detik) & -- & 0,010 \\
+    \hline
+    \textit{Checker} RSS median (MiB) & -- & 26,7 \\
+    \hline
+    Rekonsiliasi, jumlah total (sel nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
+    \hline
+    Rekonsiliasi, durasi total & 1770 & 2118 \\
+    \hline
+    Permintaan API total (sel nol) & 6274 (40/50 nol) & 0 (50/50 nol) \\
+    \hline
+    Kejadian klaster total (sel nol) & 2497 (36/50 nol) & 1654 (37/50 nol) \\
+    \hline
+  \end{tabularx}
+  \par\smallskip
+  {\footnotesize Prometheus \textit{scrape} 30 detik; snapshot dan inkremen per sel bersifat \textit{resolution-limited}; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Jendela diukur pada awal dan akhir setiap sel; \textit{checker} memakai snapshot \texttt{ps}.}
+\end{table}
 
 \section{Definisi Istilah}
 

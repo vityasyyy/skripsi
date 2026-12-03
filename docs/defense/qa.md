@@ -85,13 +85,15 @@ CPU dan memori residen komponen kontrol: ArgoCD *application controller*, *repo
 server*, *API server*, dan Redis untuk GitOps; proses pemeriksa dan *runbook*
 untuk imperatif. Pengamat netral tidak dihitung sebagai biaya lengan. Saya juga
 mencatat jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian *watch*.
-Gambaran indikatif: *control plane* ArgoCD sekitar 0,22 core dan 730 MB;
-proses pemeriksa sekitar 28 MB dengan sekitar 0,01 CPU-s per sel. Nilai tabel
-yang tepat masih `TBD`. Metrik diambil dari Prometheus dengan resolusi 30 detik,
-sehingga nilainya perkiraan beresolusi terbatas; tidak ada klaim biaya
-per-kejadian yang presisi. Hosting Git, CI, penyimpanan, observabilitas,
-lisensi, waktu orang, dan total biaya kepemilikan tidak diukur. Lihat Bab III
-§Batas Biaya dan Bab V §Biaya dan Overhead.
+Nilai per lengan (50 sel per lengan): ArgoCD CPU median 0,2405 versus 0,2215
+core; memori median 697,5 versus 699,9 MiB; *checker* CPU total 3,430 detik
+(median 0,010 detik) dan RSS median 26,7 MiB. Rekonsiliasi: 1846 versus 1673;
+durasi 1770 versus 2118; permintaan API 6274 versus 0; kejadian klaster 2497
+versus 1654. Prometheus 30 detik, sehingga angka *resolution-limited*; sel nol
+bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta
+perlakuan. Hosting Git, CI, penyimpanan, observabilitas, lisensi, waktu orang,
+dan total biaya kepemilikan tidak diukur. Lihat Bab III §Batas Biaya dan Bab V
+§Biaya dan Overhead.
 
 ## A9. Mengapa pengamat harus netral?
 
@@ -121,25 +123,38 @@ efek periode tetap ada dan dilaporkan sebagai keterbatasan.
 
 Tidak boleh mengklaim peringkat universal antara GitOps dan prosedur imperatif,
 total biaya kepemilikan, temuan audit atau keamanan, hubungan kausal, atau
-estimasi populasi. H bukan uji *build* rusak. I hanya cakupan satu label. Uji inferensial dan
-nilai biaya tabel yang tepat masih `TBD`; hasil deskriptif sudah dilaporkan di
-Bab IV. Lihat Bab V §Keterbatasan.
+estimasi populasi. H bukan uji *build* rusak. I hanya cakupan satu label. Hasil
+deskriptif, uji berpasangan, dan tabel biaya lengkap ada di Bab IV. Lihat Bab V
+§Keterbatasan.
 
 ## A13. Apa status hasil batch final?
 
 Batch final selesai: 100 sel terminal, 95 dianalisis, 5 sel I imperatif
-*right-censored*. Deteksi 0,07–0,13 detik dan praktis setara; pemulihan imperatif
-lebih cepat di B/C/E (selisih -0,93 sampai -1,27 detik); D hampir sama (-0,087
-detik). Cakupan I: GitOps 5/5 median 2,391 detik, imperatif 0/5. Rollback H:
-GitOps 25,574 detik, imperatif 1,507 detik. Biaya residen ArgoCD lebih besar
-(indikatif 0,22 core/730 MB vs 28 MB/0,01 CPU-s per sel). Uji inferensial dan
-nilai biaya tabel yang tepat tetap `TBD`. Lihat Bab IV dan Bab V §Temuan Utama.
+*right-censored*. Deteksi 0,07–0,13 detik dan tidak signifikan di keempat
+skenario (Holm p=1,000). Pemulihan B/C/E signifikan setelah Holm (p=0,0156); D
+tidak signifikan (p=0,0684). Cakupan I: GitOps 5/5 median 2,391 detik,
+imperatif 0/5. Rollback H: GitOps 25,574 detik, imperatif 1,507 detik. Biaya
+residen ArgoCD: CPU median 0,2405 versus 0,2215 core; memori 697,5 versus 699,9
+MiB; *checker* CPU total 3,430 detik (median 0,010) dan RSS median 26,7 MiB.
+Lihat Bab IV dan Bab V §Temuan Utama.
+
+## A14. Apa hasil uji berpasangan dan ukuran efeknya?
+
+Sepuluh pasangan lengkap per perbandingan; Wilcoxon *signed-rank*; Holm atas
+delapan perbandingan; *bootstrap* 2000 seed 20261203. Deteksi: median selisih
+berpasangan +0,0047, -0,0126, +0,0009, dan +0,0094 detik; semua Holm p=1,000,
+Cliff's delta 0,16; -0,26; 0,28; dan 0,22. Pemulihan: -1,1273, -1,1151,
+-0,0848, dan -1,2273 detik; Holm p=0,0156 untuk B/C/E dan 0,0684 untuk D;
+Cliff's delta -1,00; -1,00; -0,82; dan -0,96. B/C/E signifikan setelah Holm;
+D borderline dan tidak signifikan; deteksi null. Median selisih berpasangan
+berbeda dari selisih median pada tabel deskriptif. Lihat Bab IV
+§Uji Berpasangan dan Ukuran Efek serta Lampiran B.
 
 # Bagian B — Studi pendahuluan (210 sel + 80 sel)
 
 Jawaban 1–22 di bawah ini berlaku untuk batch pendahuluan. Angka dan rujukan
-bagiannya tidak menjadi hasil primer rancangan baru. Item yang tidak lagi berlaku
-ditandai `TBD`.
+bagiannya tidak menjadi hasil primer rancangan final; item lama yang tidak lagi
+berlaku tetap diberi catatan.
 
 ## 1. Mengapa 210 sel, 211 baris mentah, dan 207 baris analisis?
 
@@ -191,8 +206,7 @@ deskriptif, bukan estimasi kausal atau estimasi populasi. Lihat A11, Bab III
 
 ## 6. Mengapa satu pertanyaan penelitian dengan dua metrik?
 
-`TBD` — rancangan final tidak memakai pertanyaan penelitian sebagai rumusan
-utama. Rumusan baru adalah tujuan analisis tiga dimensi: mekanisme rekonsiliasi,
+Rancangan final tidak memakai pertanyaan penelitian sebagai rumusan utama. Rumusan baru adalah tujuan analisis tiga dimensi: mekanisme rekonsiliasi,
 ketepatan waktu deteksi/pemulihan/rollback, dan biaya kontrol. Lihat A2 dan
 Bab I §Rumusan Masalah. Jawaban lama tentang dua metrik hanya berlaku untuk
 batch pendahuluan.
@@ -291,11 +305,15 @@ dilaporkan sebagai keterbatasan dan pekerjaan lanjutan, bukan hasil. Lihat Bab V
 
 ## 17. Apakah biaya sudah diukur?
 
-`TBD` — batch pendahuluan tidak mengukur biaya. Rancangan final memberi gambaran
-indikatif: ArgoCD sekitar 0,22 core/730 MB, pemeriksa sekitar 28 MB/0,01 CPU-s
-per sel. Nilai tabel yang tepat masih `TBD` karena Prometheus beresolusi 30
-detik. Hosting Git, CI, penyimpanan, observabilitas, waktu orang, dan total biaya
-kepemilikan tidak diukur. Lihat A8 dan Bab V §Biaya dan Overhead.
+Batch pendahuluan tidak mengukur biaya. Rancangan final mengukur 50 sel per
+lengan: ArgoCD CPU median 0,2405 versus 0,2215 core dan memori 697,5 versus
+699,9 MiB; pemeriksa CPU total 3,430 detik (median 0,010 detik) dan RSS median
+26,7 MiB. Rekonsiliasi 1846 versus 1673; durasi 1770 versus 2118; API 6274
+versus 0; kejadian klaster 2497 versus 1654. Prometheus 30 detik, jadi angka
+resolution-limited; sel nol bukan bukti nol kejadian. ArgoCD resident adalah
+lantai bersama, bukan delta perlakuan. Hosting Git, CI, penyimpanan,
+observabilitas, waktu orang, dan total biaya kepemilikan tidak diukur. Lihat A8
+dan Bab V §Biaya dan Overhead.
 
 ## 18. Apakah kolaborasi, waktu tinjauan, audit, dan kepemilikan insiden diukur?
 
@@ -306,10 +324,12 @@ mengukurnya. Jangan menyajikan aspek itu sebagai temuan. Lihat Bab V.
 
 ## 19. Apa satu kalimat yang harus diingat penguji?
 
-`TBD` — kalimat kunci menunggu hasil batch baru. Untuk batch pendahuluan,
-ringkasannya adalah: deteksi mengikuti selang pengamatan, pemulihan bergantung
-jalur koreksi, dan rekonsiliasi hanya menegakkan field yang dicakup pengendali.
-Kalimat itu tidak boleh dipakai sebagai kesimpulan rancangan baru.
+Pada setup ini, deteksi kedua implementasi watch setara (0,07–0,13 detik, tidak
+signifikan); pemulihan imperatif lebih cepat di B/C/E dan signifikan setelah
+Holm, sedangkan D tidak; GitOps menang cakupan I 5/5 versus 0/5; rollback GitOps
+25,574 detik versus imperatif 1,507 detik karena menunggu resync 30 detik; biaya
+ArgoCD resident adalah lantai bersama. Keunggulan GitOps pada studi ini adalah
+cakupan, audit, dan konsistensi deklaratif, bukan kecepatan mentah.
 
 ## 20. Apakah refactor kode setelah koleksi membatalkan hasil?
 

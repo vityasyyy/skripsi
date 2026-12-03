@@ -212,7 +212,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \vspace{0.18cm}
 
     {\fontsize{10.4}{12.8}\selectfont 80 = 4 skenario $\times$ 2 lengan $\times$ 10 pengulangan; 10 = 2 lengan $\times$ 5 pengulangan untuk H dan I. Total 100 sel.}
-    \note{Angka 100 adalah matriks desain. Hasil sel ada di slide berikutnya; uji inferensial dan nilai biaya tabel tetap \texttt{TBD}.}
+    \note{Angka 100 adalah matriks desain. Hasil sel, uji berpasangan, dan biaya ada di slide berikutnya.}
 \end{frame}
 
 % =============================================
@@ -233,11 +233,36 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         E & 0,117 & 0,125 & 2,497 & 1,224 \\
         \bottomrule
     \end{tabular}}
-    \note{Deteksi 0,07--0,13 dtk. Pemulihan imperatif lebih cepat di B/C/E; D hampir sama. Uji inferensial dan ukuran efek menunggu keluaran analisis (\texttt{TBD}).}
+    \note{Deteksi tidak signifikan (Holm p=1,000). Pemulihan B/C/E signifikan (Holm p=0,0156); D tidak (0,0684).}
 \end{frame}
 
 % =============================================
-% 9. I coverage
+% 9. Paired tests
+% =============================================
+\begin{frame}
+    \frametitle{Uji berpasangan}
+    \lead{Wilcoxon \textit{signed-rank} pada 10 pasangan; Holm atas 8 perbandingan; \textit{bootstrap} 2000, seed 20261203. Negatif berarti imperatif lebih cepat.}
+    {\fontsize{8.0}{10.0}\selectfont
+    \renewcommand{\arraystretch}{1.10}
+    \begin{tabular}{@{}c l r r r@{}}
+        \toprule
+        \textbf{Skenario} & \textbf{Metrik} & \textbf{Median selisih [95\% CI]} & \textbf{Holm $p$} & \textbf{Cliff's $\delta$ [95\% CI]} \\
+        \midrule
+        B & Deteksi & +0,0047 [-0,0135; +0,0099] & 1,000 & 0,16 [-0,38; 0,72] \\
+        B & Pemulihan & -1,1273 [-1,830; -1,067] & 0,0156 & -1,00 [-1,00; -1,00] \\
+        C & Deteksi & -0,0126 [-0,021; +0,006] & 1,000 & -0,26 [-0,68; 0,16] \\
+        C & Pemulihan & -1,1151 [-2,648; -0,609] & 0,0156 & -1,00 [-1,00; -1,00] \\
+        D & Deteksi & +0,0009 [-0,005; +0,017] & 1,000 & 0,28 [-0,32; 0,78] \\
+        D & Pemulihan & -0,0848 [-0,398; -0,045] & 0,0684 & -0,82 [-1,00; -0,44] \\
+        E & Deteksi & +0,0094 [-0,020; +0,021] & 1,000 & 0,22 [-0,28; 0,70] \\
+        E & Pemulihan & -1,2273 [-2,088; -0,871] & 0,0156 & -0,96 [-1,00; -0,84] \\
+        \bottomrule
+    \end{tabular}}
+    \note{Deteksi null di keempat skenario. Pemulihan B/C/E signifikan setelah Holm; D tidak signifikan (0,0684). Tabel lengkap ada di backup.}
+\end{frame}
+
+% =============================================
+% 10. I coverage
 % =============================================
 \begin{frame}
     \frametitle{Cakupan skenario I}
@@ -259,7 +284,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 10. Rollback
+% 11. Rollback
 % =============================================
 \begin{frame}
     \frametitle{Rollback skenario H}
@@ -281,26 +306,34 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 11. Cost
+% 12. Cost
 % =============================================
 \begin{frame}
     \frametitle{Biaya kontrol}
     \lead{CPU dan memori residen komponen kontrol, ditambah rekonsiliasi, permintaan API, dan kejadian \textit{watch}. Pengamat tidak dihitung.}
-    {\fontsize{9.4}{11.6}\selectfont
-    \renewcommand{\arraystretch}{1.18}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}@{}}
+    {\fontsize{7.6}{9.6}\selectfont
+    \renewcommand{\arraystretch}{1.06}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.2cm}@{}}
         \toprule
-        \textbf{Lengan} & \textbf{Komponen} & \textbf{CPU} & \textbf{Memori} & \textbf{Jendela} \\
+        \textbf{Metrik} & \textbf{GitOps} & \textbf{Imperatif} \\
         \midrule
-        GitOps & ArgoCD \textit{control plane} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
-        Imperatif & pemeriksa dan \textit{runbook} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
+        Sel ($n$) & 50 & 50 \\
+        ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
+        ArgoCD memori median (MiB) & 697,5 & 699,9 \\
+        \textit{Checker} CPU total (detik) & -- & 3,430 \\
+        \textit{Checker} CPU median (detik) & -- & 0,010 \\
+        \textit{Checker} RSS median (MiB) & -- & 26,7 \\
+        Rekonsiliasi, jumlah (sel nol) & 1846 (37/50) & 1673 (36/50) \\
+        Rekonsiliasi, durasi total & 1770 & 2118 \\
+        Permintaan API (sel nol) & 6274 (40/50) & 0 (50/50) \\
+        Kejadian klaster (sel nol) & 2497 (36/50) & 1654 (37/50) \\
         \bottomrule
     \end{tabular}}
-    \note{Indikatif: ArgoCD sekitar 0,22 core / 730 MB; pemeriksa sekitar 28 MB / 0,01 CPU-s per sel. Nilai tabel tepat \texttt{TBD}; Prometheus 30 dtk.}
+    \note{Prometheus 30 dtk; angka \textit{resolution-limited}; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan.}
 \end{frame}
 
 % =============================================
-% 12. Capability map
+% 13. Capability map
 % =============================================
 \begin{frame}
     \frametitle{Peta kapabilitas}
@@ -321,7 +354,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 13. Limits
+% 14. Limits
 % =============================================
 \begin{frame}
     \frametitle{Batas}
@@ -340,26 +373,26 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         I dan H & I hanya cakupan satu label; H hanya rollback referensi image. \\
         \bottomrule
     \end{tabular}}
-    \note{95 dari 100 sel dianalisis; 5 sel I imperatif right-censored. Uji inferensial dan nilai biaya tabel tetap TBD.}
+    \note{95 dari 100 sel dianalisis; 5 sel I imperatif right-censored. Uji berpasangan dan tabel biaya dilaporkan di slide sebelumnya.}
 \end{frame}
 
 % =============================================
-% 14. Conclusion
+% 15. Conclusion
 % =============================================
 \begin{frame}
     \frametitle{Kesimpulan}
-    \lead{Hasil deskriptif batch final; uji inferensial dan nilai biaya tabel tetap \texttt{TBD}.}
+    \lead{Hasil batch final; uji berpasangan dan tabel biaya sudah tersedia.}
     {\fontsize{10.2}{12.4}\selectfont
     \renewcommand{\arraystretch}{1.10}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
         \toprule
         \textbf{Dimensi} & \textbf{Hasil deskriptif} \\
         \midrule
-        Deteksi & 0,07--0,13 dtk pada kedua lengan; selisih besar batch pendahuluan tidak muncul \\
-        Pemulihan & Imperatif lebih cepat di B/C/E (-0,93 s.d. -1,27 dtk); D hampir sama (-0,087 dtk) \\
+        Deteksi & 0,07--0,13 dtk; tidak signifikan di keempat skenario (Holm $p=1{,}000$) \\
+        Pemulihan & B/C/E signifikan setelah Holm ($p=0{,}0156$); D tidak ($p=0{,}0684$) \\
         Cakupan I & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 \\
         Rollback H & GitOps 25,574 dtk; imperatif 1,507 dtk; menunggu resync 30 dtk \\
-        Biaya & ArgoCD residen lebih besar; nilai tabel tepat \texttt{TBD}; resolusi 30 dtk \\
+        Biaya & ArgoCD CPU 0,2405 vs 0,2215; memori 697,5 vs 699,9 MiB; resident lantai bersama \\
         \bottomrule
     \end{tabular}}
     \vspace{0.10cm}
@@ -425,7 +458,80 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B8: References
+% B7: Full paired table
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: uji berpasangan lengkap}
+    {\fontsize{7.8}{9.8}\selectfont
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabular}{@{}c l r r@{}}
+        \toprule
+        \textbf{Skenario} & \textbf{Metrik} & \textbf{Median selisih [95\% CI]} & \textbf{Holm $p$} \\
+        \midrule
+        B & Deteksi & +0,0047 [-0,0135; +0,0099] & 1,000 \\
+        B & Pemulihan & -1,1273 [-1,830; -1,067] & 0,0156 \\
+        C & Deteksi & -0,0126 [-0,021; +0,006] & 1,000 \\
+        C & Pemulihan & -1,1151 [-2,648; -0,609] & 0,0156 \\
+        D & Deteksi & +0,0009 [-0,005; +0,017] & 1,000 \\
+        D & Pemulihan & -0,0848 [-0,398; -0,045] & 0,0684 \\
+        E & Deteksi & +0,0094 [-0,020; +0,021] & 1,000 \\
+        E & Pemulihan & -1,2273 [-2,088; -0,871] & 0,0156 \\
+        \bottomrule
+    \end{tabular}}
+    \note{Wilcoxon signed-rank 10 pasangan; Holm 8 perbandingan; bootstrap 2000 seed 20261203.}
+\end{frame}
+
+% ---------------------------------------------
+% B8: Full effects table
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: ukuran efek lengkap}
+    {\fontsize{8.2}{10.2}\selectfont
+    \renewcommand{\arraystretch}{1.10}
+    \begin{tabular}{@{}c l r l@{}}
+        \toprule
+        \textbf{Skenario} & \textbf{Metrik} & \textbf{Cliff's $\delta$ [95\% CI]} & \textbf{Arah} \\
+        \midrule
+        B & Deteksi & 0,16 [-0,38; 0,72] & Imperatif lebih lambat \\
+        B & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+        C & Deteksi & -0,26 [-0,68; 0,16] & Imperatif lebih cepat \\
+        C & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+        D & Deteksi & 0,28 [-0,32; 0,78] & Imperatif lebih lambat \\
+        D & Pemulihan & -0,82 [-1,00; -0,44] & Imperatif lebih cepat \\
+        E & Deteksi & 0,22 [-0,28; 0,70] & Imperatif lebih lambat \\
+        E & Pemulihan & -0,96 [-1,00; -0,84] & Imperatif lebih cepat \\
+        \bottomrule
+    \end{tabular}}
+\end{frame}
+
+% ---------------------------------------------
+% B9: Full cost table
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: biaya kontrol lengkap}
+    {\fontsize{7.4}{9.2}\selectfont
+    \renewcommand{\arraystretch}{1.04}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+        \toprule
+        \textbf{Metrik} & \textbf{GitOps} & \textbf{Imperatif} \\
+        \midrule
+        Sel ($n$) & 50 & 50 \\
+        ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
+        ArgoCD memori median (MiB) & 697,5 & 699,9 \\
+        \textit{Checker} CPU total (detik) & -- & 3,430 \\
+        \textit{Checker} CPU median (detik) & -- & 0,010 \\
+        \textit{Checker} RSS median (MiB) & -- & 26,7 \\
+        Rekonsiliasi, jumlah (sel nol) & 1846 (37/50) & 1673 (36/50) \\
+        Rekonsiliasi, durasi total & 1770 & 2118 \\
+        Permintaan API (sel nol) & 6274 (40/50) & 0 (50/50) \\
+        Kejadian klaster (sel nol) & 2497 (36/50) & 1654 (37/50) \\
+        \bottomrule
+    \end{tabular}}
+    \note{Prometheus 30 dtk; resolution-limited; sel nol bukan bukti nol kejadian; ArgoCD resident adalah lantai bersama.}
+\end{frame}
+
+% ---------------------------------------------
+% B10: References
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: rujukan utama}

@@ -3,7 +3,7 @@
 \begin{center}
 \fbox{\begin{minipage}{0.93\textwidth}
 \small
-\textbf{Apa yang ditunjukkan bab ini.} Bab ini menyajikan hasil deskriptif batch final untuk tiga dimensi: mekanisme rekonsiliasi dua implementasi \textit{watch}, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol. Dari 100 sel, 95 dianalisis dan lima sel I imperatif \textit{right-censored}. Uji inferensial dan nilai biaya tabel yang tepat menunggu keluaran analisis dan ditandai \texttt{TBD}. Bab ini juga merangkum studi pendahuluan sebagai konteks \textit{polling penalty}, bukan sebagai data primer.
+\textbf{Apa yang ditunjukkan bab ini.} Bab ini menyajikan hasil deskriptif batch final untuk tiga dimensi: mekanisme rekonsiliasi dua implementasi \textit{watch}, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol. Dari 100 sel, 95 dianalisis dan lima sel I imperatif \textit{right-censored}. Uji berpasangan, ukuran efek, dan tabel biaya dilaporkan pada §\ref{sec:uji-berpasangan} dan §\ref{sec:biaya-kontrol}. Bab ini juga merangkum studi pendahuluan sebagai konteks \textit{polling penalty}, bukan sebagai data primer.
 
 \textbf{Apa yang tidak ditunjukkan.} Bab ini tidak memberi estimasi populasi, hubungan sebab-akibat, atau peringkat universal antara kedua lengan sebelum data batch final dianalisis.
 \end{minipage}}
@@ -67,7 +67,9 @@ Waktu deteksi adalah $t_d-t_0$, yaitu waktu sampai observasi pertama pengamat ne
   \end{tabularx}
 \end{table}
 
-Dengan kedua lengan memakai \textit{watch}, waktu deteksi berada pada 0,07--0,13 detik dan praktis setara. Selisih median berada pada kisaran 0,004--0,010 detik, jauh di bawah selisih 4,2--4,3 detik pada batch pendahuluan yang memakai pemeriksa \textit{poll} 5 detik. Pola ini konsisten dengan penghapusan \textit{polling penalty}; uji inferensial dan ukuran efek menunggu keluaran analisis dan tidak diisi di sini.
+\noindent\footnotesize Selisih median = median imperatif dikurangi median GitOps; ini bukan median selisih berpasangan. Uji berpasangan ada pada §\ref{sec:uji-berpasangan}.\normalsize
+
+Dengan kedua lengan memakai \textit{watch}, waktu deteksi berada pada 0,07--0,13 detik dan praktis setara. Selisih median berada pada kisaran 0,004--0,010 detik, jauh di bawah selisih 4,2--4,3 detik pada batch pendahuluan yang memakai pemeriksa \textit{poll} 5 detik. Pola ini konsisten dengan penghapusan \textit{polling penalty}; uji berpasangan dan ukuran efek ada pada §\ref{sec:uji-berpasangan}.
 
 \section{Waktu Pemulihan}
 \label{sec:waktu-pemulihan}
@@ -81,7 +83,7 @@ Waktu pemulihan adalah $t_r-t_0$, yaitu waktu sampai inventaris dan seluruh \tex
   \label{tab:hasil-pemulihan}
   \begin{tabularx}{\textwidth}{|c|r|r|r|>{\raggedright\arraybackslash}X|}
     \hline
-    Skenario & GitOps & Imperatif-\textit{watch} & Selisih berpasangan & Catatan \\
+    Skenario & GitOps & Imperatif-\textit{watch} & Selisih median & Catatan \\
     \hline
     B & 2,300 & 1,199 & -1,101 & Drift \textit{tag} \textit{image} \\
     \hline
@@ -94,9 +96,72 @@ Waktu pemulihan adalah $t_r-t_0$, yaitu waktu sampai inventaris dan seluruh \tex
   \end{tabularx}
 \end{table}
 
-\noindent\footnotesize Selisih berpasangan = imperatif dikurangi GitOps; nilai negatif berarti imperatif lebih cepat. Uji inferensial dan ukuran efek menunggu keluaran analisis dan tidak diisi di sini.\normalsize
+\noindent\footnotesize Selisih median = median imperatif dikurangi median GitOps; nilai negatif berarti imperatif lebih cepat. Ini bukan median selisih berpasangan; uji berpasangan dan ukuran efek ada pada §\ref{sec:uji-berpasangan}.\normalsize
 
 Lengan imperatif-\textit{watch} lebih cepat pada B, C, dan E; selisihnya 0,93--1,27 detik. Pada D selisihnya kecil, yaitu 0,087 detik. Kedua lengan menerapkan manifest beku yang sama untuk sumber daya yang terkena; objek yang hilang dibuat ulang karena manifest diterapkan pada objek yang tidak ada. Perbedaan waktu pemulihan dibahas sebagai perbedaan kapan manifest diterapkan dan kapan keadaan kembali cocok, bukan sebagai waktu internal pengendali.
+
+\section{Uji Berpasangan dan Ukuran Efek}
+\label{sec:uji-berpasangan}
+
+Tabel~\ref{tab:apples-paired} menyajikan median selisih berpasangan, bukan selisih median. Nilai positif berarti imperatif lebih lambat; nilai negatif berarti imperatif lebih cepat. Uji yang dipakai adalah Wilcoxon \textit{signed-rank} pada 10 blok lengkap, dengan koreksi Holm atas delapan perbandingan dan \textit{bootstrap} 2000 dengan benih 20261203.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Uji berpasangan B--E (imperatif $-$ GitOps)}
+  \label{tab:apples-paired}
+  \begin{tabularx}{\textwidth}{|c|l|c|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{1.2cm}|}
+    \hline
+    Skenario & Metrik & $n$ & Median selisih berpasangan [95\% CI] (detik) & Holm $p$ \\
+    \hline
+    B & Deteksi & 10 & +0,0047 [-0,0135; +0,0099] & 1,000 \\
+    \hline
+    B & Pemulihan & 10 & -1,1273 [-1,830; -1,067] & 0,0156 \\
+    \hline
+    C & Deteksi & 10 & -0,0126 [-0,021; +0,006] & 1,000 \\
+    \hline
+    C & Pemulihan & 10 & -1,1151 [-2,648; -0,609] & 0,0156 \\
+    \hline
+    D & Deteksi & 10 & +0,0009 [-0,005; +0,017] & 1,000 \\
+    \hline
+    D & Pemulihan & 10 & -0,0848 [-0,398; -0,045] & 0,0684 \\
+    \hline
+    E & Deteksi & 10 & +0,0094 [-0,020; +0,021] & 1,000 \\
+    \hline
+    E & Pemulihan & 10 & -1,2273 [-2,088; -0,871] & 0,0156 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Ukuran efek Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap} B--E}
+  \label{tab:apples-effects}
+  \begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    Skenario & Metrik & Cliff's $\delta$ [95\% CI] & Arah \\
+    \hline
+    B & Deteksi & 0,16 [-0,38; 0,72] & Imperatif lebih lambat \\
+    \hline
+    B & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    \hline
+    C & Deteksi & -0,26 [-0,68; 0,16] & Imperatif lebih cepat \\
+    \hline
+    C & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    \hline
+    D & Deteksi & 0,28 [-0,32; 0,78] & Imperatif lebih lambat \\
+    \hline
+    D & Pemulihan & -0,82 [-1,00; -0,44] & Imperatif lebih cepat \\
+    \hline
+    E & Deteksi & 0,22 [-0,28; 0,70] & Imperatif lebih lambat \\
+    \hline
+    E & Pemulihan & -0,96 [-1,00; -0,84] & Imperatif lebih cepat \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Deteksi tidak berbeda secara signifikan pada keempat skenario setelah koreksi Holm ($p=1{,}000$). Pemulihan B, C, dan E signifikan setelah Holm ($p=0{,}0156$), sedangkan D tidak signifikan ($p=0{,}0684$) dan dilaporkan sebagai batas. Ukuran efek pemulihan B, C, dan E besar dan konsisten dengan arah imperatif lebih cepat; D juga besar secara deskriptif tetapi tidak melewati ambang Holm.
 
 \section{Cakupan Skenario I}
 \label{sec:cakupan-i}
@@ -147,39 +212,57 @@ Selisih median adalah -24,067 detik (imperatif dikurangi GitOps). GitOps membutu
 \section{Biaya Kontrol}
 \label{sec:biaya-kontrol}
 
-Biaya yang dilaporkan adalah pemakaian CPU dan memori residen komponen kontrol masing-masing lengan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch} dalam jendela pengukuran yang ditetapkan. Pengamat netral tidak dihitung sebagai biaya lengan. Metrik diambil dari Prometheus dengan resolusi 30 detik, sehingga nilai dibaca sebagai perkiraan beresolusi terbatas. Tabel~\ref{tab:hasil-biaya} disediakan sebagai kerangka; nilai tabel yang tepat menunggu keluaran analisis dan ditandai \texttt{TBD}.
+Biaya yang dilaporkan adalah pemakaian CPU dan memori residen komponen kontrol masing-masing lengan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch} dalam jendela pengukuran yang ditetapkan. Pengamat netral tidak dihitung sebagai biaya lengan. Metrik diambil dari Prometheus dengan resolusi 30 detik, sehingga nilai dibaca sebagai perkiraan beresolusi terbatas. Tabel~\ref{tab:hasil-biaya} menyajikan nilai per lengan dari 50 sel per lengan.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Kerangka biaya kontrol per lengan}
+  \caption{Biaya kontrol per lengan (50 sel per lengan)}
   \label{tab:hasil-biaya}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{3.6cm}|r|r|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}X|}
     \hline
-    Lengan & Komponen & CPU & Memori & Jendela dan catatan \\
+    Metrik & GitOps & Imperatif \\
     \hline
-    GitOps & ArgoCD \textit{control plane} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
+    Sel ($n$) & 50 & 50 \\
     \hline
-    Imperatif & Pemeriksa dan \textit{runbook} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
+    ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
+    \hline
+    ArgoCD memori median (MiB) & 697,5 & 699,9 \\
+    \hline
+    \textit{Checker} CPU total (detik) & -- & 3,430 \\
+    \hline
+    \textit{Checker} CPU median (detik) & -- & 0,010 \\
+    \hline
+    \textit{Checker} RSS median (MiB) & -- & 26,7 \\
+    \hline
+    Rekonsiliasi, jumlah total (sel nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
+    \hline
+    Rekonsiliasi, durasi total & 1770 & 2118 \\
+    \hline
+    Permintaan API total (sel nol) & 6274 (40/50 nol) & 0 (50/50 nol) \\
+    \hline
+    Kejadian klaster total (sel nol) & 2497 (36/50 nol) & 1654 (37/50 nol) \\
     \hline
   \end{tabularx}
+  \par\smallskip
+  {\footnotesize Prometheus \textit{scrape} 30 detik; snapshot dan inkremen per sel bersifat \textit{resolution-limited}; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Jendela biaya diukur pada awal dan akhir setiap sel; \textit{checker} memakai snapshot \texttt{ps}.}
 \end{table}
 
-Gambaran deskriptif sementara menunjukkan biaya residen \textit{control plane} ArgoCD sekitar 0,22 core dan 730 MB, sedangkan proses pemeriksa sekitar 28 MB dengan sekitar 0,01 CPU-s per sel. Angka ini indikatif dan beresolusi terbatas; nilai tabel yang tepat tetap \texttt{TBD}. Penghitung inkremental ArgoCD juga terbatas oleh resolusi 30 detik, sehingga tidak ada klaim biaya per-kejadian yang presisi. Biaya kontrol bukan total biaya kepemilikan; hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur.
+ArgoCD resident adalah lantai bersama yang berjalan pada kedua lengan, bukan delta perlakuan; karena itu nilai CPU dan memori ArgoCD tidak boleh dibaca sebagai biaya tambahan khusus GitOps. Perbedaan kecil pada CPU dan memori ArgoCD berada dalam batas resolusi pengukuran. Biaya kontrol bukan total biaya kepemilikan; hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur.
 
 \section{Validitas dan Batas Kepercayaan}
 \label{sec:batas-kepercayaan}
 
 Hasil batch final dibaca sebagai ringkasan deskriptif dari satu \textit{stack} pada satu klaster, dengan lengan berselang-seling, urutan lengan diacak per pasangan dengan benih tercatat, dan pengulangan yang berbagi \textit{stack} serta periode. Manifest yang sama, mekanisme \textit{watch} pada kedua lengan, dan pengamat netral mengurangi perbedaan yang berasal dari deklarasi, pemicu, dan resolusi pengamatan, tetapi tidak menghapus perbedaan semantik sinyal pengendali, perbedaan implementasi, dan efek periode.
 
-Biaya kontrol dibatasi pada komponen yang dinyatakan dan tidak mencakup total biaya kepemilikan. Rollback diukur hanya untuk skenario H dan tidak membuktikan kelengkapan audit atau penegakan kebijakan keamanan. Skenario I hanya mengukur keberhasilan dan waktu cakupan satu label, bukan seluruh cakupan \textit{field} GitOps. Uji inferensial dan ukuran efek belum diisi karena menunggu keluaran analisis.
+Biaya kontrol dibatasi pada komponen yang dinyatakan dan tidak mencakup total biaya kepemilikan. Rollback diukur hanya untuk skenario H dan tidak membuktikan kelengkapan audit atau penegakan kebijakan keamanan. Skenario I hanya mengukur keberhasilan dan waktu cakupan satu label, bukan seluruh cakupan \textit{field} GitOps. Uji berpasangan dan ukuran efek dilaporkan sebagai pemeriksaan eksploratif dengan koreksi Holm, bukan estimasi populasi.
 
 \section{Interpretasi Hasil}
 \label{sec:interpretasi-hasil}
 
-Interpretasi disusun per dimensi, bukan sebagai peringkat tunggal. Pada mekanisme, kedua lengan memakai \textit{watch}; waktu deteksi praktis setara pada 0,07--0,13 detik, sehingga selisih besar pada batch pendahuluan tidak muncul kembali. Pada pemulihan, lengan imperatif-\textit{watch} lebih cepat pada B, C, dan E, sedangkan D hampir sama. Pada cakupan, GitOps mengembalikan label I 5/5 sedangkan lengan imperatif 0/5; ini menunjukkan batas kontrak pemeriksa, bukan keunggulan waktu universal.
+Interpretasi disusun per dimensi, bukan sebagai peringkat tunggal. Pada mekanisme, kedua lengan memakai \textit{watch}; waktu deteksi praktis setara pada 0,07--0,13 detik, sehingga selisih besar pada batch pendahuluan tidak muncul kembali. Pada pemulihan, lengan imperatif-\textit{watch} lebih cepat pada B, C, dan E dan signifikan setelah Holm ($p=0{,}0156$); D tidak signifikan setelah Holm ($p=0{,}0684$). Deteksi tidak signifikan pada keempat skenario ($p=1{,}000$). Pada cakupan, GitOps mengembalikan label I 5/5 sedangkan lengan imperatif 0/5; ini menunjukkan batas kontrak pemeriksa, bukan keunggulan waktu universal.
 
-Pada rollback, GitOps membutuhkan sekitar 25 detik karena menunggu jadwal \textit{resync} 30 detik, sedangkan lengan imperatif menerapkan manifest dalam sekitar 1,5 detik. Pada biaya, \textit{control plane} ArgoCD memiliki biaya residen yang lebih besar daripada proses pemeriksa; nilai tabel yang tepat masih \texttt{TBD} dan metrik inkremental dibatasi resolusi 30 detik. Keunggulan GitOps pada studi ini lebih tepat dibaca sebagai cakupan, audit, dan konsistensi deklaratif, bukan sebagai kecepatan mentah.
+Pada rollback, GitOps membutuhkan sekitar 25 detik karena menunggu jadwal \textit{resync} 30 detik, sedangkan lengan imperatif menerapkan manifest dalam sekitar 1,5 detik. Pada biaya, \textit{control plane} ArgoCD memiliki biaya residen yang lebih besar daripada proses pemeriksa: CPU median 0,2405 versus 0,2215 core dan memori 697,5 versus 699,9 MiB. ArgoCD resident adalah lantai bersama, bukan delta perlakuan, dan metrik inkremental dibatasi resolusi 30 detik. Keunggulan GitOps pada studi ini lebih tepat dibaca sebagai cakupan, audit, dan konsistensi deklaratif, bukan sebagai kecepatan mentah.
 
 \section{Studi Pendahuluan}
 \label{sec:studi-pendahuluan}

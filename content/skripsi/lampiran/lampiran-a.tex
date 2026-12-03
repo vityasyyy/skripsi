@@ -8,7 +8,7 @@ Lampiran ini memuat identitas batch baru, artefak, perintah, dan skema data dari
 \section{Identitas Batch Baru}
 \label{sec:lampiran-identitas-baru}
 
-Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas batch baru. Nilai yang belum tersedia ditandai \texttt{TBD} dan diisi sebelum pengumpulan; tabel ini tidak memuat perkiraan.
+Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas batch final.
 
 \begin{table}[H]
   \centering
@@ -19,9 +19,9 @@ Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas batch baru. Nilai ya
     \hline
     Butir & Nilai \\
     \hline
-    Sesi pengumpulan & \texttt{TBD} \\
+    Sesi pengumpulan & \texttt{apples-live-20261203} \\
     \hline
-    Tanggal sesi & \texttt{TBD} \\
+    Tanggal sesi & 2026-12-03 \\
     \hline
     Cabang render apparatus & \texttt{exp/apparatus-no-hook-20261203} \\
     \hline
@@ -33,19 +33,19 @@ Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas batch baru. Nilai ya
     \hline
     Pemulihan apparatus & \texttt{targetRevision} dan \texttt{ignoreDifferences} dipulihkan ke \texttt{main} setelah batch \\
     \hline
-    Kontrak \textit{field} (empat sumber daya) & \texttt{TBD} \\
+    Kontrak \textit{field} (empat sumber daya) & Deployment web, ConfigMap aplikasi, Service web, SealedSecret aplikasi \\
     \hline
     Matriks sel & 100 sel: 80 sel B--E $\times$ dua lengan $\times$ 10 pengulangan; 10 sel H $\times$ dua lengan $\times$ 5 pengulangan; 10 sel I $\times$ dua lengan $\times$ 5 pengulangan \\
     \hline
-    Urutan lengan & Berselang-seling per pasangan skenario-pengulangan; urutan diacak per pasangan dengan benih \texttt{TBD} \\
+    Urutan lengan & Berselang-seling per pasangan skenario-pengulangan; urutan diacak per pasangan dengan benih yang dicatat pada \texttt{apples-live-20261203.plan.json} \\
     \hline
-    Horizon pengamatan dan jeda antarpercobaan & \texttt{TBD} \\
+    Horizon pengamatan dan jeda antarpercobaan & 300 detik dan 60 detik \\
     \hline
-    Jendela, alat, dan satuan biaya kontrol & \texttt{TBD} \\
+    Jendela, alat, dan satuan biaya kontrol & Awal/akhir setiap sel; Prometheus 30 detik; snapshot \texttt{ps} pemeriksa; CPU core/detik dan memori MiB \\
     \hline
-    Tingkat $\alpha$ dan jumlah resampling \textit{bootstrap} & \texttt{TBD} \\
+    Tingkat $\alpha$ dan jumlah resampling \textit{bootstrap} & 0,05 dan 2000 (benih 20261203) \\
     \hline
-    Versi runtime selain ArgoCD v2.12.0 & \texttt{TBD} \\
+    Versi runtime selain ArgoCD v2.12.0 & Python 3.12.8; kustomize v5.8.3 \\
     \hline
   \end{tabularx}
 \end{table}

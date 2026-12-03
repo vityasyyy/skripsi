@@ -2,9 +2,10 @@
 
 Scope: every numerical or direction claim in Bab IV, Bab V, both abstracts, and
 the defense deck, plus the accounting claims that those numbers depend on. The
-frozen output is `experiments/analysis-formal-20261029/live_analysis.json`
-(referred to below as **LA**) and
-`experiments/formal-20261029/formal-20261029.summary.json` (**SU**). The raw
+final 100-cell batch (`apples-live-20261203`) is covered in §0. The earlier
+210/80-cell batches are covered in §1 onward; their frozen output is
+`experiments/analysis-formal-20261029/live_analysis.json` (**LA**) and
+`experiments/formal-20261029/formal-20261029.summary.json` (**SU**). Their raw
 evidence is `experiments/formal-20261029/formal-20261029.rows.jsonl` (**ROWS**)
 and `.analysis.jsonl` (**ANA**). The batch manifest is **MAN**.
 
@@ -35,6 +36,29 @@ post-freeze view over the same analyzer; its `--check-frozen` mode compares the
 selected RQ fields to `live_analysis.json` and reports `PENDING` when that file
 is absent. In this checkout the frozen rows and `live_analysis.json` are not
 present, so numeric checks that depend on them are pending, not passed.
+
+## 0. Final 100-cell batch (`apples-live-20261203`)
+
+The final batch artifacts are local and gitignored; the analyzer scripts are
+committed. Paths below are relative to the repository root.
+
+| Claim | Manuscript location | Evidence path | Status |
+|---|---|---|---|
+| 100 planned, 100 terminal, 95 observed, 95 analyzed, 5 I-imperative right-censored, 5 excluded, `detection_missed=0`; 10 report checks true; cluster restored to `main`, Synced/Healthy, no setup Job, baseline label ok | Bab IV §Data yang Dianalisis, Table 4.1; Bab V §Temuan Utama; abstract; deck | `experiments/live/runs/apples-live-20261203.report.json`; `...rows.jsonl`; `...experiment.json` | Local artifact; gitignored |
+| Detection medians B/C/D/E = 0.107/0.110/0.073/0.117 s (GitOps) and 0.111/0.100/0.077/0.125 s (imperative); paired median differences and Holm p | Bab IV §Waktu Deteksi and §Uji Berpasangan; Lampiran B; abstract; deck | `...report.json`; `experiments/live/runs/apples-live-20261203-analysis/apples_live_paired.json`; `.tex`; `...rows.jsonl` | Local artifact; analyzer committed |
+| Recovery medians B/C/D/E = 2.300/2.197/1.264/2.497 s (GitOps) and 1.199/1.265/1.178/1.224 s (imperative); paired differences; B/C/E Holm 0.0156, D 0.0684 | Bab IV §Waktu Pemulihan and §Uji Berpasangan; Lampiran B; Bab V; abstract; deck | `...apples_live_paired.json`; `.tex`; `...report.json`; `...rows.jsonl` | Local artifact; analyzer committed |
+| Cliff's deltas B/C/D/E detection 0.16/−0.26/0.28/0.22; recovery −1.00/−1.00/−0.82/−0.96 with bootstrap CI | Bab IV §Uji Berpasangan, Tables 4.4–4.5; Lampiran B; deck backup | `...apples_live_paired.json`; `.tex` | Local artifact; analyzer committed |
+| I coverage GitOps 5/5 median 2.391 s; imperative 0/5 right-censored | Bab IV §Cakupan Skenario I, Table 4.6; Bab V; abstract; deck | `...report.json`; `...rows.jsonl`; `...apples_live_paired.json` | Local artifact; analyzer committed |
+| H rollback GitOps 25.574 s (21.9–28.9), imperative 1.507 s (1.27–1.53), difference −24.067 s | Bab IV §Rollback Skenario H, Table 4.7; Bab V; abstract; deck | `...report.json`; `...rows.jsonl` | Local artifact; analyzer committed |
+| Cost table: ArgoCD CPU 0.2405/0.2215 core; memory 697.5/699.9 MiB; checker CPU total 3.430 s, median 0.010 s; RSS 26.7 MiB; reconcile 1846/1673; duration 1770/2118; API 6274/0; events 2497/1654 | Bab IV §Biaya Kontrol, Table 4.8; Bab V; abstract; deck | `experiments/live/runs/apples-live-20261203-analysis/apples_live_costs.json`; `.tex`; `...experiment.json` | Local artifact; analyzer committed |
+| Test family Wilcoxon signed-rank, 10 complete pairs, Holm over 8 comparisons, bootstrap 2000 seed 20261203 | Bab IV §Uji Berpasangan; Lampiran B; deck | `...apples_live_paired.json`; `...apples_live_paired.tex`; `experiments/analysis/analyze_apples_paired.py` | Local artifact; analyzer committed |
+| Render identity: branch `exp/apparatus-no-hook-20261203`, 26 objects, no `invenio-setup` PostSync Job, SHA-256 `84ab51…`, source `ab7fd096…`; restored to `main` | Lampiran A §Identitas Batch Baru; Bab III | `...experiment.json`; `...report.json` | Local artifact; gitignored |
+| Descriptive analysis and paired/effect/cost reporting | Bab IV; Lampiran B | `experiments/analysis/analyze_apples.py`; `experiments/analysis/analyze_apples_paired.py`; cost collector `experiments/live/apples/costs.py` | Committed analyzers |
+
+Note: `report.json`, `rows.jsonl`, `experiment.json`, the paired/cost JSON/TeX,
+and the plan are local batch artifacts and are not committed. The analyzers and
+cost collector are committed. Zero counter cells in the cost table are not
+evidence of zero events; Prometheus is resolution-limited at 30 s.
 
 ## 1. Collection accounting and exclusions
 
@@ -167,4 +191,6 @@ These are not experiment outputs and must not be traced to the frozen analysis.
    SHA-256 manifest.
 
 No other numerical claim in Bab IV, Bab V, the abstracts, or the deck lacks a
-direct frozen output or a documented derivation.
+direct frozen output or a documented derivation. The final 100-cell batch is
+traced separately in §0; its artifacts are local and not checksummed in the
+repository.
