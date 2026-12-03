@@ -560,6 +560,11 @@ class MatrixDryExtendedTests(unittest.TestCase):
         self.assertEqual(len(g_cells), 2)
         self.assertEqual({cell.arm for cell in g_cells}, {"gitops", "imperative"})
 
+    def test_duplicate_plan_ids_are_refused_before_output(self):
+        cell = matrix.Cell(index=0, phase="dry", scenario="B", arm="gitops", rep=1, interval=1.0)
+        with self.assertRaises(matrix.BatchError):
+            matrix.validate_plan_ids("batch", [cell, cell], lambda _batch, _cell: "same")
+
     def test_existing_batch_is_refused(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -845,6 +850,13 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(result["counts"]["detection_missed"], 1)
         self.assertEqual(result["counts"]["analyzed"], 1)
 
+    def test_terminal_count_excludes_running(self):
+        rows = self._rows()
+        rows[2]["status"] = "running"
+        result = analyze_apples.analyze(rows, planned=3, has_plan=True)
+        self.assertEqual(result["counts"]["terminal"], 2)
+        self.assertFalse(result["checks"]["batch_counts_reconcile"])
+
 
 class AuditTests(unittest.TestCase):
     def test_detection_audit_requires_raw_mismatch_event(self):
@@ -881,6 +893,9 @@ class AuditTests(unittest.TestCase):
             ["good"],
         )
         self.assertTrue(good["ok"])
+
+    def test_observer_integrity_rejects_empty_evidence(self):
+        self.assertFalse(audit.observer_integrity([], {"Deployment/invenio-web"})["ok"])
 
     def test_observer_integrity_rejects_non_contract_and_argo_fields(self):
         contract_ids = {"Deployment/invenio-web"}

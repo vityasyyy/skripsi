@@ -852,11 +852,11 @@ def run_cell(
             endpoints["recovery"]["status"],
             (endpoints.get("rollback") or {}).get("status"),
         )
-        if cell.arm == "gitops":
+        if cell.arm == "gitops" and controller_times_captured is None:
             application = transport.Kubectl(clock).get("Application", app, argocd_namespace) or {}
-            controller_times_captured = audit.argocd_times(
-                application, t0.get("utc") if t0 else None
-            )
+            candidate = audit.argocd_times(application, t0.get("utc") if t0 else None)
+            if candidate.get("t_s") is not None:
+                controller_times_captured = candidate
     except CellFailure as error:
         status = error.status
         stop_reason = "failure"

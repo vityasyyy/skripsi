@@ -15,6 +15,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 FAST_SCENARIOS = tuple("BCDEFGH")
 SLOW_SCENARIOS = tuple("BCDE")
@@ -212,6 +213,13 @@ def batch_exit_code(report: dict) -> int:
     return 0 if report.get("ok") else 1
 
 
+def validate_plan_ids(batch_id: str, cells: list, run_id_for_cell: Any) -> list:
+    ids = [run_id_for_cell(batch_id, cell) for cell in cells]
+    if len(set(ids)) != len(ids):
+        raise BatchError("planned run ids are not unique")
+    return ids
+
+
 def validate_new_batch(out: Path, rows_path: Path, manifest_path: Path) -> None:
     """Refuse an existing batch; there is no implicit resume or overwrite."""
     if out.exists() or rows_path.exists() or manifest_path.exists():
@@ -250,6 +258,7 @@ def _main(args: argparse.Namespace) -> int:
     out = Path(args.out) / batch_id
     rows_path = Path(str(out) + ".rows.jsonl")
     manifest_path = Path(str(out) + ".plan.json")
+    validate_plan_ids(batch_id, plan["cells"], runner.run_id_for_cell)
     validate_new_batch(out, rows_path, manifest_path)
     out.mkdir(parents=True, exist_ok=False)
     manifest_path.write_text(
@@ -257,9 +266,6 @@ def _main(args: argparse.Namespace) -> int:
     )
     rows = []
     cooldowns = []
-    planned_ids = [runner.run_id_for_cell(batch_id, cell) for cell in plan["cells"]]
-    if len(set(planned_ids)) != len(planned_ids):
-        raise BatchError("planned run ids are not unique")
     seen_run_ids = set()
     started = time.monotonic()
     for position, cell in enumerate(plan["cells"]):
