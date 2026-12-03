@@ -14,6 +14,8 @@ omit =
     # dry run is the integration evidence for process and cluster paths.
     experiments/live/apples/*
     experiments/analysis/analyze_apples.py
+    # Reporting tool; raw data local.
+    experiments/analysis/analyze_apples_paired.py
 
 [report]
 fail_under = 100

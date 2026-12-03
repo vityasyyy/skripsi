@@ -76,3 +76,20 @@ resident floor of the ArgoCD controller/repo/redis/server pods and ArgoCD
 counters. The checker process is measured host-side with `ps`; the observer is
 excluded. Prometheus is scraped at 30 s, so incremental counters are
 resolution-limited.
+
+## Paired and cost analysis
+
+The read-only reporting tool runs from the repository root on the frozen rows
+and plan:
+
+```bash
+python3 experiments/analysis/analyze_apples_paired.py \
+  --in experiments/live/runs/apples-live-20261203.rows.jsonl \
+  --plan experiments/live/runs/apples-live-20261203.plan.json \
+  --out-dir experiments/live/runs/apples-live-20261203-analysis \
+  --bootstrap 2000 --seed 20261203
+```
+
+It writes `apples_live_paired.json`, `apples_live_paired.tex`,
+`apples_live_costs.json`, and `apples_live_costs.tex`; it does not touch the
+batch data or cluster.
