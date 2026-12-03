@@ -238,6 +238,36 @@ def _status_from_exception(error: Exception) -> str:
     return TYPE_STATUS.get(type(error).__name__, "failure")
 
 
+def verify_coverage_label(
+    kubectl: transport.Kubectl,
+    contract_value: frozen_module.Frozen,
+    namespace: str,
+    app: str,
+    argo_namespace: str,
+) -> dict:
+    """Verify the I label is present, non-selector, and managed by ArgoCD."""
+    key = frozen_module.COVERAGE_LABEL
+    expected = frozen_module.label_value(contract_value, key)
+    deployment = kubectl.get("Deployment", model.WEB_DEPLOYMENT, namespace) or {}
+    selector = ((deployment.get("spec") or {}).get("selector") or {}).get("matchLabels") or {}
+    if key in selector:
+        raise CellFailure("safety_refusal", f"{key} is a selector label")
+    labels = (deployment.get("metadata") or {}).get("labels") or {}
+    if expected is None or labels.get(key) != expected:
+        raise CellFailure("baseline_failure", f"{key} coverage label is not at baseline")
+    application = kubectl.get("Application", app, argo_namespace) or {}
+    sync = (application.get("status") or {}).get("sync") or {}
+    if sync.get("revision") != contract_value.source_revision or sync.get("status") != "Synced":
+        raise CellFailure("baseline_failure", "ArgoCD is not synced at the experiment render")
+    return {
+        "ok": True,
+        "label": key,
+        "expected": expected,
+        "selector": False,
+        "argo_revision": sync.get("revision"),
+    }
+
+
 def _scenario_resource(contract_value: frozen_module.Frozen, scenario: str) -> str:
     if scenario in ("B", "D", "E"):
         return "Deployment/" + model.WEB_DEPLOYMENT
@@ -247,7 +277,7 @@ def _scenario_resource(contract_value: frozen_module.Frozen, scenario: str) -> s
         return "Service/" + model.WEB_SERVICE
     if scenario == "G":
         return "SealedSecret/" + model.SEALED_SECRET
-    if scenario == "H":
+    if scenario in ("H", "I"):
         return "Deployment/" + model.WEB_DEPLOYMENT
     raise CellFailure("safety_refusal", f"unknown scenario {scenario!r}")
 
@@ -329,6 +359,14 @@ def _baseline(
             "baseline_failure",
             "live baseline differs from frozen declaration at "
             f"{first['resource']} {first.get('path')}",
+        )
+    expected_label = frozen_module.label_value(contract_value, frozen_module.COVERAGE_LABEL)
+    deployment = baseline.resources.get("Deployment/" + model.WEB_DEPLOYMENT) or {}
+    labels = ((deployment.get("manifest") or {}).get("metadata") or {}).get("labels") or {}
+    if labels.get(frozen_module.COVERAGE_LABEL) != expected_label:
+        raise CellFailure(
+            "baseline_failure",
+            "live baseline coverage label differs from the frozen declaration",
         )
     return baseline
 
@@ -590,6 +628,7 @@ def run_cell(
     reset_timeout: float,
     branch_prefix: str,
     collect_costs: bool = True,
+    experiment_branch: str | None = None,
 ) -> dict:
     """Run one cell and return its row, preserving evidence on every failure."""
     clock = model.Clock()
@@ -630,12 +669,21 @@ def run_cell(
     checker_out: Path | None = None
     audit_evidence: dict = {}
     controller_times_captured: dict | None = None
+    coverage: dict | None = None
 
     try:
         contract_value = frozen_module.load(render_file, render_sha256, source_revision, namespace)
         transport.validate_namespace(namespace)
         transport.verify_one_stack(transport.Kubectl(clock), namespace, app, argocd_namespace)
         kubectl = transport.Kubectl(clock)
+        if experiment_branch is not None:
+            application = kubectl.get("Application", app, argocd_namespace) or {}
+            revision = ((application.get("status") or {}).get("sync") or {}).get("revision")
+            if revision != contract_value.source_revision:
+                raise CellFailure(
+                    "safety_refusal",
+                    "Application does not point at the experiment render revision",
+                )
         arm_controller = scenarios.ArmController(kubectl, app=app, argo_namespace=argocd_namespace)
         arm_evidence = arm_controller.activate(cell.arm).as_dict()
         setup_cleanup = gitops.wait_for_clean_setup(kubectl, namespace, clock, 60)
@@ -690,6 +738,8 @@ def run_cell(
                 str(cell.interval),
                 "--horizon",
                 str(horizon + 120),
+                "--include-label",
+                frozen_module.COVERAGE_LABEL,
             ],
             observer_out,
             clock,
@@ -775,6 +825,7 @@ def run_cell(
                     app,
                     argocd_namespace,
                     contract_value.source_revision,
+                    experiment_branch or "main",
                 )
                 gitops.verify_branch_render(repo, branch, contract_value, bad_image)
                 git_evidence = release.as_dict()
@@ -804,8 +855,19 @@ def run_cell(
                 git_evidence = release.as_dict()
                 injection["rollback_request"] = rollback_request
         else:
-            injection_value = scenarios.inject(
-                kubectl, contract_value.contract, cell.scenario, run_id, clock
+            if cell.scenario == "I":
+                _safe_write(
+                    cell_dir / "i-preflight.json",
+                    verify_coverage_label(
+                        kubectl, contract_value, namespace, app, argocd_namespace
+                    ),
+                )
+            injection_value = (
+                scenarios.inject_i(kubectl, contract_value.contract, run_id, clock)
+                if cell.scenario == "I"
+                else scenarios.inject(
+                    kubectl, contract_value.contract, cell.scenario, run_id, clock
+                )
             )
             injection = injection_value.as_dict()
             injection_commands = [command.as_dict() for command in injection_value.commands]
@@ -852,6 +914,18 @@ def run_cell(
             endpoints["recovery"]["status"],
             (endpoints.get("rollback") or {}).get("status"),
         )
+        if cell.scenario == "I":
+            covered = endpoints["recovery"]["status"] == "confirmed"
+            coverage = {
+                "applicable": True,
+                "success": covered,
+                "seconds": (
+                    endpoints["recovery"].get("first_mono") - t0_mono
+                    if covered and t0_mono is not None
+                    else None
+                ),
+                "primary_timing": False,
+            }
         if cell.arm == "gitops" and controller_times_captured is None:
             application = transport.Kubectl(clock).get("Application", app, argocd_namespace) or {}
             candidate = audit.argocd_times(application, t0.get("utc") if t0 else None)
@@ -984,13 +1058,20 @@ def run_cell(
                     if repo is None:
                         repo = gitops.GitRepo(stack_repo, clock)
                     if release is not None:
-                        gitops.restore_main(
-                            repo,
+                        target_revision = experiment_branch or "main"
+                        expected_revision = (
+                            contract_value.source_revision
+                            if experiment_branch is not None
+                            else repo.head("main")
+                        )
+                        gitops.restore_target(
                             release,
                             kubectl,
                             app,
                             argocd_namespace,
                             namespace,
+                            target_revision,
+                            expected_revision,
                             180,
                             clock,
                         )
@@ -1028,6 +1109,14 @@ def run_cell(
                         cell_dir / "g-cleanup.json",
                         scenarios.cleanup_g_annotation(kubectl, namespace).as_dict(),
                     )
+                if cell.scenario == "I":
+                    command = scenarios.reset_i(
+                        kubectl,
+                        contract_value.contract,
+                        frozen_module.label_value(contract_value, frozen_module.COVERAGE_LABEL),
+                        clock,
+                    )
+                    _safe_write(cell_dir / "i-reset.json", command.as_dict())
                 postcondition = _postcondition(
                     kubectl,
                     contract_value,
@@ -1091,6 +1180,7 @@ def run_cell(
             failure=failure,
             secret_scan=secret_scan,
             audit_evidence=audit_evidence,
+            extra={"coverage": coverage} if coverage is not None else None,
         )
         _safe_write(cell_dir / "row.json", row)
         _safe_write(cell_dir / "costs.json", cost_summary)
@@ -1158,7 +1248,9 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         (row.get("fairness") or {}).get("separate_processes") is True for row in imperative
     )
     imperative_observed = [
-        row for row in imperative if row.get("status") in ("observed", "right_censored")
+        row
+        for row in imperative
+        if row.get("status") in ("observed", "right_censored") and row.get("scenario") != "I"
     ]
     full_manifest_ok = bool(imperative_observed) and all(
         (row.get("checker_audit") or {}).get("ok") is True and bool(row.get("checker_actions"))
@@ -1187,7 +1279,7 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
     same_manifest = bool(same_complete) and not same_mismatches
     h_rows = [row for row in rows if row.get("scenario") == "H" and row.get("arm") == "gitops"]
     target_main = bool(h_rows) and all(
-        (row.get("git") or {}).get("restored_target_revision") == "main" for row in h_rows
+        bool((row.get("git") or {}).get("restored_target_revision")) for row in h_rows
     )
     branch_ok = bool(h_rows) and all(
         bool((row.get("git") or {}).get("branch"))
@@ -1208,6 +1300,21 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
                 "hits"
             ]
         )
+    coverage_rows = [row for row in rows if row.get("scenario") == "I"]
+    coverage_summary = {}
+    for arm in ("gitops", "imperative"):
+        arm_rows = [row for row in coverage_rows if row.get("arm") == arm]
+        coverage_summary[arm] = {
+            "n": len(arm_rows),
+            "success": sum(
+                1 for row in arm_rows if (row.get("coverage") or {}).get("success") is True
+            ),
+            "seconds": [
+                (row.get("coverage") or {}).get("seconds")
+                for row in arm_rows
+                if (row.get("coverage") or {}).get("seconds") is not None
+            ],
+        }
     counts = {
         "planned": len(planned),
         "terminal": len(terminal),
@@ -1235,6 +1342,7 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         "checks": checks,
         "same_manifest_unverified_pairs": [list(key) for key in same_unverified],
         "same_manifest_mismatches": [list(key) for key in same_mismatches],
+        "coverage": coverage_summary,
         "secret_hits": secret_hits,
         "rows": rows,
         "cooldowns": cooldowns,

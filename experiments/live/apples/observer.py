@@ -169,6 +169,7 @@ class Observer:
         interval: float,
         stop_file: Path,
         horizon: float,
+        include_label: str | None = None,
         watch_launcher: Any = subprocess.Popen,
     ) -> None:
         self.contract = contract
@@ -178,6 +179,7 @@ class Observer:
         self.interval = interval
         self.stop_file = stop_file
         self.horizon = horizon
+        self.include_label = include_label
         self.watch_launcher = watch_launcher
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -207,6 +209,20 @@ class Observer:
             return None, []
         objects = [cache[key] for key in sorted(cache)]
         diffs, _ = frozen_module.diffs_for(self.contract, objects)
+        if self.include_label is not None:
+            expected = frozen_module.label_value(self.contract, self.include_label)
+            deployment = cache.get("Deployment/" + model.WEB_DEPLOYMENT) or {}
+            labels = (deployment.get("metadata") or {}).get("labels") or {}
+            actual = labels.get(self.include_label)
+            if actual != expected:
+                diffs.append(
+                    {
+                        "resource": "Deployment/" + model.WEB_DEPLOYMENT,
+                        "path": f"/metadata/labels/{self.include_label}",
+                        "expected": expected,
+                        "actual": actual,
+                    }
+                )
         return not diffs, diffs
 
     def _record_watch(self, resource_id: str, event_type: str, obj: dict | None) -> None:
@@ -447,6 +463,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--out", required=True)
     parser.add_argument("--interval", type=float, default=1.0)
     parser.add_argument("--horizon", type=float, default=300.0)
+    parser.add_argument("--include-label")
     parser.add_argument("--pid-file")
     args = parser.parse_args(argv)
     if args.interval <= 0 or args.horizon <= 0:
@@ -475,6 +492,7 @@ def main(argv: list[str] | None = None) -> int:
         args.interval,
         stop_file,
         args.horizon,
+        args.include_label,
     )
 
     def stop_handler(_signum: int, _frame: object) -> None:

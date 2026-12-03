@@ -1,8 +1,9 @@
-"""Plan and run the 180-cell apples-to-apples matrix.
+#!/usr/bin/env python3
+"""Plan and run the locked 100-cell apples-to-apples matrix.
 
-The full matrix is 140 cells at 1.0 s (B--H, 10 reps, both arms) plus 40 cells
-at 5.0 s (B--E, 5 reps, both arms). The default execution plan is the 8-cell
-dry run (B, C, D, H x 2 arms x 1 rep). A full run needs an explicit override.
+The full matrix is B--E at 10 reps per arm (80 cells), plus H and I at 5 reps
+per arm (20 cells). The default execution plan is the 10-cell dry run:
+B, C, D, H, I x 2 arms x 1 rep. The 180/260/three-arm plans are retired.
 """
 
 from __future__ import annotations
@@ -17,27 +18,25 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-FAST_SCENARIOS = tuple("BCDEFGH")
-SLOW_SCENARIOS = tuple("BCDE")
+CORE_SCENARIOS = tuple("BCDE")
+ROLLBACK_SCENARIO = "H"
+COVERAGE_SCENARIO = "I"
+DRY_SCENARIOS = ("B", "C", "D", "H", "I")
 ARMS = ("gitops", "imperative")
-FAST_REPS = 10
-SLOW_REPS = 5
-FAST_INTERVAL = 1.0
-SLOW_INTERVAL = 5.0
-DRY_SCENARIOS = tuple("BCDH")
-DRY_REPS = 1
+CORE_REPS = 10
+EDGE_REPS = 5
+CELL_INTERVAL = 1.0
 DEFAULT_SEED = 20261203
 DEFAULT_COOLDOWN_SECONDS = 60.0
 DEFAULT_HORIZON = 300.0
+CORE_CELLS = len(CORE_SCENARIOS) * len(ARMS) * CORE_REPS
+EDGE_CELLS = 2 * len(ARMS) * EDGE_REPS
+FULL_CELLS = CORE_CELLS + EDGE_CELLS
+DRY_CELLS = len(DRY_SCENARIOS) * len(ARMS)
 
 
 class BatchError(Exception):
     """A batch output or identity cannot be reused."""
-
-
-FAST_CELLS = len(FAST_SCENARIOS) * len(ARMS) * FAST_REPS
-SLOW_CELLS = len(SLOW_SCENARIOS) * len(ARMS) * SLOW_REPS
-FULL_CELLS = FAST_CELLS + SLOW_CELLS
 
 
 @dataclass(frozen=True)
@@ -61,98 +60,73 @@ class Cell:
 
     @property
     def run_id(self) -> str:
-        return f"{self.scenario}-{self.arm}-r{self.rep:02d}-{self.interval:g}s"
+        return f"{self.scenario}-{self.arm}-r{self.rep:02d}"
 
 
-def _ordered_cells(scenarios: tuple, reps: int, interval: float, rng: random.Random) -> list:
+def _ordered_cells(scenarios: tuple, reps_for: Any, rng: random.Random) -> list:
     scenario_order = list(scenarios)
     rng.shuffle(scenario_order)
     cells: list = []
     for scenario in scenario_order:
+        reps = reps_for(scenario)
         for rep in range(1, reps + 1):
             arms = list(ARMS)
             rng.shuffle(arms)
-            cells.extend((scenario, arm, rep, interval) for arm in arms)
+            cells.extend((scenario, arm, rep, CELL_INTERVAL) for arm in arms)
     return cells
 
 
 def build_matrix(seed: int = DEFAULT_SEED) -> dict:
-    """Return the recorded full plan; the order is deterministic from the seed."""
+    """Return the locked 100-cell plan."""
     rng = random.Random(seed)
-    fast = _ordered_cells(FAST_SCENARIOS, FAST_REPS, FAST_INTERVAL, rng)
-    slow = _ordered_cells(SLOW_SCENARIOS, SLOW_REPS, SLOW_INTERVAL, rng)
-    cells = [
-        Cell(index=index, phase=phase, scenario=scenario, arm=arm, rep=rep, interval=interval)
-        for index, (phase, (scenario, arm, rep, interval)) in enumerate(
-            [("fast", item) for item in fast] + [("slow", item) for item in slow]
+    cells = _ordered_cells(
+        (*CORE_SCENARIOS, ROLLBACK_SCENARIO, COVERAGE_SCENARIO),
+        lambda scenario: CORE_REPS if scenario in CORE_SCENARIOS else EDGE_REPS,
+        rng,
+    )
+    planned = [
+        Cell(
+            index=index,
+            phase="core" if scenario in CORE_SCENARIOS else "edge",
+            scenario=scenario,
+            arm=arm,
+            rep=rep,
+            interval=interval,
         )
+        for index, (scenario, arm, rep, interval) in enumerate(cells)
     ]
-    if len(cells) != FULL_CELLS:
+    if len(planned) != FULL_CELLS:
         raise ValueError(f"full matrix must have {FULL_CELLS} cells")
     return {
         "seed": seed,
-        "cells": cells,
-        "counts": {"fast": FAST_CELLS, "slow": SLOW_CELLS, "total": FULL_CELLS},
+        "cells": planned,
+        "counts": {"core": CORE_CELLS, "edge": EDGE_CELLS, "total": FULL_CELLS},
         "arms": list(ARMS),
-        "fast_scenarios": list(FAST_SCENARIOS),
-        "slow_scenarios": list(SLOW_SCENARIOS),
+        "scenarios": [*CORE_SCENARIOS, ROLLBACK_SCENARIO, COVERAGE_SCENARIO],
         "cooldown_seconds": DEFAULT_COOLDOWN_SECONDS,
         "horizon_seconds": DEFAULT_HORIZON,
     }
 
 
 def build_dry_run(seed: int = DEFAULT_SEED) -> dict:
-    """Return the 8-cell live trial plan (B, C, D, H x 2 arms x 1 rep)."""
+    """Return the 10-cell live trial plan (B, C, D, H, I x 2 arms x 1 rep)."""
     rng = random.Random(seed)
-    cells: list = []
-    for scenario in DRY_SCENARIOS:
-        arms = list(ARMS)
-        rng.shuffle(arms)
-        for arm in arms:
-            cells.append(
-                Cell(
-                    index=len(cells),
-                    phase="dry",
-                    scenario=scenario,
-                    arm=arm,
-                    rep=DRY_REPS,
-                    interval=FAST_INTERVAL,
-                )
-            )
-    if len(cells) != 8:
-        raise ValueError("dry run must have 8 cells")
+    cells = _ordered_cells(DRY_SCENARIOS, lambda _scenario: 1, rng)
+    planned = [
+        Cell(index=index, phase="dry", scenario=scenario, arm=arm, rep=rep, interval=interval)
+        for index, (scenario, arm, rep, interval) in enumerate(cells)
+    ]
+    if len(planned) != DRY_CELLS:
+        raise ValueError(f"dry run must have {DRY_CELLS} cells")
     return {
         "seed": seed,
-        "cells": cells,
-        "counts": {"dry": 8, "total": 8},
+        "cells": planned,
+        "counts": {"dry": DRY_CELLS, "total": DRY_CELLS},
         "arms": list(ARMS),
         "scenarios": list(DRY_SCENARIOS),
         "cooldown_seconds": DEFAULT_COOLDOWN_SECONDS,
         "horizon_seconds": DEFAULT_HORIZON,
     }
-
-
-def build_dry_run_extended(seed: int = DEFAULT_SEED) -> dict:
-    """Return the 8-cell dry run plus one G cell per arm."""
-    plan = build_dry_run(seed)
-    extra_rng = random.Random(seed + 1)
-    for scenario in ("G",):
-        arms = list(ARMS)
-        extra_rng.shuffle(arms)
-        for arm in arms:
-            plan["cells"].append(
-                Cell(
-                    index=len(plan["cells"]),
-                    phase="dry",
-                    scenario=scenario,
-                    arm=arm,
-                    rep=DRY_REPS,
-                    interval=FAST_INTERVAL,
-                )
-            )
-    plan["counts"] = {"dry": len(plan["cells"]), "total": len(plan["cells"])}
-    plan["scenarios"] = [*list(DRY_SCENARIOS), "G"]
-    return plan
 
 
 def plan_digest(plan: dict) -> str:
@@ -174,7 +148,7 @@ def plan_json(plan: dict) -> dict:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", choices=("dry", "dry-extended", "full"), default="dry")
+    parser.add_argument("--plan", choices=("dry", "full"), default="dry")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--live", action="store_true")
@@ -187,8 +161,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--render-file")
     parser.add_argument("--source-revision")
     parser.add_argument("--render-sha256")
-    parser.add_argument("--out", default="runs")
+    parser.add_argument("--experiment-branch")
     parser.add_argument("--stack-repo", default="/Users/miapalovaara/invenio-rdm-gitops")
+    parser.add_argument("--out", default="runs")
     parser.add_argument("--cooldown-seconds", type=float, default=DEFAULT_COOLDOWN_SECONDS)
     parser.add_argument("--horizon", type=float, default=DEFAULT_HORIZON)
     parser.add_argument("--baseline-timeout", type=float, default=180.0)
@@ -197,7 +172,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--no-costs", action="store_true")
     args = parser.parse_args(argv)
     if args.plan == "full" and args.run and not args.confirm_full_batch:
-        parser.error("a full 180-cell run requires --confirm-full-batch")
+        parser.error("a full 100-cell run requires --confirm-full-batch")
     if args.run and not (args.render_file and args.source_revision and args.render_sha256):
         parser.error("--run requires --render-file, --source-revision, and --render-sha256")
     if args.run and not args.live:
@@ -207,6 +182,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if args.cooldown_seconds < 0 or args.horizon <= 0:
         parser.error("--cooldown-seconds must be >= 0 and --horizon positive")
     return args
+
+
+def _batch_id(args: argparse.Namespace, plan: dict) -> str:
+    if args.batch_id:
+        return args.batch_id
+    return f"apples-{args.plan}-{plan['seed']}"
 
 
 def batch_exit_code(report: dict) -> int:
@@ -226,10 +207,61 @@ def validate_new_batch(out: Path, rows_path: Path, manifest_path: Path) -> None:
         raise BatchError(f"batch output already exists: {out}")
 
 
-def _batch_id(args: argparse.Namespace, plan: dict) -> str:
-    if args.batch_id:
-        return args.batch_id
-    return f"apples-{args.plan}-{plan['seed']}"
+def _prepare_experiment_branch(args: argparse.Namespace, batch_id: str) -> dict | None:
+    """Point the Application at the no-hook experiment branch, if supplied."""
+    if not args.experiment_branch:
+        return None
+    import model
+    import transport
+
+    from apples import gitops
+
+    clock = model.Clock()
+    kubectl = transport.Kubectl(clock)
+    isolation = gitops.isolate_target_revision(kubectl, args.app, args.argocd_namespace, clock)
+    commands = gitops.set_target_revision(
+        kubectl, args.app, args.argocd_namespace, args.experiment_branch
+    )
+    if not gitops.wait_for_revision(
+        kubectl,
+        args.app,
+        args.argocd_namespace,
+        args.source_revision or "",
+        180.0,
+        clock,
+    ):
+        gitops.restore_target_revision_isolation(kubectl, args.argocd_namespace, isolation)
+        raise BatchError("experiment branch did not become the Application revision")
+    return {
+        "branch": args.experiment_branch,
+        "isolation": isolation,
+        "commands": [command.as_dict() for command in commands],
+        "batch_id": batch_id,
+    }
+
+
+def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) -> None:
+    if not evidence:
+        return
+    import model
+    import transport
+
+    from apples import gitops
+
+    clock = model.Clock()
+    kubectl = transport.Kubectl(clock)
+    gitops.set_target_revision(kubectl, args.app, args.argocd_namespace, "main")
+    repo = gitops.GitRepo(args.stack_repo, clock)
+    if not gitops.wait_for_revision(
+        kubectl,
+        args.app,
+        args.argocd_namespace,
+        repo.head("main"),
+        180.0,
+        clock,
+    ):
+        raise BatchError("Application did not return to main")
+    gitops.restore_target_revision_isolation(kubectl, args.argocd_namespace, evidence["isolation"])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -242,12 +274,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _main(args: argparse.Namespace) -> int:
-    if args.plan == "dry":
-        plan = build_dry_run(args.seed)
-    elif args.plan == "dry-extended":
-        plan = build_dry_run_extended(args.seed)
-    else:
-        plan = build_matrix(args.seed)
+    plan = build_dry_run(args.seed) if args.plan == "dry" else build_matrix(args.seed)
     plan["plan_sha256"] = plan_digest(plan)
     batch_id = _batch_id(args, plan)
     if not args.run:
@@ -264,63 +291,71 @@ def _main(args: argparse.Namespace) -> int:
     manifest_path.write_text(
         json.dumps({"batch_id": batch_id, **plan_json(plan)}, indent=2, sort_keys=True) + "\n"
     )
-    rows = []
-    cooldowns = []
-    seen_run_ids = set()
-    started = time.monotonic()
-    for position, cell in enumerate(plan["cells"]):
-        row = runner.run_cell(
-            cell,
-            batch_id=batch_id,
-            out=out,
-            namespace=args.namespace,
-            app=args.app,
-            argocd_namespace=args.argocd_namespace,
-            render_file=args.render_file,
-            source_revision=args.source_revision,
-            render_sha256=args.render_sha256,
-            stack_repo=args.stack_repo,
-            horizon=args.horizon,
-            baseline_timeout=args.baseline_timeout,
-            reset_timeout=args.reset_timeout,
-            branch_prefix=args.branch_prefix,
-            collect_costs=not args.no_costs,
-        )
-        if row["run_id"] in seen_run_ids:
-            raise BatchError(f"duplicate run id {row['run_id']}")
-        seen_run_ids.add(row["run_id"])
-        rows.append(row)
-        with rows_path.open("a") as handle:
-            handle.write(json.dumps(row, sort_keys=True, default=str) + "\n")
-        if position + 1 < len(plan["cells"]) and args.cooldown_seconds > 0:
-            cooldown_started = time.monotonic()
-            time.sleep(args.cooldown_seconds)
-            cooldowns.append(
-                {
-                    "after_run_id": row["run_id"],
-                    "next_run_id": runner.run_id_for_cell(batch_id, plan["cells"][position + 1]),
-                    "requested_seconds": args.cooldown_seconds,
-                    "elapsed_seconds": time.monotonic() - cooldown_started,
-                }
+    experiment = None
+    try:
+        experiment = _prepare_experiment_branch(args, batch_id)
+        rows = []
+        cooldowns = []
+        seen_run_ids = set()
+        started = time.monotonic()
+        for position, cell in enumerate(plan["cells"]):
+            row = runner.run_cell(
+                cell,
+                batch_id=batch_id,
+                out=out,
+                namespace=args.namespace,
+                app=args.app,
+                argocd_namespace=args.argocd_namespace,
+                render_file=args.render_file,
+                source_revision=args.source_revision,
+                render_sha256=args.render_sha256,
+                stack_repo=args.stack_repo,
+                horizon=args.horizon,
+                baseline_timeout=args.baseline_timeout,
+                reset_timeout=args.reset_timeout,
+                branch_prefix=args.branch_prefix,
+                collect_costs=not args.no_costs,
+                experiment_branch=args.experiment_branch,
             )
-    report = runner.build_report(batch_id, plan, rows, cooldowns, out)
-    (Path(str(out) + ".report.json")).write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n"
-    )
-    (Path(str(out) + ".report.md")).write_text(runner.report_markdown(report))
-    print(
-        json.dumps(
-            {
-                "batch_id": batch_id,
-                "cells": len(rows),
-                "rows": str(Path(str(out) + ".rows.jsonl")),
-                "report": str(Path(str(out) + ".report.json")),
-                "elapsed_seconds": time.monotonic() - started,
-            },
-            sort_keys=True,
+            if row["run_id"] in seen_run_ids:
+                raise BatchError(f"duplicate run id {row['run_id']}")
+            seen_run_ids.add(row["run_id"])
+            rows.append(row)
+            with rows_path.open("a") as handle:
+                handle.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+            if position + 1 < len(plan["cells"]) and args.cooldown_seconds > 0:
+                cooldown_started = time.monotonic()
+                time.sleep(args.cooldown_seconds)
+                cooldowns.append(
+                    {
+                        "after_run_id": row["run_id"],
+                        "next_run_id": runner.run_id_for_cell(
+                            batch_id, plan["cells"][position + 1]
+                        ),
+                        "requested_seconds": args.cooldown_seconds,
+                        "elapsed_seconds": time.monotonic() - cooldown_started,
+                    }
+                )
+        report = runner.build_report(batch_id, plan, rows, cooldowns, out)
+        (Path(str(out) + ".report.json")).write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\n"
         )
-    )
-    return batch_exit_code(report)
+        (Path(str(out) + ".report.md")).write_text(runner.report_markdown(report))
+        print(
+            json.dumps(
+                {
+                    "batch_id": batch_id,
+                    "cells": len(rows),
+                    "rows": str(rows_path),
+                    "report": str(Path(str(out) + ".report.json")),
+                    "elapsed_seconds": time.monotonic() - started,
+                },
+                sort_keys=True,
+            )
+        )
+        return batch_exit_code(report)
+    finally:
+        _restore_experiment_branch(args, experiment)
 
 
 if __name__ == "__main__":

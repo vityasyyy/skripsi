@@ -1,9 +1,11 @@
 """Separate imperative checker process.
 
-The checker receives a frozen render and generic control files only. It never
-receives a scenario name, a drift label, or an injection identifier. When it is
-armed and the live state differs from the desired state, it applies the full
-frozen manifest for every affected resource.
+The checker watches the same four contract resources in its own process. It
+receives a frozen render and generic control files only; it never receives a
+scenario name or injection label. On a watch event it compares the cached live
+state with the desired contract and applies the full frozen manifest for every
+affected resource. A one-shot full-state read initializes the cache; there is no
+periodic resource poll.
 """
 
 from __future__ import annotations
@@ -13,10 +15,12 @@ import contextlib
 import json
 import os
 import signal
+import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
-from typing import TextIO
+from typing import Any, TextIO
 
 import model
 import transport
@@ -24,6 +28,7 @@ import transport
 from apples import frozen as frozen_module
 
 REAPPLY_COOLDOWN_SECONDS = 5.0
+CONTROL_POLL_SECONDS = 0.25
 
 
 class CheckerError(Exception):
@@ -62,7 +67,7 @@ def release_image(control_dir: Path) -> str | None:
 
 
 class Checker:
-    """Poll the scoped resources and apply full manifests on mismatch."""
+    """Watch the scoped resources and apply full manifests on mismatch."""
 
     def __init__(
         self,
@@ -73,6 +78,7 @@ class Checker:
         out_path: Path,
         interval: float,
         horizon: float,
+        watch_launcher: Any = subprocess.Popen,
     ) -> None:
         self.contract = contract
         self.kubectl = kubectl
@@ -81,10 +87,17 @@ class Checker:
         self.out_path = out_path
         self.interval = interval
         self.horizon = horizon
+        self.watch_launcher = watch_launcher
         self._stop = False
+        self._stop_event = threading.Event()
         self._writer: TextIO | None = None
+        self._lock = threading.Lock()
+        self._apply_lock = threading.Lock()
+        self._cache: dict[str, dict] = {}
         self._last_mode: str | None = None
         self._last_apply: dict[tuple, float] = {}
+        self._handles: list = []
+        self._threads: list = []
         self.reads = 0
         self.writes = 0
         self.failures = 0
@@ -92,8 +105,12 @@ class Checker:
 
     def _write(self, payload: dict) -> None:
         assert self._writer is not None
-        self._writer.write(json.dumps(payload, sort_keys=True, default=str) + "\n")
-        self._writer.flush()
+        with self._lock:
+            self._writer.write(json.dumps(payload, sort_keys=True, default=str) + "\n")
+            self._writer.flush()
+
+    def _expected(self) -> dict:
+        return {item["id"]: item for item in self.contract.contract.resources}
 
     def _read_objects(self) -> list:
         objects = []
@@ -116,53 +133,41 @@ class Checker:
         )
 
     def _apply(self, resource_id: str, image: str | None, diffs: list) -> None:
-        manifest = self._manifest(resource_id, image)
-        digest = frozen_module.manifest_sha256(manifest)
-        replace = resource_id.startswith("SealedSecret/") and any(
-            str(diff.get("path", "")).startswith("/metadata/annotations/")
-            for diff in diffs
-            if diff.get("resource") == resource_id
-        )
-        started = self.clock.now()
-        result = self.kubectl.replace(manifest) if replace else self.kubectl.apply(manifest)
-        finished = self.clock.now()
-        self.writes += 1
-        self._last_apply[(resource_id, digest)] = finished.mono
-        if not result.ok:
-            self.failures += 1
-        self._write(
-            {
-                "type": "apply",
-                "resource": resource_id,
-                "mode": "full-manifest",
-                "method": "replace" if replace else "apply",
-                "manifest_sha256": digest,
-                "argv": list(result.argv),
-                "returncode": result.returncode,
-                "ok": result.ok,
-                "started_mono": started.mono,
-                "started_utc": started.utc,
-                "finished_mono": finished.mono,
-                "finished_utc": finished.utc,
-                "stderr": result.stderr[:300],
-                "release_image": image,
-            }
-        )
+        with self._apply_lock:
+            manifest = self._manifest(resource_id, image)
+            digest = frozen_module.manifest_sha256(manifest)
+            replace = resource_id.startswith("SealedSecret/") and any(
+                str(diff.get("path", "")).startswith("/metadata/annotations/")
+                for diff in diffs
+                if diff.get("resource") == resource_id
+            )
+            started = self.clock.now()
+            result = self.kubectl.replace(manifest) if replace else self.kubectl.apply(manifest)
+            finished = self.clock.now()
+            self.writes += 1
+            self._last_apply[(resource_id, digest)] = finished.mono
+            if not result.ok:
+                self.failures += 1
+            self._write(
+                {
+                    "type": "apply",
+                    "resource": resource_id,
+                    "mode": "full-manifest",
+                    "method": "replace" if replace else "apply",
+                    "manifest_sha256": digest,
+                    "argv": list(result.argv),
+                    "returncode": result.returncode,
+                    "ok": result.ok,
+                    "started_mono": started.mono,
+                    "started_utc": started.utc,
+                    "finished_mono": finished.mono,
+                    "finished_utc": finished.utc,
+                    "stderr": result.stderr[:300],
+                    "release_image": image,
+                }
+            )
 
-    def _check_stop(self) -> bool:
-        if self._stop:
-            return True
-        if (self.control_dir / "stop").exists():
-            self._stop = True
-            return True
-        if self.clock.now().mono >= self._deadline:
-            self._stop = True
-            return True
-        return False
-
-    def cycle(self) -> None:
-        """Run one read/evaluate/apply cycle."""
-        started = self.clock.now().mono
+    def _evaluate(self, trigger: str) -> None:
         image = release_image(self.control_dir)
         resources, mode = self._desired(image)
         if mode != self._last_mode:
@@ -176,30 +181,108 @@ class Checker:
                 }
             )
             self._last_mode = mode
-        objects = self._read_objects()
+        with self._lock:
+            objects = list(self._cache.values())
         diffs, _ = frozen_module.diffs_against(resources, objects)
-        armed = (self.control_dir / "armed.json").exists()
-        if diffs:
-            self._write(
-                {
-                    "type": "read",
-                    "armed": armed,
-                    "diff_count": len(diffs),
-                    "resources": frozen_module.affected_resources(diffs),
-                    "mono": self.clock.now().mono,
-                    "utc": self.clock.now().utc,
-                }
-            )
-        if diffs and armed:
-            for resource_id in frozen_module.affected_resources(diffs):
-                manifest = self._manifest(resource_id, image)
-                digest = frozen_module.manifest_sha256(manifest)
-                last = self._last_apply.get((resource_id, digest))
-                now = self.clock.now().mono
-                if last is not None and now - last < REAPPLY_COOLDOWN_SECONDS:
-                    continue
-                self._apply(resource_id, image, diffs)
-        self._last_cycle_started = started
+        if not diffs:
+            return
+        self._write(
+            {
+                "type": "read",
+                "armed": (self.control_dir / "armed.json").exists(),
+                "diff_count": len(diffs),
+                "resources": frozen_module.affected_resources(diffs),
+                "trigger": trigger,
+                "mono": self.clock.now().mono,
+                "utc": self.clock.now().utc,
+            }
+        )
+        if not (self.control_dir / "armed.json").exists():
+            return
+        for resource_id in frozen_module.affected_resources(diffs):
+            manifest = self._manifest(resource_id, image)
+            digest = frozen_module.manifest_sha256(manifest)
+            last = self._last_apply.get((resource_id, digest))
+            now = self.clock.now().mono
+            if last is not None and now - last < REAPPLY_COOLDOWN_SECONDS:
+                continue
+            self._apply(resource_id, image, diffs)
+
+    def cycle(self) -> None:
+        """Initialize the cache and evaluate once; retained for unit tests."""
+        objects = self._read_objects()
+        with self._lock:
+            self._cache = {
+                frozen_module.object_identity(obj): obj
+                for obj in objects
+                if frozen_module.object_identity(obj)
+            }
+        self._evaluate("full-state")
+
+    def _watch_loop(self, resource_id: str, kind: str, name: str) -> None:
+        argv = [
+            "kubectl",
+            "get",
+            kind,
+            name,
+            "-n",
+            self.contract.namespace,
+            "--watch",
+            "--output-watch-events",
+            "-o",
+            "json",
+            "--request-timeout=300s",
+        ]
+        while not self._stop_event.is_set():
+            try:
+                process = self.watch_launcher(
+                    argv,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    text=True,
+                    bufsize=1,
+                )
+            except OSError as error:
+                self.error = CheckerError(f"watch could not start: {type(error).__name__}")
+                return
+            with self._lock:
+                self._handles.append(process)
+            try:
+                for line in process.stdout or []:
+                    if self._stop_event.is_set():
+                        break
+                    try:
+                        payload = json.loads(line)
+                    except ValueError:
+                        continue
+                    if not isinstance(payload, dict):
+                        continue
+                    event_type = payload.get("type")
+                    obj = payload.get("object")
+                    if event_type not in ("ADDED", "MODIFIED", "DELETED"):
+                        continue
+                    with self._lock:
+                        if event_type == "DELETED" or not isinstance(obj, dict):
+                            self._cache.pop(resource_id, None)
+                        else:
+                            self._cache[resource_id] = obj
+                    self._evaluate("watch:" + str(event_type))
+            finally:
+                with contextlib.suppress(OSError):
+                    process.terminate()
+            if not self._stop_event.is_set():
+                self._stop_event.wait(0.5)
+
+    def _check_stop(self) -> bool:
+        if self._stop_event.is_set():
+            return True
+        if (self.control_dir / "stop").exists():
+            self._stop_event.set()
+            return True
+        if self.clock.now().mono >= self._deadline:
+            self._stop_event.set()
+            return True
+        return False
 
     def run(self) -> int:
         self.out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -214,10 +297,26 @@ class Checker:
                     "utc": self.clock.now().utc,
                 }
             )
+            objects = self._read_objects()
+            with self._lock:
+                self._cache = {
+                    frozen_module.object_identity(obj): obj
+                    for obj in objects
+                    if frozen_module.object_identity(obj)
+                }
+            for resource_id, resource in self._expected().items():
+                thread = threading.Thread(
+                    target=self._watch_loop,
+                    args=(resource_id, resource["kind"], resource["name"]),
+                    daemon=True,
+                )
+                thread.start()
+                self._threads.append(thread)
+            self._evaluate("startup")
             while not self._check_stop():
-                self.cycle()
-                elapsed = self.clock.now().mono - self._last_cycle_started
-                time.sleep(max(0.0, self.interval - elapsed))
+                self._evaluate("control")
+                time.sleep(CONTROL_POLL_SECONDS)
+            return 0
         except Exception as error:
             self.error = error
             with contextlib.suppress(Exception):
@@ -233,6 +332,12 @@ class Checker:
         else:
             return 0
         finally:
+            self._stop_event.set()
+            for process in self._handles:
+                with contextlib.suppress(OSError):
+                    process.terminate()
+            for thread in self._threads:
+                thread.join(timeout=2.0)
             if self._writer is not None:
                 try:
                     self._write(
@@ -295,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     def stop_handler(_signum: int, _frame: object) -> None:
-        checker._stop = True
+        checker._stop_event.set()
 
     signal.signal(signal.SIGTERM, stop_handler)
     signal.signal(signal.SIGINT, stop_handler)

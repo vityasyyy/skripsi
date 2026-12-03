@@ -392,15 +392,15 @@ def wait_for_operation_clear(
     return {"ok": phase != "Running", "phase": phase, "attempts": cleared}
 
 
-def remote_main(repo: GitRepo) -> str | None:
-    result = repo.run(["ls-remote", "origin", "refs/heads/main"])
+def remote_branch(repo: GitRepo, branch: str) -> str | None:
+    result = repo.run(["ls-remote", "origin", f"refs/heads/{branch}"])
     if not result.ok:
         return None
     for line in result.stdout.splitlines():
         parts = line.split()
         if (
             len(parts) == 2
-            and parts[1] == "refs/heads/main"
+            and parts[1] == f"refs/heads/{branch}"
             and re.fullmatch(r"[0-9a-f]{40}", parts[0])
         ):
             return parts[0]
@@ -475,16 +475,17 @@ def create_release(
     app: str,
     namespace: str,
     expected_revision: str | None = None,
+    base_branch: str = "main",
 ) -> Release:
-    base = repo.head("main")
+    base = repo.head(base_branch)
     if expected_revision is not None:
         if base != expected_revision:
-            raise GitOpsError("local main does not match the frozen source revision")
-        if remote_main(repo) != expected_revision:
-            raise GitOpsError("remote main does not match the frozen source revision")
+            raise GitOpsError("local base does not match the frozen source revision")
+        if remote_branch(repo, base_branch) != expected_revision:
+            raise GitOpsError("remote base does not match the frozen source revision")
     release = Release(branch=branch, base_commit=base, bad_image=image)
     try:
-        repo.create_branch(branch, base, release.commands)
+        repo.create_branch(branch, base_branch, release.commands)
         tag = image.split("@")[0].rsplit(":", 1)[-1]
         release.bad_commit = repo.commit_bad_image(
             tag,
@@ -518,6 +519,33 @@ def rollback_release(repo: GitRepo, release: Release) -> Release:
     return release
 
 
+def restore_target(
+    release: Release,
+    kubectl: transport.Kubectl,
+    app: str,
+    app_namespace: str,
+    workload_namespace: str,
+    target_revision: str,
+    expected_revision: str,
+    timeout: float = 180.0,
+    clock: model.Clock | None = None,
+    sleep: Any = time.sleep,
+) -> None:
+    if clock is None:
+        clock = model.Clock()
+    release.commands.extend(set_target_revision(kubectl, app, app_namespace, target_revision))
+    deadline = clock.now().mono + timeout
+    while clock.now().mono < deadline:
+        clear_setup_hook(kubectl, workload_namespace, clock)
+        current = get_application(kubectl, app, app_namespace)
+        sync = (current.get("status") or {}).get("sync") or {}
+        if sync.get("revision") == expected_revision and sync.get("status") == "Synced":
+            release.restored_target_revision = target_revision
+            return
+        sleep(1.0)
+    raise GitOpsError(f"Application did not return to {target_revision}")
+
+
 def restore_main(
     repo: GitRepo,
     release: Release,
@@ -529,20 +557,18 @@ def restore_main(
     clock: model.Clock | None = None,
     sleep: Any = time.sleep,
 ) -> None:
-    if clock is None:
-        clock = model.Clock()
-    release.commands.extend(set_target_revision(kubectl, app, app_namespace, "main"))
-    target = repo.head("main")
-    deadline = clock.now().mono + timeout
-    while clock.now().mono < deadline:
-        clear_setup_hook(kubectl, workload_namespace, clock)
-        current = get_application(kubectl, app, app_namespace)
-        sync = (current.get("status") or {}).get("sync") or {}
-        if sync.get("revision") == target and sync.get("status") == "Synced":
-            release.restored_target_revision = "main"
-            return
-        sleep(1.0)
-    raise GitOpsError("Application did not return to main")
+    restore_target(
+        release,
+        kubectl,
+        app,
+        app_namespace,
+        workload_namespace,
+        "main",
+        repo.head("main"),
+        timeout,
+        clock,
+        sleep,
+    )
 
 
 def isolate_target_revision(

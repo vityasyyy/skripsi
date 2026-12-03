@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 import analyze_apples  # noqa: E402
 import model  # noqa: E402
+import scenarios  # noqa: E402
 import transport  # noqa: E402
 from apples import (  # noqa: E402
     audit,
@@ -40,8 +41,13 @@ def render_bundle(namespace="exp-apples", image="ghcr.io/example/invenio@sha256:
             {
                 "apiVersion": "apps/v1",
                 "kind": "Deployment",
-                "metadata": {"name": "invenio-web", "namespace": namespace},
+                "metadata": {
+                    "name": "invenio-web",
+                    "namespace": namespace,
+                    "labels": {"app.kubernetes.io/part-of": "invenio-rdm"},
+                },
                 "spec": {
+                    "selector": {"matchLabels": {"app.kubernetes.io/name": "invenio-web"}},
                     "template": {
                         "spec": {
                             "containers": [
@@ -58,7 +64,7 @@ def render_bundle(namespace="exp-apples", image="ghcr.io/example/invenio@sha256:
                                 }
                             ]
                         }
-                    }
+                    },
                 },
             },
             {
@@ -234,6 +240,30 @@ class FakeKubectl:
             finished=now,
         )
 
+    def get(self, kind, name=None, namespace=None):
+        return self.objects.get(f"{kind}/{name}")
+
+    def patch(self, kind, name, namespace, patch, patch_type="merge"):
+        obj = self.objects[f"{kind}/{name}"]
+        for section, value in patch.items():
+            if isinstance(value, dict) and isinstance(obj.get(section), dict):
+                for key, item in value.items():
+                    if isinstance(item, dict) and isinstance(obj[section].get(key), dict):
+                        obj[section][key].update(item)
+                    else:
+                        obj[section][key] = item
+            else:
+                obj[section] = value
+        now = self.clock.now()
+        return model.CommandResult(
+            argv=["patch", kind, name],
+            returncode=0,
+            stdout="patched",
+            stderr="",
+            started=now,
+            finished=now,
+        )
+
     def replace(self, manifest):
         self.replaced.append(manifest)
         self.objects[frozen_mod_id(manifest)] = manifest
@@ -379,6 +409,24 @@ class CheckerTests(unittest.TestCase):
             "experiment.invenio.ugm/drift",
             (fake.replaced[0].get("metadata") or {}).get("annotations") or {},
         )
+
+    def test_watch_event_path_applies_full_manifest(self):
+        objects = [
+            render_bundle()["objects"][0],
+            {
+                "apiVersion": "v1",
+                "kind": "ConfigMap",
+                "metadata": {"name": "invenio-app-config-abc123", "namespace": "exp-apples"},
+                "data": {"INSTANCE_TAGLINE": "drifted", "OTHER": "kept"},
+            },
+            render_bundle()["objects"][2],
+            render_bundle()["objects"][3],
+        ]
+        value, fake, _frozen_value, _control, _out = self._checker(objects)
+        value._cache = {frozen_mod_id(obj): obj for obj in objects}
+        value._evaluate("watch:MODIFIED")
+        self.assertEqual(len(fake.applied), 1)
+        self.assertEqual(fake.applied[0]["data"]["INSTANCE_TAGLINE"], "frozen")
 
     def test_frozen_secret_is_present_in_memory_but_not_sanitized(self):
         temp = tempfile.TemporaryDirectory()
@@ -526,76 +574,31 @@ class CostTests(unittest.TestCase):
 
 
 class MatrixTests(unittest.TestCase):
-    def test_dry_run_plan_is_eight_cells_and_seeded(self):
+    def test_dry_run_plan_is_ten_cells_and_seeded(self):
         first = matrix.build_dry_run(7)
         second = matrix.build_dry_run(7)
         self.assertEqual(matrix.plan_digest(first), matrix.plan_digest(second))
-        self.assertEqual(len(first["cells"]), 8)
-        self.assertEqual(
-            [cell.scenario for cell in first["cells"]],
-            ["B", "B", "C", "C", "D", "D", "H", "H"],
-        )
+        self.assertEqual(len(first["cells"]), 10)
+        self.assertEqual({cell.scenario for cell in first["cells"]}, set("BCDH I".replace(" ", "")))
         self.assertEqual({cell.arm for cell in first["cells"]}, {"gitops", "imperative"})
         self.assertNotEqual(matrix.plan_digest(first), matrix.plan_digest(matrix.build_dry_run(8)))
 
-    def test_full_plan_has_140_fast_and_40_slow_cells(self):
+    def test_full_plan_has_100_cells(self):
         plan = matrix.build_matrix(11)
-        self.assertEqual(len(plan["cells"]), 180)
-        self.assertEqual(plan["counts"], {"fast": 140, "slow": 40, "total": 180})
-        self.assertTrue(all(cell.scenario in "BCDEFGH" for cell in plan["cells"]))
-        self.assertTrue(all(cell.interval == 1.0 for cell in plan["cells"] if cell.phase == "fast"))
-        self.assertTrue(all(cell.interval == 5.0 for cell in plan["cells"] if cell.phase == "slow"))
-        self.assertTrue(
-            all(cell.scenario in "BCDE" for cell in plan["cells"] if cell.phase == "slow")
-        )
-        self.assertTrue(all(cell.scenario == "H" for cell in plan["cells"] if cell.scenario == "H"))
-        self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario == "H"), 20)
-
-
-class MatrixDryExtendedTests(unittest.TestCase):
-    def test_dry_extended_adds_one_g_per_arm(self):
-        plan = matrix.build_dry_run_extended(7)
-        self.assertEqual(len(plan["cells"]), 10)
-        g_cells = [cell for cell in plan["cells"] if cell.scenario == "G"]
-        self.assertEqual(len(g_cells), 2)
-        self.assertEqual({cell.arm for cell in g_cells}, {"gitops", "imperative"})
-
-    def test_duplicate_plan_ids_are_refused_before_output(self):
-        cell = matrix.Cell(index=0, phase="dry", scenario="B", arm="gitops", rep=1, interval=1.0)
-        with self.assertRaises(matrix.BatchError):
-            matrix.validate_plan_ids("batch", [cell, cell], lambda _batch, _cell: "same")
-
-    def test_existing_batch_is_refused(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        out = Path(temp.name) / "batch"
-        out.mkdir()
-        with self.assertRaises(matrix.BatchError):
-            matrix.validate_new_batch(
-                out,
-                Path(temp.name) / "x.rows.jsonl",
-                Path(temp.name) / "x.plan.json",
-            )
-
-    def test_batch_exit_code_follows_report(self):
-        self.assertEqual(matrix.batch_exit_code({"ok": True}), 0)
-        self.assertEqual(matrix.batch_exit_code({"ok": False}), 1)
-
-    def test_empty_report_fails_closed(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        report = runner.build_report("empty", {"cells": [], "seed": 1}, [], [], Path(temp.name))
-        self.assertFalse(report["ok"])
-        self.assertFalse(report["checks"]["batch_counts_reconcile"])
-        self.assertFalse(report["checks"]["detection_observer_only"])
+        self.assertEqual(len(plan["cells"]), 100)
+        self.assertEqual(plan["counts"], {"core": 80, "edge": 20, "total": 100})
+        self.assertEqual({cell.scenario for cell in plan["cells"]}, set("BCDEHI"))
+        self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario in "BCDE"), 80)
+        self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario == "H"), 10)
+        self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario == "I"), 10)
 
 
 class CellIdentityTests(unittest.TestCase):
     def test_full_matrix_run_ids_are_unique_across_intervals(self):
         plan = matrix.build_matrix(20261203)
         run_ids = [runner.run_id_for_cell("batch", cell) for cell in plan["cells"]]
-        self.assertEqual(len(run_ids), 180)
-        self.assertEqual(len(set(run_ids)), 180)
+        self.assertEqual(len(run_ids), 100)
+        self.assertEqual(len(set(run_ids)), 100)
 
     def test_h_gitops_branches_are_unique_per_rep(self):
         plan = matrix.build_matrix(20261203)
@@ -604,9 +607,81 @@ class CellIdentityTests(unittest.TestCase):
             for cell in plan["cells"]
             if cell.scenario == "H" and cell.arm == "gitops"
         ]
-        self.assertEqual(len(branches), 10)
-        self.assertEqual(len(set(branches)), 10)
+        self.assertEqual(len(branches), 5)
+        self.assertEqual(len(set(branches)), 5)
         self.assertTrue(all(branch.startswith("exp/rollback-batch-H-") for branch in branches))
+
+
+class CoverageScenarioTests(unittest.TestCase):
+    def test_inject_i_changes_and_reset_restores_non_selector_label(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = load_frozen(temp.name)
+        objects = copy.deepcopy(render_bundle()["objects"])
+        fake = FakeKubectl(objects)
+        injection = scenarios.inject_i(fake, contract.contract, "run-i", FakeClock())
+        self.assertTrue(injection.accepted)
+        deployment = fake.objects["Deployment/invenio-web"]
+        self.assertNotEqual(
+            deployment["metadata"]["labels"]["app.kubernetes.io/part-of"],
+            "invenio-rdm",
+        )
+        expected = frozen.label_value(contract, frozen.COVERAGE_LABEL)
+        scenarios.reset_i(fake, contract.contract, expected)
+        self.assertEqual(
+            fake.objects["Deployment/invenio-web"]["metadata"]["labels"][
+                "app.kubernetes.io/part-of"
+            ],
+            "invenio-rdm",
+        )
+
+    def test_inject_i_failure_and_missing_label_paths(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = load_frozen(temp.name)
+        objects = copy.deepcopy(render_bundle()["objects"])
+        fake = FakeKubectl(objects)
+        now = FakeClock().now()
+        failed = model.CommandResult(
+            argv=["patch"],
+            returncode=1,
+            stdout="",
+            stderr="denied",
+            started=now,
+            finished=now,
+        )
+        with (
+            mock.patch.object(fake, "patch", return_value=failed),
+            self.assertRaises(model.InjectionError),
+        ):
+            scenarios.inject_i(fake, contract.contract, "run-i", FakeClock())
+        with (
+            mock.patch.object(fake, "get", return_value=objects[0]),
+            mock.patch.object(fake, "patch", return_value=command_result()),
+            self.assertRaises(model.InjectionError),
+        ):
+            scenarios.inject_i(fake, contract.contract, "run-i", FakeClock())
+        with self.assertRaises(model.InjectionError):
+            scenarios.reset_i(fake, contract.contract, None)
+
+    def test_coverage_label_is_not_a_selector(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = load_frozen(temp.name)
+        deployment = copy.deepcopy(render_bundle()["objects"][0])
+        deployment["metadata"]["labels"] = {"app.kubernetes.io/part-of": "invenio-rdm"}
+        app = {"status": {"sync": {"revision": REVISION, "status": "Synced"}}}
+        fake = FakeKubectl([deployment])
+        fake.objects["Application/invenio-bootstrap"] = app
+        result = runner.verify_coverage_label(
+            fake, contract, "exp-apples", "invenio-bootstrap", "argocd"
+        )
+        self.assertTrue(result["ok"])
+        deployment["spec"]["selector"]["matchLabels"]["app.kubernetes.io/part-of"] = "x"
+        with self.assertRaises(runner.CellFailure):
+            runner.verify_coverage_label(
+                fake, contract, "exp-apples", "invenio-bootstrap", "argocd"
+            )
 
 
 class GitOpsTests(unittest.TestCase):
@@ -849,6 +924,19 @@ class AnalysisTests(unittest.TestCase):
         result = analyze_apples.analyze(rows, planned=3, has_plan=True)
         self.assertEqual(result["counts"]["detection_missed"], 1)
         self.assertEqual(result["counts"]["analyzed"], 1)
+
+    def test_coverage_scenario_is_reported_separately(self):
+        rows = self._rows()
+        rows[0]["scenario"] = "I"
+        rows[0]["coverage"] = {"success": True, "seconds": 2.0, "primary_timing": False}
+        rows[1]["scenario"] = "I"
+        rows[1]["status"] = "right_censored"
+        rows[1]["recovery_status"] = "unconfirmed"
+        rows[1]["coverage"] = {"success": False, "seconds": None, "primary_timing": False}
+        result = analyze_apples.analyze(rows, planned=3, has_plan=True)
+        self.assertEqual(result["coverage"]["gitops"]["success"], 1)
+        self.assertEqual(result["coverage"]["imperative"]["success"], 0)
+        self.assertNotIn("I-gitops-1.0", result["groups"])
 
     def test_terminal_count_excludes_running(self):
         rows = self._rows()

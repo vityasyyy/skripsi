@@ -283,6 +283,24 @@ def observed_manifest_sha256(frozen: Frozen, resource_id: str, image: str | None
     return field_sha256(expected_fields(frozen, resource_id, image))
 
 
+COVERAGE_LABEL = "app.kubernetes.io/part-of"
+
+
+def label_value(frozen: Frozen, key: str) -> str | None:
+    resource = frozen.resource("Deployment/" + declaration.WEB_DEPLOYMENT)
+    labels = ((resource.get("manifest") or {}).get("metadata") or {}).get("labels") or {}
+    value = labels.get(key)
+    return value if isinstance(value, str) else None
+
+
+def label_field(frozen: Frozen, key: str) -> tuple:
+    value = label_value(frozen, key)
+    return (
+        f"/metadata/labels/{key}",
+        value,
+    )
+
+
 def image_from_declaration(frozen: Frozen) -> str:
     image = frozen.resource("Deployment/" + declaration.WEB_DEPLOYMENT)["fields"].get(
         "/spec/template/spec/containers/web/image"

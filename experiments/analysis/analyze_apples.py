@@ -94,6 +94,8 @@ def _confirmed(row: dict) -> bool:
 def _group(rows: list) -> dict:
     groups = defaultdict(list)
     for row in rows:
+        if row.get("scenario") == "I":
+            continue
         groups[(row.get("scenario"), row.get("arm"), row.get("interval_seconds"))].append(row)
     result = {}
     for key, items in sorted(groups.items()):
@@ -114,6 +116,26 @@ def _group(rows: list) -> dict:
             ),
             "recovery_seconds_median": _median([item.get("recovery_seconds") for item in observed]),
             "rollback_seconds_median": _median([item.get("rollback_seconds") for item in observed]),
+        }
+    return result
+
+
+def _coverage(rows: list) -> dict:
+    result = {}
+    for arm in ("gitops", "imperative"):
+        arm_rows = [row for row in rows if row.get("scenario") == "I" and row.get("arm") == arm]
+        seconds = [
+            (row.get("coverage") or {}).get("seconds")
+            for row in arm_rows
+            if (row.get("coverage") or {}).get("seconds") is not None
+        ]
+        result[arm] = {
+            "n": len(arm_rows),
+            "success": sum(
+                1 for row in arm_rows if (row.get("coverage") or {}).get("success") is True
+            ),
+            "seconds_median": _median(seconds),
+            "primary_timing": False,
         }
     return result
 
@@ -159,12 +181,18 @@ def _checks(rows: list, counts: dict, planned: int | None, has_plan: bool) -> di
             (row.get("fairness") or {}).get("separate_processes") is True for row in imperative
         ),
         "imperative_full_manifest_only": bool(
-            [row for row in imperative if row.get("status") in (ANALYZED_STATUS, CENSORED_STATUS)]
+            [
+                row
+                for row in imperative
+                if row.get("status") in (ANALYZED_STATUS, CENSORED_STATUS)
+                and row.get("scenario") != "I"
+            ]
         )
         and all(
             (row.get("checker_audit") or {}).get("ok") is True and bool(row.get("checker_actions"))
             for row in imperative
             if row.get("status") in (ANALYZED_STATUS, CENSORED_STATUS)
+            and row.get("scenario") != "I"
         ),
         "same_manifest_both_arms": complete_pairs > 0 and not mismatches,
         "secrets_not_logged": bool(rows)
@@ -202,6 +230,7 @@ def analyze(rows: list, planned: int | None = None, has_plan: bool = False) -> d
         and counts["analyzed"] > 0
         and all(checks.values()),
         "groups": _group(rows),
+        "coverage": _coverage(rows),
         "exclusions": exclusions,
     }
 
