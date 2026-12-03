@@ -299,10 +299,10 @@ def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) 
     restore = {
         "branch": evidence.get("branch"),
         "restored": False,
-        "setup_hook_before": _setup_hook_state(kubectl, args.namespace),
         "error": None,
     }
     try:
+        restore["setup_hook_before"] = _setup_hook_state(kubectl, args.namespace)
         gitops.set_target_revision(kubectl, args.app, args.argocd_namespace, "main")
         repo = gitops.GitRepo(args.stack_repo, clock)
         if not gitops.wait_for_revision(
@@ -314,7 +314,6 @@ def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) 
             clock,
         ):
             raise BatchError("Application did not return to main")
-        restore["restored"] = True
         restore["setup_hook_clear"] = gitops.wait_for_operation_clear(
             kubectl, args.app, args.argocd_namespace, args.namespace, clock, 90
         )
@@ -337,6 +336,18 @@ def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) 
             restore["baseline_label_ok"] = False
             restore["baseline_label_error"] = f"{type(error).__name__}: {error}"
         restore.update(_application_snapshot(kubectl, args.app, args.argocd_namespace))
+        hook_clear = restore.get("setup_hook_clear")
+        hook_ok = isinstance(hook_clear, dict) and hook_clear.get("ok") is True
+        snapshot_ok = (
+            restore.get("target_revision") == "main"
+            and restore.get("sync_status") == "Synced"
+            and restore.get("health") == "Healthy"
+        )
+        restore["restored"] = bool(
+            hook_ok and restore.get("baseline_label_ok") is True and snapshot_ok
+        )
+        if not restore["restored"] and restore["error"] is None:
+            restore["error"] = "experiment restore postcondition failed"
     except Exception as error:
         restore["error"] = f"{type(error).__name__}: {error}"
     finally:
@@ -400,6 +411,7 @@ def _main(args: argparse.Namespace) -> int:
     )
     experiment = None
     restored_experiment = None
+    exit_code = 1
     try:
         experiment = _prepare_experiment_branch(args, batch_id)
         rows = []
@@ -461,12 +473,19 @@ def _main(args: argparse.Namespace) -> int:
                 sort_keys=True,
             )
         )
-        return batch_exit_code(report)
+        exit_code = batch_exit_code(report)
     finally:
         try:
             restored_experiment = _restore_experiment_branch(args, experiment)
         finally:
             _write_experiment_artifact(out, batch_id, experiment, restored_experiment)
+    if experiment is not None and not (
+        (restored_experiment or {}).get("restored") is True
+        and (restored_experiment or {}).get("isolation_restored") is True
+        and (restored_experiment or {}).get("baseline_label_ok") is True
+    ):
+        exit_code = 1
+    return exit_code
 
 
 if __name__ == "__main__":

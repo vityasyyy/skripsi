@@ -491,6 +491,37 @@ def _capture_gitops_times(
     return last
 
 
+def reset_i_cell(
+    kubectl: transport.Kubectl,
+    contract_value: frozen_module.Frozen,
+    namespace: str,
+) -> dict:
+    """Reset the I label and verify it; always returns evidence."""
+    try:
+        expected_label = frozen_module.label_value(contract_value, frozen_module.COVERAGE_LABEL)
+        command = scenarios.reset_i(kubectl, contract_value.contract, expected_label)
+        deployment = kubectl.get("Deployment", model.WEB_DEPLOYMENT, namespace) or {}
+        labels = (deployment.get("metadata") or {}).get("labels") or {}
+        ok = bool(command.ok and labels.get(frozen_module.COVERAGE_LABEL) == expected_label)
+        return {
+            "ok": ok,
+            "command": command.as_dict(),
+            "expected": expected_label,
+        }
+    except Exception as error:
+        return {"ok": False, "error": f"{type(error).__name__}: {error}"}
+
+
+def postcondition_status(status: str, postcondition: dict | None) -> str:
+    if (
+        postcondition is not None
+        and not postcondition.get("verified")
+        and status in ("observed", "right_censored")
+    ):
+        return "reset_failure"
+    return status
+
+
 def _format_row(
     *,
     run_id: str,
@@ -693,7 +724,6 @@ def run_cell(
     controller_times_captured: dict | None = None
     coverage: dict | None = None
     i_reset_ok = True
-    i_injected = False
     i_reset_evidence: dict | None = None
     rollback_times: dict | None = None
 
@@ -896,8 +926,6 @@ def run_cell(
                 )
             )
             injection = injection_value.as_dict()
-            if cell.scenario == "I" and injection_value.accepted:
-                i_injected = True
             injection_commands = [command.as_dict() for command in injection_value.commands]
             t0 = {
                 "mono": injection_value.started.mono,
@@ -1093,28 +1121,10 @@ def run_cell(
                 "ok": False,
                 "error": f"{type(error).__name__}: {error}",
             }
-        if cell.scenario == "I" and i_injected and contract_value is not None:
-            try:
-                kubectl = transport.Kubectl(clock)
-                expected_label = frozen_module.label_value(
-                    contract_value, frozen_module.COVERAGE_LABEL
-                )
-                command = scenarios.reset_i(kubectl, contract_value.contract, expected_label)
-                reset_deployment = kubectl.get("Deployment", model.WEB_DEPLOYMENT, namespace) or {}
-                reset_labels = (reset_deployment.get("metadata") or {}).get("labels") or {}
-                i_reset_ok = bool(
-                    command.ok and reset_labels.get(frozen_module.COVERAGE_LABEL) == expected_label
-                )
-                i_reset_evidence = {
-                    "ok": i_reset_ok,
-                    "command": command.as_dict(),
-                    "expected": expected_label,
-                }
-                _safe_write(cell_dir / "i-reset.json", i_reset_evidence)
-            except Exception as error:
-                i_reset_ok = False
-                i_reset_evidence = {"ok": False, "error": f"{type(error).__name__}: {error}"}
-                _safe_write(cell_dir / "i-reset.json", i_reset_evidence)
+        if cell.scenario == "I" and contract_value is not None:
+            i_reset_evidence = reset_i_cell(kubectl, contract_value, namespace)
+            i_reset_ok = bool(i_reset_evidence.get("ok"))
+            _safe_write(cell_dir / "i-reset.json", i_reset_evidence)
         if cell.arm == "gitops":
             try:
                 kubectl = transport.Kubectl(clock)
@@ -1195,12 +1205,8 @@ def run_cell(
         if restore_error:
             status = "arm_restore_failure"
             failure = restore_error
-        elif (
-            postcondition is not None
-            and not postcondition.get("verified")
-            and status in ("observed", "right_censored")
-        ):
-            status = "reset_failure"
+        else:
+            status = postcondition_status(status, postcondition)
         if cell.arm == "gitops" and not (audit_evidence or {}).get("t_s"):
             times = _capture_gitops_times(transport.Kubectl(clock), app, argocd_namespace, t0, 5.0)
             if times.get("t_s") is not None:
@@ -1367,7 +1373,7 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         and all(
             (row.get("i_reset") or {}).get("ok") is True
             for row in rows
-            if row.get("scenario") == "I" and row.get("i_reset") is not None
+            if row.get("scenario") == "I"
         )
     )
     secret_hits: list = []

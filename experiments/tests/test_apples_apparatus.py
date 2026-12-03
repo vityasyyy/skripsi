@@ -541,6 +541,42 @@ class CheckerWatchTests(unittest.TestCase):
         self.assertIn("watch err", json.dumps(kinds))
 
 
+class CheckerRunTests(unittest.TestCase):
+    def test_run_fails_without_initial_added(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = load_frozen(temp.name)
+        control = Path(temp.name) / "control"
+        control.mkdir()
+        out = Path(temp.name) / "checker.jsonl"
+
+        class FakeProc:
+            def __init__(self):
+                self.stdout = iter([])
+                self.stderr = io.StringIO("")
+
+            def terminate(self):
+                return None
+
+            def poll(self):
+                return 0
+
+        value = checker.Checker(
+            contract,
+            FakeKubectl(render_bundle()["objects"]),
+            FakeClock(),
+            control,
+            out,
+            interval=0.01,
+            horizon=10,
+            watch_launcher=lambda *_args, **_kwargs: FakeProc(),
+            initial_added_timeout=0.01,
+        )
+        self.assertEqual(value.run(), 1)
+        events = [json.loads(line) for line in out.read_text().splitlines()]
+        self.assertTrue(any(event.get("type") == "error" for event in events))
+
+
 class WatchHealthTests(unittest.TestCase):
     def test_stderr_is_drained_and_bounded(self):
         class FakeProcess:
@@ -719,6 +755,53 @@ class ExperimentBranchTests(unittest.TestCase):
             matrix._prepare_experiment_branch(args, "batch")
         restore.assert_called_once()
 
+    def test_main_returns_nonzero_on_restore_failure(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        args = self._args()
+        args.plan = "dry"
+        args.seed = 20261203
+        args.run = True
+        args.batch_id = "restore-failure"
+        args.out = temp.name
+        args.cooldown_seconds = 0
+        args.no_costs = True
+        args.horizon = 1
+        args.baseline_timeout = 1
+        args.reset_timeout = 1
+        args.branch_prefix = "exp/rollback-"
+        args.argocd_namespace = "argocd"
+        args.app = "invenio-bootstrap"
+        args.namespace = "invenio"
+        args.render_file = "/tmp/render.json"
+        args.render_sha256 = "b" * 64
+        args.source_revision = "a" * 40
+        args.stack_repo = "/tmp/repo"
+
+        def fake_cell(cell, **kwargs):
+            return {"run_id": runner.run_id_for_cell("restore-failure", cell), "status": "observed"}
+
+        with (
+            mock.patch.object(
+                matrix,
+                "_prepare_experiment_branch",
+                return_value={"branch": "exp/base"},
+            ),
+            mock.patch.object(runner, "run_cell", side_effect=fake_cell),
+            mock.patch.object(runner, "build_report", return_value={"ok": True}),
+            mock.patch.object(runner, "report_markdown", return_value="report\n"),
+            mock.patch.object(
+                matrix,
+                "_restore_experiment_branch",
+                return_value={
+                    "restored": False,
+                    "isolation_restored": True,
+                    "baseline_label_ok": True,
+                },
+            ),
+        ):
+            self.assertEqual(matrix._main(args), 1)
+
     def test_restore_timeout_records_isolation_restore(self):
         args = self._args()
         evidence = {"branch": "exp/base", "isolation": {}}
@@ -752,6 +835,58 @@ class CellIdentityTests(unittest.TestCase):
         self.assertEqual(len(branches), 5)
         self.assertEqual(len(set(branches)), 5)
         self.assertTrue(all(branch.startswith("exp/rollback-batch-H-") for branch in branches))
+
+
+class ResetGateTests(unittest.TestCase):
+    def _contract(self, temp):
+        return load_frozen(temp.name)
+
+    def test_reset_after_injection_verification_get_failure(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = self._contract(temp)
+        objects = copy.deepcopy(render_bundle()["objects"])
+        objects[0]["metadata"]["labels"]["app.kubernetes.io/part-of"] = "dirty"
+        fake = FakeKubectl(objects)
+        original_patch = fake.patch
+        original_get = fake.get
+        failed = {"value": False}
+
+        def patch(*args, **kwargs):
+            result = original_patch(*args, **kwargs)
+            failed["value"] = True
+            return result
+
+        def get(*args, **kwargs):
+            if failed["value"]:
+                failed["value"] = False
+                raise RuntimeError("verification read failed")
+            return original_get(*args, **kwargs)
+
+        fake.patch = patch
+        fake.get = get
+        evidence = runner.reset_i_cell(fake, contract, "exp-apples")
+        self.assertFalse(evidence["ok"])
+        self.assertEqual(
+            fake.objects["Deployment/invenio-web"]["metadata"]["labels"][
+                "app.kubernetes.io/part-of"
+            ],
+            "invenio-rdm",
+        )
+
+    def test_reset_failure_maps_to_reset_failure(self):
+        self.assertEqual(
+            runner.postcondition_status("observed", {"verified": False}),
+            "reset_failure",
+        )
+        self.assertEqual(
+            runner.postcondition_status("right_censored", {"verified": False}),
+            "reset_failure",
+        )
+        self.assertEqual(
+            runner.postcondition_status("observed", {"verified": True}),
+            "observed",
+        )
 
 
 class CoverageScenarioTests(unittest.TestCase):

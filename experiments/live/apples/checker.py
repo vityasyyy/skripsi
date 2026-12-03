@@ -93,6 +93,7 @@ class Checker:
         interval: float,
         horizon: float,
         watch_launcher: Any = subprocess.Popen,
+        initial_added_timeout: float = 20.0,
     ) -> None:
         self.contract = contract
         self.kubectl = kubectl
@@ -102,6 +103,7 @@ class Checker:
         self.interval = interval
         self.horizon = horizon
         self.watch_launcher = watch_launcher
+        self.initial_added_timeout = initial_added_timeout
         self._stop = False
         self._stop_event = threading.Event()
         self._writer: TextIO | None = None
@@ -114,6 +116,7 @@ class Checker:
         self._threads: list = []
         self._first_added = {item["id"]: threading.Event() for item in contract.contract.resources}
         self._watch_last_event: dict[str, float] = {}
+        self._watch_exit: dict[str, float] = {}
         self._watch_failures = 0
         self.reads = 0
         self.writes = 0
@@ -254,13 +257,16 @@ class Checker:
         restart = 0
         while not self._stop_event.is_set():
             restart += 1
+            now = self.clock.now().mono
+            last_exit = self._watch_exit.get(resource_id)
             self._write(
                 {
                     "type": "watch_health",
                     "resource": resource_id,
                     "event": "start" if restart == 1 else "restart",
                     "restart": restart,
-                    "mono": self.clock.now().mono,
+                    "downtime_seconds": (None if last_exit is None else max(0.0, now - last_exit)),
+                    "mono": now,
                     "utc": self.clock.now().utc,
                 }
             )
@@ -328,7 +334,7 @@ class Checker:
                                 "event": "first_added",
                                 "mono": now,
                                 "utc": self.clock.now().utc,
-                                "gap_seconds": None if last is None else now - last,
+                                "silence_seconds": None if last is None else now - last,
                             }
                         )
                     self._evaluate("watch:" + str(event_type))
@@ -398,7 +404,7 @@ class Checker:
                 thread.start()
                 self._threads.append(thread)
             self._evaluate("startup")
-            deadline = self.clock.now().mono + 20.0
+            deadline = self.clock.now().mono + self.initial_added_timeout
             for event in self._first_added.values():
                 remaining = max(0.0, deadline - self.clock.now().mono)
                 if not event.wait(remaining):
@@ -409,6 +415,15 @@ class Checker:
                 self._evaluate("control")
                 time.sleep(CONTROL_POLL_SECONDS)
             if self.error is not None:
+                with contextlib.suppress(Exception):
+                    self._write(
+                        {
+                            "type": "error",
+                            "error": f"{type(self.error).__name__}: {self.error}",
+                            "mono": self.clock.now().mono,
+                            "utc": self.clock.now().utc,
+                        }
+                    )
                 return 1
             return 0
         except Exception as error:
