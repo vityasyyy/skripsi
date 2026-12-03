@@ -117,7 +117,7 @@ def expected_hash_for(apply_hashes: dict, resource_id: str) -> str | None:
     return good if isinstance(good, str) else None
 
 
-def checker_times(events: list, t0_mono: float) -> dict:
+def checker_times(events: list, t0_mono: float, after: float | None = None) -> dict:
     signal = None
     write = None
     for event in events:
@@ -125,7 +125,11 @@ def checker_times(events: list, t0_mono: float) -> dict:
             continue
         if event.get("type") == "read" and event.get("diff_count") and signal is None:
             mono = event.get("mono")
-            if isinstance(mono, (int, float)) and float(mono) >= t0_mono:
+            if (
+                isinstance(mono, (int, float))
+                and float(mono) >= t0_mono
+                and (after is None or float(mono) >= after)
+            ):
                 signal = {
                     "mono": float(mono),
                     "utc": event.get("utc"),
@@ -133,7 +137,11 @@ def checker_times(events: list, t0_mono: float) -> dict:
                 }
         if event.get("type") == "apply" and write is None:
             mono = event.get("started_mono")
-            if isinstance(mono, (int, float)) and float(mono) >= t0_mono:
+            if (
+                isinstance(mono, (int, float))
+                and float(mono) >= t0_mono
+                and (after is None or float(mono) >= after)
+            ):
                 write = {
                     "mono": float(mono),
                     "utc": event.get("started_utc"),

@@ -320,6 +320,20 @@ def _release_tag(batch_id: str) -> str:
     return "rollback-" + hashlib.sha256(batch_id.encode()).hexdigest()[:8]
 
 
+def h_reference(contract_value: frozen_module.Frozen, batch_id: str) -> dict:
+    good = frozen_module.image_from_declaration(contract_value)
+    bad = _bad_image(contract_value, batch_id)
+    good_digest = good.split("@", 1)[1] if "@" in good else None
+    bad_digest = bad.split("@", 1)[1] if "@" in bad else None
+    return {
+        "kind": "image-reference rollback (same digest)",
+        "good_image": good,
+        "bad_image": bad,
+        "digest": bad_digest or good_digest,
+        "bad_image_equals_good": bad_digest is not None and bad_digest == good_digest,
+    }
+
+
 def _bad_image(contract_value: frozen_module.Frozen, batch_id: str) -> str:
     image = frozen_module.image_from_declaration(contract_value)
     repository, _, digest = image.partition("@")
@@ -592,6 +606,8 @@ def _format_row(
         "audit": audit_evidence,
         "t_s": audit_evidence.get("t_s"),
         "t_a": audit_evidence.get("t_a"),
+        "release_t_s": audit_evidence.get("release_t_s"),
+        "release_t_a": audit_evidence.get("release_t_a"),
         "observed_manifest_sha256": observed_manifest,
         "expected_manifest_sha256": expected_manifest,
         "expected_observed_manifest_sha256": expected_observed_manifest,
@@ -677,6 +693,9 @@ def run_cell(
     controller_times_captured: dict | None = None
     coverage: dict | None = None
     i_reset_ok = True
+    i_injected = False
+    i_reset_evidence: dict | None = None
+    rollback_times: dict | None = None
 
     try:
         contract_value = frozen_module.load(render_file, render_sha256, source_revision, namespace)
@@ -877,6 +896,8 @@ def run_cell(
                 )
             )
             injection = injection_value.as_dict()
+            if cell.scenario == "I" and injection_value.accepted:
+                i_injected = True
             injection_commands = [command.as_dict() for command in injection_value.commands]
             t0 = {
                 "mono": injection_value.started.mono,
@@ -994,6 +1015,18 @@ def run_cell(
             else:
                 apply_hashes = frozen_module.manifest_sha256(contract_value.manifest(affected))
                 apply_hashes = {affected: apply_hashes}
+        if cell.scenario == "H" and rollback_request is not None:
+            if cell.arm == "imperative":
+                rollback_times = audit.checker_times(
+                    _events(checker_out) if checker_out is not None else [],
+                    t0_mono or 0.0,
+                    rollback_request_mono,
+                )
+            else:
+                application = (
+                    transport.Kubectl(clock).get("Application", app, argocd_namespace) or {}
+                )
+                rollback_times = audit.argocd_times(application, rollback_request.get("utc"))
         try:
             if contract_value is not None and observer_out is not None:
                 observer_events = _events(observer_out)
@@ -1050,11 +1083,38 @@ def run_cell(
                     "t_s": controller_times.get("t_s"),
                     "t_a": controller_times.get("t_a"),
                 }
+                if cell.scenario == "H" and rollback_times is not None:
+                    audit_evidence["release_t_s"] = controller_times.get("t_s")
+                    audit_evidence["release_t_a"] = controller_times.get("t_a")
+                    audit_evidence["t_s"] = rollback_times.get("t_s")
+                    audit_evidence["t_a"] = rollback_times.get("t_a")
         except Exception as error:
             audit_evidence = {
                 "ok": False,
                 "error": f"{type(error).__name__}: {error}",
             }
+        if cell.scenario == "I" and i_injected and contract_value is not None:
+            try:
+                kubectl = transport.Kubectl(clock)
+                expected_label = frozen_module.label_value(
+                    contract_value, frozen_module.COVERAGE_LABEL
+                )
+                command = scenarios.reset_i(kubectl, contract_value.contract, expected_label)
+                reset_deployment = kubectl.get("Deployment", model.WEB_DEPLOYMENT, namespace) or {}
+                reset_labels = (reset_deployment.get("metadata") or {}).get("labels") or {}
+                i_reset_ok = bool(
+                    command.ok and reset_labels.get(frozen_module.COVERAGE_LABEL) == expected_label
+                )
+                i_reset_evidence = {
+                    "ok": i_reset_ok,
+                    "command": command.as_dict(),
+                    "expected": expected_label,
+                }
+                _safe_write(cell_dir / "i-reset.json", i_reset_evidence)
+            except Exception as error:
+                i_reset_ok = False
+                i_reset_evidence = {"ok": False, "error": f"{type(error).__name__}: {error}"}
+                _safe_write(cell_dir / "i-reset.json", i_reset_evidence)
         if cell.arm == "gitops":
             try:
                 kubectl = transport.Kubectl(clock)
@@ -1115,20 +1175,6 @@ def run_cell(
                     _safe_write(
                         cell_dir / "g-cleanup.json",
                         scenarios.cleanup_g_annotation(kubectl, namespace).as_dict(),
-                    )
-                if cell.scenario == "I":
-                    expected_label = frozen_module.label_value(
-                        contract_value, frozen_module.COVERAGE_LABEL
-                    )
-                    command = scenarios.reset_i(kubectl, contract_value.contract, expected_label)
-                    _safe_write(cell_dir / "i-reset.json", command.as_dict())
-                    reset_deployment = (
-                        kubectl.get("Deployment", model.WEB_DEPLOYMENT, namespace) or {}
-                    )
-                    reset_labels = (reset_deployment.get("metadata") or {}).get("labels") or {}
-                    i_reset_ok = bool(
-                        command.ok
-                        and reset_labels.get(frozen_module.COVERAGE_LABEL) == expected_label
                     )
                 postcondition = _postcondition(
                     kubectl,
@@ -1194,7 +1240,17 @@ def run_cell(
             failure=failure,
             secret_scan=secret_scan,
             audit_evidence=audit_evidence,
-            extra={"coverage": coverage} if coverage is not None else None,
+            extra={
+                "coverage": coverage,
+                "i_reset": i_reset_evidence,
+                "h_reference": (
+                    h_reference(contract_value, batch_id)
+                    if cell.scenario == "H" and contract_value is not None
+                    else None
+                ),
+            }
+            if coverage is not None or i_reset_evidence is not None or cell.scenario == "H"
+            else None,
         )
         _safe_write(cell_dir / "row.json", row)
         _safe_write(cell_dir / "costs.json", cost_summary)
@@ -1301,8 +1357,18 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         and bool((row.get("git") or {}).get("revert_commit"))
         for row in h_rows
     )
-    reset_ok = bool(analyzed) and all(
-        (row.get("reset") or {}).get("verified") is True for row in analyzed
+    h_references = [row.get("h_reference") for row in h_rows if row.get("h_reference")]
+    h_reference_ok = bool(h_references) and all(
+        item.get("bad_image_equals_good") is True for item in h_references
+    )
+    reset_ok = (
+        bool(analyzed)
+        and all((row.get("reset") or {}).get("verified") is True for row in analyzed)
+        and all(
+            (row.get("i_reset") or {}).get("ok") is True
+            for row in rows
+            if row.get("scenario") == "I" and row.get("i_reset") is not None
+        )
     )
     secret_hits: list = []
     for row in rows:
@@ -1345,6 +1411,7 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         "imperative_full_manifest_only": full_manifest_ok,
         "same_manifest_both_arms": same_manifest,
         "rollback_branch_and_revert_recorded": bool(target_main and branch_ok),
+        "h_reference_same_digest": h_reference_ok,
         "postcondition_reset_verified": reset_ok,
         "secrets_not_logged": bool(rows) and not secret_hits,
     }
@@ -1357,6 +1424,7 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         "same_manifest_unverified_pairs": [list(key) for key in same_unverified],
         "same_manifest_mismatches": [list(key) for key in same_mismatches],
         "coverage": coverage_summary,
+        "h_references": h_references,
         "secret_hits": secret_hits,
         "rows": rows,
         "cooldowns": cooldowns,

@@ -56,6 +56,20 @@ def _read_json(path: Path, attempts: int = 3) -> dict | None:
     return None
 
 
+def _drain_stderr(process: Any, sink: list) -> None:
+    stream = getattr(process, "stderr", None)
+    if stream is None:
+        return
+    try:
+        for line in stream:
+            text = str(line).strip()
+            if text:
+                sink.append(text[:300])
+                del sink[:-20]
+    except (OSError, ValueError):
+        return
+
+
 def release_image(control_dir: Path) -> str | None:
     payload = _read_json(control_dir / "release.json")
     if payload is None:
@@ -98,6 +112,9 @@ class Checker:
         self._last_apply: dict[tuple, float] = {}
         self._handles: list = []
         self._threads: list = []
+        self._first_added = {item["id"]: threading.Event() for item in contract.contract.resources}
+        self._watch_last_event: dict[str, float] = {}
+        self._watch_failures = 0
         self.reads = 0
         self.writes = 0
         self.failures = 0
@@ -233,20 +250,53 @@ class Checker:
             "json",
             "--request-timeout=300s",
         ]
+        started = self.clock.now().mono
+        restart = 0
         while not self._stop_event.is_set():
+            restart += 1
+            self._write(
+                {
+                    "type": "watch_health",
+                    "resource": resource_id,
+                    "event": "start" if restart == 1 else "restart",
+                    "restart": restart,
+                    "mono": self.clock.now().mono,
+                    "utc": self.clock.now().utc,
+                }
+            )
             try:
                 process = self.watch_launcher(
                     argv,
                     stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
+                    stderr=subprocess.PIPE,
                     text=True,
                     bufsize=1,
                 )
             except OSError as error:
-                self.error = CheckerError(f"watch could not start: {type(error).__name__}")
-                return
+                self._watch_failures += 1
+                self._write(
+                    {
+                        "type": "watch_health",
+                        "resource": resource_id,
+                        "event": "error",
+                        "error": f"{type(error).__name__}: {error}",
+                        "mono": self.clock.now().mono,
+                        "utc": self.clock.now().utc,
+                    }
+                )
+                if self._watch_failures >= 3:
+                    self.error = CheckerError("watch could not start repeatedly")
+                    self._stop_event.set()
+                    return
+                self._stop_event.wait(0.5)
+                continue
             with self._lock:
                 self._handles.append(process)
+            stderr_lines: list = []
+            drain = threading.Thread(
+                target=_drain_stderr, args=(process, stderr_lines), daemon=True
+            )
+            drain.start()
             try:
                 for line in process.stdout or []:
                     if self._stop_event.is_set():
@@ -261,15 +311,50 @@ class Checker:
                     obj = payload.get("object")
                     if event_type not in ("ADDED", "MODIFIED", "DELETED"):
                         continue
+                    now = self.clock.now().mono
+                    last = self._watch_last_event.get(resource_id)
+                    self._watch_last_event[resource_id] = now
                     with self._lock:
                         if event_type == "DELETED" or not isinstance(obj, dict):
                             self._cache.pop(resource_id, None)
                         else:
                             self._cache[resource_id] = obj
+                    if event_type == "ADDED" and not self._first_added[resource_id].is_set():
+                        self._first_added[resource_id].set()
+                        self._write(
+                            {
+                                "type": "watch_health",
+                                "resource": resource_id,
+                                "event": "first_added",
+                                "mono": now,
+                                "utc": self.clock.now().utc,
+                                "gap_seconds": None if last is None else now - last,
+                            }
+                        )
                     self._evaluate("watch:" + str(event_type))
+                if not self._first_added[resource_id].is_set():
+                    self._watch_failures += 1
+                if self._watch_failures >= 3:
+                    self.error = CheckerError("watch failed before its initial ADDED")
+                    self._stop_event.set()
             finally:
                 with contextlib.suppress(OSError):
                     process.terminate()
+                drain.join(timeout=1.0)
+                finished = self.clock.now().mono
+                last = self._watch_last_event.get(resource_id)
+                self._write(
+                    {
+                        "type": "watch_health",
+                        "resource": resource_id,
+                        "event": "exit",
+                        "started_mono": started,
+                        "finished_mono": finished,
+                        "gap_seconds": (None if last is None else max(0.0, finished - last)),
+                        "returncode": process.poll(),
+                        "stderr": " | ".join(stderr_lines),
+                    }
+                )
             if not self._stop_event.is_set():
                 self._stop_event.wait(0.5)
 
@@ -313,9 +398,18 @@ class Checker:
                 thread.start()
                 self._threads.append(thread)
             self._evaluate("startup")
+            deadline = self.clock.now().mono + 20.0
+            for event in self._first_added.values():
+                remaining = max(0.0, deadline - self.clock.now().mono)
+                if not event.wait(remaining):
+                    self.error = CheckerError("watch did not deliver an initial ADDED in time")
+                    self._stop_event.set()
+                    break
             while not self._check_stop():
                 self._evaluate("control")
                 time.sleep(CONTROL_POLL_SECONDS)
+            if self.error is not None:
+                return 1
             return 0
         except Exception as error:
             self.error = error

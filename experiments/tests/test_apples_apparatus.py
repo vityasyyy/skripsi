@@ -479,6 +479,68 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(run.call_args.kwargs["input_text"], '{"kind": "SealedSecret"}')
 
 
+class CheckerWatchTests(unittest.TestCase):
+    def test_watch_loop_logs_added_restart_and_exit(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = load_frozen(temp.name)
+        control = Path(temp.name) / "control"
+        control.mkdir()
+        out = Path(temp.name) / "checker.jsonl"
+        deployment = copy.deepcopy(render_bundle()["objects"][0])
+
+        class FakeProc:
+            def __init__(self, lines, stderr="watch err"):
+                self.stdout = iter(lines)
+                self.stderr = io.StringIO(stderr)
+                self.rc = 0
+
+            def terminate(self):
+                return None
+
+            def poll(self):
+                return self.rc
+
+        first = FakeProc(
+            [
+                json.dumps({"type": "ADDED", "object": deployment}) + "\n",
+                json.dumps({"type": "MODIFIED", "object": deployment}) + "\n",
+                json.dumps({"type": "DELETED", "object": deployment}) + "\n",
+            ]
+        )
+        second = FakeProc([json.dumps({"type": "ADDED", "object": deployment}) + "\n"])
+        calls = []
+
+        def launcher(_argv, **_kwargs):
+            calls.append(1)
+            if len(calls) == 1:
+                return first
+            checker_holder[0]._stop_event.set()
+            return second
+
+        checker_holder = [None]
+        value = checker.Checker(
+            contract,
+            FakeKubectl([deployment]),
+            FakeClock(),
+            control,
+            out,
+            interval=0.01,
+            horizon=10,
+            watch_launcher=launcher,
+        )
+        checker_holder[0] = value
+        value._writer = out.open("w")
+        value._watch_loop("Deployment/invenio-web", "Deployment", "invenio-web")
+        value._writer.close()
+        events = [json.loads(line) for line in out.read_text().splitlines()]
+        kinds = [event for event in events if event.get("type") == "watch_health"]
+        self.assertTrue(any(event["event"] == "first_added" for event in kinds))
+        self.assertTrue(any(event["event"] == "exit" for event in kinds))
+        self.assertTrue(any(event["event"] == "restart" for event in kinds))
+        self.assertIn("watch err", json.dumps(kinds))
+
+
 class WatchHealthTests(unittest.TestCase):
     def test_stderr_is_drained_and_bounded(self):
         class FakeProcess:
@@ -600,6 +662,79 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario == "I"), 10)
 
 
+class MatrixSafetyTests(unittest.TestCase):
+    def test_duplicate_plan_ids_are_refused(self):
+        cell = matrix.Cell(index=0, phase="dry", scenario="B", arm="gitops", rep=1, interval=1.0)
+        with self.assertRaises(matrix.BatchError):
+            matrix.validate_plan_ids("batch", [cell, cell], lambda _batch, _cell: "same")
+
+    def test_existing_batch_is_refused(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        out = Path(temp.name) / "batch"
+        out.mkdir()
+        with self.assertRaises(matrix.BatchError):
+            matrix.validate_new_batch(
+                out,
+                Path(temp.name) / "x.rows.jsonl",
+                Path(temp.name) / "x.plan.json",
+            )
+
+    def test_batch_exit_code_follows_report(self):
+        self.assertEqual(matrix.batch_exit_code({"ok": True}), 0)
+        self.assertEqual(matrix.batch_exit_code({"ok": False}), 1)
+
+    def test_empty_report_fails_closed(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        report = runner.build_report("empty", {"cells": [], "seed": 1}, [], [], Path(temp.name))
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["checks"]["batch_counts_reconcile"])
+
+
+class ExperimentBranchTests(unittest.TestCase):
+    def _args(self):
+        import argparse
+
+        return argparse.Namespace(
+            experiment_branch="exp/base",
+            app="invenio-bootstrap",
+            argocd_namespace="argocd",
+            namespace="invenio",
+            source_revision="a" * 40,
+            render_file="/tmp/render.json",
+            render_sha256="b" * 64,
+            stack_repo="/tmp/repo",
+        )
+
+    def test_prepare_failure_restores_isolation(self):
+        args = self._args()
+        isolation = {"command": command_result(), "apps_ignore_differences": []}
+        with (
+            mock.patch.object(gitops, "isolate_target_revision", return_value=isolation),
+            mock.patch.object(gitops, "set_target_revision", side_effect=RuntimeError("boom")),
+            mock.patch.object(gitops, "restore_target_revision_isolation") as restore,
+            self.assertRaises(RuntimeError),
+        ):
+            matrix._prepare_experiment_branch(args, "batch")
+        restore.assert_called_once()
+
+    def test_restore_timeout_records_isolation_restore(self):
+        args = self._args()
+        evidence = {"branch": "exp/base", "isolation": {}}
+        with (
+            mock.patch.object(gitops, "set_target_revision", return_value=[command_result()]),
+            mock.patch.object(gitops, "wait_for_revision", return_value=False),
+            mock.patch.object(gitops, "restore_target_revision_isolation") as restore,
+            mock.patch.object(gitops, "GitRepo") as repo,
+        ):
+            repo.return_value.head.return_value = "c" * 40
+            result = matrix._restore_experiment_branch(args, evidence)
+        self.assertFalse(result["restored"])
+        self.assertTrue(result["isolation_restored"])
+        restore.assert_called_once()
+
+
 class CellIdentityTests(unittest.TestCase):
     def test_full_matrix_run_ids_are_unique_across_intervals(self):
         plan = matrix.build_matrix(20261203)
@@ -670,6 +805,77 @@ class CoverageScenarioTests(unittest.TestCase):
             scenarios.inject_i(fake, contract.contract, "run-i", FakeClock())
         with self.assertRaises(model.InjectionError):
             scenarios.reset_i(fake, contract.contract, None)
+
+    def test_observer_includes_label_and_checker_contract_excludes_it(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = load_frozen(temp.name)
+        objects = copy.deepcopy(render_bundle()["objects"])
+        objects[0]["metadata"]["labels"]["app.kubernetes.io/part-of"] = "drifted"
+        detached = observer.Observer(
+            contract,
+            FakeKubectl(objects),
+            FakeClock(),
+            Path(temp.name) / "observer.jsonl",
+            1.0,
+            Path(temp.name) / "stop",
+            10.0,
+            include_label=frozen.COVERAGE_LABEL,
+        )
+        detached._cache = {frozen_mod_id(obj): obj for obj in objects}
+        detached._seen = set(detached._cache)
+        match, diffs = detached._match()
+        self.assertFalse(match)
+        self.assertTrue(
+            any(diff.get("path") == "/metadata/labels/app.kubernetes.io/part-of" for diff in diffs)
+        )
+        checker_temp = tempfile.TemporaryDirectory()
+        self.addCleanup(checker_temp.cleanup)
+        checker_value = checker.Checker(
+            contract,
+            FakeKubectl(objects),
+            FakeClock(),
+            Path(checker_temp.name) / "control",
+            Path(checker_temp.name) / "checker.jsonl",
+            interval=0.01,
+            horizon=10,
+        )
+        (Path(checker_temp.name) / "control").mkdir()
+        checker_value._writer = (Path(checker_temp.name) / "checker.jsonl").open("w")
+        checker_value._cache = {frozen_mod_id(obj): obj for obj in objects}
+        checker_value._evaluate("watch:MODIFIED")
+        self.assertEqual(checker_value.kubectl.applied, [])
+
+    def test_restore_target_timeout_raises(self):
+        class FakeKubectl:
+            def get(self, kind, name=None, namespace=None):
+                return {"status": {"sync": {"revision": "old", "status": "OutOfSync"}}}
+
+            def patch(self, *args, **kwargs):
+                return command_result()
+
+            def annotate(self, *args, **kwargs):
+                return command_result()
+
+            def run(self, *args, **kwargs):
+                return command_result()
+
+        release = gitops.Release(branch="b", base_commit="a")
+        with (
+            mock.patch.object(gitops.time, "sleep", return_value=None),
+            self.assertRaises(gitops.GitOpsError),
+        ):
+            gitops.restore_target(
+                release,
+                FakeKubectl(),
+                "app",
+                "argocd",
+                "invenio",
+                "main",
+                "a" * 40,
+                timeout=2.0,
+                clock=FakeClock(),
+            )
 
     def test_coverage_label_is_not_a_selector(self):
         temp = tempfile.TemporaryDirectory()

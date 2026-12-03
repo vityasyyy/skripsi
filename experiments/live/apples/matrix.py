@@ -223,6 +223,9 @@ def _prepare_experiment_branch(args: argparse.Namespace, batch_id: str) -> dict 
     evidence = {
         "branch": args.experiment_branch,
         "isolation": isolation,
+        "isolation_commands": [isolation["command"].as_dict()]
+        if isolation.get("command") is not None
+        else [],
         "commands": [],
         "batch_id": batch_id,
         "restored": False,
@@ -250,16 +253,55 @@ def _prepare_experiment_branch(args: argparse.Namespace, batch_id: str) -> dict 
     return evidence
 
 
-def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) -> None:
+def _application_snapshot(
+    kubectl: Any, app: str, argo_namespace: str, apps_name: str = "apps"
+) -> dict:
+    application = kubectl.get("Application", app, argo_namespace) or {}
+    apps = kubectl.get("Application", apps_name, argo_namespace) or {}
+    status = application.get("status") or {}
+    sync = status.get("sync") or {}
+    health = status.get("health") or {}
+    return {
+        "target_revision": ((application.get("spec") or {}).get("source") or {}).get(
+            "targetRevision"
+        ),
+        "sync_revision": sync.get("revision"),
+        "sync_status": sync.get("status"),
+        "health": health.get("status"),
+        "apps_ignore_differences": ((apps.get("spec") or {}).get("ignoreDifferences") or []),
+    }
+
+
+def _setup_hook_state(kubectl: Any, namespace: str) -> dict:
+    job = kubectl.get("Job", "invenio-setup", namespace)
+    if job is None:
+        return {"present": False}
+    status = job.get("status") or {}
+    return {
+        "present": True,
+        "succeeded": status.get("succeeded"),
+        "failed": status.get("failed"),
+        "active": status.get("active"),
+    }
+
+
+def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) -> dict:
     if not evidence:
-        return
+        return {"branch": None, "restored": False}
     import model
     import transport
 
+    from apples import frozen as frozen_module
     from apples import gitops
 
     clock = model.Clock()
     kubectl = transport.Kubectl(clock)
+    restore = {
+        "branch": evidence.get("branch"),
+        "restored": False,
+        "setup_hook_before": _setup_hook_state(kubectl, args.namespace),
+        "error": None,
+    }
     try:
         gitops.set_target_revision(kubectl, args.app, args.argocd_namespace, "main")
         repo = gitops.GitRepo(args.stack_repo, clock)
@@ -272,12 +314,61 @@ def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) 
             clock,
         ):
             raise BatchError("Application did not return to main")
-        evidence["restored"] = True
+        restore["restored"] = True
+        restore["setup_hook_clear"] = gitops.wait_for_operation_clear(
+            kubectl, args.app, args.argocd_namespace, args.namespace, clock, 90
+        )
+        restore["setup_hook_after"] = _setup_hook_state(kubectl, args.namespace)
+        try:
+            render = frozen_module.load(
+                args.render_file or "",
+                args.render_sha256 or "",
+                args.source_revision or "",
+                args.namespace,
+            )
+            expected_label = frozen_module.label_value(render, frozen_module.COVERAGE_LABEL)
+            deployment = kubectl.get("Deployment", "invenio-web", args.namespace) or {}
+            labels = (deployment.get("metadata") or {}).get("labels") or {}
+            restore["baseline_label_ok"] = (
+                labels.get(frozen_module.COVERAGE_LABEL) == expected_label
+            )
+            restore["baseline_label"] = expected_label
+        except Exception as error:
+            restore["baseline_label_ok"] = False
+            restore["baseline_label_error"] = f"{type(error).__name__}: {error}"
+        restore.update(_application_snapshot(kubectl, args.app, args.argocd_namespace))
+    except Exception as error:
+        restore["error"] = f"{type(error).__name__}: {error}"
     finally:
         if evidence.get("isolation") is not None:
-            gitops.restore_target_revision_isolation(
-                kubectl, args.argocd_namespace, evidence["isolation"]
-            )
+            try:
+                gitops.restore_target_revision_isolation(
+                    kubectl, args.argocd_namespace, evidence["isolation"]
+                )
+                restore["isolation_restored"] = True
+            except Exception as error:
+                restore["isolation_restored"] = False
+                restore["isolation_error"] = f"{type(error).__name__}: {error}"
+    return restore
+
+
+def _write_experiment_artifact(
+    out: Path,
+    batch_id: str,
+    prepared: dict | None,
+    restored: dict | None,
+) -> None:
+    artifact = {
+        "batch_id": batch_id,
+        "branch": (prepared or {}).get("branch"),
+        "isolation_commands": (prepared or {}).get("isolation_commands", []),
+        "target_revision_commands": (prepared or {}).get("commands", []),
+        "prepared": prepared,
+        "restored": restored,
+    }
+    Path(str(out) + ".experiment.json").write_text(
+        json.dumps(artifact, indent=2, sort_keys=True, default=str) + "\n"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -308,6 +399,7 @@ def _main(args: argparse.Namespace) -> int:
         json.dumps({"batch_id": batch_id, **plan_json(plan)}, indent=2, sort_keys=True) + "\n"
     )
     experiment = None
+    restored_experiment = None
     try:
         experiment = _prepare_experiment_branch(args, batch_id)
         rows = []
@@ -371,7 +463,10 @@ def _main(args: argparse.Namespace) -> int:
         )
         return batch_exit_code(report)
     finally:
-        _restore_experiment_branch(args, experiment)
+        try:
+            restored_experiment = _restore_experiment_branch(args, experiment)
+        finally:
+            _write_experiment_artifact(out, batch_id, experiment, restored_experiment)
 
 
 if __name__ == "__main__":

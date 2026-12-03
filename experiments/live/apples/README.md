@@ -62,11 +62,12 @@ use the same frozen render. The app-of-apps is told to ignore the experiment
 targetRevision for the batch, and both targetRevision and the ignore list are
 restored to `main` at the end.
 
-H is a tag-reference release rollback on a branch based on the experiment
-branch. The current implementation pins the release tag to the cached frozen
-digest (`repo:rollback-<id>@sha256:<frozen>`) because tag-only pulls are blocked
-by the cluster’s GHCR authentication. H release branches are kept until the
-analysis is written.
+H is an **image-reference rollback (same digest)** on a branch based on the
+experiment branch. The bad release is a tag reference pinned to the cached
+frozen digest (`repo:rollback-<id>@sha256:<frozen>`), so `bad_image_equals_good`
+is true and the row records the digest. A truly tag-only reference is blocked
+by the cluster’s GHCR authentication (403); that gap needs a registry/pull-secret
+decision. H release branches are kept until the analysis is written.
 
 ## Cost collection
 
