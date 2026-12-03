@@ -441,6 +441,13 @@ def frozen_module_hash(manifest):
     return frozen.manifest_sha256(manifest)
 
 
+class PostconditionTests(unittest.TestCase):
+    def test_non_i_reset_gate_is_ignored(self):
+        postcondition = {"verified": True}
+        self.assertIs(runner.effective_postcondition(postcondition, True), postcondition)
+        self.assertFalse(runner.effective_postcondition(postcondition, False)["verified"])
+
+
 class StatusTests(unittest.TestCase):
     def test_detection_miss_is_not_censored(self):
         self.assertEqual(

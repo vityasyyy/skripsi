@@ -282,6 +282,12 @@ def _scenario_resource(contract_value: frozen_module.Frozen, scenario: str) -> s
     raise CellFailure("safety_refusal", f"unknown scenario {scenario!r}")
 
 
+def effective_postcondition(postcondition: dict | None, i_reset_ok: bool) -> dict | None:
+    if not i_reset_ok:
+        return {"verified": False, "error": "coverage label reset failed"}
+    return postcondition
+
+
 def classify_status(
     detection_status: str,
     scenario: str,
@@ -670,6 +676,7 @@ def run_cell(
     audit_evidence: dict = {}
     controller_times_captured: dict | None = None
     coverage: dict | None = None
+    i_reset_ok = True
 
     try:
         contract_value = frozen_module.load(render_file, render_sha256, source_revision, namespace)
@@ -1134,11 +1141,7 @@ def run_cell(
                     cell.interval,
                     clock,
                 )
-                if not i_reset_ok:
-                    postcondition = {
-                        "verified": False,
-                        "error": "coverage label reset failed",
-                    }
+                postcondition = effective_postcondition(postcondition, i_reset_ok)
                 reset = postcondition
             except Exception as error:
                 postcondition = {"verified": False, "error": f"{type(error).__name__}: {error}"}
