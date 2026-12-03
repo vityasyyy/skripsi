@@ -686,6 +686,9 @@ class Kubectl:
     def apply(self, manifest: dict) -> CommandResult:
         return self.run(["apply", "-f", "-"], input_text=json.dumps(manifest), mutating=True)
 
+    def replace(self, manifest: dict) -> CommandResult:
+        return self.run(["replace", "-f", "-"], input_text=json.dumps(manifest), mutating=True)
+
     def delete(
         self,
         kind: str,

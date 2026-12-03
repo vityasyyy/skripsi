@@ -1,15 +1,14 @@
 sequenceDiagram
-  participant H as Harness
+  participant H as Harness / injektor
   participant K as API Kubernetes
-  participant S as Pencatat 1 detik
-  participant P as Pemeriksa 5 detik
-  participant A as ArgoCD
+  participant O as Pengamat netral (watch, 1 dtk)
+  participant P as Pemeriksa imperatif (watch)
+  participant A as ArgoCD (watch)
   H->>K: t0: injeksi
-  K-->>H: ta: baca balik
-  S->>S: sampel 1 detik
-  P->>P: bandingkan 5 detik
-  A->>A: baca status
-  Note over S,P: pencatat 1 detik aktif sampai 300 detik, pemeriksa 5 detik
-  Note over K,A: t_e diagnostik, imperatif t_e = t_d, GitOps dari kolektor independen
-  Note over H,A: t_r = seluruh field cocok + konfirmasi observasi berikutnya
-  Note over H,A: 300 detik tanpa dua observasi cocok: pengamatan berhenti, bukan nol
+  K-->>H: ti: baca balik
+  O->>O: watch + sampel keadaan penuh 1 detik
+  P->>P: watch event -> diff vs manifest beku
+  A->>A: watch event -> refresh -> CompareAppState
+  Note over O,P: td = observasi pertama pengamat atas ketidakcocokan kontrak
+  Note over O,A: ts = sinyal pengendali pertama (diagnostik), ta = penulisan korektif pertama
+  Note over H,A: tr = seluruh field cocok dan dikonfirmasi, horizon pengamatan 300 detik

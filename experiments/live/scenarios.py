@@ -53,6 +53,7 @@ ArmStateError = _model.ArmStateError
 BaselineError = _model.BaselineError
 CleanupReport = _model.CleanupReport
 Clock = _model.Clock
+CommandResult = _model.CommandResult
 Contract = _model.Contract
 HarnessError = _model.HarnessError
 Injection = _model.Injection
@@ -645,6 +646,64 @@ def _plan_g(kubectl: Kubectl, contract: Contract, short: str) -> _InjectionPlan:
     )
 
 
+def inject_i(kubectl: Kubectl, contract: Contract, run_id: str, clock: Clock) -> Injection:
+    """Change a non-selector Deployment label that the imperative contract omits."""
+    key = "app.kubernetes.io/part-of"
+    started = clock.now()
+    current = kubectl.get("Deployment", WEB_DEPLOYMENT, contract.namespace) or {}
+    before = ((current.get("metadata") or {}).get("labels") or {}).get(key)
+    target = "invenio-rdm-coverage-" + _short(run_id)
+    command = kubectl.patch(
+        "Deployment",
+        WEB_DEPLOYMENT,
+        contract.namespace,
+        {"metadata": {"labels": {key: target}}},
+        "merge",
+    )
+    acknowledged = clock.now()
+    if not command.ok:
+        error = InjectionError(f"kubectl mutation failed with exit {command.returncode}")
+        error.injection = Injection(started, acknowledged, None, False, [], [command], str(error))
+        raise error
+    observed = kubectl.get("Deployment", WEB_DEPLOYMENT, contract.namespace) or {}
+    actual = ((observed.get("metadata") or {}).get("labels") or {}).get(key)
+    if actual != target:
+        error = InjectionError("Deployment label did not change")
+        error.injection = Injection(
+            started, acknowledged, None, False, [], [command], str(error), acknowledged
+        )
+        raise error
+    return Injection(
+        started=started,
+        acknowledged=acknowledged,
+        verified=clock.now(),
+        accepted=True,
+        changed=[
+            {
+                "resource": "Deployment/" + WEB_DEPLOYMENT,
+                "path": "/metadata/labels/" + key,
+                "before": before,
+                "after": actual,
+            }
+        ],
+        commands=[command],
+        verification_started=acknowledged,
+    )
+
+
+def reset_i(kubectl: Kubectl, contract: Contract, value: str | None) -> CommandResult:
+    key = "app.kubernetes.io/part-of"
+    if value is None:
+        raise InjectionError("frozen Deployment has no coverage label")
+    return kubectl.patch(
+        "Deployment",
+        WEB_DEPLOYMENT,
+        contract.namespace,
+        {"metadata": {"labels": {key: value}}},
+        "merge",
+    )
+
+
 _INJECTORS: dict[str, Callable[[Kubectl, Contract, str], _InjectionPlan]] = {
     "A": _plan_a,
     "B": _plan_b,
@@ -984,6 +1043,7 @@ def planned_mutations(scenario: str) -> list:
         "E": ["patch Deployment/invenio-web container web memory limit"],
         "F": ["patch Service/invenio-web spec.ports[0].targetPort"],
         "G": ["annotate SealedSecret/invenio-app-secrets metadata only"],
+        "I": ["patch Deployment/invenio-web non-selector label (observer-only field)"],
     }
     return table.get(scenario, [])
 
@@ -1000,8 +1060,10 @@ __all__ = [
     "cleanup_g_annotation",
     "cleanup_quarantine",
     "inject",
+    "inject_i",
     "planned_mutations",
     "read_diff_evidence",
     "repair",
+    "reset_i",
     "stabilize_baseline",
 ]

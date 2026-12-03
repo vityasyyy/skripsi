@@ -202,6 +202,47 @@ yang dianalisis berada di `experiments/analysis-matched1s-20261127b/` (lokal,
 diabaikan Git). Rincian rancangan, hasil, dan batas ada di
 [`../docs/reproducibility/matched-interval-20261127.md`](../docs/reproducibility/matched-interval-20261127.md).
 
+## Batch apples-to-apples 100 sel
+
+Batch `apples-live-20261203` (3 Desember 2026) adalah batch primer rancangan
+final. Batch ini merencanakan 100 sel: B--E dua lengan sepuluh pengulangan (80
+sel), H dua lengan lima pengulangan (10 sel), dan I dua lengan lima pengulangan
+(10 sel). Kedua lengan memakai \textit{watch}; lengan imperatif memakai
+pemeriksa terpisah dengan \textit{watch} sendiri, dan pengamat netral menjadi
+detektor. Hasil: 100 sel terminal, 95 teramati, 5 sel I imperatif
+\textit{right-censored} (kegagalan cakupan yang diharapkan), 95 baris
+dianalisis, 5 dikecualikan, 0 deteksi terlewat. Sepuluh pemeriksaan laporan
+bernilai benar.
+
+Render eksperimental berasal dari cabang \textit{stack}
+`exp/apparatus-no-hook-20261203`, 26 objek, tanpa Job \texttt{invenio-setup}
+\textit{PostSync}, SHA-256
+`84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682`, revisi
+sumber `ab7fd096f32e0423d94de9e19ed68d0ab91e83a1`. Setelah batch,
+\texttt{targetRevision} dan \texttt{ignoreDifferences} dipulihkan ke
+\texttt{main}; tidak ada Job \texttt{invenio-setup} yang tersisa. H adalah
+rollback referensi \textit{image} dengan digest yang sama; tarikan tag-only
+diblokir GHCR 403. Cabang rollback per sel disimpan sampai analisis.
+
+Data mentah, laporan, dan keluaran analisis berada di
+`experiments/live/runs/apples-live-20261203*` (lokal, diabaikan Git). Alat
+analisis yang dikomit adalah
+[`analysis/analyze_apples_paired.py`](analysis/analyze_apples_paired.py);
+perintahnya:
+
+```bash
+python3 experiments/analysis/analyze_apples_paired.py \
+  --in experiments/live/runs/apples-live-20261203.rows.jsonl \
+  --plan experiments/live/runs/apples-live-20261203.plan.json \
+  --out-dir experiments/live/runs/apples-live-20261203-analysis \
+  --bootstrap 2000 --seed 20261203
+```
+
+Data ini tidak digabung dengan batch `formal-20261029` atau
+`matched1s-20261127b`. Batch lama tetap menjadi konteks \textit{polling
+penalty}; batch baru adalah data primer untuk mekanisme, waktu, cakupan,
+rollback, dan biaya kontrol.
+
 ## Privasi dan batas berbagi
 
 - Data mentah dan bukti per run hanya tersimpan lokal; `.gitignore` mengecualikan

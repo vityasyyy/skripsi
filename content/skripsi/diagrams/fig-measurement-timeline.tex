@@ -1,6 +1,6 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{diagrams/fig-measurement-timeline.pdf}
-  \caption{Garis waktu pengukuran: injeksi $t_0$ sampai $t_a$, pencatat 1 detik dan pemeriksa 5 detik, deteksi $t_d$, bukti $t_e$ sebagai diagnostik (pada mode imperatif sama dengan $t_d$; pada GitOps berasal dari kolektor independen), pemulihan $t_r$ ketika seluruh \textit{field} cocok dan dikonfirmasi observasi berikutnya, serta batas pengamatan 300 detik yang bukan nilai nol.}
+  \caption{Garis waktu pengukuran: injeksi $t_0$ dan verifikasi penerimaan $t_i$, pengamat netral yang membaca \textit{watch} dan keadaan penuh setiap 1 detik, pemeriksa imperatif dan ArgoCD yang sama-sama memakai \textit{watch}, deteksi $t_d$ sebagai observasi pertama pengamat atas ketidakcocokan kontrak, sinyal pengendali $t_s$ dan penulisan korektif pertama $t_a$ sebagai diagnostik, pemulihan $t_r$ ketika seluruh \textit{field} cocok dan dikonfirmasi observasi berikutnya, serta horizon pengamatan yang bukan nilai nol.}
   \label{fig:timeline-pengukuran}
 \end{figure}
