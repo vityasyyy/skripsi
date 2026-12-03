@@ -1,15 +1,94 @@
-# Defense Q&A — ringkas dan dapat dilacak
+# Defense Q&A — Sidang Skripsi
 
 Dokumen ini adalah alat latihan sidang, bukan bagian dari naskah skripsi. Bagian
-A membahas rancangan baru yang mechanism-first dan apples-to-apples. Bagian B
-membahas batch pendahuluan 210 sel dan tindak lanjut 80 sel; angka di Bagian B
-bukan hasil primer rancangan baru dan tidak boleh dipakai untuk menjawab tujuan
-penelitian baru.
+0 memuat pertanyaan keras yang paling mungkin muncul. Bagian A membahas rancangan
+final dan hasil watch-only 100 sel. Bagian B membahas batch pendahuluan 210 sel
+dan tindak lanjut 80 sel; angka di Bagian B bukan hasil primer rancangan final
+dan tidak boleh dipakai untuk menjawab tujuan penelitian baru.
 
 Catatan istilah: kode dan keluaran beku masih memakai nama field internal serta
 alias historis `env=manual`. Nama itu adalah nama teknis, bukan metrik naskah.
 Naskah dan deck memakai "lengan", "pemeriksaan kecocokan konfigurasi", serta
 "pengamat netral".
+
+# Bagian 0 — Pertanyaan keras
+
+## 0.1 Kalau GitOps lebih lambat, kenapa masih dipilih?
+
+Karena studi ini tidak menunjukkan GitOps lebih cepat. Deteksi setara (0,07–0,13
+detik; Holm p=1,000), dan pemulihan B/C/E justru lebih cepat pada
+imperatif-watch (Holm p=0,0156). Keunggulan GitOps yang terukur adalah cakupan:
+I 5/5 versus 0/5. Audit dan konsistensi deklaratif dijelaskan secara mekanisme,
+tidak diukur. Jadi pilihan GitOps harus dibenarkan oleh cakupan, audit, dan alur
+tinjauan, bukan oleh klaim kecepatan. Lihat Bab IV §Uji Berpasangan, §Cakupan I,
+dan Bab V §Peta Kapabilitas.
+
+## 0.2 Apakah perbandingannya adil?
+
+Empat hal disamakan: satu manifest beku SHA-256, satu pengamat netral yang
+mendeteksi ketidakcocokan, mekanisme watch pada kedua lengan, dan otoritas
+koreksi yang setara. Lengan berselang-seling per pasangan, urutan diacak per
+pasangan dengan benih tercatat. Satu-satunya perbedaan yang tersisa adalah
+implementasi, cakupan kontrak, dan jalur koreksi. Itu memang objek penelitian.
+Lihat Bab III §Kontrak Perbandingan yang Adil.
+
+## 0.3 Mengapa tidak ada lengan poll?
+
+Lengan poll adalah perancu yang ingin dihapus. Pada batch pendahuluan, selisih
+deteksi 4,2–4,3 detik pada pemeriksa 5 detik menyusut menjadi 0,25–0,32 detik
+pada pemeriksa 1 detik. Rancangan final memberi watch kepada kedua lengan;
+pertanyaan poll dijawab sebagai konteks, bukan sebagai hasil final. Lihat Bab I
+§Latar Belakang dan Bab II §Mengapa rancangan final watch-only.
+
+## 0.4 Mengapa hanya 100 sel dan satu stack?
+
+100 sel adalah matriks yang cukup untuk delapan perbandingan primer B–E
+(4 skenario × 2 lengan × 10 pasangan), ditambah H dan I masing-masing 10 sel.
+Satu stack dipakai karena kapasitas dan validitas ekologis; konsekuensinya
+efek periode dan generalisasi terbatas. Ini studi kasus terkontrol, bukan
+estimasi populasi. Lihat Bab III §Desain Penelitian dan Bab V §Keterbatasan.
+
+## 0.5 Mengapa H memakai digest yang sama?
+
+H menguji rollback referensi image, bukan build rusak. Perubahan tag tidak
+mengubah digest; pull tag-only GHCR diblokir 403 pada apparatus ini, dan cabang
+per sel disimpan sampai analisis. `bad_image_equals_good` true. GitOps 25,574
+detik versus imperatif 1,507 detik; GitOps menunggu resync 30 detik. Lihat Bab IV
+§Rollback Skenario H.
+
+## 0.6 Mengapa biaya hanya 30 detik dan tidak presisi?
+
+Prometheus di-scrape setiap 30 detik; snapshot resident dan inkremen counter
+per sel karena itu resolution-limited. Sel nol bukan bukti nol kejadian. ArgoCD
+resident adalah lantai bersama yang berjalan di kedua lengan, bukan delta
+perlakuan. Angka yang dilaporkan: ArgoCD CPU 0,2215–0,2405 core dan memori
+697,5–699,9 MiB; pemeriksa +26,7 MiB dan 0,010 CPU-s per sel. Ini biaya kontrol,
+bukan TCO. Lihat Bab IV §Biaya Kontrol.
+
+## 0.7 Mengapa I dianggap legitimate?
+
+I mengubah nilai label non-selektor `app.kubernetes.io/part-of` yang ada di
+manifest beku tetapi di luar kontrak pemeriksa imperatif. Pengamat memasukkannya;
+pemeriksa tidak; GitOps memulihkannya 5/5 dengan median 2,391 detik, imperatif
+0/5. I bukan metrik waktu primer; ia menunjukkan batas cakupan kontrak. Lihat
+Bab III §Intervensi dan Skenario serta Bab IV §Cakupan Skenario I.
+
+## 0.8 Apa kontribusi penelitian ini?
+
+Kontribusi utamanya bukan ``GitOps lebih cepat''. Pertama, perbandingan
+watch-only yang menyamakan manifest, pengamat, dan otoritas koreksi. Kedua,
+bukti bahwa deteksi setara ketika kedua lengan watch, sehingga selisih besar
+batch pendahuluan adalah polling penalty. Ketiga, pemisahan deteksi, pemulihan,
+cakupan, rollback, dan biaya kontrol. Keempat, bukti cakupan I dan rollback H
+yang menunjukkan keunggulan dan batas GitOps secara konkret. Lihat Bab V
+§Kesimpulan dan §Peta Kapabilitas.
+
+## 0.9 Apa yang akan dilakukan berikutnya?
+
+Replikasi pada tiga stack terisolasi; perbandingan alat GitOps kedua; pengukuran
+TCO dan jam orang; audit API server dan kebijakan keamanan; studi alur tinjauan;
+serta perluasan cakupan label dan workload stateful. Lihat Bab V §Pekerjaan
+Lanjutan.
 
 # Bagian A — Rancangan final (watch-only, 100 sel)
 
@@ -487,3 +566,43 @@ not claims; stop at the collection boundary.
 Never edit the analyzer or the collection modules during a walkthrough. If a
 live rerun is requested, stop: a new collection session needs new approval, a
 new identity, and a new apparatus identity.
+
+## Mock exam bank — 12 pertanyaan
+
+Gunakan bank ini untuk mock exam 20–25 menit. Jawaban singkat ada di Bagian 0
+dan Bagian A; jangan membaca angka dari slide tanpa menyebut sumbernya.
+
+1. **Kalau GitOps lebih lambat, apa gunanya?** → Deteksi setara; pemulihan
+   imperatif lebih cepat; GitOps menang cakupan I dan audit/konsistensi
+   deklaratif yang dijelaskan secara mekanisme. Bukti: Bab IV §Uji Berpasangan,
+   §Cakupan I; Bab V §Peta Kapabilitas.
+2. **Apakah perbandingan ini apples-to-apples?** → Manifest, pengamat, watch,
+   otoritas koreksi sama; urutan acak per pasangan. Bukti: Bab III §Kontrak
+   Perbandingan yang Adil.
+3. **Mengapa tidak ada lengan poll?** → Polling penalty batch pendahuluan:
+   4,2–4,3 dtk pada 5 dtk, 0,25–0,32 dtk pada 1 dtk. Bukti: Bab I §Latar
+   Belakang; Bab II §Mengapa rancangan final watch-only.
+4. **Mengapa 100 sel, bukan 210?** → 80 sel B–E (10 pasangan), 10 H, 10 I;
+   delapan perbandingan primer. Bukti: Bab III §Desain Penelitian.
+5. **Mengapa hanya satu stack?** → Kapasitas dan validitas ekologis; efek
+   periode dan generalisasi terbatas. Bukti: Bab III; Bab V §Keterbatasan.
+6. **Mengapa H memakai digest sama?** → Rollback referensi image, bukan build
+   rusak; tag-only GHCR 403; `bad_image_equals_good` true. Bukti: Bab IV
+   §Rollback H.
+7. **Mengapa biaya tidak presisi?** → Prometheus 30 dtk; counter resolution-
+   limited; sel nol bukan nol kejadian; ArgoCD resident lantai bersama. Bukti:
+   Bab IV §Biaya Kontrol.
+8. **Mengapa I legitimate?** → Label ada di manifest tetapi di luar kontrak
+   pemeriksa; I menguji cakupan, bukan waktu primer. Bukti: Bab III
+   §Intervensi; Bab IV §Cakupan I.
+9. **Apa kontribusi utama?** → Perbandingan watch-only yang adil; deteksi
+   setara; pemisahan deteksi/pemulihan/cakupan/rollback/biaya; bukti cakupan
+   dan rollback. Bukti: Bab V §Kesimpulan.
+10. **Apa yang tidak diukur?** → Audit, alur tinjauan, kebijakan keamanan, TCO,
+    waktu orang. Bukti: Bab V §Aspek yang Tidak Diukur.
+11. **Apa keterbatasan terbesar?** → Satu stack/ArgoCD; 95/100 dianalisis; 5 I
+    imperatif right-censored; I satu label; H satu jenis rollback. Bukti:
+    Bab V §Keterbatasan.
+12. **Apa pekerjaan lanjutan?** → Replikasi tiga stack, alat GitOps kedua, TCO,
+    audit API/keamanan, studi tinjauan, cakupan label dan workload stateful.
+    Bukti: Bab V §Pekerjaan Lanjutan.

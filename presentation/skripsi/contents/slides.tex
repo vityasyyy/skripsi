@@ -1,5 +1,6 @@
 \usetheme{ugm1}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{tikz}
@@ -19,7 +20,7 @@
 \hypersetup{
     pdftitle={Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes},
     pdfauthor={Muhammad Argya Vityasy},
-    pdfsubject={Seminar Hasil},
+    pdfsubject={Sidang Skripsi},
 }
 \pdfstringdefDisableCommands{\def\translate#1{#1}}
 
@@ -42,7 +43,7 @@
 % Presentation metadata
 % -------------------------------------------------------
 \title{\texorpdfstring{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}{Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}}
-\subtitle{Seminar Hasil}
+\subtitle{Sidang Skripsi}
 \author{Muhammad Argya Vityasy\texorpdfstring{\quad}{, }NIM 23/522547/PA/22475\texorpdfstring{\\}{, }%
 Pembimbing: Guntur Budi Herwanto, S.Kom., M.Cs.\texorpdfstring{\\}{, }%
 Penguji 1: Arif Nurwidyantoro, S.Kom., M.Cs., Ph.D.\texorpdfstring{\\}{, }%
@@ -115,37 +116,44 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \titlepage
 \end{frame}
 
+% =============================================
+% 2. What changed since the seminar
+% =============================================
+\begin{frame}
+    \frametitle{Apa yang berubah sejak seminar}
+    \lead{Kritik seminar bahwa perbandingan belum cukup adil dan ``mengapa'' belum terlihat saya jawab dengan rerun \textit{watch-only} yang menyamakan manifest, pengamat, dan otoritas koreksi.}
+    {\fontsize{7.3}{9.2}\selectfont
+    \renewcommand{\arraystretch}{1.04}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.6cm}|}
+        \hline
+        \textbf{Poin} & \textbf{Perubahan} & \textbf{Bukti} \\
+        \hline
+        Arif: judul Bab IV formal & Subbab dinamai formal: Waktu Deteksi, Waktu Pemulihan, Uji Berpasangan, Cakupan I, Rollback H, Biaya Kontrol, Validitas, Interpretasi & Bab IV \\
+        \hline
+        Arif: tahap dulu, lalu ``mengapa'' & Alur deck: mekanisme, fairness, 100 sel, hasil; ``mengapa'' dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Slide 4--12 \\
+        \hline
+        Arif: mengapa hasilnya terjadi & Deteksi sama karena kedua lengan \textit{watch}; pemulihan berbeda karena jalur koreksi; I karena cakupan; H karena \textit{resync} 30 dtk & Tabel 4.4--4.8 \\
+        \hline
+        Faizal: imperatif dan GitOps mungkin sama & Keduanya \textit{watch}, manifest, pengamat, dan otoritas koreksi sama; perbedaan tersisa adalah cakupan dan jalur koreksi & Bab III; I 5/5 vs 0/5; deteksi $p=1{,}000$ \\
+        \hline
+        Faizal: lihat operasi GitOps & Jalur ArgoCD v2.12.0 dan \textit{fallback} 30 dtk dibedah; rollback GitOps 25,574 vs 1,507 dtk & Bab II; Tabel 4.7 \\
+        \hline
+        Sendiri: purpose, metrik, rekonsiliasi, visual & \textit{Purpose statement}; biaya/cakupan/rollback; rekonsiliasi sebagai objek utama; visual mekanisme/fairness & Bab I; Tabel 4.4--4.8; Figur 2.1/3.2 \\
+        \hline
+    \end{tabularx}}
+\end{frame}
+
 \usebackgroundtemplate{\backgroundcontent}
 
 % =============================================
-% 2. Configuration drift
+% 3. Drift and impact
 % =============================================
 \begin{frame}
-    \frametitle{Configuration drift}
-    \lead{Drift adalah ketidakcocokan antara \textit{desired state} dan \textit{actual state}. Kita menilai kecocokan nilainya, bukan benar atau salahnya.}
+    \frametitle{Drift dan dampaknya}
+    \lead{Drift adalah ketidakcocokan \textit{desired state} dan \textit{actual state}. 533 dari 719 cacat konfigurasi (74,1\%) berujung \textit{crash}, operasi salah, atau \textit{outage}.}
     \centering
-    \fullslidediagram[0.48\textheight]{fig-drift}
-    \note{Field lain bisa tetap cocok: drift tidak berarti seluruh konfigurasi salah.}
-\end{frame}
-
-% =============================================
-% 3. Why drift matters
-% =============================================
-\begin{frame}
-    \frametitle{Dampak drift}
-    \lead{74,1 persen cacat konfigurasi berujung crash, operasi salah, atau outage.}
-    \begin{center}
-        {\fontsize{50}{54}\selectfont\bfseries\color{ugmblue}74,1\%}\\[-0.04cm]
-        {\fontsize{14}{17}\selectfont 533 dari 719 cacat konfigurasi}\\[0.18cm]
-        \begin{tikzpicture}
-            \fill[black!8] (0,0) rectangle (11.4,0.50);
-            \fill[driftred!75!black] (0,0) rectangle (8.45,0.50);
-            \node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=white]
-                at (0.20,0.25) {533};
-        \end{tikzpicture}\\[0.16cm]
-        {\fontsize{14}{17}\selectfont berujung crash, operasi salah, atau outage}
-    \end{center}
-    \note{Sumber: Zhang dkk. (2026), 719 cacat dari 2.260 skrip Kubernetes.}
+    \fullslidediagram[0.40\textheight]{fig-drift}
+    \note{Sumber: Zhang dkk. (2026), 719 cacat dari 2.260 skrip Kubernetes. Kita menilai kecocokan \textit{field}, bukan benar-salahnya nilai.}
 \end{frame}
 
 % =============================================
@@ -237,31 +245,6 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 9. Paired tests
-% =============================================
-\begin{frame}
-    \frametitle{Uji berpasangan}
-    \lead{Wilcoxon \textit{signed-rank} pada 10 pasangan; Holm atas 8 perbandingan; \textit{bootstrap} 2000, seed 20261203. Negatif berarti imperatif lebih cepat.}
-    {\fontsize{8.0}{10.0}\selectfont
-    \renewcommand{\arraystretch}{1.10}
-    \begin{tabular}{@{}c l r r r@{}}
-        \toprule
-        \textbf{Skenario} & \textbf{Metrik} & \textbf{Median selisih [95\% CI]} & \textbf{Holm $p$} & \textbf{Cliff's $\delta$ [95\% CI]} \\
-        \midrule
-        B & Deteksi & +0,0047 [-0,0135; +0,0099] & 1,000 & 0,16 [-0,38; 0,72] \\
-        B & Pemulihan & -1,1273 [-1,830; -1,067] & 0,0156 & -1,00 [-1,00; -1,00] \\
-        C & Deteksi & -0,0126 [-0,021; +0,006] & 1,000 & -0,26 [-0,68; 0,16] \\
-        C & Pemulihan & -1,1151 [-2,648; -0,609] & 0,0156 & -1,00 [-1,00; -1,00] \\
-        D & Deteksi & +0,0009 [-0,005; +0,017] & 1,000 & 0,28 [-0,32; 0,78] \\
-        D & Pemulihan & -0,0848 [-0,398; -0,045] & 0,0684 & -0,82 [-1,00; -0,44] \\
-        E & Deteksi & +0,0094 [-0,020; +0,021] & 1,000 & 0,22 [-0,28; 0,70] \\
-        E & Pemulihan & -1,2273 [-2,088; -0,871] & 0,0156 & -0,96 [-1,00; -0,84] \\
-        \bottomrule
-    \end{tabular}}
-    \note{Deteksi null di keempat skenario. Pemulihan B/C/E signifikan setelah Holm; D tidak signifikan (0,0684). Tabel lengkap ada di backup.}
-\end{frame}
-
-% =============================================
 % 10. I coverage
 % =============================================
 \begin{frame}
@@ -333,24 +316,26 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 13. Capability map
+% 13. Implications
 % =============================================
 \begin{frame}
-    \frametitle{Peta kapabilitas}
-    \lead{Hanya rollback yang diukur. Audit, alur tinjauan, dan kebijakan keamanan tidak diukur dan tidak boleh disajikan sebagai temuan.}
-    {\fontsize{8.9}{10.9}\selectfont
-    \renewcommand{\arraystretch}{1.12}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.8cm}@{}}
-        \toprule
-        \textbf{Kapabilitas} & \textbf{Mekanisme} & \textbf{Status bukti} & \textbf{Implikasi} \\
-        \midrule
-        Rollback & \textit{Revert} Git atau terapkan $R_1$ beku & \texttt{terukur} & H: median 25,574 vs 1,507 dtk \\
-        Jejak audit & Riwayat Git, event ArgoCD, audit API & \texttt{dijelaskan secara mekanisme} & Tidak diukur; butuh audit API \\
-        Alur tinjauan & \textit{Pull request} dan \textit{merge} & \texttt{dijelaskan secara mekanisme} & Tidak diukur; bukan temuan \\
-        Kebijakan keamanan & Validasi manifest, RBAC, kebijakan klaster & \texttt{diasumsikan dari literatur} & Tidak diukur; bukan temuan \\
-        \bottomrule
-    \end{tabular}}
-    \note{Peta ini bukan tabel hasil. Status \texttt{terukur} pada rollback berarti kapabilitas itu diukur melalui H, bukan bahwa hasilnya sudah ada.}
+    \frametitle{Implikasi}
+    \lead{GitOps bukan lebih cepat di sini. Keunggulannya adalah cakupan, audit, dan konsistensi deklaratif; biayanya residen, dan rollback-nya menunggu \textit{resync}.}
+    {\fontsize{9.0}{11.3}\selectfont
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.2cm}|}
+        \hline
+        \textbf{Dimensi} & \textbf{Temuan} & \textbf{Implikasi} \\
+        \hline
+        Deteksi dan pemulihan & Deteksi setara (0,07--0,13 dtk). Pemulihan imperatif lebih cepat di B/C/E; D terarah tetapi tidak signifikan & Jangan menjual GitOps sebagai deteksi lebih cepat; jalur koreksi menentukan \\
+        \hline
+        Cakupan & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 & Periksa kontrak \textit{field}; \textit{Synced} bukan cakupan penuh \\
+        \hline
+        Rollback & GitOps 25,574 dtk; imperatif 1,507 dtk & Toleransi RTO harus memperhitungkan jadwal \textit{resync} \\
+        \hline
+        Biaya & ArgoCD residen 0,2215--0,2405 core, 697,5--699,9 MiB; pemeriksa +26,7 MiB, 0,010 CPU-s/sel & Biaya kontrol bukan TCO; ArgoCD adalah lantai bersama \\
+        \hline
+    \end{tabularx}}
 \end{frame}
 
 % =============================================
@@ -404,6 +389,33 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % BACKUP SLIDES
 % =============================================
 \appendix
+
+% ---------------------------------------------
+% B4: Scenarios
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: skenario lengkap}
+    {\fontsize{8.0}{10.0}\selectfont
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Skenario} & \textbf{Intervensi} & \textbf{Peran} & \textbf{Catatan} \\
+        \hline
+        B & Tag \textit{image} kontainer web & Primer & \textit{Field image} Deployment \\
+        \hline
+        C & Nilai \texttt{INSTANCE\_TAGLINE} ConfigMap & Primer & Nilai deklarasi tidak diubah \\
+        \hline
+        D & Deployment web dihapus & Primer & Objek dibuat ulang dari manifest \\
+        \hline
+        E & Batas memori 2Gi $\rightarrow$ 1536Mi & Primer & \textit{Field} yang ditetapkan \\
+        \hline
+        H & Rollback referensi \textit{image}, digest sama & Rollback & Tag-only GHCR 403; cabang per sel disimpan \\
+        \hline
+        I & Nilai label \texttt{part-of} diubah & Cakupan & Di luar kontrak pemeriksa; GitOps memulihkan \\
+        \hline
+    \end{tabularx}}
+    \note{B--E keluarga primer; H dan I dilaporkan terpisah. Tidak ada F/G/A pada rancangan final.}
+\end{frame}
 
 % ---------------------------------------------
 % B5: Measurement definitions
@@ -528,6 +540,29 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \bottomrule
     \end{tabular}}
     \note{Prometheus 30 dtk; resolution-limited; sel nol bukan bukti nol kejadian; ArgoCD resident adalah lantai bersama.}
+\end{frame}
+
+% ---------------------------------------------
+% B10: Capability map
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: peta kapabilitas}
+    \lead{Hanya rollback yang diukur. Audit, alur tinjauan, dan kebijakan keamanan tidak diukur.}
+    {\fontsize{8.4}{10.4}\selectfont
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Kapabilitas} & \textbf{Mekanisme} & \textbf{Status bukti} & \textbf{Implikasi} \\
+        \hline
+        Rollback & \textit{Revert} Git atau terapkan $R_1$ beku & \texttt{terukur} & H: median 25,574 vs 1,507 dtk \\
+        \hline
+        Jejak audit & Riwayat Git, event ArgoCD, audit API & \texttt{dijelaskan secara mekanisme} & Tidak diukur; butuh audit API \\
+        \hline
+        Alur tinjauan & \textit{Pull request} dan \textit{merge} & \texttt{dijelaskan secara mekanisme} & Tidak diukur; bukan temuan \\
+        \hline
+        Kebijakan keamanan & Validasi manifest, RBAC, kebijakan klaster & \texttt{diasumsikan dari literatur} & Tidak diukur; bukan temuan \\
+        \hline
+    \end{tabularx}}
 \end{frame}
 
 % ---------------------------------------------
