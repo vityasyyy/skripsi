@@ -107,11 +107,11 @@
 % Daftar Lambang dan Singkatan (DAFTAR SIMBOL)
 %------------------------------------------------------------
 \nomenclature[001]{ArgoCD}{Alat GitOps \textit{pull-based} yang membandingkan \textit{state} klaster dengan deklarasi di Git lalu melakukan rekonsiliasi otomatis}
-\nomenclature[002]{Biaya}{Sumber daya dan usaha yang dikeluarkan untuk menjalankan serta merawat sebuah mode, termasuk komponen, waktu orang, dan kapasitas cadangan}
-\nomenclature[003]{Bukti}{Waktu sampai evaluasi perbedaan \textit{field} pertama yang dapat diverifikasi; pada mode imperatif sama dengan waktu deteksi, pada GitOps berasal dari kolektor independen}
+\nomenclature[002]{Biaya}{Sumber daya dan usaha yang dikeluarkan untuk menjalankan serta merawat sebuah lengan; pada penelitian ini yang diukur hanya biaya kontrol komponen kontrol, sedangkan waktu orang, kapasitas cadangan, dan total biaya kepemilikan tidak diukur}
+\nomenclature[003]{Sinyal pengendali}{Waktu sampai sinyal pertama yang dihasilkan pengendali lengan, yaitu status atau perbedaan Application ArgoCD atau sinyal pemeriksa imperatif; dicatat sebagai diagnostik $t_s$}
 \nomenclature[004]{Cliff's $\delta$}{Ukuran efek nonparametrik berkisar $-1$ sampai $1$; nilai $1$ berarti seluruh pengamatan satu kelompok lebih besar daripada kelompok lain}
 \nomenclature[005]{ConfigMap}{Objek Kubernetes yang menyimpan konfigurasi non-rahasia sebagai pasangan kunci--nilai}
-\nomenclature[006]{Deteksi}{Waktu sampai sinyal pertama yang menunjukkan keadaan aktual tidak lagi cocok dengan deklarasi}
+\nomenclature[006]{Deteksi}{Waktu sampai observasi pertama pengamat netral yang menunjukkan ketidakcocokan kontrak terhadap manifest beku; pengamat adalah detektor, bukan pengendali}
 \nomenclature[007]{\textit{Drift}}{Penyimpangan \textit{actual state} klaster dari \textit{desired state}}
 \nomenclature[008]{\textit{Field}}{Pasangan kunci--nilai pada objek Kubernetes yang diperiksa kesetaraannya}
 \nomenclature[009]{GitOps}{Paradigma manajemen infrastruktur yang menjadikan repositori Git sebagai satu-satunya sumber kebenaran, dengan agen otomatis yang menyelaraskan klaster}
@@ -123,7 +123,7 @@
 \nomenclature[015]{Kaplan--Meier}{Metode estimasi kurva kelangsungan hidup yang memperhitungkan pengamatan yang berhenti sebelum peristiwa terjadi}
 \nomenclature[016]{Kubernetes}{Platform orkestrasi kontainer yang menyelaraskan \textit{actual state} klaster dengan \textit{desired state} yang dideklarasikan}
 \nomenclature[017]{Mann--Whitney U}{Uji nonparametrik tidak berpasangan untuk membandingkan dua kelompok}
-\nomenclature[018]{\textit{Mode}}{Satu perlakuan dalam perbandingan; pada penelitian ini satu mode adalah satu cara manajemen}
+\nomenclature[018]{\textit{Mode}}{Satu perlakuan dalam perbandingan; naskah memakai istilah \textit{lengan} untuk perlakuan yang sama}
 \nomenclature[019]{Nilai $p$}{Peluang mengamati selisih sebesar atau lebih ekstrem dari yang teramati bila tidak ada perbedaan sistematis; bukan ukuran besarnya perbedaan; dipakai di Lampiran B sebagai pemeriksaan tambahan}
 \nomenclature[020]{\textit{Overhead}}{Beban tambahan di luar fungsi utama, misalnya komponen kontrol, penyimpanan, dan waktu perawatan}
 \nomenclature[021]{Pemulihan}{Waktu sampai seluruh \textit{field} yang diperiksa kembali cocok dengan deklarasi dan dikonfirmasi observasi berikutnya}
@@ -141,6 +141,7 @@
 \nomenclature[033]{\textit{State}}{Kondisi objek klaster pada satu waktu; \textit{desired state} adalah deklarasi acuan dan \textit{actual state} adalah hasil pembacaan klaster}
 \nomenclature[034]{\textit{Ukuran efek}}{Besaran perbedaan antarkelompok; dilaporkan di Lampiran B, sedangkan Bab IV memakai median}
 \nomenclature[035]{\textit{Wilcoxon signed-rank}}{Uji nonparametrik berpasangan untuk membandingkan dua kondisi pada subjek yang sama}
+\nomenclature[036]{Lengan}{Istilah naskah untuk satu perlakuan dalam perbandingan, yaitu lengan imperatif atau lengan GitOps}
 
 % Preliminary Pages (Skripsi: lengkap)
 \cover
@@ -160,31 +161,27 @@
 \lambang
 
 \abstractind
-Skripsi ini membandingkan prosedur imperatif otomatis berbasis \texttt{kubectl} dengan GitOps berbasis ArgoCD dalam merespons \textit{drift} konfigurasi pada Kubernetes. Kedua mode otomatis: mode imperatif adalah pemeriksa dan \textit{runbook} tetap, bukan operator manusia, sehingga perbandingan menguji mekanisme dan bukan kecepatan manusia. Keduanya berjalan berurutan pada satu \textit{stack} InvenioRDM mirip produksi; seluruh percobaan GitOps mendahului seluruh percobaan imperatif. Kami memakai tujuh skenario \textit{drift} dan lima belas pengulangan per skenario per mode, sehingga totalnya 210 sel.
+Skripsi ini menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol antara prosedur imperatif-\textit{watch} otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD pada klaster Kubernetes. Kedua lengan otomatis: lengan imperatif adalah proses pemeriksa dengan \textit{watch} sendiri, bukan operator manusia dan bukan pemeriksa \textit{poll}. Keduanya memakai \textit{watch} terhadap empat sumber daya kontrak yang sama dan satu manifest beku; lengan berselang-seling per pasangan skenario-pengulangan, dan urutan lengan diacak per pasangan dengan benih tercatat.
 
-Temuan pertama: waktu deteksi dibatasi oleh interval pemeriksaan. Pada pemeriksa 5 detik, GitOps terdeteksi pada 0,96--1,02 detik dan mode imperatif pada 5,22--5,25 detik; selisih 4,2--4,3 detik itu konsisten dengan pemeriksa 5 detik dan pencatat 1 detik. Ketika pemeriksa dijalankan pada 1 detik, selisihnya menyusut menjadi 0,25--0,32 detik. Jadi selisih besar pada pengumpulan utama sebagian besar adalah efek interval pengamatan, bukan kecepatan pengendali.
+Rancangan final memakai satu pengamat netral yang membaca \textit{watch} dan keadaan penuh setiap satu detik; pengamat adalah detektor ketidakcocokan, sedangkan sinyal pengendali dicatat sebagai diagnostik. Matriks 100 sel terdiri atas 80 sel B--E (dua lengan, sepuluh pengulangan), 10 sel H (dua lengan, lima pengulangan), dan 10 sel I (dua lengan, lima pengulangan). H mengukur rollback referensi \textit{image} dengan digest yang sama; I mengukur cakupan label non-selektor yang ada di manifest tetapi di luar kontrak pemeriksa. Biaya kontrol diukur pada CPU dan memori residen komponen kontrol, jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch}; pengamat tidak dihitung sebagai biaya lengan. Mekanisme \textit{watch} ArgoCD dijelaskan dari jalur kode v2.12.0 dan konfigurasi \texttt{timeout.reconciliation} 30 detik pada apparatus; nilai itu konfigurasi, bukan hasil pengukuran.
 
-Temuan kedua: pemulihan bergantung jalur. Pada pemeriksa 5 detik, median GitOps 1,7--2,8 detik dan mode imperatif 5,7--6,8 detik, dengan selisih terbesar pada D (5,08 detik). Pada pemeriksa 1 detik, B dan E hampir sama, C lebih cepat pada mode imperatif, dan D lebih cepat pada GitOps. Keunggulan GitOps pada selang 5 detik sebagian besar adalah waktu tunggu pemeriksa; sisanya bergantung pada jalur koreksi.
+Batch final menghasilkan 95 baris analisis dari 100 sel; lima sel I imperatif berakhir sebelum label kembali (\textit{right-censored}). Deteksi berada pada 0,07--0,13 detik dan tidak signifikan pada keempat skenario setelah Holm ($p=1{,}000$). Pemulihan imperatif lebih cepat pada B, C, dan E dan signifikan setelah Holm ($p=0{,}0156$); D tidak signifikan ($p=0{,}0684$). Cakupan I: GitOps 5/5 dengan median 2,391 detik, imperatif 0/5. Rollback H: GitOps 25,574 detik, imperatif 1,507 detik. Biaya residen ArgoCD: CPU median 0,2405 versus 0,2215 core dan memori 697,5 versus 699,9 MiB; pemeriksa memakai CPU total 3,430 detik (median 0,010 detik) dan RSS median 26,7 MiB. ArgoCD resident adalah lantai bersama, bukan delta perlakuan, dan metrik dibatasi resolusi 30 detik.
 
-Pemeriksaan kecocokan konfigurasi mengembalikan skor 100 untuk B--F pada kedua mode. Pada G, anotasi SealedSecret tidak dipulihkan dalam 300 detik pada mode GitOps dan skornya tetap 75; rekonsiliasi hanya menegakkan \textit{field} yang dicakup pengendali. GitOps karena itu layak dipertimbangkan untuk pengamatan berkelanjutan, jejak audit berbasis Git, dan alur tinjauan, asalkan cakupan \textit{field}-nya diperiksa dan selisih deteksinya diverifikasi pada interval yang benar-benar dipakai.
-
-Studi ini eksploratif dan terbatas pada satu \textit{stack}, satu urutan mode, dan cakupan \textit{field} yang diuji; hasilnya bukan estimasi populasi dan bukan peringkat universal antara kedua mode.
+Studi ini eksploratif dan terbatas pada satu \textit{stack}, satu periode pengamatan, satu implementasi GitOps, dan cakupan \textit{field} yang diuji; hasilnya bukan estimasi populasi, bukan peringkat universal, dan tidak mengukur audit, alur tinjauan, atau kebijakan keamanan.
 \par\vspace{0.1cm}
-\noindent\textbf{Kata Kunci:} penyimpangan konfigurasi, Kubernetes, GitOps, prosedur imperatif otomatis, selang pengamatan, studi kasus komparatif terkontrol
+\noindent\textbf{Kata Kunci:} penyimpangan konfigurasi, Kubernetes, GitOps, prosedur imperatif otomatis, mekanisme rekonsiliasi, studi kasus komparatif terkontrol
 \endabstractind
 
 \abstracteng
-This thesis compares an automated imperative \texttt{kubectl} procedure with ArgoCD-based GitOps in responding to configuration drift on Kubernetes. Both modes are automated: the imperative mode is a fixed checker and runbook, not a human operator, so the comparison isolates mechanism from human speed. They ran sequentially on a single production-like InvenioRDM stack; all GitOps trials preceded all imperative trials. We used seven drift scenarios and fifteen repetitions per scenario per mode, for 210 cells.
+This thesis analyses differences in reconciliation mechanism, timeliness of detection and recovery, and control-plane cost between an automated imperative-\textit{watch} \texttt{kubectl} procedure and ArgoCD-based GitOps on Kubernetes. Both arms are automated: the imperative arm is a checker process with its own watch, not a human operator and not a polling checker. Both watch the same four contract resources and use the same frozen manifest; arms are interleaved per scenario-repetition pair, and arm order is randomized per pair with a recorded seed.
 
-The first finding is that detection is bounded by the observation interval. With a 5 s checker, GitOps was detected at 0.96--1.02 s and the imperative mode at 5.22--5.25 s; the 4.2--4.3 s gap is consistent with the 5 s checker and the 1 s recorder. When the checker ran at 1 s, the gap shrank to 0.25--0.32 s. The large gap in the main collection is therefore mostly an interval effect, not controller speed.
+The final design uses a neutral observer that reads watch events and full state every second; the observer detects mismatches, while controller signals are recorded as diagnostics. The 100-cell matrix consists of 80 cells for B--E (two arms, ten repetitions), 10 cells for H (two arms, five repetitions), and 10 cells for I (two arms, five repetitions). H measures image-reference rollback with the same digest; I measures coverage of a non-selector label present in the manifest but outside the imperative contract. Control-plane cost covers resident CPU and memory of control components, reconcile count and duration, API requests, and watch events; the observer is excluded from arm cost. The ArgoCD watch path is explained from the v2.12.0 source and the apparatus setting \texttt{timeout.reconciliation} of 30 s; that value is configuration, not a measured result.
 
-The second finding is that recovery is path-dependent. With the 5 s checker, GitOps medians were 1.7--2.8 s and imperative medians 5.7--6.8 s, with the largest gap for D (5.08 s). At 1 s, B and E were effectively tied, C was faster under imperative, and D was faster under GitOps. Much of the 5 s advantage is the checker's polling wait; the rest depends on the repair path.
+The final batch produced 95 analysis rows from 100 cells; five imperative I cells were right-censored. Detection was 0.07--0.13 s and not significant in any scenario after Holm (p=1.000). Imperative recovery was faster for B, C, and E and significant after Holm (p=0.0156); D was not significant (p=0.0684). I coverage was 5/5 for GitOps (median 2.391 s) and 0/5 for imperative. H rollback was 25.574 s for GitOps and 1.507 s for imperative. ArgoCD resident cost was CPU median 0.2405 versus 0.2215 cores and memory 697.5 versus 699.9 MiB; the checker used 3.430 s total CPU (median 0.010 s) and 26.7 MiB median RSS. ArgoCD resident is a shared floor, not a treatment delta, and metrics are limited by 30 s resolution.
 
-The configuration-match check returned a score of 100 for B--F in both modes. For G, GitOps did not restore the SealedSecret annotation within 300 s and the score stayed 75; reconciliation enforces only the fields the controller covers. GitOps is therefore worth considering for continuous observation, Git-based audit, and review, provided field coverage is checked and the detection difference is verified at the interval actually used.
-
-This exploratory study is limited to one stack, one mode order, and the field coverage tested; the results are not population estimates and do not rank the two modes universally.
+The study is exploratory and limited to one stack, one observation period, one GitOps implementation, and the field coverage tested; the results are not population estimates, do not rank the two arms universally, and do not measure audit, review workflow, or security policy.
 \par\vspace{0.1cm}
-\noindent\textbf{Keywords:} configuration drift, Kubernetes, GitOps, automated imperative procedure, observation interval, controlled single-case comparative study
+\noindent\textbf{Keywords:} configuration drift, Kubernetes, GitOps, automated imperative procedure, reconciliation mechanism, controlled single-case comparative study
 \endabstracteng
 
 %------------------------------------------------------------

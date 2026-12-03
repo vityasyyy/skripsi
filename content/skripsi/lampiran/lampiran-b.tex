@@ -3,14 +3,111 @@
 \chapter*{LAMPIRAN B}
 \addcontentsline{toc}{chapter}{LAMPIRAN B}
 
-Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap, analisis sensitivitas, dan panduan membaca hasil. Bab IV memakai ringkasan median; angka rinci dan istilah teknis ditempatkan di sini agar narasi Bab IV tetap dapat dibaca tanpa latar belakang statistik.
+Lampiran ini memuat hasil batch final (uji berpasangan, ukuran efek, dan biaya), definisi istilah statistik, rumus teknis, tabel uji batch pendahuluan, analisis sensitivitas, dan panduan membaca hasil. Batch pendahuluan bukan data primer rancangan final; angka rinci dan istilah teknis ditempatkan di sini agar narasi Bab IV tetap dapat dibaca tanpa latar belakang statistik.
+
+\section{Hasil Batch Final: Uji Berpasangan, Ukuran Efek, dan Biaya}
+\label{sec:lampiran-b-apples}
+
+Batch final \texttt{apples-live-20261203} menghasilkan 95 baris analisis dari 100 sel; lima sel I imperatif \textit{right-censored}. Tabel~\ref{tab:lampiran-b-apples-paired} sampai Tabel~\ref{tab:lampiran-b-apples-costs} memuat nilai uji berpasangan, ukuran efek, dan biaya. Data mentah batch bersifat lokal dan diabaikan Git; skrip analisis yang dipakai adalah \path{experiments/analysis/analyze_apples.py} dan \path{experiments/analysis/analyze_apples_paired.py}.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Uji berpasangan B--E (imperatif $-$ GitOps)}
+  \label{tab:lampiran-b-apples-paired}
+  \begin{tabularx}{\textwidth}{|c|l|c|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{1.2cm}|}
+    \hline
+    Skenario & Metrik & $n$ & Median selisih berpasangan [95\% CI] (detik) & Holm $p$ \\
+    \hline
+    B & Deteksi & 10 & +0,0047 [-0,0135; +0,0099] & 1,000 \\
+    \hline
+    B & Pemulihan & 10 & -1,1273 [-1,830; -1,067] & 0,0156 \\
+    \hline
+    C & Deteksi & 10 & -0,0126 [-0,021; +0,006] & 1,000 \\
+    \hline
+    C & Pemulihan & 10 & -1,1151 [-2,648; -0,609] & 0,0156 \\
+    \hline
+    D & Deteksi & 10 & +0,0009 [-0,005; +0,017] & 1,000 \\
+    \hline
+    D & Pemulihan & 10 & -0,0848 [-0,398; -0,045] & 0,0684 \\
+    \hline
+    E & Deteksi & 10 & +0,0094 [-0,020; +0,021] & 1,000 \\
+    \hline
+    E & Pemulihan & 10 & -1,2273 [-2,088; -0,871] & 0,0156 \\
+    \hline
+  \end{tabularx}
+  \par\smallskip
+  {\footnotesize Wilcoxon \textit{signed-rank} pada 10 blok lengkap; Holm atas delapan perbandingan; \textit{bootstrap} 2000 dengan benih 20261203. Positif berarti imperatif lebih lambat.}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Ukuran efek Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap} B--E}
+  \label{tab:lampiran-b-apples-effects}
+  \begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    Skenario & Metrik & Cliff's $\delta$ [95\% CI] & Arah \\
+    \hline
+    B & Deteksi & 0,16 [-0,38; 0,72] & Imperatif lebih lambat \\
+    \hline
+    B & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    \hline
+    C & Deteksi & -0,26 [-0,68; 0,16] & Imperatif lebih cepat \\
+    \hline
+    C & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    \hline
+    D & Deteksi & 0,28 [-0,32; 0,78] & Imperatif lebih lambat \\
+    \hline
+    D & Pemulihan & -0,82 [-1,00; -0,44] & Imperatif lebih cepat \\
+    \hline
+    E & Deteksi & 0,22 [-0,28; 0,70] & Imperatif lebih lambat \\
+    \hline
+    E & Pemulihan & -0,96 [-1,00; -0,84] & Imperatif lebih cepat \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Biaya kontrol per lengan pada batch final (50 sel per lengan)}
+  \label{tab:lampiran-b-apples-costs}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    Metrik & GitOps & Imperatif \\
+    \hline
+    Sel ($n$) & 50 & 50 \\
+    \hline
+    ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
+    \hline
+    ArgoCD memori median (MiB) & 697,5 & 699,9 \\
+    \hline
+    \textit{Checker} CPU total (detik) & -- & 3,430 \\
+    \hline
+    \textit{Checker} CPU median (detik) & -- & 0,010 \\
+    \hline
+    \textit{Checker} RSS median (MiB) & -- & 26,7 \\
+    \hline
+    Rekonsiliasi, jumlah total (sel nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
+    \hline
+    Rekonsiliasi, durasi total & 1770 & 2118 \\
+    \hline
+    Permintaan API total (sel nol) & 6274 (40/50 nol) & 0 (50/50 nol) \\
+    \hline
+    Kejadian klaster total (sel nol) & 2497 (36/50 nol) & 1654 (37/50 nol) \\
+    \hline
+  \end{tabularx}
+  \par\smallskip
+  {\footnotesize Prometheus \textit{scrape} 30 detik; snapshot dan inkremen per sel bersifat \textit{resolution-limited}; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Jendela diukur pada awal dan akhir setiap sel; \textit{checker} memakai snapshot \texttt{ps}.}
+\end{table}
 
 \section{Definisi Istilah}
 
 \begin{table}[H]
   \centering
   \footnotesize
-  \caption{Istilah statistik yang dipakai pada Bab III dan Lampiran B}
+  \caption{Istilah statistik yang dipakai pada Lampiran B (batch pendahuluan)}
   \label{tab:lampiran-b-istilah}
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
     \hline
@@ -18,7 +115,7 @@ Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap,
     \hline
     Nilai $p$ & Peluang mengamati selisih sebesar atau lebih ekstrem dari yang teramati bila tidak ada perbedaan sistematis. Nilai ini bukan ukuran besarnya perbedaan. \\
     \hline
-    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama median di Bab IV, sedangkan nilai $p$ di lampiran ini hanya pemeriksaan tambahan. \\
+    Ukuran efek & Besaran perbedaan antarkelompok. Dilaporkan bersama median di Bab IV §Studi Pendahuluan, sedangkan nilai $p$ di lampiran ini hanya pemeriksaan tambahan. \\
     \hline
     Interval kepercayaan (IK) & Rentang nilai yang masuk akal bagi suatu estimasi pada tingkat keyakinan tertentu. Interval ini bukan rentang nilai populasi yang pasti. \\
     \hline
@@ -26,7 +123,7 @@ Lampiran ini memuat definisi istilah statistik, rumus teknis, tabel uji lengkap,
     \hline
     Mann--Whitney U & Uji nonparametrik tidak berpasangan untuk membandingkan dua kelompok. Pada penelitian ini uji ini dipakai bila pasangan lengkap tidak tersedia. \\
     \hline
-    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. Dipakai sebagai pemeriksaan tambahan, bukan dasar klaim populasi. \\
+    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis pada batch pendahuluan ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. Dipakai sebagai pemeriksaan tambahan, bukan dasar klaim populasi. \\
     \hline
     Cliff's $\delta$ & Ukuran efek nonparametrik dari $-1$ sampai $1$. Nilai $1$ berarti seluruh pengamatan satu kelompok lebih besar daripada kelompok lain. \\
     \hline
@@ -49,21 +146,23 @@ Skor kecocokan konfigurasi dihitung dari empat sumber daya terpilih. Setiap sumb
 \]
 Dengan empat sumber daya, satu ketidakcocokan menghasilkan skor 75 dan seluruh kecocokan menghasilkan skor 100. Skor dicatat pada kondisi awal, sampel lengkap pertama setelah injeksi, dan sampel lengkap terakhir yang memenuhi jendela pengamatan.
 
-Tiga durasi didefinisikan dari waktu monotonik:
+Pada batch pendahuluan, tiga durasi didefinisikan dari waktu monotonik:
 \[
   \text{deteksi} = t_d - t_0, \qquad
   \text{bukti} = t_e - t_0, \qquad
   \text{pemulihan} = t_r - t_0.
 \]
-Waktu bukti adalah diagnostik, bukan metrik utama. Pada mode imperatif, $t_e=t_d$ menurut konstruksi karena pemeriksa mengevaluasi kontrak yang sama dengan evaluator. Pada mode GitOps, $t_e$ berasal dari kolektor independen yang membaca perbedaan \textit{field}; karena itu $t_e$ dapat mendahului $t_d$. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol.
+Waktu bukti adalah diagnostik, bukan metrik utama. Pada batch pendahuluan, $t_e$ adalah sinyal pengendali pertama; nilainya dapat berbeda dari $t_d$ karena pengamat dan pengendali membaca pada jalur yang berbeda. Selang bertanda $t_e-t_d$ dilaporkan apa adanya dan tidak dibulatkan menjadi nol. Rancangan baru tidak memakai $t_e$; sinyal pengendali dicatat sebagai $t_s$, dan definisi lengkapnya ada pada Bab III §Definisi Variabel dan Metrik.
 
 \section{Tabel Uji Lengkap}
 
+Bagian ini dan tabel-tabel berikut merangkum batch pendahuluan, bukan keluarga delapan perbandingan batch final.
+
 \noindent\textbf{Pemeriksaan tambahan.} Uji \textit{Wilcoxon}, \textit{Mann--Whitney}, dan koreksi Holm dilaporkan sebagai pemeriksaan tambahan yang eksploratif; hasilnya tidak dipakai untuk klaim populasi atau sebab-akibat.
 
-Uji \textit{Wilcoxon signed-rank} dipakai bila setiap blok skenario-pengulangan memiliki kedua mode dan kedua nilai teramati. Bila pasangan lengkap tidak tersedia, \textit{Mann--Whitney U} dengan koreksi ikatan dipakai dan selisih berpasangan tidak tersedia; aturan ini ditetapkan sebelum analisis. Keluarga 12 hipotesis B--E ditetapkan sebelum pengumpulan, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
+Uji \textit{Wilcoxon signed-rank} dipakai bila setiap blok skenario-pengulangan memiliki kedua mode dan kedua nilai teramati. Bila pasangan lengkap tidak tersedia, \textit{Mann--Whitney U} dengan koreksi ikatan dipakai dan selisih berpasangan tidak tersedia; aturan ini ditetapkan sebelum analisis. Keluarga 12 hipotesis B--E pada batch pendahuluan ditetapkan sebelum pengumpulan, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
 
-Tabel~\ref{tab:lampiran-b-uji} memuat 12 perbandingan B--E untuk metrik deteksi, bukti, dan pemulihan. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif.
+Tabel~\ref{tab:lampiran-b-uji} memuat 12 perbandingan B--E pada batch pendahuluan untuk metrik deteksi, bukti, dan pemulihan. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif.
 
 \begin{table}[H]
   \centering
@@ -102,7 +201,7 @@ Tabel~\ref{tab:lampiran-b-uji} memuat 12 perbandingan B--E untuk metrik deteksi,
   \end{tabularx}
 \end{table}
 
-\noindent\footnotesize P = berpasangan; U = tidak berpasangan. Uji Wilcoxon memakai $W^+$; uji Mann--Whitney memakai $U$ terkecil. Mann--Whitney memakai aproksimasi normal dengan koreksi ikatan dan hanya memakai nilai teramati. Seluruh nilai bersifat eksploratif; tidak ada klaim konfirmatoris. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.\normalsize
+\noindent\footnotesize P = berpasangan; U = tidak berpasangan. Uji Wilcoxon memakai $W^+$; uji Mann--Whitney memakai $U$ terkecil. Mann--Whitney memakai aproksimasi normal dengan koreksi ikatan dan hanya memakai nilai teramati. Seluruh nilai bersifat eksploratif; tidak ada klaim konfirmatoris. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} pada batch tindak lanjut pendahuluan yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.\normalsize
 
 \section{Tabel Ukuran Efek}
 
@@ -169,7 +268,7 @@ Analisis primer mengecualikan satu percobaan GitOps pada skenario C, pengulangan
   \end{tabularx}
 \end{table}
 
-\noindent\footnotesize Nilai $p$ dua sisi dan dikoreksi Holm pada keluarga 12 hipotesis yang sama. Pada keluarga sensitivitas, nilai Holm pemulihan B naik dari 0,0195 menjadi 0,0391. Arah kesimpulan tidak berubah, tetapi ukuran efek pemulihan C turun dari 0,7500 menjadi 0,6444 dan batas bawah intervalnya turun dari 0,2500 menjadi 0,1111. Analisis primer tetap memakai 207 baris.\normalsize
+\noindent\footnotesize Nilai $p$ dua sisi dan dikoreksi Holm pada keluarga 12 hipotesis batch pendahuluan yang sama. Pada keluarga sensitivitas, nilai Holm pemulihan B naik dari 0,0195 menjadi 0,0391. Arah kesimpulan tidak berubah, tetapi ukuran efek pemulihan C turun dari 0,7500 menjadi 0,6444 dan batas bawah intervalnya turun dari 0,2500 menjadi 0,1111. Analisis primer tetap memakai 207 baris.\normalsize
 
 \section{Pengamatan yang Berhenti Sebelum Peristiwa dan Analisis Kelangsungan Hidup}
 
@@ -256,7 +355,7 @@ Uji tindak lanjut memakai sesi pengumpulan terpisah dengan 80 sel yang direncana
   \end{tabularx}
 \end{table}
 
-Tabel~\ref{tab:lampiran-b-tindak-lanjut-uji} memuat 12 perbandingan B--E untuk metrik deteksi, bukti, dan pemulihan. Sebelas perbandingan dapat diuji; deteksi D tidak terestimasi karena hanya dua nilai GitOps yang teramati. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
+Tabel~\ref{tab:lampiran-b-tindak-lanjut-uji} memuat 12 perbandingan B--E pada batch tindak lanjut pendahuluan untuk metrik deteksi, bukti, dan pemulihan. Sebelas perbandingan dapat diuji; deteksi D tidak terestimasi karena hanya dua nilai GitOps yang teramati. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} pada batch tindak lanjut pendahuluan yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
 
 \begin{table}[H]
   \centering

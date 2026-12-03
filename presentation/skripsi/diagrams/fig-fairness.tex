@@ -1,0 +1,48 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0,0.15) rectangle (13.2,6.25);
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\tikzset{
+  step/.style={card=#1, text width=2.85cm, minimum height=0.95cm,
+               font=\linespread{1.02}\fontsize{9.6}{11.5}\selectfont,
+               text=black, align=center}
+}
+
+% Frozen manifest
+\node[card=ugmblue, fill=ugmblue!8, text width=5.2cm, minimum height=0.95cm,
+      font=\linespread{1.02}\fontsize{10.8}{12.8}\selectfont, align=center]
+  (man) at (6.60,5.70) {\textbf{Satu manifest beku}\\SHA-256, dipakai kedua lengan};
+
+% GitOps column
+\node[step=gitopsblue] (g1) at (3.20,4.72) {\textbf{GitOps}\\commit manifest};
+\node[step=gitopsblue] (g2) at (3.20,3.48) {\textbf{ArgoCD}\\watch + sync};
+\node[step=gitopsblue] (g3) at (3.20,2.24) {\textbf{Klaster}\\koreksi otomatis};
+
+% Imperative column
+\node[step=imperativegray] (i1) at (10.00,4.72) {\textbf{Imperatif}\\salinan manifest};
+\node[step=imperativegray] (i2) at (10.00,3.48) {\textbf{Pemeriksa}\\watch sendiri};
+\node[step=imperativegray] (i3) at (10.00,2.24) {\textbf{Runbook}\\kubectl};
+
+\draw[arrow] (man.south) -- ++(0,-0.30) -| (g1.west);
+\draw[arrow] (man.south) -- ++(0,-0.30) -| (i1.east);
+\draw[arrow] (g1) -- (g2);
+\draw[arrow] (g2) -- (g3);
+\draw[arrow] (i1) -- (i2);
+\draw[arrow] (i2) -- (i3);
+
+% Equal authority label in the gap
+\node[anchor=center, font=\fontsize{9.4}{11.4}\selectfont, text=okgreen!60!black, align=center, text width=1.9cm]
+  at (6.60,3.48) {otoritas\\koreksi\\setara};
+
+% Neutral observer
+\node[card=ugmblue, fill=ugmblue!6, text width=11.6cm, minimum height=1.05cm,
+      font=\linespread{1.02}\fontsize{10.0}{12.0}\selectfont, align=center]
+  (obs) at (6.60,0.95) {\textbf{Pengamat netral}: \textit{watch} + keadaan penuh 1 dtk;\\mendeteksi ketidakcocokan, tidak mengoreksi};
+
+\end{tikzpicture}
+\end{document}

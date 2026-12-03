@@ -2,7 +2,7 @@
 
 ## 1. Judul
 
-Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan hasil penelitian tentang perbandingan terkontrol prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Studinya memakai satu stack InvenioRDM, dua prosedur otomatis, dan tujuh skenario drift. Pertanyaan utamanya: seberapa besar selisih waktu deteksi dan pemulihan antara GitOps dan prosedur imperatif? Pertanyaan tindak lanjutnya: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan?
+Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan rancangan dan hasil penelitian tentang perbandingan terkontrol prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Fokus presentasi ini adalah mekanisme rekonsiliasi, ketepatan waktu, dan biaya kontrol. Batch final sudah selesai; hasil deskriptif, uji berpasangan, dan tabel biaya saya laporkan.
 
 ## 2. Configuration drift
 
@@ -14,84 +14,66 @@ Contohnya di slide ini. Deklarasi menulis image web:v1, tetapi di klaster image-
 
 Kenapa ini penting? Zhang dan kawan-kawan menemukan 719 cacat konfigurasi pada 2.260 skrip Kubernetes. 533 di antaranya, atau 74,1 persen, berujung crash, operasi yang salah, atau outage. Masalah konfigurasi tidak berhenti di kerapian berkas; dampaknya sampai ke keandalan layanan.
 
-## 4. Dua prosedur otomatis
+## 4. Dua implementasi watch
 
-Ada dua prosedur yang kita bandingkan, dan keduanya otomatis. Yang pertama GitOps. ArgoCD menjalankan reconciliation loop: ia membandingkan desired state di Git dengan actual state di klaster, lalu melakukan sync atau self-heal. Sumber acuannya Git, loop-nya ada di dalam klaster, dan koreksinya sync.
+Ada dua lengan yang saya bandingkan, dan keduanya memakai watch. Lengan GitOps memakai ArgoCD: objek berubah, live state cache menerima pembaruan, application controller memanggil handleObjectUpdated, lalu requestAppRefresh, processAppRefreshQueueItem, dan CompareAppState. Kalau kebijakan mengizinkan, hasilnya memicu autoSync atau selfHeal.
 
-Yang kedua prosedur imperatif. Deklarasinya dibekukan: isinya sama dengan konten di Git, tetapi checker membaca salinan beku itu, bukan menarik dari Git. Kalau checker menarik dari Git, prosedur itu menjadi varian GitOps. Checker membaca kontrak field setiap lima detik dan menghitung diff. Kalau ada beda, runbook kubectl menjalankan patch atau apply ke Kubernetes API. Pemeriksa ini bekerja di luar klaster. Pada uji tindak lanjut, interval pemeriksa dipercepat menjadi satu detik.
+Lengan imperatif juga memakai watch, tetapi pemeriksanya proses terpisah di luar klaster. Pemeriksa berlangganan perubahan pada empat sumber daya kontrak, menghitung perbedaan terhadap manifest beku, lalu menjalankan runbook yang menerapkan manifest beku. Tidak ada poll pada lengan ini. Pemeriksa terpisah dari pengamat dan tidak menerima identitas skenario.
 
-Perlu saya tegaskan: prosedur imperatif di sini adalah checker dan runbook tetap, bukan operator yang mengetik kubectl. Tabel di slide merangkum sumber acuan, pemilik loop, siklus, cakupan, dan cara koreksi.
+Jadi perbedaan yang saya uji bukan watch melawan poll, tetapi cakupan kontrak dan jalur koreksi antara dua implementasi watch. Nilai timeout.reconciliation 30 detik pada ArgoCD adalah fallback periodik, bukan satu-satunya pemicu.
 
-## 5. Perbandingan sebelumnya
+## 5. Konteks polling penalty
 
-Perbandingan seperti ini sudah pernah dilakukan. Shrestha dan Ali membandingkan GitOps dengan Ansible pada manajemen konfigurasi Kubernetes. Ansible bekerja push-based dan tidak punya rekonsiliasi berulang; kontrak field-nya berbeda, dan interval pengamatannya tidak disamakan. Kagganti Nataraja menguji di Minikube satu node dengan fokus keamanan, membandingkan pendekatan deklaratif dengan imperatif berbasis Jenkins atau kubectl. Skalanya satu node, bukan workload multi-service production-like, dan deteksi serta pemulihan tidak dipisah dengan interval setara. Matubber mengevaluasi GitOps pada infrastruktur Kubernetes 5G dengan pembanding legacy semi-otomatis. Pembanding itu masih punya langkah manusia, jadi bukan dua lengan otomatis; kontrak field-nya juga berbeda.
+Kenapa desainnya watch-only? Batch pendahuluan memberi jawabannya. Pada batch itu, lengan imperatif memakai pemeriksa poll 5 detik dan pencatat 1 detik. Selisih deteksi 4,2 sampai 4,3 detik. Ketika pemeriksa dipercepat ke 1 detik, selisihnya menyusut menjadi 0,25 sampai 0,32 detik.
 
-Yang ditambahkan penelitian ini: workload multi-service production-like, dua lengan otomatis, deteksi, bukti, dan pemulihan yang dipisah, interval yang disamakan pada uji tindak lanjut, dan batas cakupan field yang dilaporkan sebagai kasus G.
+Artinya sebagian besar selisih besar itu berasal dari polling penalty, bukan dari mekanisme rekonsiliasi. Batch pendahuluan tetap saya laporkan sebagai konteks, bukan hasil final. Rancangan final menghapus lengan poll dan memberi watch kepada kedua lengan.
 
-## 6. Pertanyaan penelitian
+## 6. Watch-only fairness
 
-Pertanyaan utamanya: seberapa besar selisih waktu deteksi dan pemulihan antara GitOps dan prosedur imperatif? Pertanyaan tindak lanjutnya: kalau interval pemeriksaan disamakan, apakah selisihnya bertahan?
+Supaya perbandingannya setara, ada tiga hal yang saya samakan. Pertama, satu manifest beku dengan SHA-256 dipakai kedua lengan. GitOps memakainya di Git; imperatif memakai salinan baca-saja dengan byte yang sama. Kedua, satu pengamat netral membaca watch dan keadaan penuh setiap satu detik. Pengamat mendeteksi ketidakcocokan, tidak menulis ke klaster, dan tidak mengoreksi. Ketiga, otoritas koreksi setara: kedua lengan menerapkan manifest beku yang sama untuk sumber daya yang terkena.
 
-Pertanyaan kedua perlu diuji karena prosedur imperatif baru membaca keadaan setiap lima detik. Jadwal pembacaan itu bisa menjelaskan sebagian selisih, terlepas dari cara kerja GitOps. Karena itu saya menjalankan batch utama dengan pemeriksa lima detik, lalu batch tindak lanjut dengan pemeriksa dan pencatat satu detik. Timeline kecil di slide ini menggambarkan satu peristiwa yang dibaca dengan dua interval berbeda. Batch tindak lanjut berisi 80 sel dan tidak digabung dengan 210 sel utama.
+Kedua lengan berselang-seling dalam setiap pasangan skenario-pengulangan. Urutan lengan diacak per pasangan dengan benih yang dicatat. Yang tetap berbeda adalah cakupan kontrak dan jalur koreksi. Itu memang objek penelitian.
 
-## 7. Alur satu sel
+## 7. Desain 100 sel
 
-Setiap sel menjalani urutan yang sama. Pertama, alat uji dibekukan: manifest, image, dan instrumen tidak diubah selama pengumpulan. Kedua, gerbang kesiapan diperiksa, termasuk pemakaian CPU dan memori di bawah 70 persen. Ketiga, satu field diinjeksi dan perubahannya diverifikasi.
+Matriksnya 100 sel. B sampai E adalah keluarga primer: empat skenario, dua lengan, sepuluh pengulangan, total 80 sel. H adalah rollback referensi image: dua lengan, lima pengulangan, total 10 sel. I adalah cakupan label non-selektor: dua lengan, lima pengulangan, total 10 sel.
 
-Keempat, pengamatan berjalan: pencatat membaca setiap satu detik untuk kedua lengan, sedangkan pemeriksa imperatif membaca setiap lima detik pada batch utama. Pengamatan berhenti saat pulih atau pada batas 300 detik. Kelima, kondisi awal dipulihkan dan diverifikasi, lalu jeda 60 detik diterapkan pada transisi normal. Keenam, hasil dianalisis per sel. Ada 210 sel yang mengikuti alur ini.
+Tidak ada lengan poll, tidak ada blok sensitivitas 5 detik, dan tidak ada skenario F, G, atau A pada rancangan final. F, G, dan A tetap ada di data pendahuluan sebagai konteks, bukan hasil final.
 
-## 8. Desain sel
+## 8. Hasil utama
 
-Desainnya satu stack InvenioRDM, dua lengan yang dijalankan berurutan. Urutan mode diundi satu kali sebelum pengumpulan: GitOps lebih dulu, lalu imperatif. Urutan skenario tetap, dan pengulangan berjalan berurutan. Di slide saya menulis "mode berurutan, bukan acak per sel" karena undian sekali itu tidak menjadikan desain ini acak penuh. Karena urutan mode tetap, efek periode tidak terpisah sepenuhnya dari efek mode.
+Batch final selesai. Dari 100 sel, 95 dianalisis; lima sel I imperatif right-censored. Deteksi praktis setara: GitOps 0,107 sampai 0,110 detik, imperatif 0,100 sampai 0,125 detik. Pemulihan imperatif lebih cepat di B, C, dan E: selisih berpasangan minus 1,101, minus 0,932, dan minus 1,272 detik. D tidak signifikan setelah Holm, p 0,0684. Deteksi tidak signifikan di keempat skenario, Holm p 1,000; pemulihan B, C, dan E signifikan, Holm p 0,0156.
 
-Jumlahnya 210 sel: tujuh skenario, dua mode, lima belas pengulangan. Seratus empat puluh sel berada di blok waktu, yaitu pengulangan 1 sampai 10, dan dipakai untuk metrik waktu. Tujuh puluh sel sisanya berada di blok kecocokan, pengulangan 11 sampai 15, dan dipakai untuk memeriksa kecocokan konfigurasi. Jadi 15 pengulangan terdiri dari 10 blok waktu dan 5 blok kecocokan; tidak ada 15 kali percobaan ulang. Hanya kegagalan baseline pra-injeksi yang boleh diulang satu kali.
+## 9. Cakupan skenario I
 
-## 9. Tujuh skenario
+Skenario I mengubah nilai label app.kubernetes.io/part-of pada Deployment web. Label itu ada di manifest beku tetapi di luar kontrak pemeriksa. Pengamat memasukkannya untuk I; pemeriksa imperatif tidak; GitOps memulihkannya.
 
-Skenarionya tujuh. B sampai E adalah drift terkelola dan masuk keluarga efikasi: mengganti tag image, mengubah nilai ConfigMap, menghapus Deployment, dan mengubah limit memori. Keempatnya diuji secara formal.
+GitOps mengembalikan label 5 dari 5 sel dengan median 2,391 detik; lengan imperatif 0 dari 5. Keberhasilan dan waktu cakupan dilaporkan terpisah dari waktu primer. Jadi hasil I adalah temuan cakupan kontrak, bukan keunggulan waktu universal.
 
-A adalah kontrol HPA: replika web diturunkan ke 1, tetapi HPA aktif di kedua mode dan memiliki field replika. Jadi A berperan sebagai kontrol, bukan hasil efikasi: ia memastikan pemulihan oleh HPA tidak dibaca sebagai hasil salah satu mode. F adalah catatan protokol: targetPort Service diubah, dan definisinya berubah sebelum koleksi. G adalah batas cakupan field: anotasi pada SealedSecret; rinciannya ada di backup. A, F, dan G berada di luar keluarga uji.
+## 10. Rollback skenario H
 
-## 10. Yang diukur
+Rollback diukur terpisah dari pemulihan drift. H mengembalikan referensi image ke R1 dengan digest yang sama; perubahan tag tidak mengubah digest. Pull tag-only GHCR diblokir 403, dan cabang per sel disimpan sampai analisis. Nilai bad_image_equals_good true; H bukan uji build rusak.
 
-Untuk setiap percobaan, kita mencatat empat titik. t0 tepat sebelum perintah injeksi. td adalah pembacaan pertama yang selesai dan memenuhi sinyal drift. te adalah evaluasi field pertama yang mengidentifikasi resource dan field yang salah. tr adalah observasi pertama saat inventaris dan semua field yang dicek cocok, dikonfirmasi oleh observasi berikutnya.
+GitOps mengembalikan Git ke R1 lalu ArgoCD merekonsiliasi; imperatif menjalankan runbook yang menerapkan R1 dari salinan beku. Median GitOps 25,574 detik, imperatif 1,507 detik; selisihnya minus 24,067 detik. GitOps menunggu resync 30 detik. Yang dicatat adalah waktu rollback, keberhasilan, dan ada tidaknya intervensi manusia.
 
-Ada tiga pembaca dengan peran berbeda. ArgoCD adalah loop GitOps; sinyalnya dibaca oleh pencatat. Pemeriksa imperatif membaca setiap lima detik pada batch utama, atau satu detik pada uji tindak lanjut, lalu menjalankan runbook. Pencatat membaca setiap satu detik untuk kedua lengan dan menjadi instrumen independen.
+## 11. Biaya kontrol
 
-Deteksi adalah td minus t0. Pemulihan adalah tr minus t0. Pemulihan di sini berarti kecocokan field dan inventaris. Kesehatan layanan dipakai sebagai pemeriksaan sebelum injeksi dan setelah pemulihan, bukan metrik yang dibandingkan. Pada mode imperatif, te sama dengan td karena pemeriksa yang sama menghitung diff dan mengidentifikasi field. Lima detik adalah interval pemeriksa imperatif, bukan interval GitOps.
+Biaya yang saya ukur adalah CPU dan memori residen komponen kontrol: control plane ArgoCD untuk GitOps, dan pemeriksa serta runbook untuk imperatif. Pengamat tidak dihitung sebagai biaya lengan. Saya juga mencatat jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian watch.
 
-## 11. Deteksi pada pemeriksa 5 detik
+Nilai per lengan: ArgoCD CPU median 0,2405 versus 0,2215 core dan memori 697,5 versus 699,9 MiB; pemeriksa CPU total 3,430 detik, median 0,010 detik, dan RSS median 26,7 MiB. Rekonsiliasi 1846 versus 1673; durasi 1770 versus 2118; permintaan API 6274 versus 0; kejadian klaster 2497 versus 1654. Prometheus 30 detik, jadi angka resolution-limited; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur.
 
-Hasil pertama, interval lima detik. GitOps mendeteksi sekitar 0,96 sampai 1,02 detik. Prosedur imperatif sekitar 5,22 sampai 5,25 detik. Selisihnya 4,21 sampai 4,29 detik pada B–E; D dan F juga 4,24 detik.
+## 12. Peta kapabilitas
 
-Angka ini konsisten dengan pemeriksa lima detik dan pencatat satu detik. Jadi selisih besar ini sebagian besar adalah penalti polling, bukan estimasi murni kecepatan pengendali. Median dihitung dari 10 sel waktu per skenario dan mode; C GitOps 8, D GitOps 4. Selisihnya adalah selisih median masing-masing mode, bukan selisih berpasangan.
+Peta ini memisahkan empat kapabilitas. Rollback akan diukur lewat H. Jejak audit dijelaskan secara mekanisme lewat riwayat Git, event ArgoCD, dan audit API, tetapi tidak diukur. Alur tinjauan juga dijelaskan secara mekanisme, tidak diukur. Kebijakan keamanan diasumsikan dari literatur, tidak diukur.
 
-## 12. Deteksi pada pemeriksa 1 detik
+Jadi hanya rollback yang punya status terukur. Audit, tinjauan, dan keamanan tidak boleh saya sajikan sebagai temuan.
 
-Batch kedua menyamakan interval. Pemeriksa dan pencatat sama-sama membaca setiap satu detik. Batch ini berisi 80 sel: empat skenario B–E, dua mode, sepuluh pengulangan per skenario per mode. Dari 80 sel terminal, 79 dianalisis; satu sel imperatif C gagal sebelum injeksi. GitOps mendeteksi sekitar 0,92 sampai 0,96 detik, imperatif sekitar 1,21 sampai 1,24 detik. Selisihnya tinggal 0,27 sampai 0,32 detik pada B, C, dan E.
+## 13. Batas
 
-D tidak dilaporkan karena hanya ada dua nilai GitOps. Pada D, delapan dari sepuluh run GitOps sudah menunjukkan pemulihan sebelum sinyal deteksi terpisah sempat tercatat. Inilah yang saya sebut "pulih sebelum deteksi": pemulihan teramati lebih dulu, sedangkan sinyal deteksinya tidak muncul sebagai kejadian terpisah. Ini bukan berarti drift tidak pernah terdeteksi; sinyalnya saja yang tidak teramati pada resolusi pencatat. Angka 0,25 detik berasal dari D yang tidak dilaporkan dan hanya menjadi batas bawah rentang. Pemulihan D tetap dianalisis. Datanya tidak digabung dengan batch 210 sel.
+Batasnya jelas. Satu stack InvenioRDM pada satu klaster dengan satu ArgoCD v2.12.0. Lengan berselang-seling, dan urutannya diacak per pasangan dengan benih tercatat; efek periode tetap tidak terpisah sepenuhnya. Pengamat satu detik membatasi ketepatan waktu. Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. Biaya hanya biaya kontrol. I hanya cakupan satu label; H hanya rollback referensi image. Hasil batch final dan uji berpasangan sudah ada; biaya kontrol hanya berlaku dalam batas yang diukur.
 
-## 13. Pemulihan
+## 14. Kesimpulan rancangan
 
-Pemulihan tidak mengikuti pola deteksi. Pada interval lima detik, keempat skenario terlihat lebih cepat dengan GitOps; selisihnya 2,98 sampai 5,08 detik. Tetapi setelah interval disamakan, hasilnya berbeda.
+Sebelum angka batch final ada, ada tiga hal yang sudah dapat dipertanggungjawabkan. Pertama, perbandingan mekanisme memerlukan manifest, pengamat, mekanisme watch, dan otoritas koreksi yang disamakan. Kedua, kedua lengan memakai watch, sehingga polling penalty dihapus dan perbedaan tersisa adalah cakupan serta jalur koreksi. Ketiga, deteksi, pemulihan, cakupan, dan rollback adalah peristiwa berbeda; biaya kontrol juga dimensi terpisah.
 
-B dan E hampir seri: minus 0,034 dan minus 0,157 detik. C lebih cepat pada mode imperatif, minus 1,058 detik. D lebih cepat pada GitOps, plus 1,017 detik. Delta dihitung sebagai imperatif minus GitOps; nilai negatif berarti imperatif lebih cepat. Jadi keunggulan GitOps di batch utama sebagian besar berasal dari penalti polling. Sisanya bergantung jalur koreksi: objek dibuat ulang atau field ditambal. Ini interpretasi, bukan mekanisme yang sudah diukur secara terpisah.
-
-## 14. Implikasi
-
-Ada tiga hal yang perlu diperiksa sebelum memilih prosedur. Pertama, interval pemeriksaan. Deteksi mengikuti seberapa sering keadaan dibaca; selisih 4,2 sampai 4,3 detik pada lima detik menyusut menjadi 0,25 sampai 0,32 detik pada satu detik, termasuk D yang tidak dilaporkan. Kedua, cakupan field. Rekonsiliasi hanya menegakkan field yang dikelola; pada G, anotasi SealedSecret tidak kembali di GitOps dan skor tetap 75. Ketiga, jalur koreksi. Pemulihan bergantung pada apakah objek dibuat ulang atau field ditambal; C lebih cepat pada imperatif, D lebih cepat pada GitOps. Ini interpretasi.
-
-Yang tidak diukur: biaya operasional, kolaborasi dan tinjauan perubahan, audit, serta kepemilikan insiden. Jadi keputusan tidak boleh hanya berdasar kecepatan deteksi.
-
-## 15. Batas
-
-Batas penelitiannya lima. Satu, satu stack InvenioRDM pada satu klaster dengan satu implementasi GitOps; hasilnya tidak digeneralisasi. Dua, lengan dijalankan berurutan, semua GitOps lalu semua imperatif, sehingga efek periode tidak terpisah sepenuhnya. Tiga, pemulihan berarti kecocokan field dan inventaris, bukan kesehatan layanan. Empat, G adalah kasus deskriptif: anotasi tidak kembali di GitOps, penyebabnya tidak diukur, dan tidak ada bukti bahwa ini masalah izin. Lima, desainnya eksploratif: tidak ada estimasi populasi atau klaim kausal.
-
-## 16. Kesimpulan
-
-Kesimpulannya tiga. Deteksi mengikuti interval pemeriksaan: selisih 4,2 sampai 4,3 detik pada lima detik, dan tinggal 0,25 sampai 0,32 detik pada satu detik, termasuk D yang tidak dilaporkan. Pemulihan bergantung jalur: B dan E seri, C lebih cepat pada imperatif, D lebih cepat pada GitOps. Cakupan field membatasi rekonsiliasi: G tidak pulih di GitOps, dan Synced bukan berarti semua field cocok.
-
-Implikasi praktisnya: sebelum memilih prosedur, ukur seberapa sering prosedur itu benar-benar memeriksa dan field apa yang benar-benar dia koreksi. Tanpa itu, label GitOps atau imperatif belum cukup. Batasnya satu stack, lengan berurutan, dan desain eksploratif.
-
-Terima kasih. Saya siap menerima pertanyaan.
+Hasilnya: deteksi 0,07 sampai 0,13 detik dan tidak signifikan; pemulihan B/C/E signifikan setelah Holm, D tidak; GitOps menang cakupan I 5/5 versus 0/5; rollback GitOps 25,574 detik versus imperatif 1,507 detik; biaya residen ArgoCD 0,2405 versus 0,2215 core dan 697,5 versus 699,9 MiB. Tidak ada peringkat universal antara kedua lengan. Terima kasih, saya siap menerima pertanyaan.

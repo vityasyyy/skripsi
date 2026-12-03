@@ -3,47 +3,45 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.35) rectangle (13.2,4.05);
+\useasboundingbox (0,0.20) rectangle (14.2,5.85);
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 
 \tikzset{
-  step/.style={card=#1, text width=2.05cm, minimum height=1.0cm,
-               font=\linespread{1.02}\fontsize{10.2}{12.2}\selectfont,
+  step/.style={card=#1, text width=2.75cm, minimum height=1.05cm,
+               font=\linespread{1.02}\fontsize{8.3}{10.0}\selectfont,
                text=black, align=center}
 }
 
 % GitOps row
-\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=gitopsblue]
-  at (0.05,3.10) {GitOps};
-\node[anchor=west, smalllabel] at (0.05,2.72) {loop di klaster};
-
-\node[step=gitopsblue] (g1) at (3.20,3.10) {\textbf{Git}\\desired state};
-\node[step=gitopsblue] (g2) at (6.10,3.10) {\textbf{ArgoCD}\\diff, sync};
-\node[step=gitopsblue] (g3) at (9.00,3.10) {\textbf{API}\\Kubernetes};
-\node[step=gitopsblue] (g4) at (11.90,3.10) {\textbf{Klaster}};
+\node[anchor=west, font=\fontsize{11.5}{13.5}\selectfont\bfseries, text=gitopsblue]
+  at (0.20,4.85) {GitOps};
+\node[step=gitopsblue] (g1) at (3.55,4.30) {\textbf{Objek}\\berubah};
+\node[step=gitopsblue] (g2) at (6.60,4.30) {\textbf{liveStateCache}\\watch};
+\node[step=gitopsblue] (g3) at (9.65,4.30) {\textbf{handleObjectUpdated}\\requestAppRefresh};
+\node[step=gitopsblue] (g4) at (12.70,4.30) {\textbf{CompareAppState}\\autoSync / selfHeal};
 
 \draw[arrow] (g1) -- (g2);
 \draw[arrow] (g2) -- (g3);
 \draw[arrow] (g3) -- (g4);
-\draw[arrow] (g4.north) -- ++(0,0.30) -| (g2.north);
-\node[smalllabel, anchor=south] at (9.00,3.62) {loop};
+\draw[arrow] (g4.north) -- ++(0,0.24) -| (g2.north);
+\node[smalllabel, anchor=south, text=gitopsblue!80!black] at (6.60,5.20)
+  {30 dtk: \textit{fallback} periodik, bukan lantai reaksi};
 
 % Imperative row
-\node[anchor=west, font=\fontsize{11}{13}\selectfont\bfseries, text=imperativegray]
-  at (0.05,1.40) {Imperatif};
-\node[anchor=west, smalllabel] at (0.05,1.02) {loop di luar klaster};
-
-\node[step=imperativegray] (i1) at (3.20,1.40) {\textbf{Deklarasi}\\beku};
-\node[step=imperativegray] (i2) at (6.10,1.40) {\textbf{Pemeriksa}\\checker};
-\node[step=imperativegray] (i3) at (9.00,1.40) {\textbf{Runbook}\\kubectl};
-\node[step=imperativegray] (i4) at (11.90,1.40) {\textbf{Klaster}};
+\node[anchor=west, font=\fontsize{11.5}{13.5}\selectfont\bfseries, text=imperativegray]
+  at (0.20,2.35) {Imperatif};
+\node[step=imperativegray] (i1) at (3.55,1.80) {\textbf{Objek}\\berubah};
+\node[step=imperativegray] (i2) at (6.60,1.80) {\textbf{Watch}\\pemeriksa};
+\node[step=imperativegray] (i3) at (9.65,1.80) {\textbf{Diff}\\vs manifest beku};
+\node[step=imperativegray] (i4) at (12.70,1.80) {\textbf{Runbook}\\terapkan manifest};
 
 \draw[arrow] (i1) -- (i2);
 \draw[arrow] (i2) -- (i3);
 \draw[arrow] (i3) -- (i4);
-\draw[arrow] (i4.north) -- ++(0,0.30) -| (i2.north);
-\node[smalllabel, anchor=south] at (9.00,1.92) {loop};
+\draw[arrow] (i4.north) -- ++(0,0.24) -| (i2.north);
+\node[smalllabel, anchor=south] at (9.65,2.36) {kejadian berikutnya};
+
 
 \end{tikzpicture}
 \end{document}

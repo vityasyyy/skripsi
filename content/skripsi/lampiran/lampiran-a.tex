@@ -3,16 +3,61 @@
 \chapter*{LAMPIRAN A}
 \addcontentsline{toc}{chapter}{LAMPIRAN A}
 
-Lampiran ini memuat artefak, perintah, dan skema data yang digunakan pada pengumpulan data formal, beserta pemetaan antara keterbatasan penelitian dan cara penanganannya. Seluruh nilai yang dicantumkan telah disanitasi: tidak ada nilai Secret, kredensial, nama objek privat, maupun URL bertanda tangan di dalam lampiran ini.
+Lampiran ini memuat identitas batch baru, artefak, perintah, dan skema data dari batch pendahuluan 210 sel serta tindak lanjut 80 sel, beserta pemetaan antara keterbatasan penelitian dan cara penanganannya. Batch pendahuluan bukan data primer rancangan baru; Bab IV §Studi Pendahuluan merangkumnya sebagai konteks perancangan. Seluruh nilai yang dicantumkan telah disanitasi: tidak ada nilai Secret, kredensial, nama objek privat, maupun URL bertanda tangan di dalam lampiran ini.
 
-\section{Identitas Setup yang Ditetapkan}
+\section{Identitas Batch Baru}
+\label{sec:lampiran-identitas-baru}
 
-Identitas yang mengikat seluruh data pada Bab IV dirangkum pada Tabel~\ref{tab:lampiran-identitas}. Nilai-nilai ini ditetapkan sebelum pengumpulan dan tidak berubah selama eksperimen berlangsung.
+Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas batch final.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Identitas setup pada pengumpulan formal}
+  \caption{Identitas batch baru yang ditetapkan sebelum pengumpulan}
+  \label{tab:lampiran-identitas-baru}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.6cm}|X|}
+    \hline
+    Butir & Nilai \\
+    \hline
+    Sesi pengumpulan & \texttt{apples-live-20261203} \\
+    \hline
+    Tanggal sesi & 2026-12-03 \\
+    \hline
+    Cabang render apparatus & \texttt{exp/apparatus-no-hook-20261203} \\
+    \hline
+    Manifest beku SHA-256 & \texttt{\seqsplit{84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682}} \\
+    \hline
+    Revisi sumber & \texttt{\seqsplit{ab7fd096f32e0423d94de9e19ed68d0ab91e83a1}} \\
+    \hline
+    Jumlah objek render & 26 objek; tanpa Job \texttt{invenio-setup} \textit{PostSync} \\
+    \hline
+    Pemulihan apparatus & \texttt{targetRevision} dan \texttt{ignoreDifferences} dipulihkan ke \texttt{main} setelah batch \\
+    \hline
+    Kontrak \textit{field} (empat sumber daya) & Deployment web, ConfigMap aplikasi, Service web, SealedSecret aplikasi \\
+    \hline
+    Matriks sel & 100 sel: 80 sel B--E $\times$ dua lengan $\times$ 10 pengulangan; 10 sel H $\times$ dua lengan $\times$ 5 pengulangan; 10 sel I $\times$ dua lengan $\times$ 5 pengulangan \\
+    \hline
+    Urutan lengan & Berselang-seling per pasangan skenario-pengulangan; urutan diacak per pasangan dengan benih yang dicatat pada \texttt{apples-live-20261203.plan.json} \\
+    \hline
+    Horizon pengamatan dan jeda antarpercobaan & 300 detik dan 60 detik \\
+    \hline
+    Jendela, alat, dan satuan biaya kontrol & Awal/akhir setiap sel; Prometheus 30 detik; snapshot \texttt{ps} pemeriksa; CPU core/detik dan memori MiB \\
+    \hline
+    Tingkat $\alpha$ dan jumlah resampling \textit{bootstrap} & 0,05 dan 2000 (benih 20261203) \\
+    \hline
+    Versi runtime selain ArgoCD v2.12.0 & Python 3.12.8; kustomize v5.8.3 \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{Identitas Setup Batch Pendahuluan}
+
+Identitas batch pendahuluan yang dirujuk pada Bab IV §Studi Pendahuluan dirangkum pada Tabel~\ref{tab:lampiran-identitas}. Nilai-nilai ini ditetapkan sebelum pengumpulan dan tidak berubah selama batch berlangsung.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Identitas setup batch pendahuluan}
   \label{tab:lampiran-identitas}
   \begin{tabularx}{\textwidth}{|l|X|}
     \hline
@@ -73,7 +118,7 @@ python3 -B experiments/analysis/analyze_live.py \
   --out experiments/analysis-formal-20261029 --seed 20261029
 \end{lstlisting}
 
-Tampilan waktu yang dipakai Bab IV dibangun dari keluaran analisis yang ditetapkan dengan perintah berikut. Perintah ini tidak mengubah analisis primer; ia hanya memilih medan waktu, menghitung cacah kecocokan konfigurasi, dan menurunkan selisih deskriptif $t_r-t_d$.
+Tampilan waktu yang dipakai Bab IV §Studi Pendahuluan dibangun dari keluaran analisis yang ditetapkan dengan perintah berikut. Perintah ini tidak mengubah analisis batch pendahuluan; ia hanya memilih medan waktu, menghitung cacah kecocokan konfigurasi, dan menurunkan selisih deskriptif $t_r-t_d$.
 
 \begin{lstlisting}[breaklines=true,basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,numbers=none]
 python3 experiments/analysis/rq2_report.py \
@@ -87,9 +132,9 @@ python3 experiments/analysis/rq2_report.py \
 
 Analisis sensitivitas untuk percobaan GitOps pada skenario C, pengulangan ke-2, dijalankan terpisah dengan skrip di \path{experiments/sensitivity/}. Skrip itu hanya membaca berkas mentah yang ditetapkan dan tidak mengubah analisis primer; hasilnya dilaporkan pada Lampiran B §Analisis Sensitivitas.
 
-\section{Skema Data per Percobaan}
+\section{Skema Data Batch Pendahuluan}
 
-Setiap percobaan menulis satu berkas baris JSON dengan \textit{field} berikut, dirangkum pada Tabel~\ref{tab:lampiran-skema}. \textit{Field} waktu disimpan ganda: cap waktu UTC untuk keterbacaan dan waktu monotonik untuk perhitungan selang, sehingga perubahan jam dinding tidak memengaruhi durasi.
+Skema ini berasal dari batch pendahuluan. Setiap percobaan menulis satu berkas baris JSON dengan \textit{field} berikut, dirangkum pada Tabel~\ref{tab:lampiran-skema}. Rancangan baru memakai $t_d$, $t_s$, $t_a$, $t_r$, dan $t_H$ serta tidak memakai status \texttt{unattributed}. \textit{Field} waktu disimpan ganda: cap waktu UTC untuk keterbacaan dan waktu monotonik untuk perhitungan selang, sehingga perubahan jam dinding tidak memengaruhi durasi.
 
 \begin{table}[htbp]
   \centering
@@ -110,7 +155,7 @@ Setiap percobaan menulis satu berkas baris JSON dengan \textit{field} berikut, d
     \hline
     \texttt{r1\_baseline}, \texttt{r1\_first}, \texttt{r1\_last} & Skor kecocokan konfigurasi pada tiga titik \\
     \hline
-    \texttt{recovery\_controller} & Penanda apakah penyebab pemulihan diketahui; nilai \texttt{unattributed} berarti mekanisme tidak diketahui \\
+    \texttt{recovery\_controller} & Penanda lama batch pendahuluan; nilai \texttt{unattributed} tidak dipakai pada rancangan baru \\
     \hline
     \texttt{timing\_convention} & Penanda konvensi waktu agar data antar-konvensi tidak tercampur \\
     \hline
@@ -126,7 +171,7 @@ Nama \textit{field} pada Tabel~\ref{tab:lampiran-skema} dipertahankan dari skema
 \section{Baris yang Dikecualikan}
 \label{sec:lampiran-eksklusi}
 
-Analisis menerima 207 dari 211 baris mentah. Empat baris yang tidak diterima bukan empat sel yang hilang: tiga sel tidak menghasilkan baris analisis, dan satu sel tetap dianalisis melalui percobaan ulang. Tabel~\ref{tab:lampiran-eksklusi} mencantumkan identitas mentahnya agar Bab IV dapat memakai deskripsi biasa.
+Analisis menerima 207 dari 211 baris mentah. Empat baris yang tidak diterima bukan empat sel yang hilang: tiga sel tidak menghasilkan baris analisis, dan satu sel tetap dianalisis melalui percobaan ulang. Tabel~\ref{tab:lampiran-eksklusi} mencantumkan identitas mentahnya agar Bab IV §Studi Pendahuluan dapat memakai deskripsi biasa.
 
 \begin{table}[H]
   \centering
@@ -178,7 +223,7 @@ Tabel~\ref{tab:lampiran-keterbatasan} menyatakan setiap keterbatasan, cara penan
   \hline
   Satu domain kegagalan penyimpanan & Dinyatakan bahwa penyimpanan primer dan cadangan berbagi server NFS yang sama; pemulihan byte berkas dari artefak cadangan diverifikasi terpisah (Tabel~\ref{tab:lampiran-recovery}) & Pemulihan lintas kehilangan penyimpanan primer tetap tidak diuji \\
   \hline
-  Interval pengambilan sampel satu detik & Selisih deteksi teramati (4,2--4,3 detik pada B--F) dibedakan dari interval nominal pemeriksa 5 detik; pemeriksaan berkala dilaporkan sebagai faktor yang mungkin, bukan kontribusi kausal yang terisolasi & Komponen selang pengamatan dan ketanggapan pengendali belum terpisah sepenuhnya \\
+  Interval pengambilan sampel satu detik & Selisih deteksi teramati pada batch pendahuluan (4,2--4,3 detik pada B--F) dibedakan dari interval nominal pemeriksa 5 detik; pemeriksaan berkala dilaporkan sebagai faktor yang mungkin, bukan kontribusi kausal yang terisolasi & Komponen selang pengamatan dan ketanggapan pengendali belum terpisah sepenuhnya \\
   \hline
   Ketidakpastian jam antar-host & Batas kesegaran 30 detik diterapkan secara konservatif; sampel dari masa depan dianggap anomali dan menghentikan percobaan & Selang waktu absolut tidak disertifikasi secara numerik \\
   \hline
@@ -186,7 +231,7 @@ Tabel~\ref{tab:lampiran-keterbatasan} menyatakan setiap keterbatasan, cara penan
   \hline
   Empat baris dikecualikan & Setiap baris disebutkan dengan identitas dan alasan; satu percobaan lengkap dengan kode keluar bukan nol diuji pada analisis sensitivitas; tidak ada penggantian nilai & Jumlah observasi pada sel terkait berkurang; kesimpulan C lebih sensitif terhadap satu baris \\
   \hline
-  Keluarga uji 12 hipotesis & Ditetapkan sebelum pengumpulan; F tidak ditambahkan setelah melihat data & Pertanyaan tentang F tidak diuji secara inferensial \\
+  Keluarga uji 12 hipotesis pada batch pendahuluan & Ditetapkan sebelum pengumpulan; F tidak ditambahkan setelah melihat data & Pertanyaan tentang F tidak diuji secara inferensial \\
   \hline
   Uji berpasangan tidak selalu dapat dipakai & Aturan cadangan Mann--Whitney ditetapkan sebelum analisis dan dilaporkan terbuka & Daya statistik pada C dan D lebih rendah \\
   \hline
@@ -196,7 +241,7 @@ Tabel~\ref{tab:lampiran-keterbatasan} menyatakan setiap keterbatasan, cara penan
 
 \section{Verifikasi Pemulihan Berkas dari Artefak Cadangan}
 
-Selain pengukuran waktu pada Bab IV, dilakukan satu pemeriksaan terpisah untuk menjawab pertanyaan yang tidak diukur oleh pemeriksaan kecocokan konfigurasi maupun blok waktu: apakah byte berkas benar-benar dapat dipulihkan dari artefak cadangan, bukan dari salinan sumber yang sedang aktif. Pemeriksaan ini menggunakan identitas khusus yang hanya boleh membaca bucket cadangan dan menulis ke bucket uji terpisah, tanpa hak menghapus.
+Selain pengukuran waktu pada studi pendahuluan, dilakukan satu pemeriksaan terpisah untuk menjawab pertanyaan yang tidak diukur oleh pemeriksaan kecocokan konfigurasi maupun blok waktu: apakah byte berkas benar-benar dapat dipulihkan dari artefak cadangan, bukan dari salinan sumber yang sedang aktif. Pemeriksaan ini menggunakan identitas khusus yang hanya boleh membaca bucket cadangan dan menulis ke bucket uji terpisah, tanpa hak menghapus.
 
 Pemulihan dilakukan dari titik cadangan \texttt{\seqsplit{20261029T121353Z-4d0b1d71a53f}} ke bucket uji privat, kemudian objek hasil pemulihan dibaca kembali dan di-\textit{hash} secara independen, bukan hanya mengandalkan laporan alat.
 
@@ -227,7 +272,7 @@ Perlu ditegaskan batas hasil ini. Verifikasi membuktikan bahwa byte berkas dapat
 \section{Audit Pemeriksaan Kecocokan Konfigurasi}
 \label{app:audit-kecocokan}
 
-Tabel ini memindahkan audit pemeriksaan kecocokan konfigurasi dari Bab IV ke lampiran, bukan sebagai hasil komparatif. Nilai adalah median skor pada blok kecocokan (lima pengulangan per skenario per mode), dengan format kondisi awal / pascainjeksi / sampel terakhir.
+Tabel ini memindahkan audit pemeriksaan kecocokan konfigurasi dari studi pendahuluan ke lampiran, bukan sebagai hasil komparatif. Nilai adalah median skor pada blok kecocokan (lima pengulangan per skenario per mode), dengan format kondisi awal / pascainjeksi / sampel terakhir.
 
 \begin{table}[H]
   \centering
@@ -261,7 +306,7 @@ Skor 100 adalah patokan pemulihan. Tabel ini tidak diuji dan tidak dipakai untuk
 
 \section{Catatan Perubahan dari Proposal}
 
-Proposal menetapkan judul dan beberapa definisi yang kemudian diperbarui sebelum pengumpulan formal. Perubahan dicatat di sini agar naskah skripsi dan proposal historis dapat dibaca bersama tanpa menyunting proposal.
+Proposal menetapkan judul dan beberapa definisi yang kemudian diperbarui sebelum batch pendahuluan. Perubahan dicatat di sini agar naskah skripsi dan proposal historis dapat dibaca bersama tanpa menyunting proposal.
 
 \begin{enumerate}
   \item \textbf{Judul.} Istilah ``Prosedur Imperatif Terotomasi'' diganti menjadi ``Prosedur Imperatif'' agar tidak menyiratkan otomasi yang tidak diukur. % style-allow: proposal-history
