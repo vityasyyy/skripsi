@@ -810,6 +810,25 @@ class AnalysisTests(unittest.TestCase):
         with self.assertRaises(analyze_apples.AnalysisError):
             analyze_apples.read_rows(path)
 
+    def test_analyzer_fails_when_no_pair_has_observed_hashes(self):
+        rows = self._rows()
+        for row in rows:
+            if row["arm"] == "gitops":
+                row["observed_manifest_sha256"] = None
+                row["status"] = "right_censored"
+                row["recovery_status"] = "unconfirmed"
+        result = analyze_apples.analyze(rows, planned=3, has_plan=True)
+        self.assertFalse(result["checks"]["same_manifest_both_arms"])
+        self.assertFalse(result["ok"])
+
+    def test_analyzer_requires_an_observed_imperative_row(self):
+        rows = self._rows()
+        rows[1]["status"] = "baseline_failure"
+        rows[1]["detection_status"] = "not_observed"
+        result = analyze_apples.analyze(rows, planned=3, has_plan=True)
+        self.assertFalse(result["checks"]["imperative_full_manifest_only"])
+        self.assertFalse(result["ok"])
+
     def test_analyzer_exits_nonzero_without_plan(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

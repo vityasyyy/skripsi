@@ -23,6 +23,7 @@ TERMINAL_STATUSES = frozenset(
         "safety_refusal",
         "reset_failure",
         "arm_restore_failure",
+        "arm_state_mismatch",
         "failure",
     }
 )
@@ -125,16 +126,17 @@ def _checks(rows: list, counts: dict, planned: int | None, has_plan: bool) -> di
             row.get("arm")
         ] = row
     mismatches = []
+    complete_pairs = 0
     for pair in pairs.values():
         left = pair.get("gitops") or {}
         right = pair.get("imperative") or {}
+        if not (left.get("observed_manifest_sha256") and right.get("observed_manifest_sha256")):
+            continue
+        complete_pairs += 1
         if (
-            left.get("observed_manifest_sha256")
-            and right.get("observed_manifest_sha256")
-            and (
-                left["observed_manifest_sha256"] != right["observed_manifest_sha256"]
-                or left["observed_manifest_sha256"] != left.get("expected_observed_manifest_sha256")
-            )
+            left["observed_manifest_sha256"] != right["observed_manifest_sha256"]
+            or left["observed_manifest_sha256"] != left.get("expected_observed_manifest_sha256")
+            or right["observed_manifest_sha256"] != right.get("expected_observed_manifest_sha256")
         ):
             mismatches.append(pair)
     return {
@@ -156,13 +158,15 @@ def _checks(rows: list, counts: dict, planned: int | None, has_plan: bool) -> di
         and all(
             (row.get("fairness") or {}).get("separate_processes") is True for row in imperative
         ),
-        "imperative_full_manifest_only": bool(imperative)
+        "imperative_full_manifest_only": bool(
+            [row for row in imperative if row.get("status") in (ANALYZED_STATUS, CENSORED_STATUS)]
+        )
         and all(
             (row.get("checker_audit") or {}).get("ok") is True and bool(row.get("checker_actions"))
             for row in imperative
             if row.get("status") in (ANALYZED_STATUS, CENSORED_STATUS)
         ),
-        "same_manifest_both_arms": bool(pairs) and not mismatches,
+        "same_manifest_both_arms": complete_pairs > 0 and not mismatches,
         "secrets_not_logged": bool(rows)
         and all((row.get("secret_scan") or {}).get("ok") is True for row in rows),
     }
@@ -183,7 +187,7 @@ def analyze(rows: list, planned: int | None = None, has_plan: bool = False) -> d
     ]
     counts = {
         "planned": planned,
-        "terminal": len(rows),
+        "terminal": sum(1 for row in rows if row.get("status") in TERMINAL_STATUSES),
         "analyzed": len(analyzed),
         "excluded": len(rows) - len(analyzed),
         "censored": sum(1 for row in rows if row.get("status") == CENSORED_STATUS),

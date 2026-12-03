@@ -257,6 +257,9 @@ def _main(args: argparse.Namespace) -> int:
     )
     rows = []
     cooldowns = []
+    planned_ids = [runner.run_id_for_cell(batch_id, cell) for cell in plan["cells"]]
+    if len(set(planned_ids)) != len(planned_ids):
+        raise BatchError("planned run ids are not unique")
     seen_run_ids = set()
     started = time.monotonic()
     for position, cell in enumerate(plan["cells"]):

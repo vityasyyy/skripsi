@@ -35,6 +35,7 @@ TERMINAL_STATUSES = {
     "safety_refusal",
     "reset_failure",
     "arm_restore_failure",
+    "arm_state_mismatch",
     "failure",
 }
 TYPE_STATUS = {
@@ -786,6 +787,13 @@ def run_cell(
                 if not _wait_bad_image(kubectl, namespace, bad_image, 240):
                     raise CellFailure("invalid_injection", "Argo did not sync the bad release")
                 _wait_for(lambda: _observer_detected(_events(observer_out), t0_mono), 30)
+                if controller_times_captured is None:
+                    application = (
+                        transport.Kubectl(clock).get("Application", app, argocd_namespace) or {}
+                    )
+                    candidate = audit.argocd_times(application, t0.get("utc") if t0 else None)
+                    if candidate.get("t_s") is not None:
+                        controller_times_captured = candidate
                 hook_recovery = gitops.wait_for_operation_clear(
                     kubectl, app, argocd_namespace, namespace, clock, 240
                 )
@@ -1117,6 +1125,8 @@ def _placeholder(render_sha256: str, source_revision: str, namespace: str) -> fr
 def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Path) -> dict:
     """Verify fairness from raw observer/checker evidence, not runner labels."""
     planned = [cell.as_dict() for cell in plan["cells"]]
+    terminal = [row for row in rows if row.get("status") in TERMINAL_STATUSES]
+    non_terminal = [row for row in rows if row.get("status") not in TERMINAL_STATUSES]
     observed = [row for row in rows if row.get("status") in ("observed", "right_censored")]
     analyzed = [
         row
@@ -1200,14 +1210,14 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         )
     counts = {
         "planned": len(planned),
-        "terminal": len(rows),
+        "terminal": len(terminal),
         "analyzed": len(analyzed),
         "excluded": len(rows) - len(analyzed),
         "censored": len(censored),
         "detection_missed": len(detection_missed),
     }
     checks = {
-        "batch_counts_reconcile": bool(rows) and len(planned) == len(rows),
+        "batch_counts_reconcile": bool(rows) and len(planned) == len(rows) and not non_terminal,
         "detection_observer_only": detector_ok,
         "observer_no_argo": observer_ok,
         "observer_checker_separate_processes": separate_ok,

@@ -27,8 +27,11 @@ def observer_integrity(events: list, contract_ids: set) -> dict:
                 for resource in (event.get("resources") or {})
                 if resource not in contract_ids
             )
+    has_observation = any(
+        isinstance(event, dict) and event.get("type") in ("watch", "sample") for event in events
+    )
     return {
-        "ok": not invalid and argo_fields == 0,
+        "ok": bool(events) and has_observation and not invalid and argo_fields == 0,
         "argo_fields": argo_fields,
         "invalid": invalid,
         "event_count": len(events),
