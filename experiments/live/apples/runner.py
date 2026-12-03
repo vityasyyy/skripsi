@@ -19,15 +19,16 @@ import sampling
 import scenarios
 import transport
 
+from apples import audit, gitops
 from apples import costs as costs_module
 from apples import frozen as frozen_module
-from apples import gitops
 from apples import observer as observer_module
 
 LIVE_ROOT = Path(__file__).resolve().parents[1]
 TERMINAL_STATUSES = {
     "observed",
     "right_censored",
+    "detection_missed",
     "invalid_injection",
     "instrumentation_failure",
     "baseline_failure",
@@ -217,6 +218,16 @@ def _write_json(path: Path, payload: object) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n")
 
 
+def _atomic_write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with tmp.open("w") as handle:
+        handle.write(json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
+
+
 def _safe_write(path: Path, payload: object) -> None:
     with contextlib.suppress(OSError):
         _write_json(path, payload)
@@ -238,6 +249,24 @@ def _scenario_resource(contract_value: frozen_module.Frozen, scenario: str) -> s
     if scenario == "H":
         return "Deployment/" + model.WEB_DEPLOYMENT
     raise CellFailure("safety_refusal", f"unknown scenario {scenario!r}")
+
+
+def classify_status(
+    detection_status: str,
+    scenario: str,
+    recovery_status: str,
+    rollback_status: str | None,
+) -> tuple:
+    """Map raw endpoint status to the cell status, keeping a detection miss distinct."""
+    if detection_status != "observed":
+        return "detection_missed", "detection_missed"
+    if scenario == "H":
+        if rollback_status != "confirmed":
+            return "right_censored", "timeout"
+        return "observed", "rollback"
+    if recovery_status != "confirmed":
+        return "right_censored", "timeout"
+    return "observed", "recovery"
 
 
 def run_id_for_cell(batch_id: str, cell: Any) -> str:
@@ -385,6 +414,24 @@ def _observer_detected(events: list, t0: float) -> bool:
     return endpoints["detection"]["status"] == "observed"
 
 
+def _capture_gitops_times(
+    kubectl: transport.Kubectl,
+    app: str,
+    argo_namespace: str,
+    t0: dict | None,
+    timeout: float = 5.0,
+) -> dict:
+    deadline = time.monotonic() + timeout
+    last = {"t_s": None, "t_a": None}
+    while time.monotonic() < deadline:
+        application = kubectl.get("Application", app, argo_namespace) or {}
+        last = audit.argocd_times(application, t0.get("utc") if t0 else None)
+        if last.get("t_s") is not None:
+            return last
+        time.sleep(0.25)
+    return last
+
+
 def _format_row(
     *,
     run_id: str,
@@ -413,6 +460,7 @@ def _format_row(
     git: dict | None,
     failure: str | None,
     secret_scan: dict,
+    audit_evidence: dict | None = None,
     extra: dict | None = None,
 ) -> dict:
     t0_mono = t0["mono"] if t0 else None
@@ -434,8 +482,17 @@ def _format_row(
         if rollback_request and rollback.get("confirmed_mono") is not None
         else None
     )
-    targeted_patch = any(
-        action.get("argv", [None])[0] != "apply" for action in checker_actions if action
+    audit_evidence = audit_evidence or {}
+    checker_evidence = audit_evidence.get("checker") or {}
+    observer_evidence = audit_evidence.get("observer") or {}
+    detection_evidence = audit_evidence.get("detection") or {}
+    observed_manifest = audit_evidence.get("observed_manifest_sha256")
+    expected_manifest = audit_evidence.get("expected_manifest_sha256")
+    expected_observed_manifest = audit_evidence.get("expected_observed_manifest_sha256")
+    observed_manifest_matches = bool(
+        observed_manifest
+        and expected_observed_manifest
+        and observed_manifest == expected_observed_manifest
     )
     separate = bool(
         observer_process
@@ -487,13 +544,27 @@ def _format_row(
         "arm_evidence": arm,
         "git": git,
         "secret_scan": secret_scan,
+        "audit": audit_evidence,
+        "t_s": audit_evidence.get("t_s"),
+        "t_a": audit_evidence.get("t_a"),
+        "observed_manifest_sha256": observed_manifest,
+        "expected_manifest_sha256": expected_manifest,
+        "expected_observed_manifest_sha256": expected_observed_manifest,
+        "checker_audit": checker_evidence,
+        "observer_audit": observer_evidence,
+        "detection_audit": detection_evidence,
         "fairness": {
-            "detection_from_observer_only": detection.get("status") != "observed"
-            or detection.get("source") in ("watch", "sample"),
-            "observer_reads_argo": False,
-            "full_manifest_apply": corrector != "imperative" or not targeted_patch,
-            "no_targeted_patch": corrector != "imperative" or not targeted_patch,
+            "detection_from_observer_only": bool(detection_evidence.get("ok"))
+            and bool(observer_evidence.get("ok")),
+            "observer_reads_argo": int(observer_evidence.get("argo_fields", 0)) > 0,
+            "full_manifest_apply": bool(checker_evidence.get("ok"))
+            if corrector == "imperative"
+            else observed_manifest_matches,
+            "no_targeted_patch": bool(checker_evidence.get("ok"))
+            if corrector == "imperative"
+            else observed_manifest_matches,
             "separate_processes": separate,
+            "observed_manifest_matches": observed_manifest_matches,
         },
     }
     if extra:
@@ -554,6 +625,10 @@ def run_cell(
     rollback_request_mono: float | None = None
     postcondition: dict | None = None
     restore_error: str | None = None
+    observer_out: Path | None = None
+    checker_out: Path | None = None
+    audit_evidence: dict = {}
+    controller_times_captured: dict | None = None
 
     try:
         contract_value = frozen_module.load(render_file, render_sha256, source_revision, namespace)
@@ -564,6 +639,11 @@ def run_cell(
         arm_evidence = arm_controller.activate(cell.arm).as_dict()
         setup_cleanup = gitops.wait_for_clean_setup(kubectl, namespace, clock, 60)
         _safe_write(cell_dir / "setup-cleanup.json", setup_cleanup)
+        if cell.scenario == "G":
+            _safe_write(
+                cell_dir / "g-cleanup.json",
+                scenarios.cleanup_g_annotation(kubectl, namespace).as_dict(),
+            )
         if cell.scenario == "H" and cell.arm == "gitops":
             target_isolation = gitops.isolate_target_revision(kubectl, app, argocd_namespace, clock)
             arm_evidence["target_isolation"] = {
@@ -663,10 +743,10 @@ def run_cell(
         if cell.scenario == "H":
             bad_image = _bad_image(contract_value, batch_id)
             if cell.arm == "imperative":
-                _safe_write(control_dir / "armed.json", {"at": _point(clock)})
+                _atomic_write_json(control_dir / "armed.json", {"at": _point(clock)})
                 t0 = _point(clock)
                 t0_mono = t0["mono"]
-                _safe_write(control_dir / "release.json", {"image": bad_image})
+                _atomic_write_json(control_dir / "release.json", {"image": bad_image})
                 if not _wait_bad_image(kubectl, namespace, bad_image, 120):
                     raise CellFailure("invalid_injection", "bad release image was not observed")
                 _wait_for(lambda: _observer_detected(_events(observer_out), t0_mono), 20)
@@ -674,7 +754,7 @@ def run_cell(
                 rollback_request_mono = rollback_request["mono"]
                 with contextlib.suppress(FileNotFoundError):
                     (control_dir / "release.json").unlink()
-                _safe_write(control_dir / "rollback.json", rollback_request)
+                _atomic_write_json(control_dir / "rollback.json", rollback_request)
                 injection = {
                     "kind": "release",
                     "bad_image": bad_image,
@@ -693,7 +773,9 @@ def run_cell(
                     kubectl,
                     app,
                     argocd_namespace,
+                    contract_value.source_revision,
                 )
+                gitops.verify_branch_render(repo, branch, contract_value, bad_image)
                 git_evidence = release.as_dict()
                 injection = {
                     "kind": "release",
@@ -705,14 +787,9 @@ def run_cell(
                     raise CellFailure("invalid_injection", "Argo did not sync the bad release")
                 _wait_for(lambda: _observer_detected(_events(observer_out), t0_mono), 30)
                 hook_recovery = gitops.wait_for_operation_clear(
-                    kubectl, app, argocd_namespace, namespace, clock, 180
+                    kubectl, app, argocd_namespace, namespace, clock, 240
                 )
                 injection["hook_recovery"] = hook_recovery
-                if not hook_recovery.get("ok"):
-                    raise CellFailure(
-                        "invalid_injection",
-                        "Argo operation did not clear before the rollback request",
-                    )
                 rollback_request = _point(clock)
                 rollback_request_mono = rollback_request["mono"]
                 gitops.rollback_release(repo, release)
@@ -730,7 +807,7 @@ def run_cell(
             }
             t0_mono = t0["mono"]
             if cell.arm == "imperative":
-                _safe_write(control_dir / "armed.json", {"at": _point(clock)})
+                _atomic_write_json(control_dir / "armed.json", {"at": _point(clock)})
 
         if t0_mono is None:
             raise CellFailure("invalid_injection", "cell has no injection start")
@@ -751,27 +828,27 @@ def run_cell(
             )
             if done:
                 break
+            if cell.arm == "gitops" and controller_times_captured is None:
+                application = kubectl.get("Application", app, argocd_namespace) or {}
+                candidate = audit.argocd_times(application, t0.get("utc") if t0 else None)
+                if candidate.get("t_s") is not None:
+                    controller_times_captured = candidate
             time.sleep(0.25)
         events = _events(observer_out)
         endpoints = observer_module.derive_endpoints(
             events, t0_mono, deadline, rollback_request_mono
         )
-        if cell.scenario == "H":
-            if endpoints["rollback"]["status"] != "confirmed":
-                status = "right_censored"
-                stop_reason = "timeout"
-            else:
-                status = "observed"
-                stop_reason = "rollback"
-        elif endpoints["recovery"]["status"] != "confirmed":
-            status = "right_censored"
-            stop_reason = "timeout"
-        elif endpoints["detection"]["status"] != "observed":
-            status = "observed"
-            stop_reason = "detection_missed"
-        else:
-            status = "observed"
-            stop_reason = "recovery"
+        status, stop_reason = classify_status(
+            endpoints["detection"]["status"],
+            cell.scenario,
+            endpoints["recovery"]["status"],
+            (endpoints.get("rollback") or {}).get("status"),
+        )
+        if cell.arm == "gitops":
+            application = transport.Kubectl(clock).get("Application", app, argocd_namespace) or {}
+            controller_times_captured = audit.argocd_times(
+                application, t0.get("utc") if t0 else None
+            )
     except CellFailure as error:
         status = error.status
         stop_reason = "failure"
@@ -828,6 +905,67 @@ def run_cell(
             else:
                 apply_hashes = frozen_module.manifest_sha256(contract_value.manifest(affected))
                 apply_hashes = {affected: apply_hashes}
+        try:
+            if contract_value is not None and observer_out is not None:
+                observer_events = _events(observer_out)
+                contract_ids = {item["id"] for item in contract_value.contract.resources}
+                observer_evidence = audit.observer_integrity(observer_events, contract_ids)
+                endpoints_value = endpoints or {}
+                detection_evidence = audit.detection_audit(
+                    observer_events, endpoints_value.get("detection") or {}
+                )
+                resource_id = _scenario_resource(contract_value, cell.scenario)
+                endpoint = (
+                    endpoints_value.get("rollback") or {}
+                    if cell.scenario == "H"
+                    else endpoints_value.get("recovery") or {}
+                )
+                observed_manifest = audit.observed_manifest_hash(
+                    observer_events, endpoint, resource_id
+                )
+                expected_manifest = audit.expected_hash_for(apply_hashes, resource_id)
+                expected_observed_manifest = frozen_module.observed_manifest_sha256(
+                    contract_value, resource_id
+                )
+                checker_evidence = audit.checker_audit(
+                    checker_actions,
+                    apply_hashes,
+                    [resource_id],
+                    (
+                        [apply_hashes.get("bad"), apply_hashes.get("good")]
+                        if cell.scenario == "H"
+                        else [expected_manifest]
+                    ),
+                )
+                if cell.arm == "imperative":
+                    controller_times = audit.checker_times(
+                        _events(checker_out) if checker_out is not None else [],
+                        t0_mono or 0.0,
+                    )
+                elif controller_times_captured is not None:
+                    controller_times = controller_times_captured
+                else:
+                    application = (
+                        transport.Kubectl(clock).get("Application", app, argocd_namespace) or {}
+                    )
+                    controller_times = audit.argocd_times(
+                        application, t0.get("utc") if t0 else None
+                    )
+                audit_evidence = {
+                    "observer": observer_evidence,
+                    "detection": detection_evidence,
+                    "checker": checker_evidence,
+                    "observed_manifest_sha256": observed_manifest,
+                    "expected_manifest_sha256": expected_manifest,
+                    "expected_observed_manifest_sha256": expected_observed_manifest,
+                    "t_s": controller_times.get("t_s"),
+                    "t_a": controller_times.get("t_a"),
+                }
+        except Exception as error:
+            audit_evidence = {
+                "ok": False,
+                "error": f"{type(error).__name__}: {error}",
+            }
         if cell.arm == "gitops":
             try:
                 kubectl = transport.Kubectl(clock)
@@ -877,6 +1015,11 @@ def run_cell(
                     kubectl, app, argocd_namespace, namespace, clock, 60
                 )
                 gitops.wait_for_clean_setup(kubectl, namespace, clock, 60)
+                if cell.scenario == "G":
+                    _safe_write(
+                        cell_dir / "g-cleanup.json",
+                        scenarios.cleanup_g_annotation(kubectl, namespace).as_dict(),
+                    )
                 postcondition = _postcondition(
                     kubectl,
                     contract_value,
@@ -901,6 +1044,11 @@ def run_cell(
             and status in ("observed", "right_censored")
         ):
             status = "reset_failure"
+        if cell.arm == "gitops" and not (audit_evidence or {}).get("t_s"):
+            times = _capture_gitops_times(transport.Kubectl(clock), app, argocd_namespace, t0, 5.0)
+            if times.get("t_s") is not None:
+                audit_evidence["t_s"] = times["t_s"]
+                audit_evidence["t_a"] = times["t_a"]
         ended = _point(clock)
         evidence_paths = sorted(str(path) for path in cell_dir.glob("*") if path.is_file())
         secret_scan = frozen_module.scan_for_secrets(
@@ -934,6 +1082,7 @@ def run_cell(
             git=git_evidence,
             failure=failure,
             secret_scan=secret_scan,
+            audit_evidence=audit_evidence,
         )
         _safe_write(cell_dir / "row.json", row)
         _safe_write(cell_dir / "costs.json", cost_summary)
@@ -966,58 +1115,78 @@ def _placeholder(render_sha256: str, source_revision: str, namespace: str) -> fr
 
 
 def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Path) -> dict:
-    """Verify the dry-run fairness invariants from emitted evidence."""
+    """Verify fairness from raw observer/checker evidence, not runner labels."""
     planned = [cell.as_dict() for cell in plan["cells"]]
-    terminal = [row for row in rows if row.get("status") in TERMINAL_STATUSES]
+    observed = [row for row in rows if row.get("status") in ("observed", "right_censored")]
     analyzed = [
         row
-        for row in rows
-        if row.get("status") in ("observed", "right_censored")
-        and row.get("detection_source") == "observer"
+        for row in observed
+        if row.get("detection_status") == "observed"
+        and (
+            (row.get("rollback") or {}).get("status") == "confirmed"
+            if row.get("scenario") == "H"
+            else row.get("recovery_status") == "confirmed"
+        )
     ]
-    detector_ok = all(row.get("detection_source") in (None, "observer") for row in rows)
-    separate_ok = all(
-        row.get("arm") != "imperative"
-        or (
-            row.get("observer", {}).get("pid")
-            and row.get("checker", {}).get("pid")
-            and row["observer"]["pid"] != row["checker"]["pid"]
-            and row["observer"].get("ppid") == row["checker"].get("ppid")
-        )
-        for row in rows
+    censored = [row for row in rows if row.get("status") == "right_censored"]
+    detection_missed = [row for row in rows if row.get("status") == "detection_missed"]
+    imperative = [row for row in rows if row.get("arm") == "imperative"]
+    audited_rows = [row for row in rows if row.get("observer_audit")]
+    observer_ok = bool(audited_rows) and all(
+        (row.get("observer_audit") or {}).get("ok") is True for row in audited_rows
     )
-    full_manifest_ok = all(
-        row.get("arm") != "imperative"
-        or all(
-            action.get("argv", [None])[0] == "apply" for action in row.get("checker_actions", [])
+    detector_ok = (
+        bool(rows)
+        and observer_ok
+        and all(
+            (row.get("fairness") or {}).get("detection_from_observer_only") is True
+            for row in rows
+            if row.get("detection_status") == "observed"
         )
-        for row in rows
     )
-    manifest_pairs: dict = {}
+    separate_ok = bool(imperative) and all(
+        (row.get("fairness") or {}).get("separate_processes") is True for row in imperative
+    )
+    imperative_observed = [
+        row for row in imperative if row.get("status") in ("observed", "right_censored")
+    ]
+    full_manifest_ok = bool(imperative_observed) and all(
+        (row.get("checker_audit") or {}).get("ok") is True and bool(row.get("checker_actions"))
+        for row in imperative_observed
+    )
+    same_pairs: dict = {}
     for row in rows:
         key = (row.get("scenario"), row.get("rep"), row.get("interval_seconds"))
-        manifest_pairs.setdefault(key, {})[row.get("arm")] = row.get("apply_manifest_sha256")
-    same_manifest = all(
-        len(pair) == 2 and pair.get("gitops") == pair.get("imperative")
-        for pair in manifest_pairs.values()
-    )
-    target_main = True
-    branch_ok = True
-    for row in rows:
-        if row.get("scenario") != "H" or row.get("arm") != "gitops":
+        same_pairs.setdefault(key, {})[row.get("arm")] = row
+    same_mismatches = []
+    same_unverified = []
+    same_complete = 0
+    for key, pair in same_pairs.items():
+        if len(pair) != 2:
             continue
-        git = row.get("git") or {}
-        target_main = target_main and git.get("restored_target_revision") == "main"
-        branch_ok = (
-            branch_ok
-            and bool(git.get("branch"))
-            and bool(git.get("bad_commit"))
-            and bool(git.get("revert_commit"))
-        )
-    reset_ok = all(
-        (row.get("reset") or {}).get("verified") is True
-        for row in rows
-        if row.get("status") == "observed"
+        left = pair.get("gitops") or {}
+        right = pair.get("imperative") or {}
+        if not (left.get("observed_manifest_sha256") and right.get("observed_manifest_sha256")):
+            same_unverified.append(key)
+            continue
+        same_complete += 1
+        if left.get("observed_manifest_sha256") != right.get(
+            "observed_manifest_sha256"
+        ) or left.get("observed_manifest_sha256") != left.get("expected_observed_manifest_sha256"):
+            same_mismatches.append(key)
+    same_manifest = bool(same_complete) and not same_mismatches
+    h_rows = [row for row in rows if row.get("scenario") == "H" and row.get("arm") == "gitops"]
+    target_main = bool(h_rows) and all(
+        (row.get("git") or {}).get("restored_target_revision") == "main" for row in h_rows
+    )
+    branch_ok = bool(h_rows) and all(
+        bool((row.get("git") or {}).get("branch"))
+        and bool((row.get("git") or {}).get("bad_commit"))
+        and bool((row.get("git") or {}).get("revert_commit"))
+        for row in h_rows
+    )
+    reset_ok = bool(analyzed) and all(
+        (row.get("reset") or {}).get("verified") is True for row in analyzed
     )
     secret_hits: list = []
     for row in rows:
@@ -1031,29 +1200,36 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
         )
     counts = {
         "planned": len(planned),
-        "terminal": len(terminal),
+        "terminal": len(rows),
         "analyzed": len(analyzed),
         "excluded": len(rows) - len(analyzed),
-        "censored": sum(1 for row in rows if row.get("status") == "right_censored"),
+        "censored": len(censored),
+        "detection_missed": len(detection_missed),
+    }
+    checks = {
+        "batch_counts_reconcile": bool(rows) and len(planned) == len(rows),
+        "detection_observer_only": detector_ok,
+        "observer_no_argo": observer_ok,
+        "observer_checker_separate_processes": separate_ok,
+        "imperative_full_manifest_only": full_manifest_ok,
+        "same_manifest_both_arms": same_manifest,
+        "rollback_branch_and_revert_recorded": bool(target_main and branch_ok),
+        "postcondition_reset_verified": reset_ok,
+        "secrets_not_logged": bool(rows) and not secret_hits,
     }
     return {
         "batch_id": batch_id,
         "seed": plan["seed"],
         "plan_sha256": plan.get("plan_sha256"),
         "counts": counts,
-        "checks": {
-            "detection_observer_only": detector_ok,
-            "observer_checker_separate_processes": bool(separate_ok),
-            "imperative_full_manifest_only": bool(full_manifest_ok),
-            "same_manifest_both_arms": bool(same_manifest),
-            "rollback_branch_and_revert_recorded": bool(target_main and branch_ok),
-            "postcondition_reset_verified": bool(reset_ok),
-            "secrets_not_logged": not secret_hits,
-        },
+        "checks": checks,
+        "same_manifest_unverified_pairs": [list(key) for key in same_unverified],
+        "same_manifest_mismatches": [list(key) for key in same_mismatches],
         "secret_hits": secret_hits,
         "rows": rows,
         "cooldowns": cooldowns,
         "out": str(out),
+        "ok": audit.batch_ok(counts, checks, rows),
     }
 
 

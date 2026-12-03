@@ -51,20 +51,19 @@ def derive_endpoints(
     events: list, t0: float, deadline: float, rollback_request: float | None = None
 ) -> dict:
     """Derive detection and confirmed recovery from observer events only."""
-    samples = [event for event in events if event.get("type") == "sample"]
     detections = []
-    for event in events:
+    for index, event in enumerate(events):
         if event.get("match") is not False:
             continue
         if event.get("type") == "watch":
             observed = _event_time(event, "observed_mono")
             if observed is not None and observed >= t0:
-                detections.append((observed, "watch", event))
+                detections.append((observed, "watch", event, index))
         elif event.get("type") == "sample":
             started = _event_time(event, "started_mono")
             finished = _event_time(event, "finished_mono")
             if started is not None and finished is not None and started >= t0 and finished >= t0:
-                detections.append((finished, "sample", event))
+                detections.append((finished, "sample", event, index))
     detection = None
     detection_status = "not_observed"
     if detections:
@@ -73,36 +72,43 @@ def derive_endpoints(
 
     def confirm(start: float, finish: float | None = None) -> dict:
         ordered = [
-            event
-            for event in samples
-            if _event_time(event, "started_mono") is not None
+            (index, event)
+            for index, event in enumerate(events)
+            if event.get("type") == "sample"
+            and _event_time(event, "started_mono") is not None
             and _event_time(event, "finished_mono") is not None
         ]
-        ordered.sort(key=lambda item: float(item["started_mono"]))
+        ordered.sort(key=lambda item: float(item[1]["started_mono"]))
         eligible = [
-            event
-            for event in ordered
+            (index, event)
+            for index, event in ordered
             if float(event["started_mono"]) >= start
             and float(event["finished_mono"]) <= (deadline if finish is None else finish)
         ]
-        for index, event in enumerate(eligible):
+        isolated = []
+        for position, (event_index, event) in enumerate(eligible):
             if event.get("match") is not True:
                 continue
-            if index + 1 >= len(eligible) or eligible[index + 1].get("match") is not True:
+            if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is True:
+                confirmed_index, confirmed = eligible[position + 1]
                 return {
-                    "status": "unconfirmed",
+                    "status": "confirmed",
                     "first_mono": float(event["finished_mono"]),
                     "first_utc": event.get("utc"),
-                    "confirmed_mono": None,
-                    "confirmed_utc": None,
+                    "first_index": event_index,
+                    "confirmed_mono": float(confirmed["finished_mono"]),
+                    "confirmed_utc": confirmed.get("utc"),
+                    "confirmed_index": confirmed_index,
                 }
-            return {
-                "status": "confirmed",
-                "first_mono": float(event["finished_mono"]),
-                "first_utc": event.get("utc"),
-                "confirmed_mono": float(eligible[index + 1]["finished_mono"]),
-                "confirmed_utc": eligible[index + 1].get("utc"),
-            }
+            isolated.append(
+                {
+                    "index": event_index,
+                    "mono": float(event["finished_mono"]),
+                    "utc": event.get("utc"),
+                }
+            )
+        if isolated:
+            return {"status": "unconfirmed", "isolated": isolated}
         return {"status": "not_observed"}
 
     recovery = {"status": "not_observed"}
@@ -117,12 +123,27 @@ def derive_endpoints(
             "mono": detection[0] if detection else None,
             "utc": detection[2].get("utc") if detection else None,
             "source": detection[1] if detection else None,
+            "event_index": detection[3] if detection else None,
             "resource": detection[2].get("resource") if detection else None,
             "diffs": detection[2].get("diffs") if detection else None,
         },
         "recovery": recovery,
         "rollback": rollback,
     }
+
+
+def _drain_stderr(process: Any, sink: list) -> None:
+    stream = getattr(process, "stderr", None)
+    if stream is None:
+        return
+    try:
+        for line in stream:
+            text = str(line).strip()
+            if text:
+                sink.append(text[:300])
+                del sink[:-20]
+    except (OSError, ValueError):
+        return
 
 
 def _parse_watch_line(line: str) -> dict | None:
@@ -164,6 +185,7 @@ class Observer:
         self._seen: set[str] = set()
         self._handles: list = []
         self._threads: list = []
+        self._last_watch: dict[str, float] = {}
         self._writer: TextIO | None = None
         self.error: Exception | None = None
 
@@ -178,15 +200,20 @@ class Observer:
 
     def _match(self) -> tuple[bool | None, list]:
         expected = self._expected()
-        if not set(expected).issubset(self._seen):
+        with self._lock:
+            seen = set(self._seen)
+            cache = dict(self._cache)
+        if not set(expected).issubset(seen):
             return None, []
-        objects = [self._cache[key] for key in sorted(self._cache)]
+        objects = [cache[key] for key in sorted(cache)]
         diffs, _ = frozen_module.diffs_for(self.contract, objects)
         return not diffs, diffs
 
     def _record_watch(self, resource_id: str, event_type: str, obj: dict | None) -> None:
         observed_mono, observed_utc = _utc(self.clock)
         with self._lock:
+            previous = self._last_watch.get(resource_id)
+            self._last_watch[resource_id] = observed_mono
             self._seen.add(resource_id)
             if event_type == "DELETED" or obj is None:
                 self._cache.pop(resource_id, None)
@@ -201,6 +228,7 @@ class Observer:
                 "event": event_type,
                 "observed_mono": observed_mono,
                 "utc": observed_utc,
+                "gap_seconds": (observed_mono - previous if previous is not None else None),
                 "match": match,
                 "diffs": diffs,
                 "fields": clean["fields"] if clean else {},
@@ -290,6 +318,12 @@ class Observer:
                 return
             with self._lock:
                 self._handles.append(process)
+            stderr_lines: list = []
+            drain = threading.Thread(
+                target=_drain_stderr, args=(process, stderr_lines), daemon=True
+            )
+            drain.start()
+            watch_started = self.clock.now().mono
             try:
                 for raw_line in process.stdout or []:
                     if self._stop.is_set():
@@ -310,6 +344,20 @@ class Observer:
             finally:
                 with contextlib.suppress(OSError):
                     process.terminate()
+                drain.join(timeout=1.0)
+                watch_finished = self.clock.now().mono
+                self._write(
+                    {
+                        "type": "watch_health",
+                        "resource": resource_id,
+                        "event": "exit",
+                        "started_mono": watch_started,
+                        "finished_mono": watch_finished,
+                        "gap_seconds": watch_finished - watch_started,
+                        "returncode": process.poll(),
+                        "stderr": " | ".join(stderr_lines),
+                    }
+                )
             if not self._stop.is_set():
                 self._stop.wait(backoff)
                 backoff = min(MAX_WATCH_BACKOFF_SECONDS, backoff * 2)

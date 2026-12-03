@@ -1,5 +1,7 @@
 """Offline regressions for the apples-to-apples observer/checker apparatus."""
 
+import copy
+import io
 import json
 import subprocess
 import sys
@@ -15,7 +17,9 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 import analyze_apples  # noqa: E402
 import model  # noqa: E402
+import transport  # noqa: E402
 from apples import (  # noqa: E402
+    audit,
     checker,
     costs,
     frozen,
@@ -162,7 +166,20 @@ class ObserverEndpointTests(unittest.TestCase):
         ]
         result = observer.derive_endpoints(events, 1.0, 10.0)
         self.assertEqual(result["recovery"]["status"], "unconfirmed")
-        self.assertIsNone(result["recovery"]["confirmed_mono"])
+        self.assertEqual(len(result["recovery"]["isolated"]), 1)
+
+    def test_isolated_match_does_not_hide_later_confirmed_pair(self):
+        events = [
+            sample(2.0, 2.2, False),
+            sample(3.0, 3.2, True),
+            sample(4.0, 4.2, False),
+            sample(5.0, 5.2, True),
+            sample(6.0, 6.2, True),
+        ]
+        result = observer.derive_endpoints(events, 1.0, 10.0)
+        self.assertEqual(result["recovery"]["status"], "confirmed")
+        self.assertAlmostEqual(result["recovery"]["first_mono"], 5.2)
+        self.assertAlmostEqual(result["recovery"]["confirmed_mono"], 6.2)
 
     def test_rollback_uses_request_time_and_confirmation(self):
         events = [
@@ -190,6 +207,7 @@ class FakeKubectl:
     def __init__(self, objects, clock=None):
         self.objects = {frozen_mod_id(obj): obj for obj in objects}
         self.applied = []
+        self.replaced = []
         self.clock = clock or FakeClock()
 
     def read(self, kind, name, namespace, selector=None, guard=None):
@@ -216,6 +234,19 @@ class FakeKubectl:
             finished=now,
         )
 
+    def replace(self, manifest):
+        self.replaced.append(manifest)
+        self.objects[frozen_mod_id(manifest)] = manifest
+        now = self.clock.now()
+        return model.CommandResult(
+            argv=["replace", "-f", "-"],
+            returncode=0,
+            stdout="replaced",
+            stderr="",
+            started=now,
+            finished=now,
+        )
+
     def run(self, argv, **kwargs):
         now = self.clock.now()
         return model.CommandResult(
@@ -225,6 +256,18 @@ class FakeKubectl:
 
 def frozen_mod_id(obj):
     return f"{obj['kind']}/{obj['metadata']['name']}"
+
+
+def command_result(argv=None):
+    now = FakeClock().now()
+    return model.CommandResult(
+        argv=argv or ["patch"],
+        returncode=0,
+        stdout="",
+        stderr="",
+        started=now,
+        finished=now,
+    )
 
 
 class CheckerTests(unittest.TestCase):
@@ -296,10 +339,46 @@ class CheckerTests(unittest.TestCase):
         containers = fake.applied[-1]["spec"]["template"]["spec"]["containers"]
         self.assertEqual(containers[0]["image"], "ghcr.io/example/invenio:bad")
         (control / "release.json").unlink()
-        value._last_apply.clear()
         value.cycle()
         expected = frozen_value.manifest("Deployment/invenio-web")
         self.assertEqual(fake.applied[-1], expected)
+
+    def test_same_manifest_reapply_is_throttled(self):
+        objects = [
+            render_bundle()["objects"][0],
+            {
+                "apiVersion": "v1",
+                "kind": "ConfigMap",
+                "metadata": {"name": "invenio-app-config-abc123", "namespace": "exp-apples"},
+                "data": {"INSTANCE_TAGLINE": "drifted", "OTHER": "kept"},
+            },
+            render_bundle()["objects"][2],
+            render_bundle()["objects"][3],
+        ]
+        value, fake, frozen_value, _control, _out = self._checker(objects)
+        resource = "ConfigMap/invenio-app-config-abc123"
+        digest = frozen_module_hash(frozen_value.manifest(resource))
+        value._last_apply[(resource, digest)] = value.clock.now().mono + 100
+        value.cycle()
+        self.assertEqual(fake.applied, [])
+
+    def test_g_annotation_is_removed_by_full_replace(self):
+        secret = copy.deepcopy(render_bundle()["objects"][3])
+        secret["metadata"]["annotations"] = {"experiment.invenio.ugm/drift": "scenario-g"}
+        objects = [
+            render_bundle()["objects"][0],
+            render_bundle()["objects"][1],
+            render_bundle()["objects"][2],
+            secret,
+        ]
+        value, fake, _frozen_value, _control, _out = self._checker(objects)
+        value.cycle()
+        self.assertEqual(fake.applied, [])
+        self.assertEqual(len(fake.replaced), 1)
+        self.assertNotIn(
+            "experiment.invenio.ugm/drift",
+            (fake.replaced[0].get("metadata") or {}).get("annotations") or {},
+        )
 
     def test_frozen_secret_is_present_in_memory_but_not_sanitized(self):
         temp = tempfile.TemporaryDirectory()
@@ -312,6 +391,80 @@ class CheckerTests(unittest.TestCase):
 
 def frozen_module_hash(manifest):
     return frozen.manifest_sha256(manifest)
+
+
+class StatusTests(unittest.TestCase):
+    def test_detection_miss_is_not_censored(self):
+        self.assertEqual(
+            runner.classify_status("not_observed", "B", "not_observed", None),
+            ("detection_missed", "detection_missed"),
+        )
+        self.assertEqual(
+            runner.classify_status("observed", "B", "unconfirmed", None),
+            ("right_censored", "timeout"),
+        )
+        self.assertEqual(
+            runner.classify_status("observed", "H", "not_applicable", "unconfirmed"),
+            ("right_censored", "timeout"),
+        )
+        self.assertEqual(
+            runner.classify_status("observed", "H", "not_applicable", "confirmed"),
+            ("observed", "rollback"),
+        )
+
+
+class TransportTests(unittest.TestCase):
+    def test_kubectl_replace_uses_full_manifest_argv(self):
+        kubectl = transport.Kubectl(FakeClock())
+        with mock.patch.object(kubectl, "run", return_value=command_result(["replace"])) as run:
+            result = kubectl.replace({"kind": "SealedSecret"})
+        self.assertEqual(result.argv, ["replace"])
+        argv = run.call_args.args[0]
+        self.assertEqual(argv[:2], ["replace", "-f"])
+        self.assertEqual(run.call_args.kwargs["input_text"], '{"kind": "SealedSecret"}')
+
+
+class WatchHealthTests(unittest.TestCase):
+    def test_stderr_is_drained_and_bounded(self):
+        class FakeProcess:
+            stderr = io.StringIO("one\ntwo\nthree\n")
+
+        sink = []
+        observer._drain_stderr(FakeProcess(), sink)
+        self.assertEqual(sink, ["one", "two", "three"])
+
+
+class ControlWriteTests(unittest.TestCase):
+    def test_atomic_control_write_raises_on_replace_failure(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / "armed.json"
+        with (
+            mock.patch.object(runner.os, "replace", side_effect=OSError("disk full")),
+            self.assertRaises(OSError),
+        ):
+            runner._atomic_write_json(path, {"at": 1})
+
+    def test_checker_handles_partial_json_with_retry(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / "release.json"
+        path.write_text('{"image":')
+        with self.assertRaises(checker.CheckerError):
+            checker._read_json(path)
+
+
+class FieldHashTests(unittest.TestCase):
+    def test_equivalent_quantities_hash_equal(self):
+        left = {
+            "/spec/template/spec/containers/web/resources/limits/cpu": "1000m",
+            "/spec/template/spec/containers/web/resources/limits/memory": "2Gi",
+        }
+        right = {
+            "/spec/template/spec/containers/web/resources/limits/cpu": "1",
+            "/spec/template/spec/containers/web/resources/limits/memory": "2048Mi",
+        }
+        self.assertEqual(frozen.field_sha256(left), frozen.field_sha256(right))
 
 
 class SecretScanTests(unittest.TestCase):
@@ -399,6 +552,39 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario == "H"), 20)
 
 
+class MatrixDryExtendedTests(unittest.TestCase):
+    def test_dry_extended_adds_one_g_per_arm(self):
+        plan = matrix.build_dry_run_extended(7)
+        self.assertEqual(len(plan["cells"]), 10)
+        g_cells = [cell for cell in plan["cells"] if cell.scenario == "G"]
+        self.assertEqual(len(g_cells), 2)
+        self.assertEqual({cell.arm for cell in g_cells}, {"gitops", "imperative"})
+
+    def test_existing_batch_is_refused(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        out = Path(temp.name) / "batch"
+        out.mkdir()
+        with self.assertRaises(matrix.BatchError):
+            matrix.validate_new_batch(
+                out,
+                Path(temp.name) / "x.rows.jsonl",
+                Path(temp.name) / "x.plan.json",
+            )
+
+    def test_batch_exit_code_follows_report(self):
+        self.assertEqual(matrix.batch_exit_code({"ok": True}), 0)
+        self.assertEqual(matrix.batch_exit_code({"ok": False}), 1)
+
+    def test_empty_report_fails_closed(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        report = runner.build_report("empty", {"cells": [], "seed": 1}, [], [], Path(temp.name))
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["checks"]["batch_counts_reconcile"])
+        self.assertFalse(report["checks"]["detection_observer_only"])
+
+
 class CellIdentityTests(unittest.TestCase):
     def test_full_matrix_run_ids_are_unique_across_intervals(self):
         plan = matrix.build_matrix(20261203)
@@ -446,6 +632,103 @@ class GitOpsTests(unittest.TestCase):
         self.assertNotIn("newTag: rollback-test", pin.read_text())
 
 
+class GitOpsFailureTests(unittest.TestCase):
+    def test_create_release_restores_target_revision_when_annotate_fails(self):
+        class FakeRepo:
+            path = Path("/tmp/fake")
+
+            def head(self, ref="HEAD"):
+                return "a" * 40
+
+            def create_branch(self, *args):
+                return "a" * 40
+
+            def commit_bad_image(self, *args):
+                return "b" * 40
+
+            def push(self, *args):
+                return None
+
+            def switch(self, *args):
+                return None
+
+        class FakeKubectl:
+            def get(self, kind, name=None, namespace=None):
+                return {
+                    "metadata": {"name": "invenio-bootstrap"},
+                    "spec": {"source": {"targetRevision": "exp/rollback-test"}},
+                }
+
+        calls = []
+
+        def fake_set(kubectl, app, namespace, revision):
+            calls.append(revision)
+            if len(calls) == 1:
+                raise gitops.GitOpsError("annotate failed")
+            return [command_result()]
+
+        with (
+            mock.patch.object(gitops, "set_target_revision", side_effect=fake_set),
+            self.assertRaises(gitops.GitOpsError),
+        ):
+            gitops.create_release(
+                FakeRepo(),
+                "exp/rollback-test",
+                "ghcr.io/example/invenio:bad",
+                FakeKubectl(),
+                "invenio-bootstrap",
+                "argocd",
+            )
+        self.assertEqual(calls, ["exp/rollback-test", "main"])
+
+    def test_isolate_restores_ignore_differences_when_read_fails(self):
+        class FakeKubectl:
+            def __init__(self):
+                self.patches = []
+                self.gets = 0
+
+            def get(self, kind, name=None, namespace=None):
+                self.gets += 1
+                if self.gets > 1:
+                    raise RuntimeError("read failed")
+                return {
+                    "metadata": {"name": "apps"},
+                    "spec": {"ignoreDifferences": []},
+                }
+
+            def patch(self, kind, name, namespace, patch, patch_type="merge"):
+                self.patches.append(patch)
+                return command_result()
+
+        fake = FakeKubectl()
+        with (
+            mock.patch.object(gitops.time, "sleep", return_value=None),
+            self.assertRaises(RuntimeError),
+        ):
+            gitops.isolate_target_revision(fake, "invenio-bootstrap", "argocd", FakeClock())
+        self.assertEqual(len(fake.patches), 2)
+        self.assertEqual(fake.patches[-1]["spec"]["ignoreDifferences"], [])
+
+    def test_branch_render_mismatch_is_rejected(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        contract = load_frozen(temp.name)
+        bad_image = "ghcr.io/example/invenio:bad"
+        documents = copy.deepcopy(render_bundle()["objects"])
+        for doc in documents:
+            if doc["kind"] == "Deployment":
+                doc["spec"]["template"]["spec"]["containers"][0]["image"] = bad_image
+        result = gitops.verify_branch_render(
+            None, "branch", contract, bad_image, renderer=lambda _repo, _branch: documents
+        )
+        self.assertTrue(result["ok"])
+        documents[1]["data"]["OTHER"] = "changed"
+        with self.assertRaises(gitops.GitOpsError):
+            gitops.verify_branch_render(
+                None, "branch", contract, bad_image, renderer=lambda _repo, _branch: documents
+            )
+
+
 class AnalysisTests(unittest.TestCase):
     def _rows(self):
         base = {
@@ -453,15 +736,26 @@ class AnalysisTests(unittest.TestCase):
             "rep": 1,
             "interval_seconds": 1.0,
             "status": "observed",
+            "detection_status": "observed",
             "detection_source": "observer",
             "detection_seconds": 0.5,
+            "recovery_status": "confirmed",
             "recovery_seconds": 2.0,
+            "rollback_status": None,
+            "rollback": None,
             "rollback_seconds": None,
             "apply_manifest_sha256": {"Deployment/invenio-web": "hash"},
+            "observed_manifest_sha256": "hash",
+            "expected_manifest_sha256": "hash",
+            "expected_observed_manifest_sha256": "hash",
+            "checker_actions": [{"argv": ["apply", "-f", "-"], "manifest_sha256": "hash"}],
+            "checker_audit": {"ok": True},
+            "observer_audit": {"ok": True},
             "secret_scan": {"ok": True},
             "fairness": {
                 "separate_processes": True,
                 "no_targeted_patch": True,
+                "detection_from_observer_only": True,
             },
         }
         gitops_row = dict(base, arm="gitops", run_id="g")
@@ -471,20 +765,145 @@ class AnalysisTests(unittest.TestCase):
             arm="gitops",
             run_id="f",
             status="invalid_injection",
+            detection_status="not_observed",
             detection_source=None,
         )
         return [gitops_row, imperative_row, failed]
 
-    def test_counts_and_fairness_checks(self):
-        result = analyze_apples.analyze(self._rows())
+    def test_counts_and_fairness_checks_require_confirmed_recovery(self):
+        rows = self._rows()
+        result = analyze_apples.analyze(rows, planned=3, has_plan=True)
         self.assertEqual(
             result["counts"],
-            {"planned": 3, "terminal": 3, "analyzed": 2, "excluded": 1, "censored": 0},
+            {
+                "planned": 3,
+                "terminal": 3,
+                "analyzed": 2,
+                "excluded": 1,
+                "censored": 0,
+                "detection_missed": 0,
+            },
         )
         self.assertTrue(result["checks"]["detection_observer_only"])
         self.assertTrue(result["checks"]["same_manifest_both_arms"])
         self.assertTrue(result["checks"]["imperative_full_manifest_only"])
+        self.assertTrue(result["ok"])
         self.assertEqual(result["groups"]["B-imperative-1.0"]["n"], 1)
+
+    def test_unconfirmed_recovery_is_censored_not_analyzed(self):
+        rows = self._rows()
+        rows[0]["status"] = "right_censored"
+        rows[0]["recovery_status"] = "unconfirmed"
+        result = analyze_apples.analyze(rows, planned=3, has_plan=True)
+        self.assertEqual(result["counts"]["analyzed"], 1)
+        self.assertEqual(result["counts"]["censored"], 1)
+
+    def test_missing_plan_or_duplicate_rows_fail_closed(self):
+        rows = self._rows()
+        no_plan = analyze_apples.analyze(rows)
+        self.assertFalse(no_plan["ok"])
+        self.assertFalse(no_plan["checks"]["batch_counts_reconcile"])
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name) / "rows.jsonl"
+        path.write_text("\n".join(json.dumps(row) for row in rows + rows[:1]) + "\n")
+        with self.assertRaises(analyze_apples.AnalysisError):
+            analyze_apples.read_rows(path)
+
+    def test_analyzer_exits_nonzero_without_plan(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        rows_path = Path(temp.name) / "rows.jsonl"
+        rows_path.write_text("\n".join(json.dumps(row) for row in self._rows()) + "\n")
+        out = Path(temp.name) / "analysis.json"
+        self.assertEqual(analyze_apples.main(["--in", str(rows_path), "--out", str(out)]), 2)
+
+    def test_detection_missed_is_terminal_not_analyzed(self):
+        rows = self._rows()
+        rows[0]["status"] = "detection_missed"
+        rows[0]["detection_status"] = "not_observed"
+        result = analyze_apples.analyze(rows, planned=3, has_plan=True)
+        self.assertEqual(result["counts"]["detection_missed"], 1)
+        self.assertEqual(result["counts"]["analyzed"], 1)
+
+
+class AuditTests(unittest.TestCase):
+    def test_detection_audit_requires_raw_mismatch_event(self):
+        events = [
+            {"type": "watch", "match": True, "resource": "Deployment/invenio-web"},
+            {"type": "watch", "match": False, "resource": "Deployment/invenio-web"},
+        ]
+        detection = {"status": "observed", "source": "watch", "event_index": 1}
+        self.assertTrue(audit.detection_audit(events, detection)["ok"])
+        detection["event_index"] = 0
+        self.assertFalse(audit.detection_audit(events, detection)["ok"])
+
+    def test_checker_audit_rejects_empty_and_wrong_hashes(self):
+        expected = {"Deployment/invenio-web": "good"}
+        empty = audit.checker_audit([], expected, ["Deployment/invenio-web"], ["good"])
+        self.assertFalse(empty["ok"])
+        wrong = audit.checker_audit(
+            [{"argv": ["apply"], "resource": "Deployment/invenio-web", "manifest_sha256": "bad"}],
+            expected,
+            ["Deployment/invenio-web"],
+            ["good"],
+        )
+        self.assertFalse(wrong["ok"])
+        good = audit.checker_audit(
+            [
+                {
+                    "argv": ["replace", "-f", "-"],
+                    "resource": "Deployment/invenio-web",
+                    "manifest_sha256": "good",
+                }
+            ],
+            expected,
+            ["Deployment/invenio-web"],
+            ["good"],
+        )
+        self.assertTrue(good["ok"])
+
+    def test_observer_integrity_rejects_non_contract_and_argo_fields(self):
+        contract_ids = {"Deployment/invenio-web"}
+        clean = [{"type": "watch", "resource": "Deployment/invenio-web"}]
+        self.assertTrue(audit.observer_integrity(clean, contract_ids)["ok"])
+        dirty = [*clean, {"type": "watch", "resource": "Application/invenio-bootstrap"}]
+        dirty.append({"type": "watch", "resource": "Deployment/invenio-web", "argo": {}})
+        result = audit.observer_integrity(dirty, contract_ids)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["argo_fields"], 1)
+
+    def test_argocd_times_fall_back_to_history(self):
+        app = {
+            "status": {
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-03T00:00:00Z",
+                        "deployedAt": "2026-12-03T00:00:05Z",
+                    }
+                ]
+            }
+        }
+        result = audit.argocd_times(app, "2026-12-02T23:00:00Z")
+        self.assertEqual(result["t_s"]["utc"], "2026-12-03T00:00:00Z")
+        self.assertEqual(result["t_a"]["source"], "argocd-operation")
+
+    def test_batch_ok_rejects_zero_rows_and_incomplete_counts(self):
+        self.assertFalse(audit.batch_ok({"planned": 1, "terminal": 0, "analyzed": 0}, {}, []))
+        self.assertFalse(
+            audit.batch_ok(
+                {"planned": 2, "terminal": 1, "analyzed": 1},
+                {"x": True},
+                [{"status": "observed"}],
+            )
+        )
+        self.assertTrue(
+            audit.batch_ok(
+                {"planned": 1, "terminal": 1, "analyzed": 1},
+                {"x": True},
+                [{"status": "observed"}],
+            )
+        )
 
 
 class IndependenceTests(unittest.TestCase):

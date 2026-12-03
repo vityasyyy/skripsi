@@ -30,20 +30,25 @@ class CheckerError(Exception):
     """The checker could not enforce the desired state."""
 
 
-def _read_json(path: Path) -> dict | None:
-    try:
-        text = path.read_text()
-    except FileNotFoundError:
-        return None
-    except OSError as error:
-        raise CheckerError(f"cannot read {path.name}: {type(error).__name__}") from None
-    try:
-        value = json.loads(text)
-    except ValueError:
-        raise CheckerError(f"{path.name} is not valid JSON") from None
-    if not isinstance(value, dict):
-        raise CheckerError(f"{path.name} must be a JSON object")
-    return value
+def _read_json(path: Path, attempts: int = 3) -> dict | None:
+    for attempt in range(attempts):
+        try:
+            text = path.read_text()
+        except FileNotFoundError:
+            return None
+        except OSError as error:
+            raise CheckerError(f"cannot read {path.name}: {type(error).__name__}") from None
+        try:
+            value = json.loads(text)
+        except ValueError:
+            if attempt + 1 == attempts:
+                raise CheckerError(f"{path.name} is not valid JSON") from None
+            time.sleep(0.01)
+            continue
+        if not isinstance(value, dict):
+            raise CheckerError(f"{path.name} must be a JSON object")
+        return value
+    return None
 
 
 def release_image(control_dir: Path) -> str | None:
@@ -79,7 +84,7 @@ class Checker:
         self._stop = False
         self._writer: TextIO | None = None
         self._last_mode: str | None = None
-        self._last_apply: dict[str, float] = {}
+        self._last_apply: dict[tuple, float] = {}
         self.reads = 0
         self.writes = 0
         self.failures = 0
@@ -110,13 +115,19 @@ class Checker:
             self.contract, resource_id, image if resource_id.startswith("Deployment/") else None
         )
 
-    def _apply(self, resource_id: str, image: str | None) -> None:
+    def _apply(self, resource_id: str, image: str | None, diffs: list) -> None:
         manifest = self._manifest(resource_id, image)
+        digest = frozen_module.manifest_sha256(manifest)
+        replace = resource_id.startswith("SealedSecret/") and any(
+            str(diff.get("path", "")).startswith("/metadata/annotations/")
+            for diff in diffs
+            if diff.get("resource") == resource_id
+        )
         started = self.clock.now()
-        result = self.kubectl.apply(manifest)
+        result = self.kubectl.replace(manifest) if replace else self.kubectl.apply(manifest)
         finished = self.clock.now()
         self.writes += 1
-        self._last_apply[resource_id] = finished.mono
+        self._last_apply[(resource_id, digest)] = finished.mono
         if not result.ok:
             self.failures += 1
         self._write(
@@ -124,7 +135,8 @@ class Checker:
                 "type": "apply",
                 "resource": resource_id,
                 "mode": "full-manifest",
-                "manifest_sha256": frozen_module.manifest_sha256(manifest),
+                "method": "replace" if replace else "apply",
+                "manifest_sha256": digest,
                 "argv": list(result.argv),
                 "returncode": result.returncode,
                 "ok": result.ok,
@@ -166,24 +178,27 @@ class Checker:
             self._last_mode = mode
         objects = self._read_objects()
         diffs, _ = frozen_module.diffs_against(resources, objects)
-        if diffs and (self.control_dir / "armed.json").exists():
-            for resource_id in frozen_module.affected_resources(diffs):
-                last = self._last_apply.get(resource_id)
-                now = self.clock.now().mono
-                if last is not None and now - last < REAPPLY_COOLDOWN_SECONDS:
-                    continue
-                self._apply(resource_id, image)
-        elif diffs:
+        armed = (self.control_dir / "armed.json").exists()
+        if diffs:
             self._write(
                 {
                     "type": "read",
-                    "armed": False,
+                    "armed": armed,
                     "diff_count": len(diffs),
                     "resources": frozen_module.affected_resources(diffs),
                     "mono": self.clock.now().mono,
                     "utc": self.clock.now().utc,
                 }
             )
+        if diffs and armed:
+            for resource_id in frozen_module.affected_resources(diffs):
+                manifest = self._manifest(resource_id, image)
+                digest = frozen_module.manifest_sha256(manifest)
+                last = self._last_apply.get((resource_id, digest))
+                now = self.clock.now().mono
+                if last is not None and now - last < REAPPLY_COOLDOWN_SECONDS:
+                    continue
+                self._apply(resource_id, image, diffs)
         self._last_cycle_started = started
 
     def run(self) -> int:

@@ -28,6 +28,12 @@ DRY_REPS = 1
 DEFAULT_SEED = 20261203
 DEFAULT_COOLDOWN_SECONDS = 60.0
 DEFAULT_HORIZON = 300.0
+
+
+class BatchError(Exception):
+    """A batch output or identity cannot be reused."""
+
+
 FAST_CELLS = len(FAST_SCENARIOS) * len(ARMS) * FAST_REPS
 SLOW_CELLS = len(SLOW_SCENARIOS) * len(ARMS) * SLOW_REPS
 FULL_CELLS = FAST_CELLS + SLOW_CELLS
@@ -125,6 +131,29 @@ def build_dry_run(seed: int = DEFAULT_SEED) -> dict:
     }
 
 
+def build_dry_run_extended(seed: int = DEFAULT_SEED) -> dict:
+    """Return the 8-cell dry run plus one G cell per arm."""
+    plan = build_dry_run(seed)
+    extra_rng = random.Random(seed + 1)
+    for scenario in ("G",):
+        arms = list(ARMS)
+        extra_rng.shuffle(arms)
+        for arm in arms:
+            plan["cells"].append(
+                Cell(
+                    index=len(plan["cells"]),
+                    phase="dry",
+                    scenario=scenario,
+                    arm=arm,
+                    rep=DRY_REPS,
+                    interval=FAST_INTERVAL,
+                )
+            )
+    plan["counts"] = {"dry": len(plan["cells"]), "total": len(plan["cells"])}
+    plan["scenarios"] = [*list(DRY_SCENARIOS), "G"]
+    return plan
+
+
 def plan_digest(plan: dict) -> str:
     payload = [cell.as_dict() for cell in plan["cells"]]
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
@@ -144,7 +173,7 @@ def plan_json(plan: dict) -> dict:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", choices=("dry", "full"), default="dry")
+    parser.add_argument("--plan", choices=("dry", "dry-extended", "full"), default="dry")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--live", action="store_true")
@@ -179,6 +208,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
+def batch_exit_code(report: dict) -> int:
+    return 0 if report.get("ok") else 1
+
+
+def validate_new_batch(out: Path, rows_path: Path, manifest_path: Path) -> None:
+    """Refuse an existing batch; there is no implicit resume or overwrite."""
+    if out.exists() or rows_path.exists() or manifest_path.exists():
+        raise BatchError(f"batch output already exists: {out}")
+
+
 def _batch_id(args: argparse.Namespace, plan: dict) -> str:
     if args.batch_id:
         return args.batch_id
@@ -187,7 +226,20 @@ def _batch_id(args: argparse.Namespace, plan: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    plan = build_dry_run(args.seed) if args.plan == "dry" else build_matrix(args.seed)
+    try:
+        return _main(args)
+    except BatchError as error:
+        print(f"batch refused: {error}", file=sys.stderr)
+        return 2
+
+
+def _main(args: argparse.Namespace) -> int:
+    if args.plan == "dry":
+        plan = build_dry_run(args.seed)
+    elif args.plan == "dry-extended":
+        plan = build_dry_run_extended(args.seed)
+    else:
+        plan = build_matrix(args.seed)
     plan["plan_sha256"] = plan_digest(plan)
     batch_id = _batch_id(args, plan)
     if not args.run:
@@ -196,13 +248,16 @@ def main(argv: list[str] | None = None) -> int:
     from apples import runner  # local import keeps planning cluster-free
 
     out = Path(args.out) / batch_id
-    out.mkdir(parents=True, exist_ok=True)
+    rows_path = Path(str(out) + ".rows.jsonl")
     manifest_path = Path(str(out) + ".plan.json")
+    validate_new_batch(out, rows_path, manifest_path)
+    out.mkdir(parents=True, exist_ok=False)
     manifest_path.write_text(
         json.dumps({"batch_id": batch_id, **plan_json(plan)}, indent=2, sort_keys=True) + "\n"
     )
     rows = []
     cooldowns = []
+    seen_run_ids = set()
     started = time.monotonic()
     for position, cell in enumerate(plan["cells"]):
         row = runner.run_cell(
@@ -222,8 +277,11 @@ def main(argv: list[str] | None = None) -> int:
             branch_prefix=args.branch_prefix,
             collect_costs=not args.no_costs,
         )
+        if row["run_id"] in seen_run_ids:
+            raise BatchError(f"duplicate run id {row['run_id']}")
+        seen_run_ids.add(row["run_id"])
         rows.append(row)
-        with Path(str(out) + ".rows.jsonl").open("a") as handle:
+        with rows_path.open("a") as handle:
             handle.write(json.dumps(row, sort_keys=True, default=str) + "\n")
         if position + 1 < len(plan["cells"]) and args.cooldown_seconds > 0:
             cooldown_started = time.monotonic()
@@ -231,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
             cooldowns.append(
                 {
                     "after_run_id": row["run_id"],
-                    "next_run_id": plan["cells"][position + 1].run_id,
+                    "next_run_id": runner.run_id_for_cell(batch_id, plan["cells"][position + 1]),
                     "requested_seconds": args.cooldown_seconds,
                     "elapsed_seconds": time.monotonic() - cooldown_started,
                 }
@@ -253,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
             sort_keys=True,
         )
     )
-    return 0 if len(rows) == len(plan["cells"]) else 1
+    return batch_exit_code(report)
 
 
 if __name__ == "__main__":

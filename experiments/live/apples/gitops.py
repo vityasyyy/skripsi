@@ -20,6 +20,8 @@ from typing import Any
 import model
 import transport
 
+from apples import frozen as frozen_module
+
 IMAGE_PIN = Path("k8s/apps/invenio/image-pin/kustomization.yaml")
 REFRESH_ANNOTATION = "argocd.argoproj.io/refresh"
 
@@ -390,6 +392,81 @@ def wait_for_operation_clear(
     return {"ok": phase != "Running", "phase": phase, "attempts": cleared}
 
 
+def remote_main(repo: GitRepo) -> str | None:
+    result = repo.run(["ls-remote", "origin", "refs/heads/main"])
+    if not result.ok:
+        return None
+    for line in result.stdout.splitlines():
+        parts = line.split()
+        if (
+            len(parts) == 2
+            and parts[1] == "refs/heads/main"
+            and re.fullmatch(r"[0-9a-f]{40}", parts[0])
+        ):
+            return parts[0]
+    return None
+
+
+def _render_branch(repo: GitRepo, branch: str) -> list:
+    import tarfile
+    import tempfile
+
+    import yaml  # type: ignore[import-untyped]
+
+    with tempfile.TemporaryDirectory() as temp:
+        archive = subprocess.run(
+            ["git", "-C", str(repo.path), "archive", "--format=tar", branch],
+            capture_output=True,
+            check=False,
+        )
+        if archive.returncode != 0:
+            raise GitOpsError("cannot archive rollback branch")
+        archive_path = Path(temp) / "branch.tar"
+        archive_path.write_bytes(archive.stdout)
+        extract = Path(temp) / "tree"
+        extract.mkdir()
+        with tarfile.open(archive_path) as tar:
+            tar.extractall(extract)
+        rendered = subprocess.run(
+            ["kustomize", "build", str(extract / "k8s/apps/invenio")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if rendered.returncode != 0:
+            raise GitOpsError("cannot render rollback branch")
+        return [item for item in yaml.safe_load_all(rendered.stdout) if isinstance(item, dict)]
+
+
+def verify_branch_render(
+    repo: GitRepo,
+    branch: str,
+    contract: Any,
+    image: str,
+    renderer: Any = _render_branch,
+) -> dict:
+    """Compare the branch's four contract resources with the frozen render."""
+    documents = renderer(repo, branch)
+    index = {
+        (doc.get("kind"), (doc.get("metadata") or {}).get("name")): doc
+        for doc in documents
+        if isinstance(doc, dict)
+    }
+    for resource in contract.contract.resources:
+        doc = index.get((resource["kind"], resource["name"]))
+        if doc is None:
+            raise GitOpsError(f"rollback branch is missing {resource['id']}")
+        actual = frozen_module.observed_fields(doc)
+        expected = copy.deepcopy(resource["fields"])
+        if resource["kind"] == "Deployment":
+            expected["/spec/template/spec/containers/web/image"] = image
+        if actual != expected:
+            raise GitOpsError(
+                f"rollback branch render differs from the frozen contract at {resource['id']}"
+            )
+    return {"ok": True, "objects": len(documents)}
+
+
 def create_release(
     repo: GitRepo,
     branch: str,
@@ -397,8 +474,14 @@ def create_release(
     kubectl: transport.Kubectl,
     app: str,
     namespace: str,
+    expected_revision: str | None = None,
 ) -> Release:
     base = repo.head("main")
+    if expected_revision is not None:
+        if base != expected_revision:
+            raise GitOpsError("local main does not match the frozen source revision")
+        if remote_main(repo) != expected_revision:
+            raise GitOpsError("remote main does not match the frozen source revision")
     release = Release(branch=branch, base_commit=base, bad_image=image)
     try:
         repo.create_branch(branch, base, release.commands)
@@ -411,6 +494,13 @@ def create_release(
         repo.push(branch, release.commands)
         release.pushed = True
         release.commands.extend(set_target_revision(kubectl, app, namespace, branch))
+    except Exception:
+        # A targetRevision patch may have succeeded before a later failure.
+        with contextlib.suppress(Exception):
+            current = get_application(kubectl, app, namespace)
+            if ((current.get("spec") or {}).get("source") or {}).get("targetRevision") != "main":
+                release.commands.extend(set_target_revision(kubectl, app, namespace, "main"))
+        raise
     finally:
         # Leave the stack checkout on main even when an intermediate step fails.
         with contextlib.suppress(GitOpsError):
@@ -461,6 +551,7 @@ def isolate_target_revision(
     """Prevent the app-of-apps from reverting an experiment targetRevision."""
     apps = get_application(kubectl, "apps", namespace)
     ignore = copy.deepcopy((apps.get("spec") or {}).get("ignoreDifferences") or [])
+    original = copy.deepcopy(ignore)
     entry = next(
         (item for item in ignore if item.get("kind") == "Application" and item.get("name") == app),
         None,
@@ -470,18 +561,30 @@ def isolate_target_revision(
         ignore.append(entry)
     if "/spec/source/targetRevision" not in entry["jsonPointers"]:
         entry["jsonPointers"].append("/spec/source/targetRevision")
-    result = kubectl.patch(
-        "Application", "apps", namespace, {"spec": {"ignoreDifferences": ignore}}, "merge"
-    )
-    if not result.ok:
-        raise GitOpsError(f"failed to isolate targetRevision: {result.stderr.strip()[:200]}")
-    deadline = clock.now().mono + 30.0
-    while clock.now().mono < deadline:
-        current = get_application(kubectl, "apps", namespace)
-        if ((current.get("status") or {}).get("sync") or {}).get("status") == "Synced":
-            break
-        time.sleep(1.0)
-    return {"apps_ignore_differences": ignore, "command": result}
+    try:
+        result = kubectl.patch(
+            "Application", "apps", namespace, {"spec": {"ignoreDifferences": ignore}}, "merge"
+        )
+        if not result.ok:
+            raise GitOpsError(f"failed to isolate targetRevision: {result.stderr.strip()[:200]}")
+        deadline = clock.now().mono + 30.0
+        while clock.now().mono < deadline:
+            current = get_application(kubectl, "apps", namespace)
+            if ((current.get("status") or {}).get("sync") or {}).get("status") == "Synced":
+                break
+            time.sleep(1.0)
+    except Exception:
+        with contextlib.suppress(Exception):
+            kubectl.patch(
+                "Application",
+                "apps",
+                namespace,
+                {"spec": {"ignoreDifferences": original}},
+                "merge",
+            )
+        raise
+    else:
+        return {"apps_ignore_differences": original, "command": result}
 
 
 def restore_target_revision_isolation(

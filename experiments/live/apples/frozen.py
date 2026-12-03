@@ -269,6 +269,20 @@ def finite_seconds(value: Any) -> bool:
     return type(value) in (int, float) and float(value) >= 0
 
 
+def normalized_fields(fields: dict) -> dict:
+    return {path: contract._normalized_value(path, value) for path, value in fields.items()}
+
+
+def field_sha256(fields: dict) -> str:
+    """Hash the normalized selected fields the observer records."""
+    return hashlib.sha256(canonical(normalized_fields(fields)).encode()).hexdigest()
+
+
+def observed_manifest_sha256(frozen: Frozen, resource_id: str, image: str | None = None) -> str:
+    """Hash the selected fields the observer should emit after convergence."""
+    return field_sha256(expected_fields(frozen, resource_id, image))
+
+
 def image_from_declaration(frozen: Frozen) -> str:
     image = frozen.resource("Deployment/" + declaration.WEB_DEPLOYMENT)["fields"].get(
         "/spec/template/spec/containers/web/image"
