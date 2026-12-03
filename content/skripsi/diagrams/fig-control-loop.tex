@@ -1,6 +1,6 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{diagrams/fig-control-loop.pdf}
-  \caption{Dua jalur rekonsiliasi: GitOps memakai \textit{watch} objek ArgoCD v2.12.0 melalui \texttt{liveStateCache}, \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, dan \texttt{CompareAppState}, dengan \texttt{timeout.reconciliation} 30 detik sebagai \textit{fallback} periodik; prosedur imperatif memakai pemeriksa 1 detik (primer) atau 5 detik (sensitivitas) dan \textit{runbook} \texttt{kubectl} tetap. Pengamat netral dibahas di teks dan tidak digambarkan di sini.}
+  \caption{Dua implementasi \textit{watch}: GitOps memakai \textit{watch} objek ArgoCD v2.12.0 melalui \texttt{liveStateCache}, \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, dan \texttt{CompareAppState}, dengan \texttt{timeout.reconciliation} 30 detik sebagai \textit{fallback} periodik; lengan imperatif memakai proses pemeriksa terpisah dengan \textit{watch} sendiri, menghitung perbedaan terhadap manifest beku, lalu menjalankan \textit{runbook} yang menerapkan manifest beku. Tidak ada lengan \textit{poll}. Pengamat netral dibahas di teks dan tidak digambarkan di sini.}
   \label{fig:kontrol-loop-imperatif-gitops}
 \end{figure}

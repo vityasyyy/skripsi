@@ -2,7 +2,7 @@
 
 ## 1. Judul
 
-Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan rancangan dan hasil penelitian tentang perbandingan terkontrol prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Fokus presentasi ini adalah mekanisme rekonsiliasi, ketepatan waktu, dan biaya kontrol. Batch baru belum selesai dianalisis, jadi angka hasil utama saya tandai TBD; saya tidak akan mengisi angka yang belum ada.
+Selamat pagi. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan rancangan dan hasil penelitian tentang perbandingan terkontrol prosedur imperatif dan GitOps dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes. Fokus presentasi ini adalah mekanisme rekonsiliasi, ketepatan waktu, dan biaya kontrol. Batch final sedang berjalan dan belum dianalisis, jadi angka hasil utama saya tandai TBD; saya tidak akan mengisi angka yang belum ada.
 
 ## 2. Configuration drift
 
@@ -14,49 +14,53 @@ Contohnya di slide ini. Deklarasi menulis image web:v1, tetapi di klaster image-
 
 Kenapa ini penting? Zhang dan kawan-kawan menemukan 719 cacat konfigurasi pada 2.260 skrip Kubernetes. 533 di antaranya, atau 74,1 persen, berujung crash, operasi yang salah, atau outage. Masalah konfigurasi tidak berhenti di kerapian berkas; dampaknya sampai ke keandalan layanan.
 
-## 4. Dua lane: poll dan watch
+## 4. Dua implementasi watch
 
-Ada dua cara merespons drift, dan keduanya otomatis. Yang pertama GitOps. ArgoCD memakai watch objek: ketika objek di klaster berubah, live state cache menerima pembaruan, application controller memanggil handleObjectUpdated, lalu requestAppRefresh, processAppRefreshQueueItem, dan CompareAppState. Kalau kebijakan mengizinkan, hasilnya memicu autoSync atau selfHeal.
+Ada dua lengan yang saya bandingkan, dan keduanya memakai watch. Lengan GitOps memakai ArgoCD: objek berubah, live state cache menerima pembaruan, application controller memanggil handleObjectUpdated, lalu requestAppRefresh, processAppRefreshQueueItem, dan CompareAppState. Kalau kebijakan mengizinkan, hasilnya memicu autoSync atau selfHeal.
 
-Yang kedua prosedur imperatif. Dia tidak memakai watch. Pemeriksa membaca keadaan pada interval tetap, membandingkannya dengan manifest beku, lalu menjalankan runbook kubectl. Pada kondisi primer intervalnya satu detik; analisis sensitivitas lima detik hanya untuk B--E. Pemeriksa ini terpisah dari pengamat, dan tidak menerima identitas skenario.
+Lengan imperatif juga memakai watch, tetapi pemeriksanya proses terpisah di luar klaster. Pemeriksa berlangganan perubahan pada empat sumber daya kontrak, menghitung perbedaan terhadap manifest beku, lalu menjalankan runbook yang menerapkan manifest beku. Tidak ada poll pada lengan ini. Pemeriksa terpisah dari pengamat dan tidak menerima identitas skenario.
 
-Jadi perbedaan yang saya uji bukan label "GitOps" atau "imperatif", tetapi jalur reaksinya: watch berbasis kejadian melawan poll berkala.
+Jadi perbedaan yang saya uji bukan watch melawan poll, tetapi cakupan kontrak dan jalur koreksi antara dua implementasi watch. Nilai timeout.reconciliation 30 detik pada ArgoCD adalah fallback periodik, bukan satu-satunya pemicu.
 
-## 5. Anomali 30 detik dan 1 detik
+## 5. Konteks polling penalty
 
-Di sini sering muncul pertanyaan: kalau timeout.reconciliation ArgoCD 30 detik, kok sinyal pengendali bisa sekitar satu detik? Jawabannya, 30 detik itu interval resync periodik. Itu jaring pengaman, bukan satu-satunya pemicu. Jalur watch bisa memicu perbandingan lebih awal ketika objek berubah. Sebaliknya, sinyal pengendali satu detik bukan bukti bahwa resync berjalan setiap detik. Nilai 30 detik adalah konfigurasi apparatus dari repositori stack; batch pendahuluan tidak mengukurnya sebagai hasil. Rancangan baru mencatat konfigurasi itu, mengukur ketidakcocokan oleh pengamat, dan mencatat sinyal pengendali sebagai diagnostik.
+Kenapa desainnya watch-only? Batch pendahuluan memberi jawabannya. Pada batch itu, lengan imperatif memakai pemeriksa poll 5 detik dan pencatat 1 detik. Selisih deteksi 4,2 sampai 4,3 detik. Ketika pemeriksa dipercepat ke 1 detik, selisihnya menyusut menjadi 0,25 sampai 0,32 detik.
 
-## 6. Desain apples-to-apples
+Artinya sebagian besar selisih besar itu berasal dari polling penalty, bukan dari mekanisme rekonsiliasi. Batch pendahuluan tetap saya laporkan sebagai konteks, bukan hasil final. Rancangan final menghapus lengan poll dan memberi watch kepada kedua lengan.
+
+## 6. Watch-only fairness
 
 Supaya perbandingannya setara, ada tiga hal yang saya samakan. Pertama, satu manifest beku dengan SHA-256 dipakai kedua lengan. GitOps memakainya di Git; imperatif memakai salinan baca-saja dengan byte yang sama. Kedua, satu pengamat netral membaca watch dan keadaan penuh setiap satu detik. Pengamat mendeteksi ketidakcocokan, tidak menulis ke klaster, dan tidak mengoreksi. Ketiga, otoritas koreksi setara: kedua lengan menerapkan manifest beku yang sama untuk sumber daya yang terkena.
 
-Kedua lengan berselang-seling dalam setiap pasangan skenario-pengulangan. Urutan lengan diacak per pasangan dengan benih yang dicatat. Yang tetap berbeda adalah mekanisme dan jalur koreksi. Itu memang objek penelitian. Kalau manifest, resolusi pengamatan, atau kewenangannya berbeda, selisih waktu bisa berasal dari hal-hal itu, bukan dari mekanisme.
+Kedua lengan berselang-seling dalam setiap pasangan skenario-pengulangan. Urutan lengan diacak per pasangan dengan benih yang dicatat. Yang tetap berbeda adalah cakupan kontrak dan jalur koreksi. Itu memang objek penelitian.
 
-## 7. Yang diukur
+## 7. Desain 100 sel
 
-Ada tiga pembaca dengan peran berbeda. Pengamat netral mendeteksi ketidakcocokan kontrak dari watch atau sampel keadaan penuh; dia tidak mengoreksi. Pemeriksa imperatif menghasilkan sinyal pengendali dan koreksi, pada satu detik primer atau lima detik sensitivitas B--E. ArgoCD juga menghasilkan sinyal pengendali dan koreksi lewat watch, dengan fallback 30 detik.
+Matriksnya 100 sel. B sampai E adalah keluarga primer: empat skenario, dua lengan, sepuluh pengulangan, total 80 sel. H adalah rollback referensi image: dua lengan, lima pengulangan, total 10 sel. I adalah cakupan label non-selektor: dua lengan, lima pengulangan, total 10 sel.
 
-Waktu deteksi adalah td minus t0, yaitu observasi pertama pengamat atas ketidakcocokan kontrak, bukan sinyal pengendali. Sinyal pengendali pertama adalah ts, diagnostik. Penulisan korektif pertama adalah ta, juga diagnostik. Waktu pemulihan adalah tr minus t0, yaitu saat seluruh field cocok dan dikonfirmasi observasi berikutnya. Rollback punya waktu sendiri, tH. Pemulihan berarti kecocokan field dan inventaris, bukan kesehatan layanan.
+Tidak ada lengan poll, tidak ada blok sensitivitas 5 detik, dan tidak ada skenario F, G, atau A pada rancangan final. F, G, dan A tetap ada di data pendahuluan sebagai konteks, bukan hasil final.
 
-## 8. Tujuh skenario
+## 8. Hasil utama
 
-Skenarionya tujuh. B sampai E adalah drift terkelola dan masuk keluarga primer: tag image, nilai ConfigMap, Deployment dihapus, dan limit memori. F adalah catatan protokol/deskriptif: targetPort Service. G adalah kasus batas: anotasi pada SealedSecret. H adalah rollback ke manifest acuan sebelumnya.
+Batch final sedang berjalan dan belum dianalisis. Karena itu tabel ini sengaja kosong dan semua selnya TBD. Saya tidak akan mengisi dengan perkiraan. Yang akan dilaporkan adalah deteksi dan pemulihan untuk B sampai E, delapan perbandingan. Deteksi adalah observasi pertama pengamat; sinyal pengendali adalah diagnostik.
 
-A dari batch pendahuluan tidak masuk himpunan baru. Datanya tetap ada di lampiran sebagai konteks, bukan hasil primer.
+## 9. Cakupan skenario I
 
-## 9. Hasil utama
+Skenario I menambahkan label app.kubernetes.io/part-of pada Deployment web. Label itu ada di manifest beku tetapi di luar kontrak pemeriksa. Pengamat memasukkannya untuk I; pemeriksa imperatif tidak; GitOps memulihkannya.
 
-Batch baru belum dianalisis. Karena itu tabel ini sengaja kosong dan semua selnya TBD. Saya tidak akan mengisi dengan perkiraan. Yang akan dilaporkan adalah deteksi dan pemulihan untuk B sampai E, delapan perbandingan, dengan kondisi primer satu detik. Analisis sensitivitas lima detik hanya untuk B--E. Matriksnya 180 sel: 140 sel satu detik dan 40 sel lima detik. F dilaporkan sebagai catatan protokol. Deteksi dan pemulihan tetap dibaca terpisah.
+Keberhasilan dan waktu cakupan dilaporkan terpisah dari waktu deteksi dan pemulihan primer. I tidak memperluas keluarga B--E. Jadi hasil I adalah temuan cakupan kontrak, bukan keunggulan waktu universal.
 
 ## 10. Rollback skenario H
 
-Rollback diukur terpisah dari pemulihan drift. Prosedurnya: kondisi awal diverifikasi terhadap R1, perubahan R2 diterapkan dan dipastikan teramati, lalu rollback dipicu. GitOps mengembalikan Git ke R1 lalu ArgoCD merekonsiliasi; imperatif menjalankan runbook yang menerapkan R1 dari salinan beku. Keduanya memakai byte R1 yang sama.
+Rollback diukur terpisah dari pemulihan drift. H mengembalikan referensi image ke R1 dengan digest yang sama; perubahan tag tidak mengubah digest. Pull tag-only GHCR diblokir 403, dan cabang per sel disimpan sampai analisis. Nilai bad_image_equals_good true; H bukan uji build rusak.
 
-Yang dicatat adalah waktu rollback, keberhasilan, dan ada tidaknya intervensi manusia. Rollback hanya diukur untuk H; audit, alur tinjauan, dan kebijakan keamanan tidak diukur.
+GitOps mengembalikan Git ke R1 lalu ArgoCD merekonsiliasi. Imperatif menjalankan runbook yang menerapkan R1 dari salinan beku. Yang dicatat adalah waktu rollback, keberhasilan, dan ada tidaknya intervensi manusia.
 
 ## 11. Biaya kontrol
 
-Biaya yang saya ukur dibatasi pada CPU dan memori komponen kontrol: control plane ArgoCD untuk GitOps, dan pemeriksa serta runbook untuk imperatif. Hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur. Jadi ini biaya kontrol dalam batas eksperimen, bukan total biaya kepemilikan. Angkanya juga TBD.
+Biaya yang saya ukur adalah CPU dan memori residen komponen kontrol: control plane ArgoCD untuk GitOps, dan pemeriksa serta runbook untuk imperatif. Pengamat tidak dihitung sebagai biaya lengan. Saya juga mencatat jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian watch.
+
+Metrik diambil dari Prometheus dengan resolusi 30 detik, jadi nilainya perkiraan beresolusi terbatas. Hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur. Ini biaya kontrol, bukan total biaya kepemilikan. Angkanya juga TBD.
 
 ## 12. Peta kapabilitas
 
@@ -66,10 +70,10 @@ Jadi hanya rollback yang punya status terukur. Audit, tinjauan, dan keamanan tid
 
 ## 13. Batas
 
-Batasnya jelas. Satu stack InvenioRDM pada satu klaster dengan satu ArgoCD v2.12.0. Lengan berselang-seling, dan urutannya diacak per pasangan dengan benih tercatat; efek periode tetap tidak terpisah sepenuhnya. Pengamat satu detik membatasi ketepatan waktu. Sinyal pengendali ArgoCD dan sinyal pemeriksa tidak identik secara semantik. Biaya hanya biaya kontrol. G deskriptif, dan H hanya rollback. Hasil batch baru tetap TBD.
+Batasnya jelas. Satu stack InvenioRDM pada satu klaster dengan satu ArgoCD v2.12.0. Lengan berselang-seling, dan urutannya diacak per pasangan dengan benih tercatat; efek periode tetap tidak terpisah sepenuhnya. Pengamat satu detik membatasi ketepatan waktu. Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. Biaya hanya biaya kontrol. I hanya cakupan satu label; H hanya rollback referensi image. Hasil batch final tetap TBD.
 
 ## 14. Kesimpulan rancangan
 
-Sebelum angka batch baru ada, ada tiga hal yang sudah dapat dipertanggungjawabkan. Pertama, perbandingan mekanisme memerlukan manifest, pengamat, dan otoritas koreksi yang disamakan. Kedua, jalur watch menjelaskan mengapa deteksi bisa lebih cepat daripada resync periodik; nilai 30 detik adalah konfigurasi, bukan hasil ukur. Ketiga, deteksi, pemulihan, dan rollback adalah peristiwa berbeda, dan biaya kontrol adalah dimensi terpisah.
+Sebelum angka batch final ada, ada tiga hal yang sudah dapat dipertanggungjawabkan. Pertama, perbandingan mekanisme memerlukan manifest, pengamat, mekanisme watch, dan otoritas koreksi yang disamakan. Kedua, kedua lengan memakai watch, sehingga polling penalty dihapus dan perbedaan tersisa adalah cakupan serta jalur koreksi. Ketiga, deteksi, pemulihan, cakupan, dan rollback adalah peristiwa berbeda; biaya kontrol juga dimensi terpisah.
 
-Hasil empirisnya masih TBD. Kesimpulan akhir menunggu analisis batch baru; saya tidak akan memberikan peringkat universal antara kedua lengan. Terima kasih, saya siap menerima pertanyaan.
+Hasil empirisnya masih TBD. Kesimpulan akhir menunggu analisis batch final; saya tidak akan memberikan peringkat universal antara kedua lengan. Terima kasih, saya siap menerima pertanyaan.

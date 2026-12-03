@@ -2,24 +2,25 @@
 
 \section{Kesimpulan}
 
-Penelitian ini menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol antara prosedur imperatif otomatis dan GitOps pada satu \textit{stack} InvenioRDM. Batch baru belum dianalisis pada saat naskah ini disusun, sehingga temuan empiris belum dapat dinyatakan. Bagian ini memisahkan kesimpulan rancangan yang sudah dapat dipertanggungjawabkan dari temuan empiris yang masih menunggu data.
+Penelitian ini menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol antara prosedur imperatif-\textit{watch} otomatis dan GitOps pada satu \textit{stack} InvenioRDM. Batch final belum dianalisis pada saat naskah ini disusun, sehingga temuan empiris belum dapat dinyatakan. Bagian ini memisahkan kesimpulan rancangan yang sudah dapat dipertanggungjawabkan dari temuan empiris yang masih menunggu data.
 
 \subsection{Temuan Utama}
 \label{subsec:temuan-utama}
 
-Temuan empiris batch baru akan diisi setelah analisis. Kerangka temuan disusun per dimensi:
+Temuan empiris batch final akan diisi setelah analisis. Kerangka temuan disusun per dimensi:
 \begin{enumerate}
-  \item \textbf{Mekanisme.} Sejauh mana pola deteksi pengamat dan sinyal pengendali $t_s$ konsisten dengan jalur \textit{watch} ArgoCD dan jalur \textit{poll} pemeriksa imperatif, dan pada kondisi apa pengendali tidak menghasilkan sinyal meskipun pengamat mendeteksi ketidakcocokan. Status: \texttt{TBD}.
+  \item \textbf{Mekanisme.} Sejauh mana pola deteksi pengamat dan sinyal pengendali $t_s$ konsisten dengan dua implementasi \textit{watch}, dan pada kondisi apa pengendali tidak menghasilkan sinyal meskipun pengamat mendeteksi ketidakcocokan. Status: \texttt{TBD}.
   \item \textbf{Ketepatan waktu.} Besaran dan arah perbedaan waktu deteksi, pemulihan, dan rollback pada resolusi pengamatan yang sama. Status: \texttt{TBD}.
-  \item \textbf{Biaya kontrol.} Besaran pemakaian CPU dan memori komponen kontrol masing-masing lengan dalam batas yang dinyatakan. Status: \texttt{TBD}.
+  \item \textbf{Cakupan.} Keberhasilan dan waktu pengembalian label non-selektor pada skenario I, dilaporkan terpisah dari waktu primer. Status: \texttt{TBD}.
+  \item \textbf{Biaya kontrol.} Pemakaian CPU dan memori residen komponen kontrol, ditambah jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch} dalam batas yang dinyatakan. Status: \texttt{TBD}.
 \end{enumerate}
 
-Temuan itu tidak akan dibaca sebagai estimasi populasi, hubungan sebab-akibat, atau peringkat universal. Skenario F tetap catatan protokol/deskriptif, G tetap deskriptif, dan rollback H hanya berlaku untuk protokol yang diuji.
+Temuan itu tidak akan dibaca sebagai estimasi populasi, hubungan sebab-akibat, atau peringkat universal. Skenario H hanya berlaku untuk protokol rollback yang diuji, dan I hanya untuk label yang diuji.
 
 \subsection{Kesimpulan Rancangan}
 \label{subsec:kesimpulan-rancangan}
 
-Tiga kesimpulan rancangan dapat dinyatakan tanpa menunggu data. Pertama, perbandingan mekanisme memerlukan manifest yang sama, pengamat yang netral, dan otoritas koreksi yang setara; tanpa itu, selisih waktu dapat berasal dari deklarasi, resolusi pengamatan, atau kewenangan. Kedua, jalur \textit{watch} ArgoCD menjelaskan mengapa sinyal pengendali dapat mendahului interval \textit{resync} periodik, tetapi nilai 30 detik adalah konfigurasi apparatus dan bukan hasil pengukuran. Ketiga, deteksi, pemulihan, dan rollback adalah peristiwa yang berbeda sehingga tidak dapat disimpulkan satu dari yang lain; biaya kontrol juga merupakan dimensi terpisah yang dibatasi pada komponen yang diukur.
+Tiga kesimpulan rancangan dapat dinyatakan tanpa menunggu data. Pertama, perbandingan mekanisme memerlukan manifest yang sama, pengamat yang netral, mekanisme \textit{watch} pada kedua lengan, dan otoritas koreksi yang setara; tanpa itu, selisih waktu dapat berasal dari deklarasi, pemicu, resolusi pengamatan, atau kewenangan. Kedua, jalur \textit{watch} ArgoCD menjelaskan mengapa sinyal pengendali dapat mendahului interval \textit{resync} periodik, tetapi nilai 30 detik adalah konfigurasi apparatus dan bukan hasil pengukuran. Ketiga, deteksi, pemulihan, cakupan, dan rollback adalah peristiwa yang berbeda sehingga tidak dapat disimpulkan satu dari yang lain; biaya kontrol juga merupakan dimensi terpisah yang dibatasi pada komponen yang diukur.
 
 \section{Peta Kapabilitas}
 \label{sec:peta-kapabilitas}
@@ -35,7 +36,7 @@ Tabel~\ref{tab:peta-kapabilitas} memetakan empat kapabilitas yang sering dikaitk
     \hline
     Kapabilitas & Mekanisme & Status bukti & Implikasi \\
     \hline
-    Rollback & \textit{Revert} Git atau terapkan $R_1$ beku & \texttt{terukur} & Diukur lewat H; hasil \texttt{TBD} \\
+    Rollback & Skenario H: \textit{revert} Git lalu rekonsiliasi ArgoCD, atau \textit{runbook} menerapkan $R_1$ beku & \texttt{terukur} & Diukur lewat H; hasil \texttt{TBD} \\
     \hline
     Jejak audit & Riwayat Git, event ArgoCD, audit API & \texttt{dijelaskan secara mekanisme} & Tidak diukur; butuh audit API \\
     \hline
@@ -51,7 +52,7 @@ Peta ini menjelaskan mengapa penelitian tidak dapat menyimpulkan bahwa GitOps le
 \section{Biaya dan \textit{Overhead}}
 \label{sec:biaya-overhead}
 
-Penelitian ini mengukur biaya kontrol dalam batas yang dinyatakan pada Bab III, yaitu pemakaian CPU dan memori komponen kontrol masing-masing lengan. Angka hasilnya ditandai \texttt{TBD} sampai batch baru dianalisis. Biaya di luar batas itu tidak diukur, sehingga hasilnya tidak dapat dipakai untuk menyimpulkan total biaya kepemilikan.
+Penelitian ini mengukur biaya kontrol dalam batas yang dinyatakan pada Bab III: CPU dan memori residen komponen kontrol masing-masing lengan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch}. Angka hasilnya ditandai \texttt{TBD} sampai batch final dianalisis. Biaya di luar batas itu tidak diukur, sehingga hasilnya tidak dapat dipakai untuk menyimpulkan total biaya kepemilikan.
 
 Komponen yang termasuk dalam batas pengukuran adalah:
 \begin{enumerate}
@@ -60,7 +61,7 @@ Komponen yang termasuk dalam batas pengukuran adalah:
   \item jendela pengukuran serta alat pengambilan sampel yang dipakai untuk kedua lengan.
 \end{enumerate}
 
-Komponen yang tidak diukur meliputi hosting Git, CI, \textit{image registry}, penyimpanan, observabilitas, lisensi, waktu orang, pelatihan, dan kapasitas cadangan. Tabel~\ref{tab:biaya-metrik} merangkum batas itu tanpa memuat angka.
+Pengamat netral tidak dihitung sebagai biaya lengan. Metrik diambil dari Prometheus dengan resolusi 30 detik, sehingga nilai dibaca sebagai perkiraan beresolusi terbatas. Komponen yang tidak diukur meliputi hosting Git, CI, \textit{image registry}, penyimpanan, observabilitas, lisensi, waktu orang, pelatihan, dan kapasitas cadangan. Tabel~\ref{tab:biaya-metrik} merangkum batas itu tanpa memuat angka.
 
 \begin{table}[H]
   \centering
@@ -75,13 +76,13 @@ Komponen yang tidak diukur meliputi hosting Git, CI, \textit{image registry}, pe
     \hline
     Pemeriksa imperatif & CPU dan memori proses pemeriksa dan \textit{runbook} & Diukur; hasil \texttt{TBD} \\
     \hline
+    Aktivitas rekonsiliasi & Jumlah dan durasi rekonsiliasi, permintaan API, kejadian \textit{watch} & Diukur; hasil \texttt{TBD} \\
+    \hline
     Hosting Git dan CI & Menit CI, jumlah \textit{build}, dan penyimpanan \textit{registry} & Tidak diukur \\
     \hline
     Observabilitas & Penyimpanan metrik, retensi log, dan biaya penyimpanan & Tidak diukur \\
     \hline
     Operasi dan pembelajaran & Jam orang untuk RBAC, peningkatan versi, insiden, dan pelatihan & Tidak diukur \\
-    \hline
-    Kapasitas cadangan & \textit{Headroom} CPU, memori, dan penyimpanan & Tidak diukur \\
     \hline
   \end{tabularx}
 \end{table}
@@ -91,7 +92,7 @@ Perbandingan biaya kontrol karena itu hanya berlaku untuk komponen yang dicatat 
 \section{Aspek yang Tidak Diukur}
 \label{sec:aspek-tidak-diukur}
 
-Beberapa manfaat GitOps yang sering disebut dalam praktik tidak diukur dalam penelitian ini. Kolaborasi antaranggota tim, waktu tinjauan perubahan, kelengkapan jejak audit, kepemilikan insiden, dan penegakan kebijakan keamanan adalah aspek yang mungkin membaik dengan GitOps, tetapi penelitian ini hanya mengukur waktu deteksi, waktu pemulihan, waktu rollback, dan biaya kontrol dalam batas yang dinyatakan. Aspek-aspek itu tidak boleh disajikan sebagai temuan.
+Beberapa manfaat GitOps yang sering disebut dalam praktik tidak diukur dalam penelitian ini. Kolaborasi antaranggota tim, waktu tinjauan perubahan, kelengkapan jejak audit, kepemilikan insiden, dan penegakan kebijakan keamanan adalah aspek yang mungkin membaik dengan GitOps, tetapi penelitian ini hanya mengukur waktu deteksi, waktu pemulihan, waktu rollback, cakupan label I, dan biaya kontrol dalam batas yang dinyatakan. Aspek-aspek itu tidak boleh disajikan sebagai temuan.
 
 Penelitian lanjutan dapat memakai metode kualitatif atau campuran untuk mengukur aspek itu. Wawancara dengan operator dan peninjau dapat memetakan kolaborasi serta kepemilikan insiden; cap waktu \textit{pull request} dan tinjauan dapat mengukur waktu tinjauan; rekonstruksi jejak audit dengan audit API server dapat menilai kelengkapan catatan perubahan; dan studi kasus pada organisasi yang berbeda dapat membandingkan praktik. Rancangan seperti itu memerlukan data organisasi dan persetujuan partisipan, sehingga tidak dapat disimpulkan dari data eksperimen ini.
 
@@ -100,11 +101,11 @@ Penelitian lanjutan dapat memakai metode kualitatif atau campuran untuk mengukur
 
 Keterbatasan pertama berkaitan dengan cakupan kasus. Penelitian ini memakai satu klaster, satu \textit{stack} InvenioRDM mirip produksi, dan satu implementasi GitOps, yaitu ArgoCD v2.12.0. Kedua lengan berselang-seling pada \textit{stack} yang sama, sehingga perlakuan tidak terisolasi dari beban latar, dependensi bersama, dan \textit{state} klaster yang berubah. Urutan lengan diacak per pasangan dengan benih tercatat; efek periode tidak dapat dipisahkan sepenuhnya dari efek lengan. Pengulangan juga tidak sepenuhnya independen, sehingga angka pada Bab IV adalah ringkasan deskriptif.
 
-Keterbatasan kedua berkaitan dengan pengukuran. Pengamat netral membaca \textit{watch} dan keadaan penuh setiap satu detik; resolusi itu membatasi ketepatan waktu yang dapat dilaporkan. Sinyal deteksi GitOps dan sinyal pemeriksa imperatif tidak identik secara semantik, meskipun keduanya dibandingkan dengan manifest yang sama. Pemeriksa imperatif dijalankan pada 1 detik sebagai kondisi primer dan 5 detik sebagai analisis sensitivitas; hasil kedua kondisi tidak digabung. Horizon pengamatan, jumlah pengulangan, dan jeda antarpercobaan ditetapkan sebelum pengumpulan; nilai yang belum tersedia ditandai \texttt{TBD}.
+Keterbatasan kedua berkaitan dengan pengukuran. Pengamat netral membaca \textit{watch} dan keadaan penuh setiap satu detik; resolusi itu membatasi ketepatan waktu yang dapat dilaporkan. Sinyal pengendali GitOps dan sinyal pemeriksa imperatif tidak identik secara semantik, meskipun keduanya dibandingkan dengan manifest yang sama. Kedua lengan memakai \textit{watch}; tidak ada lengan \textit{poll} dan tidak ada blok sensitivitas 5 detik pada rancangan final. Horizon pengamatan, jumlah pengulangan, dan jeda antarpercobaan ditetapkan sebelum pengumpulan; nilai yang belum tersedia ditandai \texttt{TBD}.
 
-Keterbatasan ketiga berkaitan dengan cakupan biaya dan kapabilitas. Biaya kontrol hanya mencakup komponen yang dinyatakan dan tidak mencakup total biaya kepemilikan. Rollback hanya diukur melalui skenario H; audit, alur tinjauan, dan kebijakan keamanan tidak diukur. Skenario G tidak dapat digeneralisasi sebagai ukuran \textit{self-healing} karena mekanismenya tidak diukur.
+Keterbatasan ketiga berkaitan dengan cakupan biaya dan kapabilitas. Biaya kontrol hanya mencakup komponen yang dinyatakan dan tidak mencakup total biaya kepemilikan; metrik Prometheus beresolusi 30 detik. Rollback hanya diukur melalui skenario H pada referensi \textit{image} dengan digest yang sama. Cakupan I hanya menguji satu label non-selektor, bukan seluruh cakupan \textit{field} GitOps. Audit, alur tinjauan, dan kebijakan keamanan tidak diukur.
 
-Keterbatasan keempat berkaitan dengan studi pendahuluan. Batch 210 sel dan tindak lanjut 80 sel dipakai sebagai konteks perancangan, bukan data primer. Batch itu belum menyamakan manifest dan otoritas koreksi secara penuh, dan sebagian hasilnya berasal dari resolusi pengamatan yang berbeda. Angka studi pendahuluan tidak digabung dengan batch baru dan tidak dipakai untuk menjawab tujuan penelitian.
+Keterbatasan keempat berkaitan dengan studi pendahuluan. Batch 210 sel dan tindak lanjut 80 sel dipakai sebagai konteks \textit{polling penalty}, bukan data primer. Batch itu memakai lengan \textit{poll} dan belum menyamakan mekanisme \textit{watch}; angka 4,2--4,3 detik pada pemeriksa 5 detik dan 0,25--0,32 detik pada pemeriksa 1 detik tidak digabung dengan batch final.
 
 \section{Pekerjaan Lanjutan}
 \label{sec:pekerjaan-lanjutan}
@@ -112,9 +113,9 @@ Keterbatasan keempat berkaitan dengan studi pendahuluan. Batch 210 sel dan tinda
 \subsection{Analisis dan Replikasi}
 \label{subsec:replikasi}
 
-Prioritas pertama adalah menganalisis batch baru sesuai protokol yang telah ditetapkan dan melaporkan hasil per skenario, termasuk pengamatan yang berhenti sebelum peristiwa. Setelah itu, replikasi pada sekurang-kurangnya tiga \textit{stack} independen yang terisolasi diperlukan untuk memisahkan efek urutan dari efek lengan dan memperoleh estimasi varians antar-\textit{stack} yang tidak dapat diperoleh dari satu kasus.
+Prioritas pertama adalah menganalisis batch final sesuai protokol yang telah ditetapkan dan melaporkan hasil per skenario, termasuk pengamatan yang berhenti sebelum peristiwa dan cakupan I. Setelah itu, replikasi pada sekurang-kurangnya tiga \textit{stack} independen yang terisolasi diperlukan untuk memisahkan efek urutan dari efek lengan dan memperoleh estimasi varians antar-\textit{stack} yang tidak dapat diperoleh dari satu kasus.
 
-Prioritas berikutnya adalah membandingkan lebih dari satu implementasi GitOps, misalnya Flux atau ArgoCD dengan konfigurasi manajemen \textit{field} yang berbeda, menggunakan definisi metrik yang sama. Pola pada skenario G dapat diuji dengan cara ini. Perbandingan beberapa implementasi dapat menunjukkan seberapa umum pola itu, tanpa mengklaim penyebabnya. Pekerjaan lanjutan juga perlu mencakup \textit{workload} yang menyimpan \textit{state} dan yang tidak, karena keduanya memiliki risiko dan jalur pemulihan yang berbeda.
+Prioritas berikutnya adalah membandingkan lebih dari satu implementasi GitOps, misalnya Flux atau ArgoCD dengan konfigurasi manajemen \textit{field} yang berbeda, menggunakan definisi metrik yang sama. Cakupan label I dapat diperluas untuk menguji batas kontrak beberapa agen. Perbandingan beberapa implementasi dapat menunjukkan seberapa umum pola itu, tanpa mengklaim penyebabnya. Pekerjaan lanjutan juga perlu mencakup \textit{workload} yang menyimpan \textit{state} dan yang tidak, karena keduanya memiliki risiko dan jalur pemulihan yang berbeda.
 
 \subsection{Biaya, Audit, dan Studi Kualitatif}
 \label{subsec:biaya-kualitatif}
@@ -137,7 +138,7 @@ Tabel~\ref{tab:lanjutan} merangkum prioritas pekerjaan lanjutan beserta alasan d
     \hline
     Prioritas & Pekerjaan & Nilai utama & Sumber daya \\
     \hline
-    1 & Analisis batch baru dan replikasi pada tiga \textit{stack} terisolasi & Memisahkan efek urutan dari efek lengan & Tinggi \\
+    1 & Analisis batch final dan replikasi pada tiga \textit{stack} terisolasi & Memisahkan efek urutan dari efek lengan & Tinggi \\
     \hline
     2 & Perbandingan alat GitOps kedua, misalnya Flux & Menguji generalitas pola cakupan \textit{field} & Sedang \\
     \hline
@@ -147,9 +148,9 @@ Tabel~\ref{tab:lanjutan} merangkum prioritas pekerjaan lanjutan beserta alasan d
     \hline
     5 & Studi kualitatif atau campuran & Mengukur kolaborasi, tinjauan, dan kepemilikan insiden & Sedang \\
     \hline
-    6 & \textit{Workload} stateful dan stateless & Menguji validitas eksternal pada jenis beban berbeda & Sedang \\
+    6 & Perluasan cakupan label dan \textit{workload} stateful/stateless & Menguji validitas eksternal cakupan dan jenis beban & Sedang \\
     \hline
   \end{tabularx}
 \end{table}
 
-Arah pekerjaan lanjutan yang paling bernilai bukan menambah jumlah pengamatan pada setup yang sama. Setelah resolusi pengamatan dan manifest disamakan, arah yang lebih bernilai adalah memisahkan efek urutan dari efek lengan, menguji cakupan \textit{field} terkelola, dan mengukur kapabilitas yang berada di luar batas penelitian ini.
+Arah pekerjaan lanjutan yang paling bernilai bukan menambah jumlah pengamatan pada setup yang sama. Setelah mekanisme \textit{watch} disamakan, arah yang lebih bernilai adalah memisahkan efek urutan dari efek lengan, menguji cakupan \textit{field} terkelola, dan mengukur kapabilitas yang berada di luar batas penelitian ini.

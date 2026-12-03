@@ -31,16 +31,16 @@
 % Imperative row
 \node[anchor=west, font=\fontsize{11.5}{13.5}\selectfont\bfseries, text=imperativegray]
   at (0.20,2.35) {Imperatif};
-\node[step=imperativegray] (i1) at (3.55,1.80) {\textbf{Pemeriksa}\\1 dtk / 5 dtk};
-\node[step=imperativegray] (i2) at (6.60,1.80) {\textbf{Diff}\\vs manifest beku};
-\node[step=imperativegray] (i3) at (9.65,1.80) {\textbf{Runbook}\\kubectl};
-\node[step=imperativegray] (i4) at (12.70,1.80) {\textbf{API}\\Kubernetes};
+\node[step=imperativegray] (i1) at (3.55,1.80) {\textbf{Objek}\\berubah};
+\node[step=imperativegray] (i2) at (6.60,1.80) {\textbf{Watch}\\pemeriksa};
+\node[step=imperativegray] (i3) at (9.65,1.80) {\textbf{Diff}\\vs manifest beku};
+\node[step=imperativegray] (i4) at (12.70,1.80) {\textbf{Runbook}\\terapkan manifest};
 
 \draw[arrow] (i1) -- (i2);
 \draw[arrow] (i2) -- (i3);
 \draw[arrow] (i3) -- (i4);
 \draw[arrow] (i4.north) -- ++(0,0.24) -| (i2.north);
-\node[smalllabel, anchor=south] at (9.65,2.36) {poll berikutnya};
+\node[smalllabel, anchor=south] at (9.65,2.36) {kejadian berikutnya};
 
 
 \end{tikzpicture}

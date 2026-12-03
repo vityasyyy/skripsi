@@ -11,36 +11,84 @@ alias historis `env=manual`. Nama itu adalah nama teknis, bukan metrik naskah.
 Naskah dan deck memakai "lengan", "pemeriksaan kecocokan konfigurasi", serta
 "pengamat netral".
 
-# Bagian A — Rancangan baru (apples-to-apples)
+# Bagian A — Rancangan final (watch-only, 100 sel)
 
-## A1. Mengapa sinyal pengendali bisa sekitar 1 detik meski `timeout.reconciliation` 30 detik?
+## A1. Mengapa desain final watch-only?
 
-Karena 30 detik adalah interval *resync* periodik, bukan satu-satunya pemicu
-perbandingan. Pada ArgoCD v2.12.0, *live state cache* berlangganan pembaruan
-objek; ketika objek berubah, `liveStateCache` memanggil `handleObjectUpdated`,
-lalu `requestAppRefresh`, `processAppRefreshQueueItem`, dan `CompareAppState`.
-Hasil perbandingan dapat memicu `autoSync` atau `selfHeal`. Jalur *watch* karena
-itu dapat mendahului jadwal periodik. Nilai 30 detik adalah konfigurasi apparatus
-dari `k8s/infra/argocd/patches/argocd-cm.yaml`, bukan hasil pengukuran batch
-pendahuluan. Rancangan baru mengukur ketidakcocokan oleh pengamat netral dan
-mencatat sinyal pengendali sebagai $t_s$; nilai aktualnya belum ada dan ditandai
-`TBD`. Lihat Bab II §Mekanisme Rekonsiliasi dan Bab III §Kontrak Perbandingan
-yang Adil.
+Karena batch pendahuluan menunjukkan bahwa selisih besar sebagian berasal dari
+* polling penalty*. Pada batch itu, pemeriksa imperatif 5 detik menghasilkan
+selisih deteksi 4,2–4,3 detik; ketika pemeriksa dipercepat ke 1 detik,
+selisihnya menyusut menjadi 0,25–0,32 detik. Rancangan final memberi *watch*
+kepada kedua lengan, sehingga perbedaan yang tersisa dapat dibaca sebagai
+perbedaan cakupan kontrak dan jalur koreksi, bukan perbedaan mekanisme pemicu.
+Lihat Bab I §Latar Belakang dan Bab II §Mengapa rancangan final watch-only.
 
-## A2. Apa yang membuat perbandingan ini apples-to-apples sekarang?
+## A2. Apa yang membuat perbandingan ini apples-to-apples?
 
-Tiga hal disamakan. Pertama, satu manifest beku dengan SHA-256 dipakai kedua
+Empat hal disamakan. Pertama, satu manifest beku dengan SHA-256 dipakai kedua
 lengan: GitOps memakainya di Git, imperatif memakai salinan baca-saja dengan byte
 yang sama. Kedua, satu pengamat netral membaca *watch* dan keadaan penuh setiap
 1 detik, tidak menulis ke klaster, dan memakai kontrak field yang sama; pengamat
-adalah detektor. Ketiga, otoritas koreksi setara: kedua lengan menerapkan
+adalah detektor. Ketiga, kedua lengan memakai *watch* terhadap empat sumber daya
+kontrak yang sama. Keempat, otoritas koreksi setara: kedua lengan menerapkan
 manifest beku yang sama untuk sumber daya yang terkena, tanpa identitas skenario
-atau keputusan manusia. Pemeriksa imperatif terpisah dari pengamat dan berjalan
-pada 1 detik primer; sensitivitas 5 detik hanya untuk B--E. Lengan
-berselang-seling per pasangan, dan urutan lengan diacak per pasangan dengan
-benih tercatat. Lihat Bab III §Kontrak Perbandingan yang Adil.
+atau keputusan manusia. Lengan berselang-seling per pasangan, dan urutan lengan
+diacak per pasangan dengan benih tercatat. Lihat Bab III §Kontrak Perbandingan
+yang Adil.
 
-## A3. Mengapa pengamat harus netral?
+## A3. Mengapa tidak ada lengan poll?
+
+Lengan *poll* justru menjadi sumber perancu yang ingin dihapus. Pada batch
+pendahuluan, selisih deteksi mengikuti interval pemeriksaan, bukan mekanisme
+rekonsiliasi. Rancangan final tidak menguji *poll*; ia menguji dua implementasi
+*watch* dengan manifest, pengamat, dan otoritas koreksi yang sama. Pertanyaan
+tentang *poll* dijawab oleh batch pendahuluan sebagai konteks, bukan oleh batch
+final.
+
+## A4. Mengapa 100 sel?
+
+Matriks final adalah 80 sel B–E (4 skenario × 2 lengan × 10 pengulangan), 10 sel
+H (2 lengan × 5 pengulangan), dan 10 sel I (2 lengan × 5 pengulangan). Totalnya
+100 sel. Tidak ada blok sensitivitas 5 detik, tidak ada lengan *poll*, dan tidak
+ada skenario F, G, atau A pada rancangan final. Angka 100 adalah matriks desain,
+bukan hasil.
+
+## A5. Mengapa F, G, dan A dropped?
+
+F adalah catatan protokol lama, G adalah kasus batas lama, dan A adalah kontrol
+HPA lama. Ketiganya tidak menjawab pertanyaan *watch-only* tentang cakupan
+kontrak dan jalur koreksi pada dua lengan yang sama. Data lama ketiganya tetap
+berada di Lampiran sebagai konteks pendahuluan, bukan hasil final.
+
+## A6. Mengapa skenario I?
+
+I menguji label non-selektor `app.kubernetes.io/part-of` pada
+`Deployment/invenio-web`. Label itu ada di manifest beku tetapi di luar kontrak
+pemeriksa imperatif. Pengamat memasukkannya untuk I; pemeriksa imperatif tidak;
+GitOps memulihkannya. Keberhasilan dan waktu cakupan dilaporkan terpisah dari
+waktu deteksi dan pemulihan primer. I menunjukkan batas cakupan kontrak, bukan
+keunggulan waktu universal. Lihat Bab III §Intervensi dan Skenario.
+
+## A7. Mengapa H disebut rollback tag-only?
+
+H mengembalikan referensi *image* ke $R_1$ dengan digest yang sama; perubahan tag
+tidak mengubah digest. Pull *tag-only* dari GHCR diblokir 403 pada apparatus ini,
+dan cabang per sel disimpan sampai analisis. Nilai `bad_image_equals_good` adalah
+`true`. H bukan uji *build* rusak dan tidak boleh disebut sebagai kegagalan build.
+Lihat Bab III §Protokol Rollback Skenario H.
+
+## A8. Biaya apa yang diukur?
+
+CPU dan memori residen komponen kontrol: ArgoCD *application controller*, *repo
+server*, *API server*, dan Redis untuk GitOps; proses pemeriksa dan *runbook*
+untuk imperatif. Pengamat netral tidak dihitung sebagai biaya lengan. Saya juga
+mencatat jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian *watch*.
+Metrik diambil dari Prometheus dengan resolusi 30 detik, sehingga nilainya
+perkiraan beresolusi terbatas. Hosting Git, CI, penyimpanan, observabilitas,
+lisensi, waktu orang, dan total biaya kepemilikan tidak diukur. Lihat Bab III
+§Batas Biaya dan Bab V §Biaya dan Overhead.
+
+## A9. Mengapa pengamat harus netral?
 
 Karena pengamat yang merangkap pemeriksa akan membuat waktu deteksi sama dengan
 sinyal pengendali menurut konstruksi. Pengamat yang hanya membaca satu lengan
@@ -49,107 +97,35 @@ koreksi, tidak menerima identitas skenario, dan mendeteksi ketidakcocokan pada
 resolusi yang sama untuk kedua lengan. Sinyal pengendali $t_s$ dicatat sebagai
 diagnostik, bukan sebagai definisi deteksi. Lihat Bab III §Pengamat Netral.
 
-## A4. Mengapa kedua lengan memakai manifest yang sama?
+## A10. Apa definisi metrik final?
 
-Supaya perbedaan hasil tidak berasal dari deklarasi yang berbeda. Kalau manifest
-kedua lengan berbeda, selisih waktu bisa berasal dari nilai acuan, bukan dari
-mekanisme. Dengan manifest yang sama, yang tetap berbeda adalah cara membandingkan,
-cara memicu perbandingan, dan cara menerapkan manifest. Kedua lengan menerapkan
-manifest beku yang sama untuk sumber daya yang terkena; objek yang hilang dibuat
-ulang karena manifest diterapkan pada objek yang tidak ada. Itu memang objek
-penelitian. Lihat Bab III §Manifest Beku yang Sama.
+$t_d$ adalah observasi pertama pengamat atas ketidakcocokan kontrak. $t_s$ adalah
+sinyal pengendali pertama (diagnostik). $t_a$ adalah penulisan API korektif
+pertama (diagnostik). $t_r$ adalah pemulihan yang dikonfirmasi pengamat. $t_H$
+adalah konvergensi rollback. Tidak ada `t_e = t_d` pada rancangan final; `t_e`
+hanya konvensi batch pendahuluan. Lihat Bab III §Definisi Variabel dan Metrik.
 
-## A5. Biaya apa yang diukur?
-
-Hanya biaya kontrol dalam batas eksperimen: CPU dan memori komponen kontrol
-ArgoCD (application controller, repo server, API server, Redis) untuk lengan
-GitOps, dan proses pemeriksa serta runbook untuk lengan imperatif. Hosting Git,
-CI, registry, penyimpanan, observabilitas, lisensi, waktu orang, pelatihan, dan
-kapasitas cadangan tidak diukur. Jadi hasilnya bukan total biaya kepemilikan.
-Angka batch baru masih `TBD`. Lihat Bab III §Batas Biaya dan Bab V §Biaya dan
-Overhead.
-
-## A6. Mengapa rollback diukur tetapi audit dan keamanan tidak?
-
-Rollback punya keadaan acuan yang jelas dan dapat diperiksa: keadaan harus kembali
-cocok dengan manifest sebelumnya $R_1$ setelah rollback dipicu. Protokolnya
-terbatas dan dapat diulang, sehingga waktu serta keberhasilannya bisa diukur.
-Audit memerlukan audit API server untuk menghubungkan perubahan *out-of-band*
-dengan pelakunya; apparatus ini tidak menyediakannya. Keamanan adalah sifat isi
-manifest dan kebijakan klaster, bukan waktu rekonsiliasi, sehingga tidak dapat
-disimpulkan dari kesetaraan field. Peta kapabilitas menandai rollback `terukur`,
-audit dan alur tinjauan `dijelaskan secara mekanisme`, serta kebijakan keamanan
-`diasumsikan dari literatur`; audit dan keamanan tidak boleh disajikan sebagai
-temuan. Lihat Bab V §Peta Kapabilitas.
-
-## A7. Apa status hasil batch baru?
-
-Batch baru belum dianalisis pada saat naskah ini disusun. Seluruh angka hasil
-utama, rollback, dan biaya ditandai `TBD`. Tidak ada imputasi, tidak ada
-perkiraan, dan tidak ada klaim populasi atau kausal sebelum data dianalisis.
-Lihat Bab IV dan Bab V §Temuan Utama.
-
-## A8. Apa perbedaan rancangan baru dengan batch pendahuluan?
-
-Batch pendahuluan memakai pemeriksa imperatif 5 detik dan pencatat 1 detik,
-sehingga selisih deteksi sebagian berasal dari resolusi pengamatan. Batch itu
-juga belum menyamakan manifest dan otoritas koreksi secara penuh, dan belum
-mengukur rollback serta biaya kontrol. Rancangan baru menyamakan manifest,
-pengamat, dan otoritas koreksi; memakai 1 detik sebagai kondisi primer dan 5 detik
-sebagai sensitivitas B--E; menambahkan rollback H; serta membatasi biaya kontrol.
-Matriksnya 180 sel: 140 sel 1 detik (B--H, dua lengan, sepuluh pengulangan) dan
-40 sel 5 detik (B--E, dua lengan, lima pengulangan). Keluarga primer adalah B--E
-(delapan perbandingan); F catatan protokol/deskriptif; G kasus batas; H rollback
-terpisah. Lengan berselang-seling, dan urutan lengan diacak per pasangan dengan
-benih tercatat. Batch pendahuluan tetap dilaporkan sebagai konteks di Bab IV
-§Studi Pendahuluan dan Lampiran.
-
-## A9. Bagaimana rollback H didefinisikan?
-
-Kondisi awal diverifikasi terhadap $R_1$. Perubahan disengaja $R_2$ diterapkan
-dan dipastikan teramati oleh pengamat. Rollback kemudian dipicu pada $t_{0,H}$:
-lengan GitOps mengembalikan Git ke $R_1$ lalu ArgoCD merekonsiliasi; lengan
-imperatif menjalankan runbook yang menerapkan $R_1$ dari salinan beku. Waktu
-rollback adalah $t_H-t_{0,H}$, yaitu kecocokan penuh pertama dengan $R_1$ yang
-dikonfirmasi observasi berikutnya. Keberhasilan dan intervensi manusia dicatat
-terpisah. H tidak digabung dengan keluarga B--E. Lihat Bab III §Protokol Rollback
-Skenario H.
-
-## A10. Apa arti 1 detik primer dan 5 detik sensitivitas?
-
-Kondisi primer memakai pemeriksa imperatif 1 detik dan pengamat 1 detik pada 140
-sel (B--H, dua lengan, sepuluh pengulangan). Analisis sensitivitas B--E memakai
-blok terpisah dengan pemeriksa 5 detik pada 40 sel (B--E, dua lengan, lima
-pengulangan); hasilnya tidak digabung dengan kondisi primer, tetapi dibandingkan
-arah dan besarnya untuk menunjukkan seberapa besar selisih berasal dari interval
-pemeriksaan. Lihat Bab III §Analisis Data.
-
-## A11. Apa yang tidak boleh diklaim?
-
-Tidak boleh mengklaim peringkat universal antara GitOps dan prosedur imperatif,
-total biaya kepemilikan, temuan audit atau keamanan, hubungan kausal, atau
-estimasi populasi. Skenario G tidak boleh dipakai sebagai bukti kegagalan seluruh
-*self-heal* ArgoCD. Hasil batch baru belum ada dan tetap `TBD` sampai analisis
-selesai. Lihat Bab V §Keterbatasan.
-
-## A12. Apa yang terjadi pada skenario G?
-
-G menambahkan anotasi metadata pada SealedSecret; nilai `spec.encryptedData`
-tidak dibaca atau ditulis. Mekanisme yang paling mungkin adalah ArgoCD tidak
-memperlakukan anotasi tambahan sebagai drift terkelola karena cakupan *diff* dan
-*client-side apply*, tetapi mekanisme itu tidak diukur. G dilaporkan deskriptif,
-bukan sebagai uji *self-heal* atau bukti masalah izin. Hasil batch baru masih
-`TBD`. Lihat Bab III §Intervensi dan Skenario serta Bab IV §Analisis Kasus Batas
-Skenario G.
-
-## A13. Bagaimana urutan lengan dijalankan?
+## A11. Bagaimana urutan lengan dijalankan?
 
 Kedua lengan berselang-seling dalam setiap pasangan skenario-pengulangan. Urutan
 lengan diacak per pasangan dengan benih acak yang dicatat sebelum pengumpulan.
 Pengulangan tidak sepenuhnya independen karena satu *stack* dan satu periode;
-efek periode tetap ada dan dilaporkan sebagai keterbatasan. Ini berbeda dari
-batch pendahuluan yang menjalankan seluruh satu lengan lalu lengan lain. Lihat
-Bab III §Desain Penelitian dan §Ancaman terhadap Validitas.
+efek periode tetap ada dan dilaporkan sebagai keterbatasan.
+
+## A12. Apa yang tidak boleh diklaim?
+
+Tidak boleh mengklaim peringkat universal antara GitOps dan prosedur imperatif,
+total biaya kepemilikan, temuan audit atau keamanan, hubungan kausal, atau
+estimasi populasi. H bukan uji *build* rusak. I hanya cakupan satu label. Hasil
+batch final belum ada dan tetap `TBD` sampai analisis selesai. Lihat Bab V
+§Keterbatasan.
+
+## A13. Apa status hasil batch final?
+
+Batch final sedang berjalan dan belum dianalisis pada saat naskah ini disusun.
+Seluruh angka hasil utama, cakupan I, rollback, dan biaya ditandai `TBD`. Tidak
+ada imputasi, tidak ada perkiraan, dan tidak ada klaim populasi atau kausal
+sebelum data dianalisis. Lihat Bab IV dan Bab V §Temuan Utama.
 
 # Bagian B — Studi pendahuluan (210 sel + 80 sel)
 
@@ -202,7 +178,7 @@ periode tidak dapat dipisahkan sepenuhnya dari efek mode. Rancangan baru tidak
 memakai urutan tetap: lengan berselang-seling per pasangan, dan urutan lengan
 diacak per pasangan dengan benih tercatat. Pengulangan tetap tidak sepenuhnya
 independen karena satu stack dan satu periode; nilai p adalah ringkasan
-deskriptif, bukan estimasi kausal atau estimasi populasi. Lihat A13, Bab III
+deskriptif, bukan estimasi kausal atau estimasi populasi. Lihat A11, Bab III
 §Desain Penelitian, dan Bab IV §Validitas dan Batas Kepercayaan.
 
 ## 6. Mengapa satu pertanyaan penelitian dengan dua metrik?
@@ -311,7 +287,7 @@ dilaporkan sebagai keterbatasan dan pekerjaan lanjutan, bukan hasil. Lihat Bab V
 kontrol terbatas: CPU dan memori komponen kontrol ArgoCD serta proses pemeriksa
 dan runbook. Angka batch baru belum tersedia dan ditandai `TBD`. Hosting Git, CI,
 penyimpanan, observabilitas, waktu orang, dan total biaya kepemilikan tidak
-diukur. Lihat A5 dan Bab V §Biaya dan Overhead.
+diukur. Lihat A8 dan Bab V §Biaya dan Overhead.
 
 ## 18. Apakah kolaborasi, waktu tinjauan, audit, dan kepemilikan insiden diukur?
 

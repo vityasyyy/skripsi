@@ -1,20 +1,23 @@
 flowchart TB
   subgraph GIT["GitOps: jalur watch ArgoCD v2.12.0"]
     direction LR
-    G1["Objek klaster berubah"] --> G2["liveStateCache<br/>handleObjectUpdated<br/>requestAppRefresh"]
-    G2 --> G3["CompareAppState<br/>autoSync / selfHeal"]
-    G2 -. "timeout.reconciliation 30 detik<br/>(fallback periodik)" .-> G2
+    G1["Objek klaster berubah"] --> G2["liveStateCache<br/>watch objek"]
+    G2 --> G3["handleObjectUpdated"]
+    G3 --> G4["requestAppRefresh"]
+    G4 --> G5["CompareAppState<br/>autoSync / selfHeal"]
+    G5 -. "timeout.reconciliation 30 detik<br/>(fallback periodik)" .-> G5
   end
-  subgraph IMP["Imperatif: jalur poll"]
+  subgraph IMP["Imperatif: jalur watch pemeriksa"]
     direction LR
-    I1["Pemeriksa 1 detik (primer)<br/>5 detik (sensitivitas)"] --> I2["Diff vs manifest beku<br/>runbook kubectl"]
-    I2 --> I3["API Kubernetes"]
-    I3 -. "poll berikutnya" .-> I1
+    I1["Objek klaster berubah"] --> I2["Watch pemeriksa<br/>proses terpisah"]
+    I2 --> I3["Diff vs manifest beku<br/>empat sumber daya"]
+    I3 --> I4["Runbook menerapkan<br/>manifest beku"]
+    I4 -. "kejadian berikutnya" .-> I2
   end
   GIT ~~~ IMP
   classDef git fill:#e8f0ff,stroke:#2563eb,color:#14212b;
   classDef imp fill:#eef2f7,stroke:#64748b,color:#14212b;
-  class G1,G2,G3 git;
-  class I1,I2,I3 imp;
+  class G1,G2,G3,G4,G5 git;
+  class I1,I2,I3,I4 imp;
   style GIT fill:#ffffff,stroke:#60a5fa,stroke-dasharray:5 3
   style IMP fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 3

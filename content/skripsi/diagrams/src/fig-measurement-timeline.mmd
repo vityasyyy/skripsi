@@ -2,13 +2,13 @@ sequenceDiagram
   participant H as Harness / injektor
   participant K as API Kubernetes
   participant O as Pengamat netral (watch, 1 dtk)
-  participant P as Pemeriksa imperatif (1 dtk primer)
+  participant P as Pemeriksa imperatif (watch)
   participant A as ArgoCD (watch)
   H->>K: t0: injeksi
   K-->>H: ti: baca balik
   O->>O: watch + sampel keadaan penuh 1 detik
-  P->>P: poll 1 detik primer, 5 detik sensitivitas B--E
-  A->>A: event watch -> refresh -> CompareAppState
+  P->>P: watch event -> diff vs manifest beku
+  A->>A: watch event -> refresh -> CompareAppState
   Note over O,P: td = observasi pertama pengamat atas ketidakcocokan kontrak
   Note over O,A: ts = sinyal pengendali pertama (diagnostik), ta = penulisan korektif pertama
   Note over H,A: tr = seluruh field cocok dan dikonfirmasi, horizon pengamatan TBD
