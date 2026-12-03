@@ -123,7 +123,7 @@ Batch final \texttt{apples-live-20261203} menghasilkan 95 baris analisis dari 10
     \hline
     Mann--Whitney U & Uji nonparametrik tidak berpasangan untuk membandingkan dua kelompok. Pada penelitian ini uji ini dipakai bila pasangan lengkap tidak tersedia. \\
     \hline
-    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. Dipakai sebagai pemeriksaan tambahan, bukan dasar klaim populasi. \\
+    Holm & Koreksi nilai $p$ untuk banyak pengujian sekaligus. Keluarga 12 hipotesis pada batch pendahuluan ditetapkan sebelum pengumpulan, sehingga koreksi tidak dipilih setelah melihat hasil. Dipakai sebagai pemeriksaan tambahan, bukan dasar klaim populasi. \\
     \hline
     Cliff's $\delta$ & Ukuran efek nonparametrik dari $-1$ sampai $1$. Nilai $1$ berarti seluruh pengamatan satu kelompok lebih besar daripada kelompok lain. \\
     \hline
@@ -156,11 +156,13 @@ Waktu bukti adalah diagnostik, bukan metrik utama. Pada batch pendahuluan, $t_e$
 
 \section{Tabel Uji Lengkap}
 
+Bagian ini dan tabel-tabel berikut merangkum batch pendahuluan, bukan keluarga delapan perbandingan batch final.
+
 \noindent\textbf{Pemeriksaan tambahan.} Uji \textit{Wilcoxon}, \textit{Mann--Whitney}, dan koreksi Holm dilaporkan sebagai pemeriksaan tambahan yang eksploratif; hasilnya tidak dipakai untuk klaim populasi atau sebab-akibat.
 
-Uji \textit{Wilcoxon signed-rank} dipakai bila setiap blok skenario-pengulangan memiliki kedua mode dan kedua nilai teramati. Bila pasangan lengkap tidak tersedia, \textit{Mann--Whitney U} dengan koreksi ikatan dipakai dan selisih berpasangan tidak tersedia; aturan ini ditetapkan sebelum analisis. Keluarga 12 hipotesis B--E ditetapkan sebelum pengumpulan, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
+Uji \textit{Wilcoxon signed-rank} dipakai bila setiap blok skenario-pengulangan memiliki kedua mode dan kedua nilai teramati. Bila pasangan lengkap tidak tersedia, \textit{Mann--Whitney U} dengan koreksi ikatan dipakai dan selisih berpasangan tidak tersedia; aturan ini ditetapkan sebelum analisis. Keluarga 12 hipotesis B--E pada batch pendahuluan ditetapkan sebelum pengumpulan, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
 
-Tabel~\ref{tab:lampiran-b-uji} memuat 12 perbandingan B--E untuk metrik deteksi, bukti, dan pemulihan. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif.
+Tabel~\ref{tab:lampiran-b-uji} memuat 12 perbandingan B--E pada batch pendahuluan untuk metrik deteksi, bukti, dan pemulihan. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif.
 
 \begin{table}[H]
   \centering
@@ -199,7 +201,7 @@ Tabel~\ref{tab:lampiran-b-uji} memuat 12 perbandingan B--E untuk metrik deteksi,
   \end{tabularx}
 \end{table}
 
-\noindent\footnotesize P = berpasangan; U = tidak berpasangan. Uji Wilcoxon memakai $W^+$; uji Mann--Whitney memakai $U$ terkecil. Mann--Whitney memakai aproksimasi normal dengan koreksi ikatan dan hanya memakai nilai teramati. Seluruh nilai bersifat eksploratif; tidak ada klaim konfirmatoris. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.\normalsize
+\noindent\footnotesize P = berpasangan; U = tidak berpasangan. Uji Wilcoxon memakai $W^+$; uji Mann--Whitney memakai $U$ terkecil. Mann--Whitney memakai aproksimasi normal dengan koreksi ikatan dan hanya memakai nilai teramati. Seluruh nilai bersifat eksploratif; tidak ada klaim konfirmatoris. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} pada batch tindak lanjut pendahuluan yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.\normalsize
 
 \section{Tabel Ukuran Efek}
 
@@ -266,7 +268,7 @@ Analisis primer mengecualikan satu percobaan GitOps pada skenario C, pengulangan
   \end{tabularx}
 \end{table}
 
-\noindent\footnotesize Nilai $p$ dua sisi dan dikoreksi Holm pada keluarga 12 hipotesis yang sama. Pada keluarga sensitivitas, nilai Holm pemulihan B naik dari 0,0195 menjadi 0,0391. Arah kesimpulan tidak berubah, tetapi ukuran efek pemulihan C turun dari 0,7500 menjadi 0,6444 dan batas bawah intervalnya turun dari 0,2500 menjadi 0,1111. Analisis primer tetap memakai 207 baris.\normalsize
+\noindent\footnotesize Nilai $p$ dua sisi dan dikoreksi Holm pada keluarga 12 hipotesis batch pendahuluan yang sama. Pada keluarga sensitivitas, nilai Holm pemulihan B naik dari 0,0195 menjadi 0,0391. Arah kesimpulan tidak berubah, tetapi ukuran efek pemulihan C turun dari 0,7500 menjadi 0,6444 dan batas bawah intervalnya turun dari 0,2500 menjadi 0,1111. Analisis primer tetap memakai 207 baris.\normalsize
 
 \section{Pengamatan yang Berhenti Sebelum Peristiwa dan Analisis Kelangsungan Hidup}
 
@@ -353,7 +355,7 @@ Uji tindak lanjut memakai sesi pengumpulan terpisah dengan 80 sel yang direncana
   \end{tabularx}
 \end{table}
 
-Tabel~\ref{tab:lampiran-b-tindak-lanjut-uji} memuat 12 perbandingan B--E untuk metrik deteksi, bukti, dan pemulihan. Sebelas perbandingan dapat diuji; deteksi D tidak terestimasi karena hanya dua nilai GitOps yang teramati. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
+Tabel~\ref{tab:lampiran-b-tindak-lanjut-uji} memuat 12 perbandingan B--E pada batch tindak lanjut pendahuluan untuk metrik deteksi, bukti, dan pemulihan. Sebelas perbandingan dapat diuji; deteksi D tidak terestimasi karena hanya dua nilai GitOps yang teramati. Seluruh uji dua sisi dan dikoreksi Holm pada $\alpha=0{,}05$ di bawah model uji eksploratif. Keluarga Holm berisi 12 hipotesis B--E $\times$ \{deteksi, bukti, pemulihan\} pada batch tindak lanjut pendahuluan yang ditetapkan sebelum data, dan hipotesis yang tidak dapat diuji diperlakukan sebagai $p=1$.
 
 \begin{table}[H]
   \centering
