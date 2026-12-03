@@ -105,7 +105,7 @@ Intervensi adalah satu perubahan terkontrol terhadap kondisi sumber daya dalam s
     \hline
     H & Rollback referensi \textit{image} dengan digest yang sama & Rollback & Perubahan tag tidak mengubah digest; pull tag-only GHCR diblokir 403; cabang per sel disimpan sampai analisis \\
     \hline
-    I & Menambahkan label non-selektor \texttt{part-of} pada Deployment web & Cakupan & Label ada di manifest beku tetapi di luar kontrak pemeriksa; pengamat memasukkannya untuk I; GitOps memulihkannya \\
+    I & Mengubah nilai label non-selektor \texttt{part-of} pada Deployment web & Cakupan & Label ada di manifest beku tetapi di luar kontrak pemeriksa; pengamat memasukkannya untuk I; GitOps memulihkannya \\
     \hline
   \end{tabularx}
 \end{table}
@@ -133,7 +133,7 @@ Tabel~\ref{tab:peta-skenario} merangkum peran setiap skenario. Pemisahan ini men
 
 Pada skenario B, perubahan \textit{tag} \textit{image} dilakukan pada Deployment web dan diverifikasi melalui pembacaan balik. Pada C, nilai ConfigMap diubah tanpa mengubah deklarasi. Pada D, Deployment dihapus dan pemulihan harus mengembalikan objek beserta seluruh \textit{field} yang diperiksa. Pada E, batas memori diubah pada \textit{field} yang telah ditetapkan.
 
-Pada skenario I, label \texttt{app.kubernetes.io/part-of} ditambahkan pada Deployment web. Label itu ada di manifest beku tetapi bukan bagian dari kontrak pemeriksa imperatif. Pengamat memasukkannya dalam cakupan I, sedangkan pemeriksa imperatif tidak. Lengan GitOps memulihkannya melalui sinkronisasi. Keberhasilan dan waktu cakupan I dilaporkan terpisah dari waktu deteksi dan pemulihan primer; I tidak dipakai untuk memperluas keluarga B--E.
+Pada skenario I, nilai label \texttt{app.kubernetes.io/part-of} pada Deployment web diubah. Label itu ada di manifest beku tetapi bukan bagian dari kontrak pemeriksa imperatif. Pengamat memasukkannya dalam cakupan I, sedangkan pemeriksa imperatif tidak. Lengan GitOps memulihkannya melalui sinkronisasi. Keberhasilan dan waktu cakupan I dilaporkan terpisah dari waktu deteksi dan pemulihan primer; I tidak dipakai untuk memperluas keluarga B--E.
 
 \section{Protokol Rollback Skenario H}
 \label{sec:protokol-rollback}

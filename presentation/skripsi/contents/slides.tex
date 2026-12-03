@@ -212,7 +212,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \vspace{0.18cm}
 
     {\fontsize{10.4}{12.8}\selectfont 80 = 4 skenario $\times$ 2 lengan $\times$ 10 pengulangan; 10 = 2 lengan $\times$ 5 pengulangan untuk H dan I. Total 100 sel.}
-    \note{Angka 100 adalah matriks desain, bukan hasil. Semua sel hasil tetap \texttt{TBD}.}
+    \note{Angka 100 adalah matriks desain. Hasil sel ada di slide berikutnya; uji inferensial dan nilai biaya tabel tetap \texttt{TBD}.}
 \end{frame}
 
 % =============================================
@@ -220,20 +220,20 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Hasil utama}
-    \lead{Batch final sedang berjalan dan belum dianalisis. Seluruh angka hasil ditandai \texttt{TBD}; tidak ada nilai yang diisi dengan perkiraan.}
+    \lead{Batch final selesai: 95 dari 100 sel dianalisis; 5 sel I imperatif \textit{right-censored}. Deteksi praktis setara; pemulihan imperatif lebih cepat di B, C, dan E.}
     {\fontsize{8.9}{10.8}\selectfont
     \renewcommand{\arraystretch}{1.16}
     \begin{tabular}{@{}c>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.55cm}@{}}
         \toprule
         \textbf{Skenario} & \textbf{Deteksi GitOps} & \textbf{Deteksi imperatif-watch} & \textbf{Pemulihan GitOps} & \textbf{Pemulihan imperatif-watch} \\
         \midrule
-        B & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
-        C & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
-        D & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
-        E & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
+        B & 0,107 & 0,111 & 2,300 & 1,199 \\
+        C & 0,110 & 0,100 & 2,197 & 1,265 \\
+        D & 0,073 & 0,077 & 1,264 & 1,178 \\
+        E & 0,117 & 0,125 & 2,497 & 1,224 \\
         \bottomrule
     \end{tabular}}
-    \note{Keluarga primer B--E: delapan perbandingan. $t_d$ adalah observasi pengamat; $t_s$ sinyal pengendali adalah diagnostik.}
+    \note{Deteksi 0,07--0,13 dtk. Pemulihan imperatif lebih cepat di B/C/E; D hampir sama. Uji inferensial dan ukuran efek menunggu keluaran analisis (\texttt{TBD}).}
 \end{frame}
 
 % =============================================
@@ -241,21 +241,21 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Cakupan skenario I}
-    \lead{Label \texttt{app.kubernetes.io/part-of} ada di manifest tetapi di luar kontrak pemeriksa. Observer memasukkannya; GitOps memulihkannya.}
+    \lead{Nilai label \texttt{app.kubernetes.io/part-of} diubah; label ada di manifest tetapi di luar kontrak pemeriksa. Observer memasukkannya; GitOps memulihkannya.}
     {\fontsize{11.0}{13.4}\selectfont
     \renewcommand{\arraystretch}{1.28}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
         \toprule
         \textbf{Lengan} & \textbf{Label kembali?} & \textbf{Waktu cakupan} \\
         \midrule
-        GitOps & \texttt{TBD} & \texttt{TBD} \\
-        Imperatif-\textit{watch} & \texttt{TBD} & \texttt{TBD} \\
+        GitOps & 5/5 & 2,391 \\
+        Imperatif-\textit{watch} & 0/5 & \textit{right-censored} \\
         \bottomrule
     \end{tabular}}
     \vspace{0.18cm}
 
     {\fontsize{10.4}{12.8}\selectfont Keberhasilan dan waktu cakupan dilaporkan terpisah dari waktu deteksi/pemulihan primer. I tidak memperluas keluarga B--E.}
-    \note{Label non-selektor tidak dipakai sebagai selector Service; ia hanya menguji batas cakupan kontrak.}
+    \note{Lima sel I imperatif berakhir sebelum label kembali (0/5); tidak diubah menjadi waktu nol. I hanya menguji batas cakupan kontrak.}
 \end{frame}
 
 % =============================================
@@ -264,19 +264,19 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \begin{frame}
     \frametitle{Rollback skenario H}
     \lead{Rollback referensi \textit{image} dengan digest yang sama; perubahan tag tidak mengubah digest. H bukan uji build rusak.}
-    {\fontsize{10.8}{13.2}\selectfont
+    {\fontsize{10.4}{12.8}\selectfont
     \renewcommand{\arraystretch}{1.22}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.2cm}@{}}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
         \toprule
-        \textbf{Lengan} & \textbf{Waktu rollback} & \textbf{Berhasil?} & \textbf{Intervensi manusia} \\
+        \textbf{Lengan} & \textbf{Median (dtk)} & \textbf{Rentang (dtk)} & \textbf{Catatan} \\
         \midrule
-        GitOps & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
-        Imperatif-\textit{watch} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
+        GitOps & 25,574 & 21,9--28,9 & Menunggu \textit{resync} 30 dtk \\
+        Imperatif-\textit{watch} & 1,507 & 1,27--1,53 & Terapkan $R_1$ beku \\
         \bottomrule
     \end{tabular}}
     \vspace{0.14cm}
 
-    {\fontsize{9.8}{12.2}\selectfont Pull \textit{tag-only} GHCR diblokir 403; cabang per sel disimpan sampai analisis; \texttt{bad\_image\_equals\_good} bernilai \texttt{true}.}
+    {\fontsize{9.8}{12.2}\selectfont Selisih median -24,067 dtk (imperatif $-$ GitOps). Pull \textit{tag-only} GHCR diblokir 403; \texttt{bad\_image\_equals\_good} true.}
     \note{Hanya H yang mengukur rollback. Audit, alur tinjauan, dan kebijakan keamanan tidak diukur.}
 \end{frame}
 
@@ -296,7 +296,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         Imperatif & pemeriksa dan \textit{runbook} & \texttt{TBD} & \texttt{TBD} & \texttt{TBD} \\
         \bottomrule
     \end{tabular}}
-    \note{Metrik Prometheus beresolusi 30 dtk. Biaya kontrol bukan total biaya kepemilikan; hosting Git, CI, penyimpanan, observabilitas, dan waktu orang tidak diukur.}
+    \note{Indikatif: ArgoCD sekitar 0,22 core / 730 MB; pemeriksa sekitar 28 MB / 0,01 CPU-s per sel. Nilai tabel tepat \texttt{TBD}; Prometheus 30 dtk.}
 \end{frame}
 
 % =============================================
@@ -311,7 +311,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \toprule
         \textbf{Kapabilitas} & \textbf{Mekanisme} & \textbf{Status bukti} & \textbf{Implikasi} \\
         \midrule
-        Rollback & \textit{Revert} Git atau terapkan $R_1$ beku & \texttt{terukur} & Hasil \texttt{TBD}; hanya H yang diukur \\
+        Rollback & \textit{Revert} Git atau terapkan $R_1$ beku & \texttt{terukur} & H: median 25,574 vs 1,507 dtk \\
         Jejak audit & Riwayat Git, event ArgoCD, audit API & \texttt{dijelaskan secara mekanisme} & Tidak diukur; butuh audit API \\
         Alur tinjauan & \textit{Pull request} dan \textit{merge} & \texttt{dijelaskan secara mekanisme} & Tidak diukur; bukan temuan \\
         Kebijakan keamanan & Validasi manifest, RBAC, kebijakan klaster & \texttt{diasumsikan dari literatur} & Tidak diukur; bukan temuan \\
@@ -325,7 +325,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Batas}
-    \lead{Hasil batch final akan deskriptif untuk satu setup; tidak ada estimasi populasi atau klaim kausal.}
+    \lead{Hasil batch final deskriptif untuk satu setup; tidak ada estimasi populasi atau klaim kausal.}
     {\fontsize{9.9}{12.0}\selectfont
     \renewcommand{\arraystretch}{1.10}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
@@ -340,30 +340,31 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         I dan H & I hanya cakupan satu label; H hanya rollback referensi image. \\
         \bottomrule
     \end{tabular}}
-    \note{Hasil empiris batch final ditandai \texttt{TBD} sampai analisis selesai.}
+    \note{95 dari 100 sel dianalisis; 5 sel I imperatif right-censored. Uji inferensial dan nilai biaya tabel tetap TBD.}
 \end{frame}
 
 % =============================================
 % 14. Conclusion
 % =============================================
 \begin{frame}
-    \frametitle{Kesimpulan rancangan}
-    \lead{Tiga hal yang sudah dapat dipertanggungjawabkan sebelum angka batch final tersedia.}
-    {\fontsize{11.4}{13.8}\selectfont
-    \renewcommand{\arraystretch}{1.12}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+    \frametitle{Kesimpulan}
+    \lead{Hasil deskriptif batch final; uji inferensial dan nilai biaya tabel tetap \texttt{TBD}.}
+    {\fontsize{10.2}{12.4}\selectfont
+    \renewcommand{\arraystretch}{1.10}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
         \toprule
-        \textbf{Prinsip} & \textbf{Alasan} \\
+        \textbf{Dimensi} & \textbf{Hasil deskriptif} \\
         \midrule
-        Manifest, pengamat, dan otoritas disamakan & Tanpa itu, selisih waktu dapat berasal dari deklarasi, resolusi, atau kewenangan. \\
-        Kedua lengan memakai \textit{watch} & Menghapus \textit{polling penalty}; perbedaan tersisa adalah cakupan dan jalur koreksi. \\
-        Deteksi, pemulihan, cakupan, dan rollback dipisah & Keempatnya peristiwa berbeda; biaya kontrol juga dimensi terpisah. \\
+        Deteksi & 0,07--0,13 dtk pada kedua lengan; selisih besar batch pendahuluan tidak muncul \\
+        Pemulihan & Imperatif lebih cepat di B/C/E (-0,93 s.d. -1,27 dtk); D hampir sama (-0,087 dtk) \\
+        Cakupan I & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 \\
+        Rollback H & GitOps 25,574 dtk; imperatif 1,507 dtk; menunggu resync 30 dtk \\
+        Biaya & ArgoCD residen lebih besar; nilai tabel tepat \texttt{TBD}; resolusi 30 dtk \\
         \bottomrule
     \end{tabular}}
     \vspace{0.10cm}
 
-    {\fontsize{11.2}{13.6}\selectfont Hasil empiris batch final: \texttt{TBD}. Kesimpulan akhir menunggu analisis; tidak ada peringkat universal antara kedua lengan.}
-
+    {\fontsize{10.4}{12.8}\selectfont Keunggulan GitOps pada studi ini adalah cakupan, audit, dan konsistensi deklaratif, bukan kecepatan mentah. Tidak ada peringkat universal.}
 \end{frame}
 
 % =============================================

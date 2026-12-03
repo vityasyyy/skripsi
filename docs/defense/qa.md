@@ -62,7 +62,7 @@ berada di Lampiran sebagai konteks pendahuluan, bukan hasil final.
 
 ## A6. Mengapa skenario I?
 
-I menguji label non-selektor `app.kubernetes.io/part-of` pada
+I mengubah nilai label non-selektor `app.kubernetes.io/part-of` pada
 `Deployment/invenio-web`. Label itu ada di manifest beku tetapi di luar kontrak
 pemeriksa imperatif. Pengamat memasukkannya untuk I; pemeriksa imperatif tidak;
 GitOps memulihkannya. Keberhasilan dan waktu cakupan dilaporkan terpisah dari
@@ -74,8 +74,10 @@ keunggulan waktu universal. Lihat Bab III §Intervensi dan Skenario.
 H mengembalikan referensi *image* ke $R_1$ dengan digest yang sama; perubahan tag
 tidak mengubah digest. Pull *tag-only* dari GHCR diblokir 403 pada apparatus ini,
 dan cabang per sel disimpan sampai analisis. Nilai `bad_image_equals_good` adalah
-`true`. H bukan uji *build* rusak dan tidak boleh disebut sebagai kegagalan build.
-Lihat Bab III §Protokol Rollback Skenario H.
+`true`. Median rollback GitOps 25,574 detik (rentang 21,9–28,9) dan imperatif
+1,507 detik (1,27–1,53); GitOps menunggu jadwal *resync* 30 detik. H bukan uji
+*build* rusak dan tidak boleh disebut sebagai kegagalan build. Lihat Bab III
+§Protokol Rollback Skenario H dan Bab IV §Rollback Skenario H.
 
 ## A8. Biaya apa yang diukur?
 
@@ -83,8 +85,11 @@ CPU dan memori residen komponen kontrol: ArgoCD *application controller*, *repo
 server*, *API server*, dan Redis untuk GitOps; proses pemeriksa dan *runbook*
 untuk imperatif. Pengamat netral tidak dihitung sebagai biaya lengan. Saya juga
 mencatat jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian *watch*.
-Metrik diambil dari Prometheus dengan resolusi 30 detik, sehingga nilainya
-perkiraan beresolusi terbatas. Hosting Git, CI, penyimpanan, observabilitas,
+Gambaran indikatif: *control plane* ArgoCD sekitar 0,22 core dan 730 MB;
+proses pemeriksa sekitar 28 MB dengan sekitar 0,01 CPU-s per sel. Nilai tabel
+yang tepat masih `TBD`. Metrik diambil dari Prometheus dengan resolusi 30 detik,
+sehingga nilainya perkiraan beresolusi terbatas; tidak ada klaim biaya
+per-kejadian yang presisi. Hosting Git, CI, penyimpanan, observabilitas,
 lisensi, waktu orang, dan total biaya kepemilikan tidak diukur. Lihat Bab III
 §Batas Biaya dan Bab V §Biaya dan Overhead.
 
@@ -116,16 +121,19 @@ efek periode tetap ada dan dilaporkan sebagai keterbatasan.
 
 Tidak boleh mengklaim peringkat universal antara GitOps dan prosedur imperatif,
 total biaya kepemilikan, temuan audit atau keamanan, hubungan kausal, atau
-estimasi populasi. H bukan uji *build* rusak. I hanya cakupan satu label. Hasil
-batch final belum ada dan tetap `TBD` sampai analisis selesai. Lihat Bab V
-§Keterbatasan.
+estimasi populasi. H bukan uji *build* rusak. I hanya cakupan satu label. Uji inferensial dan
+nilai biaya tabel yang tepat masih `TBD`; hasil deskriptif sudah dilaporkan di
+Bab IV. Lihat Bab V §Keterbatasan.
 
 ## A13. Apa status hasil batch final?
 
-Batch final sedang berjalan dan belum dianalisis pada saat naskah ini disusun.
-Seluruh angka hasil utama, cakupan I, rollback, dan biaya ditandai `TBD`. Tidak
-ada imputasi, tidak ada perkiraan, dan tidak ada klaim populasi atau kausal
-sebelum data dianalisis. Lihat Bab IV dan Bab V §Temuan Utama.
+Batch final selesai: 100 sel terminal, 95 dianalisis, 5 sel I imperatif
+*right-censored*. Deteksi 0,07–0,13 detik dan praktis setara; pemulihan imperatif
+lebih cepat di B/C/E (selisih -0,93 sampai -1,27 detik); D hampir sama (-0,087
+detik). Cakupan I: GitOps 5/5 median 2,391 detik, imperatif 0/5. Rollback H:
+GitOps 25,574 detik, imperatif 1,507 detik. Biaya residen ArgoCD lebih besar
+(indikatif 0,22 core/730 MB vs 28 MB/0,01 CPU-s per sel). Uji inferensial dan
+nilai biaya tabel yang tepat tetap `TBD`. Lihat Bab IV dan Bab V §Temuan Utama.
 
 # Bagian B — Studi pendahuluan (210 sel + 80 sel)
 
@@ -183,7 +191,7 @@ deskriptif, bukan estimasi kausal atau estimasi populasi. Lihat A11, Bab III
 
 ## 6. Mengapa satu pertanyaan penelitian dengan dua metrik?
 
-`TBD` — rancangan baru tidak memakai pertanyaan penelitian sebagai rumusan
+`TBD` — rancangan final tidak memakai pertanyaan penelitian sebagai rumusan
 utama. Rumusan baru adalah tujuan analisis tiga dimensi: mekanisme rekonsiliasi,
 ketepatan waktu deteksi/pemulihan/rollback, dan biaya kontrol. Lihat A2 dan
 Bab I §Rumusan Masalah. Jawaban lama tentang dua metrik hanya berlaku untuk
@@ -283,11 +291,11 @@ dilaporkan sebagai keterbatasan dan pekerjaan lanjutan, bukan hasil. Lihat Bab V
 
 ## 17. Apakah biaya sudah diukur?
 
-`TBD` — batch pendahuluan tidak mengukur biaya. Rancangan baru mengukur biaya
-kontrol terbatas: CPU dan memori komponen kontrol ArgoCD serta proses pemeriksa
-dan runbook. Angka batch baru belum tersedia dan ditandai `TBD`. Hosting Git, CI,
-penyimpanan, observabilitas, waktu orang, dan total biaya kepemilikan tidak
-diukur. Lihat A8 dan Bab V §Biaya dan Overhead.
+`TBD` — batch pendahuluan tidak mengukur biaya. Rancangan final memberi gambaran
+indikatif: ArgoCD sekitar 0,22 core/730 MB, pemeriksa sekitar 28 MB/0,01 CPU-s
+per sel. Nilai tabel yang tepat masih `TBD` karena Prometheus beresolusi 30
+detik. Hosting Git, CI, penyimpanan, observabilitas, waktu orang, dan total biaya
+kepemilikan tidak diukur. Lihat A8 dan Bab V §Biaya dan Overhead.
 
 ## 18. Apakah kolaborasi, waktu tinjauan, audit, dan kepemilikan insiden diukur?
 
