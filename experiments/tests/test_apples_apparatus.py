@@ -1037,7 +1037,7 @@ class GitOpsTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         repo_path = Path(temp.name)
-        subprocess.run(["git", "init", "-q", str(repo_path)], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(repo_path)], check=True)
         subprocess.run(
             ["git", "-C", str(repo_path), "config", "user.email", "test@example.com"],
             check=True,
