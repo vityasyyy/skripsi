@@ -39,6 +39,7 @@ class Release:
     bad_commit: str | None = None
     revert_commit: str | None = None
     bad_image: str | None = None
+    base_branch: str = "main"
     pushed: bool = False
     restored_target_revision: str | None = None
     commands: list = field(default_factory=list)
@@ -50,6 +51,7 @@ class Release:
             "bad_commit": self.bad_commit,
             "revert_commit": self.revert_commit,
             "bad_image": self.bad_image,
+            "base_branch": self.base_branch,
             "pushed": self.pushed,
             "restored_target_revision": self.restored_target_revision,
             "commands": [
@@ -483,7 +485,12 @@ def create_release(
             raise GitOpsError("local base does not match the frozen source revision")
         if remote_branch(repo, base_branch) != expected_revision:
             raise GitOpsError("remote base does not match the frozen source revision")
-    release = Release(branch=branch, base_commit=base, bad_image=image)
+    release = Release(
+        branch=branch,
+        base_commit=base,
+        bad_image=image,
+        base_branch=base_branch,
+    )
     try:
         repo.create_branch(branch, base_branch, release.commands)
         tag = image.split("@")[0].rsplit(":", 1)[-1]
@@ -499,13 +506,15 @@ def create_release(
         # A targetRevision patch may have succeeded before a later failure.
         with contextlib.suppress(Exception):
             current = get_application(kubectl, app, namespace)
-            if ((current.get("spec") or {}).get("source") or {}).get("targetRevision") != "main":
-                release.commands.extend(set_target_revision(kubectl, app, namespace, "main"))
+            if ((current.get("spec") or {}).get("source") or {}).get(
+                "targetRevision"
+            ) != base_branch:
+                release.commands.extend(set_target_revision(kubectl, app, namespace, base_branch))
         raise
     finally:
-        # Leave the stack checkout on main even when an intermediate step fails.
+        # Leave the stack checkout on the release base even on failure.
         with contextlib.suppress(GitOpsError):
-            repo.switch("main")
+            repo.switch(base_branch)
     return release
 
 

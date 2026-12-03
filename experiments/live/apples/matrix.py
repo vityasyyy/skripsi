@@ -9,6 +9,7 @@ B, C, D, H, I x 2 arms x 1 rep. The 180/260/three-arm plans are retired.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import random
@@ -219,25 +220,34 @@ def _prepare_experiment_branch(args: argparse.Namespace, batch_id: str) -> dict 
     clock = model.Clock()
     kubectl = transport.Kubectl(clock)
     isolation = gitops.isolate_target_revision(kubectl, args.app, args.argocd_namespace, clock)
-    commands = gitops.set_target_revision(
-        kubectl, args.app, args.argocd_namespace, args.experiment_branch
-    )
-    if not gitops.wait_for_revision(
-        kubectl,
-        args.app,
-        args.argocd_namespace,
-        args.source_revision or "",
-        180.0,
-        clock,
-    ):
-        gitops.restore_target_revision_isolation(kubectl, args.argocd_namespace, isolation)
-        raise BatchError("experiment branch did not become the Application revision")
-    return {
+    evidence = {
         "branch": args.experiment_branch,
         "isolation": isolation,
-        "commands": [command.as_dict() for command in commands],
+        "commands": [],
         "batch_id": batch_id,
+        "restored": False,
     }
+    try:
+        commands = gitops.set_target_revision(
+            kubectl, args.app, args.argocd_namespace, args.experiment_branch
+        )
+        evidence["commands"] = [command.as_dict() for command in commands]
+        if not gitops.wait_for_revision(
+            kubectl,
+            args.app,
+            args.argocd_namespace,
+            args.source_revision or "",
+            180.0,
+            clock,
+        ):
+            raise BatchError("experiment branch did not become the Application revision")
+    except Exception:
+        with contextlib.suppress(Exception):
+            gitops.set_target_revision(kubectl, args.app, args.argocd_namespace, "main")
+        with contextlib.suppress(Exception):
+            gitops.restore_target_revision_isolation(kubectl, args.argocd_namespace, isolation)
+        raise
+    return evidence
 
 
 def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) -> None:
@@ -250,18 +260,24 @@ def _restore_experiment_branch(args: argparse.Namespace, evidence: dict | None) 
 
     clock = model.Clock()
     kubectl = transport.Kubectl(clock)
-    gitops.set_target_revision(kubectl, args.app, args.argocd_namespace, "main")
-    repo = gitops.GitRepo(args.stack_repo, clock)
-    if not gitops.wait_for_revision(
-        kubectl,
-        args.app,
-        args.argocd_namespace,
-        repo.head("main"),
-        180.0,
-        clock,
-    ):
-        raise BatchError("Application did not return to main")
-    gitops.restore_target_revision_isolation(kubectl, args.argocd_namespace, evidence["isolation"])
+    try:
+        gitops.set_target_revision(kubectl, args.app, args.argocd_namespace, "main")
+        repo = gitops.GitRepo(args.stack_repo, clock)
+        if not gitops.wait_for_revision(
+            kubectl,
+            args.app,
+            args.argocd_namespace,
+            repo.head("main"),
+            180.0,
+            clock,
+        ):
+            raise BatchError("Application did not return to main")
+        evidence["restored"] = True
+    finally:
+        if evidence.get("isolation") is not None:
+            gitops.restore_target_revision_isolation(
+                kubectl, args.argocd_namespace, evidence["isolation"]
+            )
 
 
 def main(argv: list[str] | None = None) -> int:

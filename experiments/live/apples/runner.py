@@ -1110,13 +1110,19 @@ def run_cell(
                         scenarios.cleanup_g_annotation(kubectl, namespace).as_dict(),
                     )
                 if cell.scenario == "I":
-                    command = scenarios.reset_i(
-                        kubectl,
-                        contract_value.contract,
-                        frozen_module.label_value(contract_value, frozen_module.COVERAGE_LABEL),
-                        clock,
+                    expected_label = frozen_module.label_value(
+                        contract_value, frozen_module.COVERAGE_LABEL
                     )
+                    command = scenarios.reset_i(kubectl, contract_value.contract, expected_label)
                     _safe_write(cell_dir / "i-reset.json", command.as_dict())
+                    reset_deployment = (
+                        kubectl.get("Deployment", model.WEB_DEPLOYMENT, namespace) or {}
+                    )
+                    reset_labels = (reset_deployment.get("metadata") or {}).get("labels") or {}
+                    i_reset_ok = bool(
+                        command.ok
+                        and reset_labels.get(frozen_module.COVERAGE_LABEL) == expected_label
+                    )
                 postcondition = _postcondition(
                     kubectl,
                     contract_value,
@@ -1128,6 +1134,11 @@ def run_cell(
                     cell.interval,
                     clock,
                 )
+                if not i_reset_ok:
+                    postcondition = {
+                        "verified": False,
+                        "error": "coverage label reset failed",
+                    }
                 reset = postcondition
             except Exception as error:
                 postcondition = {"verified": False, "error": f"{type(error).__name__}: {error}"}
