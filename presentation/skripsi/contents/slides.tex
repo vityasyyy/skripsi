@@ -122,28 +122,22 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \begin{frame}
     \frametitle{Apa yang berubah sejak seminar}
     \lead{Kritik seminar bahwa perbandingan belum cukup adil dan ``mengapa'' belum terlihat saya jawab dengan rerun \textit{watch-only} yang menyamakan manifest, pengamat, dan otoritas koreksi.}
-    {\fontsize{7.3}{9.2}\selectfont
-    \renewcommand{\arraystretch}{1.04}
-    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.6cm}|}
+    {\fontsize{9.2}{11.2}\selectfont
+    \renewcommand{\arraystretch}{1.10}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.0cm}|}
         \hline
         \textbf{Poin} & \textbf{Perubahan} & \textbf{Bukti} \\
         \hline
-        Arif: judul Bab IV formal & Subbab dinamai formal: Waktu Deteksi, Waktu Pemulihan, Uji Berpasangan, Cakupan I, Rollback H, Biaya Kontrol, Validitas, Interpretasi & Bab IV \\
+        Arif & Judul subbab Bab IV formal; alur tahap dulu lalu ``mengapa''; mekanisme dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Bab IV; \S Interpretasi \\
         \hline
-        Arif: tahap dulu, lalu ``mengapa'' & Alur deck: mekanisme, fairness, 100 sel, hasil; ``mengapa'' dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Slide 4--12 \\
+        Faizal & Perbandingan disamakan: manifest, pengamat, \textit{watch}, otoritas koreksi. Operasi GitOps (ArgoCD \textit{watch} + \textit{fallback} 30 dtk) dibedah & Bab III; Bab II \\
         \hline
-        Arif: mengapa hasilnya terjadi & Deteksi sama karena kedua lengan \textit{watch}; pemulihan berbeda karena jalur koreksi; I karena cakupan; H karena \textit{resync} 30 dtk & Tabel 4.4--4.8 \\
+        Penulis & \textit{Purpose statement}; metrik biaya/cakupan/rollback; rekonsiliasi sebagai objek utama; visual mekanisme/fairness & Bab I; Tabel 4.4--4.8; Figur 2.1/3.2 \\
         \hline
-        Faizal: imperatif dan GitOps mungkin sama & Keduanya \textit{watch}, manifest, pengamat, dan otoritas koreksi sama; perbedaan tersisa adalah cakupan dan jalur koreksi & Bab III; I 5/5 vs 0/5; deteksi $p=1{,}000$ \\
-        \hline
-        Faizal: lihat operasi GitOps & Jalur ArgoCD v2.12.0 dan \textit{fallback} 30 dtk dibedah; rollback GitOps 25,574 vs 1,507 dtk & Bab II; Tabel 4.7 \\
-        \hline
-        Sendiri: purpose, metrik, rekonsiliasi, visual & \textit{Purpose statement}; biaya/cakupan/rollback; rekonsiliasi sebagai objek utama; visual mekanisme/fairness & Bab I; Tabel 4.4--4.8; Figur 2.1/3.2 \\
+        Bukti hasil & Deteksi Holm $p=1{,}000$; pemulihan B/C/E Holm $0{,}0156$; I 5/5 vs 0/5; H 25,574 vs 1,507 dtk & Bab IV \\
         \hline
     \end{tabularx}}
 \end{frame}
-
-\usebackgroundtemplate{\backgroundcontent}
 
 % =============================================
 % 3. Drift and impact
@@ -224,24 +218,14 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 8. Results placeholder
+% 8. Results
 % =============================================
 \begin{frame}
     \frametitle{Hasil utama}
-    \lead{Batch final selesai: 95 dari 100 sel dianalisis; 5 sel I imperatif \textit{right-censored}. Deteksi praktis setara; pemulihan imperatif lebih cepat di B, C, dan E.}
-    {\fontsize{8.9}{10.8}\selectfont
-    \renewcommand{\arraystretch}{1.16}
-    \begin{tabular}{@{}c>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.55cm}@{}}
-        \toprule
-        \textbf{Skenario} & \textbf{Deteksi GitOps} & \textbf{Deteksi imperatif-watch} & \textbf{Pemulihan GitOps} & \textbf{Pemulihan imperatif-watch} \\
-        \midrule
-        B & 0,107 & 0,111 & 2,300 & 1,199 \\
-        C & 0,110 & 0,100 & 2,197 & 1,265 \\
-        D & 0,073 & 0,077 & 1,264 & 1,178 \\
-        E & 0,117 & 0,125 & 2,497 & 1,224 \\
-        \bottomrule
-    \end{tabular}}
-    \note{Deteksi tidak signifikan (Holm p=1,000). Pemulihan B/C/E signifikan (Holm p=0,0156); D tidak (0,0684).}
+    \lead{Deteksi setara (0,07--0,13 dtk; Holm $p=1{,}000$). Pemulihan B/C/E lebih cepat pada imperatif-\textit{watch}; D terarah tetapi tidak signifikan ($p=0{,}0684$).}
+    \centering
+    \fullslidediagram[0.49\textheight]{fig-recovery-bars}
+    \note{Bar = median pemulihan; B/C/E Holm $p=0{,}0156$; D $p=0{,}0684$. Tabel lengkap di backup.}
 \end{frame}
 
 % =============================================
@@ -293,26 +277,23 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Biaya kontrol}
-    \lead{CPU dan memori residen komponen kontrol, ditambah rekonsiliasi, permintaan API, dan kejadian \textit{watch}. Pengamat tidak dihitung.}
-    {\fontsize{7.6}{9.6}\selectfont
-    \renewcommand{\arraystretch}{1.06}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.2cm}@{}}
-        \toprule
-        \textbf{Metrik} & \textbf{GitOps} & \textbf{Imperatif} \\
-        \midrule
-        Sel ($n$) & 50 & 50 \\
-        ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
-        ArgoCD memori median (MiB) & 697,5 & 699,9 \\
-        \textit{Checker} CPU total (detik) & -- & 3,430 \\
-        \textit{Checker} CPU median (detik) & -- & 0,010 \\
-        \textit{Checker} RSS median (MiB) & -- & 26,7 \\
-        Rekonsiliasi, jumlah (sel nol) & 1846 (37/50) & 1673 (36/50) \\
-        Rekonsiliasi, durasi total & 1770 & 2118 \\
-        Permintaan API (sel nol) & 6274 (40/50) & 0 (50/50) \\
-        Kejadian klaster (sel nol) & 2497 (36/50) & 1654 (37/50) \\
-        \bottomrule
-    \end{tabular}}
-    \note{Prometheus 30 dtk; angka \textit{resolution-limited}; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan.}
+    \lead{Yang diukur hanya biaya kontrol dalam batas eksperimen; pengamat tidak dihitung.}
+    \begin{center}
+    \setlength{\fboxsep}{8pt}
+    \colorbox{gitopsblue!8}{\begin{minipage}{0.88\textwidth}
+        {\bfseries\color{gitopsblue} ArgoCD resident}\quad
+        sekitar 0,24 core / 698 MiB pada apparatus; rentang median 0,2215--0,2405 core dan 697,5--699,9 MiB.
+    \end{minipage}}\\[7pt]
+    \colorbox{imperativegray!8}{\begin{minipage}{0.88\textwidth}
+        {\bfseries\color{imperativegray} Pemeriksa menambahkan}\quad
+        sekitar 26,7 MiB RSS dan 0,010 CPU-s per sel.
+    \end{minipage}}\\[7pt]
+    \colorbox{okgreen!10}{\begin{minipage}{0.88\textwidth}
+        {\bfseries\color{okgreen!60!black} Batas biaya}\quad
+        Prometheus 30 dtk, \textit{resolution-limited}; ArgoCD adalah lantai bersama, bukan delta perlakuan; ini bukan TCO.
+    \end{minipage}}
+    \end{center}
+    \note{Sel nol bukan bukti nol kejadian. Hosting Git, CI, penyimpanan, observabilitas, dan waktu orang tidak diukur.}
 \end{frame}
 
 % =============================================
@@ -366,7 +347,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Kesimpulan}
-    \lead{Hasil batch final; uji berpasangan dan tabel biaya sudah tersedia.}
+    \lead{Tiga temuan: deteksi setara; pemulihan bergantung jalur; cakupan, rollback, dan biaya adalah \textit{trade-off}.}
     {\fontsize{10.2}{12.4}\selectfont
     \renewcommand{\arraystretch}{1.10}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
@@ -391,7 +372,53 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \appendix
 
 % ---------------------------------------------
-% B4: Scenarios
+% B3: Detailed revision mapping
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: pemetaan detail perubahan}
+    {\fontsize{7.4}{9.4}\selectfont
+    \renewcommand{\arraystretch}{1.04}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.6cm}|}
+        \hline
+        \textbf{Poin} & \textbf{Perubahan} & \textbf{Bukti} \\
+        \hline
+        Arif: judul Bab IV formal & Subbab dinamai formal: Waktu Deteksi, Waktu Pemulihan, Uji Berpasangan, Cakupan I, Rollback H, Biaya Kontrol, Validitas, Interpretasi & Bab IV \\
+        \hline
+        Arif: tahap dulu, lalu ``mengapa'' & Alur deck: mekanisme, fairness, 100 sel, hasil; ``mengapa'' dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Bab II--IV \\
+        \hline
+        Arif: mengapa hasilnya terjadi & Deteksi sama karena kedua lengan \textit{watch}; pemulihan berbeda karena jalur koreksi; I karena cakupan; H karena \textit{resync} 30 dtk & Tabel 4.4--4.8 \\
+        \hline
+        Faizal: imperatif dan GitOps mungkin sama & Keduanya \textit{watch}, manifest, pengamat, dan otoritas koreksi sama; perbedaan tersisa adalah cakupan dan jalur koreksi & Bab III; I 5/5 vs 0/5; deteksi $p=1{,}000$ \\
+        \hline
+        Faizal: lihat operasi GitOps & Jalur ArgoCD v2.12.0 dan \textit{fallback} 30 dtk dibedah; rollback GitOps 25,574 vs 1,507 dtk & Bab II; Tabel 4.7 \\
+        \hline
+        Sendiri: purpose, metrik, rekonsiliasi, visual & \textit{Purpose statement}; biaya/cakupan/rollback; rekonsiliasi sebagai objek utama; visual mekanisme/fairness & Bab I; Tabel 4.4--4.8; Figur 2.1/3.2 \\
+        \hline
+    \end{tabularx}}
+\end{frame}
+
+% ---------------------------------------------
+% B4: Full results table
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: tabel hasil lengkap}
+    {\fontsize{8.0}{10.0}\selectfont
+    \renewcommand{\arraystretch}{1.10}
+    \begin{tabular}{@{}c r r r r@{}}
+        \toprule
+        \textbf{Skenario} & \textbf{Deteksi GitOps} & \textbf{Deteksi imperatif} & \textbf{Pemulihan GitOps} & \textbf{Pemulihan imperatif} \\
+        \midrule
+        B & 0,107 & 0,111 & 2,300 & 1,199 \\
+        C & 0,110 & 0,100 & 2,197 & 1,265 \\
+        D & 0,073 & 0,077 & 1,264 & 1,178 \\
+        E & 0,117 & 0,125 & 2,497 & 1,224 \\
+        \bottomrule
+    \end{tabular}}
+    \note{Detik. Deteksi Holm $p=1{,}000$; pemulihan B/C/E Holm $p=0{,}0156$, D $0{,}0684$.}
+\end{frame}
+
+% ---------------------------------------------
+% B5: Scenarios
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: skenario lengkap}
@@ -520,7 +547,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % B9: Full cost table
 % ---------------------------------------------
 \begin{frame}
-    \frametitle{Backup: biaya kontrol lengkap}
+    \frametitle{Backup B6: biaya kontrol lengkap}
     {\fontsize{7.4}{9.2}\selectfont
     \renewcommand{\arraystretch}{1.04}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}

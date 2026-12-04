@@ -1,0 +1,60 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\useasboundingbox (0,0.15) rectangle (13.2,5.95);
+
+\def\xzero{2.35}
+\def\scale{4.0}
+
+% Grid and axis
+\foreach \v/\x in {0/0,0.5/2.0,1.0/4.0,1.5/6.0,2.0/8.0,2.5/10.0}{
+  \draw[grid] ({\xzero+\x},0.85) -- ({\xzero+\x},5.05);
+  \node[smalllabel, anchor=north] at ({\xzero+\x},0.78) {\v};
+}
+\draw[axis] (\xzero,0.85) -- ({\xzero+10.4},0.85);
+\node[smalllabel, anchor=south east] at ({\xzero+10.4},0.95) {detik};
+
+% Legend
+\fill[gitopsblue!75] (0.15,5.55) rectangle ++(0.28,0.18);
+\node[smalllabel, anchor=west] at (0.50,5.64) {GitOps};
+\fill[imperativegray!65] (2.15,5.55) rectangle ++(0.28,0.18);
+\node[smalllabel, anchor=west] at (2.50,5.64) {Imperatif-watch};
+
+% Rows: scenario, y, gitops, imperative
+\def\rowB{4.55}
+\def\rowC{3.55}
+\def\rowD{2.55}
+\def\rowE{1.55}
+
+% B
+\node[value, anchor=west] at (0.15,\rowB) {B};
+\fill[gitopsblue!75] ({\xzero},{\rowB+0.12}) rectangle ++({2.300*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+2.300*\scale+0.08},{\rowB+0.25}) {2,30};
+\fill[imperativegray!65] ({\xzero},{\rowB-0.38}) rectangle ++({1.199*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+1.199*\scale+0.08},{\rowB-0.25}) {1,20};
+
+% C
+\node[value, anchor=west] at (0.15,\rowC) {C};
+\fill[gitopsblue!75] ({\xzero},{\rowC+0.12}) rectangle ++({2.197*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+2.197*\scale+0.08},{\rowC+0.25}) {2,20};
+\fill[imperativegray!65] ({\xzero},{\rowC-0.38}) rectangle ++({1.265*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+1.265*\scale+0.08},{\rowC-0.25}) {1,27};
+
+% D
+\node[value, anchor=west] at (0.15,\rowD) {D};
+\fill[gitopsblue!75] ({\xzero},{\rowD+0.12}) rectangle ++({1.264*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+1.264*\scale+0.08},{\rowD+0.25}) {1,26};
+\fill[imperativegray!65] ({\xzero},{\rowD-0.38}) rectangle ++({1.178*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+1.178*\scale+0.08},{\rowD-0.25}) {1,18};
+
+% E
+\node[value, anchor=west] at (0.15,\rowE) {E};
+\fill[gitopsblue!75] ({\xzero},{\rowE+0.12}) rectangle ++({2.497*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+2.497*\scale+0.08},{\rowE+0.25}) {2,50};
+\fill[imperativegray!65] ({\xzero},{\rowE-0.38}) rectangle ++({1.224*\scale},0.26);
+\node[smalllabel, anchor=west] at ({\xzero+1.224*\scale+0.08},{\rowE-0.25}) {1,22};
+
+\end{tikzpicture}
+\end{document}
