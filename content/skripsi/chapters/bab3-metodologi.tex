@@ -8,9 +8,9 @@ Kedua lengan bukan dua \textit{deployment} terpisah. Pada setiap pengujian lenga
 
 Rancangan final adalah \textit{watch-only}. Kedua lengan memakai \textit{watch} terhadap empat sumber daya kontrak yang sama. Lengan imperatif tidak memakai pemeriksaan berkala; pemeriksa adalah proses terpisah dengan \textit{watch} sendiri. Perbedaan yang diuji adalah cakupan kontrak, sinyal pengendali, dan jalur koreksi antara dua implementasi \textit{watch}, bukan \textit{watch} melawan \textit{poll}. Pengamatan dilakukan oleh satu pengamat netral yang membaca \textit{watch} dan keadaan penuh setiap satu detik. Kedua lengan berselang-seling dalam setiap pasangan skenario-pengulangan, dan urutan lengan diacak per pasangan dengan benih acak yang dicatat.
 
-Matriks pengumpulan berisi 100 sel: skenario B--E, dua lengan, sepuluh pengulangan (80 sel); skenario H, dua lengan, lima pengulangan (10 sel); dan skenario I, dua lengan, lima pengulangan (10 sel). Tidak ada lengan \textit{poll}, tidak ada blok sensitivitas 5 detik, dan tidak ada skenario F, G, atau A pada rancangan final. Batch pendahuluan 210 sel dan tindak lanjut 80 sel tetap dilaporkan sebagai konteks \textit{polling penalty}, bukan sebagai data primer.
+Matriks pengumpulan berisi 100 sel: skenario B--E, dua lengan, sepuluh pengulangan (80 sel); skenario H, dua lengan, lima pengulangan (10 sel); dan skenario I, dua lengan, lima pengulangan (10 sel). Tidak ada lengan \textit{poll}, tidak ada blok sensitivitas 5 detik, dan tidak ada skenario F, G, atau A pada rancangan final. Sesi pendahuluan 210 sel dan tindak lanjut 80 sel tetap dilaporkan sebagai konteks \textit{polling penalty}, bukan sebagai data primer.
 
-Penelitian ini mengukur perbedaan prosedur pada beban uji, setup, dan cakupan \textit{field} yang diuji, bukan efek universal seluruh paradigma imperatif atau GitOps. Karena kasus tidak dipilih acak dari populasi, rancangan tidak memberikan inferensi populasi \citep{cook1979quasi}. Lingkungan, manifest, \textit{image}, dan instrumen ditetapkan sebelum pengumpulan dan tidak diubah selama pengumpulan. Identitas teknis lengkap untuk reproduksi dicatat pada Lampiran A §Identitas Batch Baru.
+Penelitian ini mengukur perbedaan prosedur pada beban uji, setup, dan cakupan \textit{field} yang diuji, bukan efek universal seluruh paradigma imperatif atau GitOps. Karena kasus tidak dipilih acak dari populasi, rancangan tidak memberikan inferensi populasi \citep{cook1979quasi}. Lingkungan, manifest, \textit{image}, dan instrumen ditetapkan sebelum pengumpulan dan tidak diubah selama pengumpulan. Identitas teknis lengkap untuk reproduksi dicatat pada Lampiran A §Identitas Sesi Final.
 
 Pengulangan berjalan pada satu \textit{stack} dan satu periode, sehingga tidak sepenuhnya independen. Urutan lengan yang diacak per pasangan mengurangi efek periode, tetapi tidak menghapusnya; efek itu dibahas pada §Ancaman terhadap Validitas.
 
@@ -52,7 +52,7 @@ Kesetaraan ini bersifat prosedural, bukan identitas kode. Kedua lengan dapat men
 
 Biaya yang diukur dibatasi pada pemakaian CPU dan memori residen komponen kontrol masing-masing lengan dalam jendela pengukuran yang ditetapkan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch}. Untuk lengan GitOps, komponen yang dicatat adalah \textit{application controller}, \textit{repo server}, \textit{API server}, dan Redis. Untuk lengan imperatif, komponen yang dicatat adalah proses pemeriksa dan \textit{runbook}. Pengamat netral tidak dihitung sebagai biaya lengan.
 
-Batas itu mengecualikan hosting Git, CI, \textit{registry}, penyimpanan, observabilitas, lisensi, waktu orang, pelatihan, dan biaya organisasi. Nilai yang dilaporkan karena itu adalah biaya kontrol dalam batas eksperimen, bukan total biaya kepemilikan. Metrik diambil dari Prometheus dengan resolusi 30 detik, sehingga nilai biaya dibaca sebagai perkiraan beresolusi terbatas, bukan pengukuran kontinu. Jendela pengukuran diukur pada awal dan akhir setiap sel; Prometheus memakai resolusi 30 detik, dan proses pemeriksa memakai snapshot \texttt{ps}. Rincian alat dan satuan ada pada Lampiran A §Identitas Batch Baru.
+Batas itu mengecualikan hosting Git, CI, \textit{registry}, penyimpanan, observabilitas, lisensi, waktu orang, pelatihan, dan biaya organisasi. Nilai yang dilaporkan karena itu adalah biaya kontrol dalam batas eksperimen, bukan total biaya kepemilikan. Nilai biaya dicatat pada awal dan akhir setiap sel melalui Prometheus dengan resolusi \textit{scrape} 30 detik (sehingga bersifat perkiraan beresolusi terbatas, bukan pengukuran kontinu) serta snapshot \texttt{ps} untuk proses pemeriksa. Rincian alat dan satuan ada pada Lampiran A.
 
 \section{Alur Penelitian}
 \label{sec:alur-penelitian}
@@ -63,22 +63,22 @@ Alur satu sesi adalah sebagai berikut: identitas dan manifest dibekukan, uji ker
 
 \input{diagrams/fig-pipeline}
 
-Gambar~\ref{fig:bagan-alir-eksperimen} menempatkan pembekuan manifest dan uji kering sebelum pengumpulan, serta reset terverifikasi di antara pengulangan. Tidak ada jeda buatan setelah injeksi untuk menunggu respons manusia.
+Gambar~\ref{fig:bagan-alir-eksperimen} menempatkan penetapan manifest dan uji kering sebelum pengumpulan, serta reset terverifikasi dan jeda 60 detik di antara pengulangan. Tidak ada jeda buatan setelah injeksi untuk menunggu respons manusia.
 
 \section{Beban Uji dan Lingkungan}
 \label{sec:beban-uji}
 
-Beban uji adalah \textit{stack} InvenioRDM multi-service di namespace \texttt{invenio}. Render eksperimental berasal dari cabang \textit{stack} \texttt{exp/apparatus-no-hook-20261203}, memuat 26 objek Kubernetes, tanpa Job \texttt{invenio-setup} \textit{PostSync}, dengan SHA-256 \texttt{\seqsplit{84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682}} dan revisi sumber \texttt{\seqsplit{ab7fd096f32e0423d94de9e19ed68d0ab91e83a1}}. Kedua lengan memakai render yang sama. Setelah batch selesai, \texttt{targetRevision} dan \texttt{ignoreDifferences} pada \textit{stack} dipulihkan ke \texttt{main}; pemulihan itu adalah bagian dari protokol apparatus, bukan perlakuan tambahan.
+Beban uji adalah \textit{stack} InvenioRDM multi-service di namespace \texttt{invenio}. Render eksperimental berasal dari cabang \textit{stack} \texttt{exp/apparatus-no-hook-20261203}, memuat 26 objek Kubernetes, tanpa Job \texttt{invenio-setup} \textit{PostSync}, dengan SHA-256 \texttt{\seqsplit{84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682}} dan revisi sumber \texttt{\seqsplit{ab7fd096f32e0423d94de9e19ed68d0ab91e83a1}}. Kedua lengan memakai render yang sama. Setelah sesi selesai, \texttt{targetRevision} dan \texttt{ignoreDifferences} pada \textit{stack} dipulihkan ke \texttt{main}; pemulihan itu adalah bagian dari protokol setup, bukan perlakuan tambahan.
 
-Kontrak \textit{field} mencakup empat sumber daya terpilih, yaitu Deployment web, ConfigMap konfigurasi aplikasi, Service web, dan SealedSecret aplikasi. Nama objek, hash render, dan daftar \textit{field} final dibekukan sebelum pengumpulan dan dicatat pada Lampiran A §Identitas Batch Baru; daftar itu dipakai sama pada kedua lengan. Jumlah objek render bukan jumlah komponen aplikasi yang telah diverifikasi.
+Kontrak \textit{field} mencakup empat sumber daya terpilih, yaitu Deployment web, ConfigMap konfigurasi aplikasi, Service web, dan SealedSecret aplikasi. Nama objek, hash render, dan daftar \textit{field} final ditetapkan sebelum pengumpulan dan dicatat pada Lampiran A; daftar itu dipakai sama pada kedua lengan. Jumlah objek render bukan jumlah komponen aplikasi yang telah diverifikasi.
 
 Rancangan dibatasi pada satu klaster Kubernetes, satu \textit{stack} InvenioRDM mirip produksi, dan satu implementasi GitOps, yaitu ArgoCD v2.12.0, tanpa \textit{stack} atau \textit{deployment} kembar. Namespace \texttt{exp-invenio-drift} adalah namespace karantina yang diperiksa agar tidak berisi residu, bukan lengan kedua. Komponen infrastruktur bersama tidak dapat diisolasi dari perlakuan karena satu \textit{stack} dipakai bergantian.
 
-Konteks \textit{deployment}, termasuk versi runtime selain ArgoCD, berasal dari catatan pengumpulan dan dicatat pada Lampiran A §Identitas Batch Baru. Versi ArgoCD v2.12.0 dan nilai \texttt{timeout.reconciliation} 30 detik pada \path{k8s/infra/argocd/patches/argocd-cm.yaml} adalah konfigurasi apparatus dari repositori \textit{stack} \citep{invenioGitops2026}, bukan hasil pengukuran penelitian ini. Perilaku aktual jalur \textit{watch} diukur melalui ketidakcocokan yang diamati pengamat dan sinyal pengendali, bukan disimpulkan dari nilai konfigurasi.
+Konteks \textit{deployment}, termasuk versi runtime selain ArgoCD, berasal dari catatan pengumpulan dan dicatat pada Lampiran A. Versi ArgoCD v2.12.0 dan nilai \texttt{timeout.reconciliation} 30 detik pada \path{k8s/infra/argocd/patches/argocd-cm.yaml} adalah konfigurasi setup dari repositori \textit{stack} \citep{invenioGitops2026}, bukan hasil pengukuran penelitian ini. Perilaku aktual jalur \textit{watch} diukur melalui ketidakcocokan yang diamati pengamat dan sinyal pengendali, bukan disimpulkan dari nilai konfigurasi.
 
 \input{diagrams/fig-runtime-architecture}
 
-Gambar~\ref{fig:arsitektur-runtime} memisahkan jalur deklarasi dari jalur pengamatan: Git menyimpan deklarasi dan ArgoCD merekonsiliasinya, sedangkan pengamat netral membaca keadaan klaster dan sinyal lengan. Prometheus dan penyimpanan persisten berada di luar kontrak pemeriksaan kecocokan. Pemisahan itu mencegah kesetaraan konfigurasi tertukar dengan kesehatan layanan atau isi penyimpanan.
+Gambar~\ref{fig:arsitektur-runtime} memisahkan jalur deklarasi, jalur koreksi kedua lengan, dan jalur pengamatan: Git menyimpan deklarasi beku untuk ArgoCD di dalam klaster, sedangkan salinan manifest beku dengan SHA-256 yang sama dipakai oleh pemeriksa imperatif-\textit{watch} dan \textit{runbook} \texttt{kubectl} di host eksperimen. Pengamat netral berdiri terpisah secara baca-saja untuk membaca keadaan klaster dan sinyal lengan. Prometheus dan penyimpanan persisten berada di luar kontrak pemeriksaan kecocokan, sehingga kesetaraan konfigurasi tidak tertukar dengan kesehatan layanan atau isi penyimpanan.
 
 \section{Intervensi dan Skenario}
 \label{sec:intervensi-skenario}
@@ -129,7 +129,7 @@ Intervensi adalah satu perubahan terkontrol terhadap kondisi sumber daya dalam s
   \end{tabularx}
 \end{table}
 
-Tabel~\ref{tab:peta-skenario} merangkum peran setiap skenario. Pemisahan ini mencegah H dan I mengaburkan estimasi drift terkelola. Skenario F, G, dan A dari batch pendahuluan tidak masuk rancangan final; datanya tetap berada di Lampiran sebagai konteks.
+Tabel~\ref{tab:peta-skenario} merangkum peran setiap skenario. Pemisahan ini mencegah H dan I mengaburkan estimasi drift terkelola. Skenario F, G, dan A dari sesi pendahuluan tidak masuk rancangan final; datanya tetap berada di Lampiran sebagai konteks.
 
 Pada skenario B, perubahan \textit{tag} \textit{image} dilakukan pada Deployment web dan diverifikasi melalui pembacaan balik. Pada C, nilai ConfigMap diubah tanpa mengubah deklarasi. Pada D, Deployment dihapus dan pemulihan harus mengembalikan objek beserta seluruh \textit{field} yang diperiksa. Pada E, batas memori diubah pada \textit{field} yang telah ditetapkan.
 
@@ -157,6 +157,13 @@ Waktu rollback adalah $t_H-t_{0,H}$, yaitu waktu sampai kecocokan penuh pertama 
 \section{Definisi Variabel dan Metrik}
 \label{sec:definisi-metrik}
 
+Variabel penelitian dibagi menjadi tiga kelompok agar batas kausalitas dan kontrol eksperimen eksplisit:
+\begin{enumerate}
+  \item \textbf{Variabel bebas (perlakuan):} mekanisme manajemen konfigurasi, terdiri atas lengan GitOps (ArgoCD v2.12.0 dengan \textit{watch}, \textit{auto-sync}, dan \textit{self-heal}) serta lengan imperatif-\textit{watch} (pemeriksa luar klaster dengan \textit{watch} sendiri dan \textit{runbook} \texttt{kubectl}).
+  \item \textbf{Variabel terikat (luaran yang diukur):} waktu deteksi ($t_d - t_0$) dan waktu pemulihan ($t_r - t_0$) pada keluarga primer B--E; waktu dan keberhasilan rollback ($t_H - t_{0,H}$) pada skenario H; keberhasilan dan waktu cakupan label pada skenario I; serta biaya kontrol (CPU/memori residen, jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch}). Sinyal pengendali ($t_s$) dan penulisan API korektif pertama ($t_a$) dicatat sebagai variabel diagnostik.
+  \item \textbf{Variabel terkendali:} satu manifest beku (SHA-256 identik), kontrak empat sumber daya yang sama, mekanisme \textit{watch} pada kedua lengan, satu pengamat netral baca-saja (resolusi 1 detik), otoritas koreksi yang setara, horizon pengamatan 300 detik, jeda antarpercobaan 60 detik, dan urutan lengan yang diacak per pasangan dengan benih tercatat.
+\end{enumerate}
+
 Semua waktu berasal dari satu pengamat netral pada host pencatat. Setiap kejadian diberi waktu jam monotonik dalam detik dengan pecahan desimal serta cap waktu UTC untuk audit. Durasi dihitung dari jam monotonik, bukan dari selisih jam dinding. Pengamatan diaktifkan sebelum injeksi dan berlangsung pada interval nominal satu detik. Cap waktu adalah waktu selesainya pembacaan atau evaluasi yang memenuhi jendela, bukan waktu awal \textit{capture} dan bukan waktu kejadian yang diinterpolasi.
 
 \begin{itemize}
@@ -174,7 +181,7 @@ Gambar~\ref{fig:timeline-pengukuran} menempatkan $t_0$, $t_d$, $t_s$, $t_a$, dan
 
 Pemulihan berarti kecocokan inventaris dan \textit{field} yang diukur, bukan klaim bahwa seluruh layanan sehat atau tidak mengalami dampak lain. Kesehatan layanan dipakai sebagai pemeriksaan pengaman sebelum injeksi dan pemeriksaan setelah pemulihan; kesehatan tidak diskor, tidak dibandingkan antarlengan, dan tidak masuk skor kecocokan konfigurasi. Untuk skenario I, keberhasilan cakupan label dilaporkan terpisah dari $t_r$ primer.
 
-Biaya kontrol dicatat sebagai pemakaian CPU dan memori residen komponen kontrol masing-masing lengan, jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch} dalam jendela yang ditetapkan. Satuan, alat pengambilan sampel, dan jendela dicatat pada Lampiran A §Identitas Batch Baru; nilai per lengan ada pada Tabel~\ref{tab:hasil-biaya} dan Lampiran B. Biaya di luar batas pada §Batas Biaya tidak diukur dan tidak disimpulkan.
+Biaya kontrol dicatat sebagai pemakaian CPU dan memori residen komponen kontrol masing-masing lengan, jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch} dalam jendela yang ditetapkan. Satuan, alat pengambilan sampel, dan jendela dicatat pada Lampiran A; nilai per lengan ada pada Tabel~\ref{tab:hasil-biaya} dan Lampiran B. Biaya di luar batas pada §Batas Biaya tidak diukur dan tidak disimpulkan.
 
 \section{Protokol Pengulangan dan Penanganan Kegagalan}
 \label{sec:protokol-pengulangan}

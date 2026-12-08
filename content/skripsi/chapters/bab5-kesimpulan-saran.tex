@@ -2,20 +2,20 @@
 
 \section{Kesimpulan}
 
-Penelitian ini menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol antara prosedur imperatif-\textit{watch} otomatis dan GitOps pada satu \textit{stack} InvenioRDM. Batch final selesai dan hasil deskriptif, uji berpasangan, ukuran efek, serta tabel biaya tersedia. Bagian ini memisahkan temuan empiris dari kesimpulan rancangan yang dapat dipertanggungjawabkan.
+Penelitian ini menganalisis perbedaan mekanisme rekonsiliasi, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol antara prosedur imperatif-\textit{watch} otomatis dan GitOps pada satu \textit{stack} InvenioRDM. Bagian ini memisahkan temuan empiris sesi final dari kesimpulan rancangan yang dapat dipertanggungjawabkan.
 
 \subsection{Temuan Utama}
 \label{subsec:temuan-utama}
 
-Batch final menghasilkan 95 baris analisis dari 100 sel; lima sel I pada lengan imperatif berakhir sebelum label kembali dan dilaporkan sebagai \textit{right-censored}. Temuan deskriptifnya sebagai berikut.
+Sesi final menghasilkan 95 baris analisis dari 100 sel; lima sel I pada lengan imperatif berakhir sebelum label kembali dan dilaporkan sebagai \textit{right-censored}. Temuan utamanya sebagai berikut.
 \begin{enumerate}
-  \item \textbf{Mekanisme.} Dengan kedua lengan memakai \textit{watch}, waktu deteksi berada pada 0,07--0,13 detik dan praktis setara; keempat skenario tidak signifikan setelah Holm ($p=1{,}000$). Selisih besar 4,2--4,3 detik pada batch pendahuluan tidak muncul kembali; pola itu konsisten dengan penghapusan \textit{polling penalty}.
+  \item \textbf{Mekanisme.} Dengan kedua lengan memakai \textit{watch}, waktu deteksi berada pada 0,07--0,13 detik dan setara dalam batas resolusi pengamatan; keempat skenario tidak berbeda signifikan setelah Holm ($p=1{,}000$). Selisih besar 4,2--4,3 detik pada sesi pendahuluan tidak muncul kembali; pola itu konsisten dengan penghapusan \textit{polling penalty}.
   \item \textbf{Ketepatan waktu.} Lengan imperatif-\textit{watch} lebih cepat pada pemulihan B, C, dan E (median selisih berpasangan -1,127, -1,115, dan -1,227 detik) dan signifikan setelah Holm ($p=0{,}0156$); D tidak signifikan setelah Holm ($p=0{,}0684$). Pada rollback H, GitOps membutuhkan median 25,574 detik dan lengan imperatif 1,507 detik; GitOps menunggu jadwal \textit{resync} 30 detik.
-  \item \textbf{Cakupan.} GitOps mengembalikan label I pada 5/5 sel dengan median 2,391 detik; lengan imperatif 0/5. Ini adalah temuan cakupan kontrak, bukan waktu primer.
-  \item \textbf{Biaya kontrol.} \textit{Control plane} ArgoCD memakai CPU median 0,2405 versus 0,2215 core dan memori median 697,5 versus 699,9 MiB. Proses pemeriksa memakai CPU total 3,430 detik (median 0,010 detik) dan RSS median 26,7 MiB; pengamat tidak dihitung. ArgoCD resident adalah lantai bersama, bukan delta perlakuan, dan metrik dibatasi resolusi Prometheus 30 detik.
+  \item \textbf{Cakupan.} GitOps mengembalikan label I pada 5/5 sel dengan median 2,391 detik; lengan imperatif 0/5. Hasil ini menunjukkan batas cakupan kontrak, bukan metrik waktu primer.
+  \item \textbf{Biaya kontrol.} \textit{Control plane} ArgoCD memakai CPU median 0,2405 versus 0,2215 core dan memori median 697,5 versus 699,9 MiB. Proses pemeriksa memakai CPU total 3,430 detik (median 0,010 detik) dan RSS median 26,7 MiB; pengamat tidak dihitung. Biaya residen ArgoCD adalah beban dasar bersama (aktif pada kedua lengan), bukan biaya tambahan khusus GitOps, dan metrik dibatasi resolusi Prometheus 30 detik.
 \end{enumerate}
 
-Uji berpasangan dan ukuran efek dilaporkan pada Bab IV §Uji Berpasangan dan Ukuran Efek. Temuan itu tidak dibaca sebagai estimasi populasi, hubungan sebab-akibat, atau peringkat universal. Skenario H hanya berlaku untuk protokol rollback yang diuji, dan I hanya untuk label yang diuji.
+Uji berpasangan dan ukuran efek dilaporkan pada Bab IV §Uji Berpasangan dan Ukuran Efek. Secara keseluruhan, temuan ini menjawab masalah ketimpangan pembanding yang diangkat pada Bab I: ketika mekanisme \textit{watch}, manifest, dan otoritas koreksi disetarakan, keunggulan kecepatan deteksi GitOps hilang dan pemulihan B, C, serta E justru lebih cepat pada prosedur imperatif-\textit{watch}. Keputusan memilih GitOps pada setup serupa karena itu perlu didasarkan pada kebutuhan cakupan deklaratif yang lebih luas (seperti skenario I) serta properti mekanismenya, sambil memperhitungkan jeda rollback berbasis \textit{resync} dan beban dasar \textit{control plane}, bukan pada klaim kecepatan mentah. Temuan ini tidak dibaca sebagai estimasi populasi, hubungan sebab-akibat, atau peringkat universal; skenario H hanya berlaku untuk protokol rollback yang diuji, dan I hanya untuk label yang diuji.
 
 \subsection{Kesimpulan Rancangan}
 \label{subsec:kesimpulan-rancangan}
@@ -52,7 +52,7 @@ Peta ini menjelaskan mengapa penelitian tidak dapat menyimpulkan bahwa GitOps le
 \section{Biaya dan \textit{Overhead}}
 \label{sec:biaya-overhead}
 
-Penelitian ini mengukur biaya kontrol dalam batas yang dinyatakan pada Bab III: CPU dan memori residen komponen kontrol masing-masing lengan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch}. Tabel biaya menunjukkan \textit{control plane} ArgoCD dengan CPU median 0,2405 versus 0,2215 core dan memori median 697,5 versus 699,9 MiB; proses pemeriksa memakai CPU total 3,430 detik (median 0,010 detik) dan RSS median 26,7 MiB. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Metrik dibatasi resolusi Prometheus 30 detik, sehingga tidak ada klaim biaya per-kejadian yang presisi. Biaya di luar batas itu tidak diukur, sehingga hasilnya tidak dapat dipakai untuk menyimpulkan total biaya kepemilikan.
+Penelitian ini mengukur biaya kontrol dalam batas yang dinyatakan pada Bab III: CPU dan memori residen komponen kontrol masing-masing lengan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, dan kejadian \textit{watch}. Tabel biaya menunjukkan \textit{control plane} ArgoCD dengan CPU median 0,2405 versus 0,2215 core dan memori median 697,5 versus 699,9 MiB; proses pemeriksa memakai CPU total 3,430 detik (median 0,010 detik) dan RSS median 26,7 MiB. Biaya residen ArgoCD adalah beban dasar bersama (aktif pada kedua lengan), bukan biaya tambahan khusus GitOps. Metrik dibatasi resolusi Prometheus 30 detik, sehingga tidak ada klaim biaya per-kejadian yang presisi. Biaya di luar batas itu tidak diukur, sehingga hasilnya tidak dapat dipakai untuk menyimpulkan total biaya kepemilikan.
 
 Komponen yang termasuk dalam batas pengukuran adalah:
 \begin{enumerate}
@@ -76,7 +76,7 @@ Pengamat netral tidak dihitung sebagai biaya lengan. Metrik diambil dari Prometh
     \hline
     Pemeriksa imperatif & CPU total 3,430 detik; CPU median 0,010 detik; RSS median 26,7 MiB & Diukur \\
     \hline
-    Aktivitas rekonsiliasi & Jumlah 1846 vs 1673; durasi 1770 vs 2118; API 6274 vs 0; kejadian 2497 vs 1654 & Diukur; \textit{resolution-limited} \\
+    Aktivitas rekonsiliasi & Jumlah 1846 vs 1673; durasi 1770 vs 2118 detik; API 6274 vs 0; kejadian 2497 vs 1654 & Diukur; \textit{resolution-limited} \\
     \hline
     Hosting Git dan CI & Menit CI, jumlah \textit{build}, dan penyimpanan \textit{registry} & Tidak diukur \\
     \hline
@@ -107,15 +107,15 @@ Keterbatasan kedua berkaitan dengan pengukuran. Pengamat netral membaca \textit{
 
 Keterbatasan ketiga berkaitan dengan cakupan biaya dan kapabilitas. Biaya kontrol hanya mencakup komponen yang dinyatakan dan tidak mencakup total biaya kepemilikan; metrik Prometheus beresolusi 30 detik. Rollback hanya diukur melalui skenario H pada referensi \textit{image} dengan digest yang sama. Cakupan I hanya menguji satu label non-selektor, bukan seluruh cakupan \textit{field} GitOps. Audit, alur tinjauan, dan kebijakan keamanan tidak diukur.
 
-Keterbatasan keempat berkaitan dengan studi pendahuluan. Batch 210 sel dan tindak lanjut 80 sel dipakai sebagai konteks \textit{polling penalty}, bukan data primer. Batch itu memakai lengan \textit{poll} dan belum menyamakan mekanisme \textit{watch}; angka 4,2--4,3 detik pada pemeriksa 5 detik dan 0,25--0,32 detik pada pemeriksa 1 detik tidak digabung dengan batch final.
+Keterbatasan keempat berkaitan dengan studi pendahuluan. Sesi 210 sel dan tindak lanjut 80 sel dipakai sebagai konteks \textit{polling penalty}, bukan data primer. Sesi itu memakai lengan \textit{poll} dan belum menyamakan mekanisme \textit{watch}; angka 4,2--4,3 detik pada pemeriksa 5 detik dan 0,25--0,32 detik pada pemeriksa 1 detik tidak digabung dengan sesi final.
 
 \section{Pekerjaan Lanjutan}
 \label{sec:pekerjaan-lanjutan}
 
-\subsection{Analisis dan Replikasi}
+\subsection{Replikasi dan Perluasan Implementasi}
 \label{subsec:replikasi}
 
-Prioritas pertama adalah menganalisis batch final sesuai protokol yang telah ditetapkan dan melaporkan hasil per skenario, termasuk pengamatan yang berhenti sebelum peristiwa dan cakupan I. Setelah itu, replikasi pada sekurang-kurangnya tiga \textit{stack} independen yang terisolasi diperlukan untuk memisahkan efek urutan dari efek lengan dan memperoleh estimasi varians antar-\textit{stack} yang tidak dapat diperoleh dari satu kasus.
+Prioritas pertama adalah replikasi pada sekurang-kurangnya tiga \textit{stack} independen yang terisolasi untuk memisahkan efek urutan dari efek lengan dan memperoleh estimasi varians antar-\textit{stack} yang tidak dapat diperoleh dari satu kasus.
 
 Prioritas berikutnya adalah membandingkan lebih dari satu implementasi GitOps, misalnya Flux atau ArgoCD dengan konfigurasi manajemen \textit{field} yang berbeda, menggunakan definisi metrik yang sama. Cakupan label I dapat diperluas untuk menguji batas kontrak beberapa agen. Perbandingan beberapa implementasi dapat menunjukkan seberapa umum pola itu, tanpa mengklaim penyebabnya. Pekerjaan lanjutan juga perlu mencakup \textit{workload} yang menyimpan \textit{state} dan yang tidak, karena keduanya memiliki risiko dan jalur pemulihan yang berbeda.
 
@@ -140,7 +140,7 @@ Tabel~\ref{tab:lanjutan} merangkum prioritas pekerjaan lanjutan beserta alasan d
     \hline
     Prioritas & Pekerjaan & Nilai utama & Sumber daya \\
     \hline
-    1 & Analisis batch final dan replikasi pada tiga \textit{stack} terisolasi & Memisahkan efek urutan dari efek lengan & Tinggi \\
+    1 & Replikasi pada tiga \textit{stack} terisolasi & Memisahkan efek urutan dari efek lengan & Tinggi \\
     \hline
     2 & Perbandingan alat GitOps kedua, misalnya Flux & Menguji generalitas pola cakupan \textit{field} & Sedang \\
     \hline

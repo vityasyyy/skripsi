@@ -57,17 +57,19 @@ Perbedaan kedua lengan tidak terletak pada ada atau tidaknya \textit{watch}, tet
 
 Pada ArgoCD v2.12.0, \textit{live state cache} berlangganan pembaruan objek dari API Kubernetes. Ketika sebuah objek berubah, \textit{cluster cache} memanggil \textit{callback} pembaruan objek di \texttt{controller/cache/cache.go}; \textit{callback} itu diteruskan ke \texttt{ApplicationController.handleObjectUpdated} di \texttt{controller/appcontroller.go}. Handler memetakan objek ke Application yang mengelolanya, memilih tingkat perbandingan, lalu memanggil \texttt{requestAppRefresh}. Permintaan itu masuk ke antrean penyegaran dan diproses oleh \texttt{processAppRefreshQueueItem}, yang menjalankan \texttt{CompareAppState} di \texttt{controller/state.go}. Jika kebijakan aplikasi mengizinkan, hasil perbandingan dapat memicu \texttt{autoSync} atau \texttt{selfHeal} \citep{argocd2024source, argocd2024}.
 
-Jalur itu menjelaskan mengapa reaksi dapat terjadi sebelum interval \textit{resync} periodik. Nilai \texttt{timeout.reconciliation} mengatur penyegaran periodik sebagai jaring pengaman, bukan satu-satunya pemicu perbandingan. Pada apparatus yang direncanakan, nilai itu disetel 30 detik melalui \path{k8s/infra/argocd/patches/argocd-cm.yaml} \citep{invenioGitops2026}. Nilai itu adalah konfigurasi apparatus, bukan hasil pengukuran penelitian ini. Reaksi aktual tetap bergantung pada antrean pengendali, waktu perbandingan, pembaruan status, dan resolusi pengamat; karena itu jalur \textit{watch} membuat sinyal pengendali cepat mungkin terjadi, tetapi tidak menjamin nilai tertentu.
+Jalur itu menjelaskan mengapa reaksi dapat terjadi sebelum interval \textit{resync} periodik. Nilai \texttt{timeout.reconciliation} mengatur penyegaran periodik sebagai jaring pengaman, bukan satu-satunya pemicu perbandingan. Pada setup penelitian ini, nilai itu disetel 30 detik melalui \path{k8s/infra/argocd/patches/argocd-cm.yaml} \citep{invenioGitops2026}. Nilai itu adalah konfigurasi setup, bukan hasil pengukuran penelitian ini. Reaksi aktual tetap bergantung pada antrean pengendali, waktu perbandingan, pembaruan status, dan resolusi pengamat; karena itu jalur \textit{watch} membuat sinyal pengendali cepat mungkin terjadi, tetapi tidak menjamin nilai tertentu.
 
 \subsection{Jalur \textit{watch} pada pemeriksa imperatif}
 
 Lengan imperatif juga memakai \textit{watch}, tetapi pemeriksanya adalah proses terpisah di luar klaster. Pemeriksa berlangganan perubahan pada empat sumber daya kontrak, menghitung perbedaan antara keadaan aktual dan manifest beku, lalu menjalankan \textit{runbook} yang menerapkan manifest beku untuk sumber daya yang terkena. Tidak ada interval \textit{poll} pada lengan ini. Karena pemeriksa memakai \textit{watch} sendiri, sinyal pengendali $t_s$ dapat muncul tanpa menunggu putaran pemeriksaan berkala.
 
-Cakupan pemeriksa dibatasi pada kontrak \textit{field} yang telah ditetapkan. Label non-selektor dapat berada di manifest beku tetapi tidak masuk kontrak pemeriksa; kasus itu diuji pada skenario I dan dilaporkan sebagai keberhasilan serta waktu cakupan, bukan sebagai waktu deteksi atau pemulihan primer.
+Cakupan pemeriksa dibatasi pada kontrak \textit{field} yang telah ditetapkan. Label non-selektor dapat berada di manifest beku tetapi tidak masuk kontrak pemeriksa; kasus itu diuji pada skenario I dan dilaporkan sebagai keberhasilan serta waktu cakupan, bukan sebagai waktu deteksi atau pemulihan primer. Gambar~\ref{fig:kontrol-loop-imperatif-gitops} membandingkan kedua jalur \textit{watch} beserta perbedaan cakupannya.
+
+\input{diagrams/fig-control-loop}
 
 \subsection{Mengapa rancangan final \textit{watch-only}}
 
-Batch pendahuluan memakai pemeriksa imperatif \textit{poll} 5 detik dan pencatat 1 detik. Pada batch itu, selisih deteksi 4,2--4,3 detik menyusut menjadi 0,25--0,32 detik ketika pemeriksa dijalankan pada 1 detik. Pola itu menunjukkan bahwa sebagian besar selisih berasal dari \textit{polling penalty}, bukan dari mekanisme rekonsiliasi. Rancangan final karena itu memberikan \textit{watch} kepada kedua lengan dan menghapus lengan \textit{poll}; dengan begitu perbedaan yang tersisa dapat dibaca sebagai perbedaan cakupan kontrak, sinyal pengendali, dan jalur koreksi. Angka batch pendahuluan tetap dilaporkan sebagai konteks, bukan sebagai hasil rancangan final.
+Sesi pendahuluan memakai pemeriksa imperatif \textit{poll} 5 detik dan pencatat 1 detik. Pada sesi itu, selisih deteksi 4,2--4,3 detik menyusut menjadi 0,25--0,32 detik ketika pemeriksa dijalankan pada 1 detik. Pola itu menunjukkan bahwa sebagian besar selisih berasal dari \textit{polling penalty}, bukan dari mekanisme rekonsiliasi. Rancangan final karena itu memberikan \textit{watch} kepada kedua lengan dan menghapus lengan \textit{poll}; dengan begitu perbedaan yang tersisa dapat dibaca sebagai perbedaan cakupan kontrak, sinyal pengendali, dan jalur koreksi. Angka sesi pendahuluan tetap dilaporkan sebagai konteks, bukan sebagai hasil rancangan final.
 
 \subsection{Konsekuensi untuk perbandingan}
 
@@ -104,9 +106,7 @@ Studi terkait telah menguji beberapa kombinasi alat dan tujuan. Shrestha dan Ali
 
 Utami dan Al Fatta membahas model \textit{deployment} deklaratif berbasis tarik dibandingkan dengan model berbasis dorong \citep{utami2021analysis}. Paavola membahas manajemen beberapa aplikasi Kubernetes dengan prinsip GitOps \citep{paavola2021managing}. D'Amore mendeskripsikan implementasi ArgoCD pada lingkungan Kubernetes \textit{hybrid cloud} \citep{damore2021gitops}. Studi-studi itu memberi konteks implementasi, tetapi tidak diperlakukan sebagai bukti bahwa salah satu prosedur selalu lebih unggul.
 
-Perbandingan penelitian perlu dibaca sesuai tujuan, alat, lingkungan, konfigurasi, dan hasil yang dilaporkan. Penelitian ini tidak menyatakan bahwa studi terdahulu tidak terkontrol, tidak memakai statistik, atau tidak memiliki pembanding, karena pernyataan seperti itu memerlukan pemeriksaan penuh terhadap setiap sumber, bukan hanya abstrak.
-
-Perbedaan mekanisme pada kedua lengan telah diuraikan pada §Mekanisme Rekonsiliasi. Studi-studi di atas memberi konteks tentang GitOps dan pembanding imperatif, tetapi tidak dipakai sebagai bukti bahwa salah satu prosedur selalu lebih unggul.
+Perbandingan penelitian perlu dibaca sesuai tujuan, alat, lingkungan, konfigurasi, dan hasil yang dilaporkan. Penelitian ini tidak menyatakan bahwa studi terdahulu tidak terkontrol, tidak memakai statistik, atau tidak memiliki pembanding, karena pernyataan seperti itu memerlukan pemeriksaan penuh terhadap setiap sumber, bukan hanya abstrak. Perbedaan mekanisme kedua lengan yang diuji telah diuraikan pada §\ref{sec:mekanisme-rekonsiliasi}.
 
 \section{Mengapa Deteksi, Pemulihan, dan Rollback Dipisahkan}
 

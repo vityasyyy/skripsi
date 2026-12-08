@@ -1,14 +1,20 @@
 sequenceDiagram
-  participant H as Harness / injektor
+  participant H as Injektor
   participant K as API Kubernetes
-  participant O as Pengamat netral (watch, 1 dtk)
-  participant P as Pemeriksa imperatif (watch)
-  participant A as ArgoCD (watch)
-  H->>K: t0: injeksi
-  K-->>H: ti: baca balik
-  O->>O: watch + sampel keadaan penuh 1 detik
-  P->>P: watch event -> diff vs manifest beku
-  A->>A: watch event -> refresh -> CompareAppState
-  Note over O,P: td = observasi pertama pengamat atas ketidakcocokan kontrak
-  Note over O,A: ts = sinyal pengendali pertama (diagnostik), ta = penulisan korektif pertama
-  Note over H,A: tr = seluruh field cocok dan dikonfirmasi, horizon pengamatan 300 detik
+  participant O as Pengamat Netral<br/>(watch + 1 dtk)
+  participant P as Pemeriksa Imperatif<br/>(watch)
+  participant A as ArgoCD<br/>(watch)
+  H->>K: t0: kirim mutasi drift
+  K-->>H: ti: verifikasi baca-balik
+  K-->>O: watch / sampel 1 dtk (td: deteksi ketidakcocokan)
+  alt Lengan GitOps aktif
+    K-->>A: watch event -> liveStateCache -> CompareAppState
+    A-->>O: ts: sinyal status/diff ArgoCD (diagnostik)
+    A->>K: ta: penulisan sync / self-heal manifest beku
+  else Lengan Imperatif-Watch aktif
+    K-->>P: watch event -> diff kontrak 4 sumber daya
+    P-->>O: ts: sinyal pemeriksa (diagnostik)
+    P->>K: ta: runbook kubectl apply manifest beku
+  end
+  K-->>O: all-match + konfirmasi observasi berikutnya (tr: pemulihan)
+  Note over H,A: Horizon pengamatan 300 detik, sel melampaui horizon dicatat right-censored (bukan nol)

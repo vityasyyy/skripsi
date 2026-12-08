@@ -1,30 +1,42 @@
 flowchart LR
-  GIT["Repositori Git<br/>manifest beku"]
-  subgraph K8S["Klaster Kubernetes RKE2"]
-    ARGO["ArgoCD<br/>namespace argocd<br/>watch, auto-sync, self-heal"]
-    WEB["InvenioRDM<br/>namespace invenio<br/>web, worker, scheduler<br/>HPA 2-4 replika"]
-    DATA["Layanan data<br/>PostgreSQL, OpenSearch,<br/>Redis"]
-    STORE["MinIO dan PVC<br/>penyimpanan persisten"]
-    PROM["Prometheus<br/>pemantauan metrik"]
+  GIT["Repositori Git<br/>manifest beku (SHA-256)"]
+  subgraph HOST["Host Eksperimen (Luar Klaster)"]
+    MAN["Salinan Manifest Beku<br/>byte &amp; SHA-256 sama"]
+    IMP["Pemeriksa Imperatif-Watch<br/>+ Runbook kubectl<br/>(aktif saat lengan imperatif)"]
+    INJ["Injektor Skenario<br/>B--E, H, I"]
+    OBS["Pengamat Netral (baca-saja)<br/>watch + keadaan penuh 1 dtk"]
   end
-  OBS["Pengamat netral<br/>watch + keadaan penuh 1 dtk"]
-  GIT --> ARGO
-  ARGO --> WEB
+  subgraph K8S["Klaster Kubernetes RKE2"]
+    ARGO["ArgoCD v2.12.0<br/>namespace argocd<br/>watch, auto-sync, self-heal"]
+    WEB["InvenioRDM (4 objek kontrak)<br/>namespace invenio<br/>web, worker, scheduler, HPA"]
+    DATA["Layanan data<br/>PostgreSQL, OpenSearch, Redis"]
+    STORE["MinIO &amp; PVC<br/>penyimpanan persisten"]
+    PROM["Prometheus<br/>metrik biaya (scrape 30 dtk)"]
+  end
+  GIT -->|"tarik deklarasi"| ARGO
+  ARGO -->|"koreksi GitOps"| WEB
+  MAN -->|"acuan diff &amp; apply"| IMP
+  IMP -->|"koreksi imperatif"| WEB
+  INJ -->|"injeksi terkontrol"| WEB
   WEB -->|"data"| DATA
   WEB -->|"berkas"| STORE
-  WEB -. "metrik" .-> PROM
-  ARGO -. "sinyal lengan" .-> OBS
-  WEB -. "keadaan penuh" .-> OBS
+  ARGO -. "metrik CPU/mem/counter" .-> PROM
+  ARGO -. "sinyal lengan (ts)" .-> OBS
+  IMP -. "sinyal lengan (ts)" .-> OBS
+  WEB -. "watch &amp; keadaan 1 dtk (td, tr)" .-> OBS
   classDef ext fill:#eef2f7,stroke:#64748b,color:#14212b;
   classDef gitops fill:#e8f0ff,stroke:#2563eb,color:#14212b;
+  classDef imp fill:#fff4d6,stroke:#a16207,color:#14212b;
   classDef app fill:#e8f0ff,stroke:#2563eb,color:#14212b;
   classDef data fill:#e7f7ed,stroke:#15803d,color:#14212b;
   classDef obs fill:#f1eaff,stroke:#6d28d9,color:#14212b;
   classDef store fill:#fff4d6,stroke:#a16207,color:#14212b;
-  class GIT ext;
+  class GIT,MAN,INJ ext;
   class ARGO gitops;
+  class IMP imp;
   class WEB app;
   class DATA data;
-  class PROM obs;
+  class PROM,OBS obs;
   class STORE store;
-  class OBS obs;
+  style HOST fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 3
+  style K8S fill:#ffffff,stroke:#60a5fa,stroke-dasharray:5 3

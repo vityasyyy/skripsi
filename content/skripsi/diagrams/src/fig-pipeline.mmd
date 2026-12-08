@@ -1,10 +1,26 @@
 flowchart LR
-  A["Bekukan manifest,<br/>identitas, dan protokol"] --> B["Uji kering,<br/>baseline, dan urutan"] --> C["Injeksi, amati,<br/>koreksi atau rollback"] --> D["Reset, verifikasi,<br/>dan analisis"]
+  subgraph PREP["1. Penetapan"]
+    P1["Manifest beku SHA-256,<br/>kontrak field, dan uji kering"]
+  end
+  subgraph LOOP["2. Matriks 100 sel (B--E x10, H x5, I x5)"]
+    direction TB
+    L1["Acak urutan lengan per pasangan<br/>(GitOps vs Imperatif-watch)"] --> L2["Verifikasi baseline &amp; aktifkan<br/>pengamat netral (watch + 1 dtk)"]
+    L2 --> L3["Injeksi drift (t0) / rollback H<br/>dan tunggu koreksi (batas 300 dtk)"]
+    L3 --> L4["Reset klaster terverifikasi<br/>+ jeda antarpercobaan 60 dtk"]
+    L4 -. "sel berikutnya" .-> L1
+  end
+  subgraph OUT["3. Analisis Terpisah"]
+    A1["Validasi 100 sel (95 teramati,<br/>5 right-censored) lalu analisis<br/>B--E, I, H, dan biaya kontrol"]
+  end
+  PREP --> LOOP --> OUT
   classDef prep fill:#eef2f7,stroke:#64748b,color:#14212b;
   classDef obs fill:#e8f0ff,stroke:#2563eb,color:#14212b;
   classDef fix fill:#e7f7ed,stroke:#15803d,color:#14212b;
   classDef analysis fill:#f1eaff,stroke:#6d28d9,color:#14212b;
-  class A prep;
-  class B obs;
-  class C fix;
-  class D analysis;
+  class P1 prep;
+  class L1,L2 obs;
+  class L3,L4 fix;
+  class A1 analysis;
+  style PREP fill:#ffffff,stroke:#94a3b8,stroke-dasharray:4 3
+  style LOOP fill:#ffffff,stroke:#60a5fa,stroke-dasharray:4 3
+  style OUT fill:#ffffff,stroke:#a78bfa,stroke-dasharray:4 3

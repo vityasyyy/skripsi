@@ -24,7 +24,7 @@ Lengan imperatif juga punya watch sendiri, tetapi pemeriksanya proses terpisah d
 
 ## 5. Konteks polling penalty — 0:45
 
-Kenapa watch-only? Batch pendahuluan menjawabnya. Dengan pemeriksa poll 5 detik, selisih deteksi 4,2 sampai 4,3 detik. Ketika pemeriksa dipercepat ke 1 detik, selisihnya menyusut menjadi 0,25 sampai 0,32 detik. Artinya selisih besar itu sebagian besar polling penalty. Batch pendahuluan hanya konteks, bukan hasil final.
+Kenapa watch-only? Sesi pendahuluan menjawabnya. Dengan pemeriksa poll 5 detik, selisih deteksi 4,2 sampai 4,3 detik. Ketika pemeriksa dipercepat ke 1 detik, selisihnya menyusut menjadi 0,25 sampai 0,32 detik. Artinya selisih besar itu sebagian besar polling penalty. Sesi pendahuluan hanya konteks, bukan hasil final.
 
 ## 6. Watch-only fairness — 0:55
 
@@ -38,7 +38,7 @@ Matriksnya 100 sel. B sampai E adalah keluarga primer: empat skenario, dua lenga
 
 Dari 100 sel, 95 dianalisis; lima sel I imperatif right-censored. Deteksi praktis setara: median 0,07 sampai 0,13 detik di kedua lengan, dan Holm p sama dengan 1,000. Jadi dengan watch di kedua lengan, tidak ada bukti GitOps mendeteksi lebih cepat.
 
-Pemulihan berbeda. B, C, dan E lebih cepat pada imperatif-watch: median selisih berpasangan minus 1,127, minus 1,115, dan minus 1,227 detik; Holm p 0,0156; Cliff's delta minus 1,00, minus 1,00, dan minus 0,96. D arahnya sama, minus 0,085 detik, tetapi Holm p 0,0684, jadi tidak signifikan. Yang penting: deteksi sama, pemulihan tidak; perbedaannya ada di jalur koreksi, bukan di label.
+Pemulihan berbeda. B, C, dan E lebih cepat pada imperatif-watch: median selisih berpasangan minus 1,127, minus 1,115, dan minus 1,227 detik; Holm p 0,0156; Cliff's delta minus 1,00, minus 1,00, dan minus 0,96. D berselisih kecil, minus 0,085 detik, dengan Holm p 0,0684, jadi tidak signifikan. Yang penting: deteksi sama, pemulihan tidak; perbedaannya ada di jalur koreksi, bukan di pemicu.
 
 ## 9. Cakupan skenario I — 0:55
 
@@ -50,11 +50,11 @@ H mengembalikan referensi image ke R1 dengan digest yang sama; perubahan tag tid
 
 ## 11. Biaya kontrol — 1:00
 
-ArgoCD control plane tetap residen di kedua lengan: CPU median 0,2215 sampai 0,2405 core, memori 697,5 sampai 699,9 MiB. Pemeriksa menambahkan sekitar 26,7 MiB dan 0,010 CPU-s per sel. Rekonsiliasi, permintaan API, dan kejadian watch saya laporkan di backup. Prometheus 30 detik, jadi angka ini resolution-limited; sel nol bukan bukti nol kejadian. Karena ArgoCD berjalan di kedua lengan, resident itu lantai bersama, bukan delta perlakuan. Ini biaya kontrol, bukan TCO.
+ArgoCD control plane tetap residen di kedua lengan: CPU median 0,2215 sampai 0,2405 core, memori 697,5 sampai 699,9 MiB. Pemeriksa menambahkan sekitar 26,7 MiB dan 0,010 CPU-s per sel. Rekonsiliasi, permintaan API, dan kejadian watch saya laporkan di backup. Prometheus 30 detik, jadi angka ini resolution-limited; sel nol bukan bukti nol kejadian. Karena ArgoCD berjalan di kedua lengan, biaya residen itu merupakan beban dasar bersama, bukan biaya tambahan khusus GitOps. Ini biaya kontrol, bukan TCO.
 
 ## 12. Implikasi — 1:00
 
-Implikasinya jujur: GitOps bukan lebih cepat di sini. Deteksi setara; pemulihan B/C/E justru lebih cepat pada imperatif-watch. Keunggulan GitOps adalah cakupan, audit, dan konsistensi deklaratif: I 5/5 versus 0/5. Biayanya resident control plane, dan rollback-nya menunggu resync. Jadi pilihan mode bergantung pada cakupan field yang harus ditegakkan, toleransi RTO, dan biaya kontrol yang siap dibayar, bukan pada siapa yang paling cepat mendeteksi.
+Implikasinya jujur: GitOps tidak lebih cepat di sini. Deteksi setara; pemulihan B/C/E justru lebih cepat pada imperatif-watch. Keunggulan GitOps yang terukur pada studi ini adalah cakupan deklaratif: I 5/5 versus 0/5. Jejak audit dan alur tinjauan adalah properti mekanisme GitOps, tetapi tidak saya ukur di eksperimen ini. Biayanya residen pada control plane, dan rollback-nya menunggu jadwal resync. Jadi pilihan mode bergantung pada cakupan field yang harus ditegakkan, toleransi RTO, dan biaya kontrol yang siap dibayar, bukan pada klaim kecepatan deteksi.
 
 ## 13. Batas — 0:40
 
@@ -62,4 +62,4 @@ Batasnya satu stack, satu klaster, satu ArgoCD v2.12.0. Sembilan puluh lima dari
 
 ## 14. Kesimpulan — 0:40
 
-Kesimpulannya tiga. Pertama, dengan watch di kedua lengan, deteksi setara. Kedua, pemulihan B/C/E lebih cepat pada imperatif-watch dan signifikan setelah Holm; D terarah tetapi tidak signifikan. Ketiga, GitOps menang cakupan I 5/5 versus 0/5, tetapi rollback-nya menunggu resync dan biaya resident-nya adalah lantai bersama. Tidak ada peringkat universal. Terima kasih; saya siap menerima pertanyaan.
+Kesimpulannya tiga. Pertama, dengan watch di kedua lengan, deteksi setara. Kedua, pemulihan B/C/E lebih cepat pada imperatif-watch dan signifikan setelah Holm; D berselisih kecil dan tidak signifikan. Ketiga, keunggulan GitOps yang terukur adalah cakupan I 5/5 versus 0/5, sementara rollback-nya menunggu jadwal resync dan biaya residennya merupakan beban dasar bersama; audit dan alur tinjauan tidak diukur. Tidak ada peringkat universal. Terima kasih; saya siap menerima pertanyaan.

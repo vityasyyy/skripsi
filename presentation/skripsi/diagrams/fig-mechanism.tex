@@ -3,45 +3,55 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.20) rectangle (14.2,5.85);
+\useasboundingbox (0,0.05) rectangle (15.4,6.15);
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 
 \tikzset{
-  step/.style={card=#1, text width=2.75cm, minimum height=1.05cm,
-               font=\linespread{1.02}\fontsize{8.3}{10.0}\selectfont,
+  step/.style={card=#1, text width=2.65cm, minimum height=1.05cm,
+               font=\linespread{1.04}\fontsize{7.6}{9.4}\selectfont,
                text=black, align=center}
 }
 
 % GitOps row
-\node[anchor=west, font=\fontsize{11.5}{13.5}\selectfont\bfseries, text=gitopsblue]
-  at (0.20,4.85) {GitOps};
-\node[step=gitopsblue] (g1) at (3.55,4.30) {\textbf{Objek}\\berubah};
-\node[step=gitopsblue] (g2) at (6.60,4.30) {\textbf{liveStateCache}\\watch};
-\node[step=gitopsblue] (g3) at (9.65,4.30) {\textbf{handleObjectUpdated}\\requestAppRefresh};
-\node[step=gitopsblue] (g4) at (12.70,4.30) {\textbf{CompareAppState}\\autoSync / selfHeal};
+\node[anchor=west, font=\fontsize{11.0}{13.0}\selectfont\bfseries, text=gitopsblue]
+  at (0.10,4.95) {GitOps};
+\node[anchor=west, font=\fontsize{8.2}{9.8}\selectfont, text=gitopsblue!80!black, align=left]
+  at (0.10,4.28) {cakupan:\\seluruh manifest\\di Git};
+\node[step=gitopsblue] (g1) at (4.05,4.60) {\textbf{Objek}\\berubah};
+\node[step=gitopsblue] (g2) at (7.30,4.60) {\textbf{liveStateCache}\\watch objek};
+\node[step=gitopsblue] (g3) at (10.55,4.60) {\textbf{handleObjectUpdated}\\requestAppRefresh};
+\node[step=gitopsblue] (g4) at (13.80,4.60) {\textbf{CompareAppState}\\autoSync / selfHeal};
 
-\draw[arrow] (g1) -- (g2);
-\draw[arrow] (g2) -- (g3);
-\draw[arrow] (g3) -- (g4);
-\draw[arrow] (g4.north) -- ++(0,0.24) -| (g2.north);
-\node[smalllabel, anchor=south, text=gitopsblue!80!black] at (6.60,5.20)
+\draw[accentarrow=gitopsblue] (g1.east) -- (g2.west);
+\draw[accentarrow=gitopsblue] (g2.east) -- (g3.west);
+\draw[accentarrow=gitopsblue] (g3.east) -- (g4.west);
+\draw[arrow, dashed, draw=gitopsblue!75] (g4.north) -- ++(0,0.34) -| (g3.north);
+\node[smalllabel, anchor=south, text=gitopsblue!80!black] at (11.75,5.50)
   {30 dtk: \textit{fallback} periodik, bukan lantai reaksi};
 
+% Divider
+\draw[line width=0.5pt, dashed, draw=imperativegray!30] (0.10,3.30) -- (15.25,3.30);
+
 % Imperative row
-\node[anchor=west, font=\fontsize{11.5}{13.5}\selectfont\bfseries, text=imperativegray]
-  at (0.20,2.35) {Imperatif};
-\node[step=imperativegray] (i1) at (3.55,1.80) {\textbf{Objek}\\berubah};
-\node[step=imperativegray] (i2) at (6.60,1.80) {\textbf{Watch}\\pemeriksa};
-\node[step=imperativegray] (i3) at (9.65,1.80) {\textbf{Diff}\\vs manifest beku};
-\node[step=imperativegray] (i4) at (12.70,1.80) {\textbf{Runbook}\\terapkan manifest};
+\node[anchor=west, font=\fontsize{11.0}{13.0}\selectfont\bfseries, text=imperativegray]
+  at (0.10,2.20) {Imperatif};
+\node[anchor=west, font=\fontsize{8.2}{9.8}\selectfont, text=imperativegray, align=left]
+  at (0.10,1.53) {cakupan:\\4 sumber daya\\kontrak};
+\node[step=imperativegray] (i1) at (4.05,1.85) {\textbf{Objek}\\berubah};
+\node[step=imperativegray] (i2) at (7.30,1.85) {\textbf{Watch}\\pemeriksa luar};
+\node[step=imperativegray] (i3) at (10.55,1.85) {\textbf{Diff}\\vs manifest beku};
+\node[step=imperativegray] (i4) at (13.80,1.85) {\textbf{Runbook}\\kubectl apply};
 
-\draw[arrow] (i1) -- (i2);
-\draw[arrow] (i2) -- (i3);
-\draw[arrow] (i3) -- (i4);
-\draw[arrow] (i4.north) -- ++(0,0.24) -| (i2.north);
-\node[smalllabel, anchor=south] at (9.65,2.36) {kejadian berikutnya};
+\draw[accentarrow=imperativegray] (i1.east) -- (i2.west);
+\draw[accentarrow=imperativegray] (i2.east) -- (i3.west);
+\draw[accentarrow=imperativegray] (i3.east) -- (i4.west);
+\draw[arrow, dashed] (i4.north) -- ++(0,0.34) -| (i2.north);
+\node[smalllabel, anchor=south] at (10.55,2.75) {pantau kejadian berikutnya};
 
+% Bottom takeaway strip
+\node[anchor=west, font=\fontsize{8.8}{10.8}\selectfont, text=ugmblue] at (0.10,0.45)
+  {Keduanya bereaksi lewat \textit{watch}; pembedanya adalah cakupan kontrak (I) dan jalur koreksi (B-E, H).};
 
 \end{tikzpicture}
 \end{document}

@@ -5,33 +5,37 @@
 \begin{tikzpicture}[x=1cm,y=1cm]
 
 % Desired state
-\draw[card=ugmblue] (0.2,0.75) rectangle (5.6,4.45);
+\draw[card=ugmblue] (0.2,0.85) rectangle (5.6,4.55);
 \node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=ugmblue]
-  at (0.45,4.28) {DESIRED STATE};
-\node[anchor=north west, subhead] at (0.45,3.72) {deklarasi acuan};
-\node[anchor=west, label, text=black] at (0.45,3.00) {image: web:v1};
-\node[anchor=west, label, text=black] at (0.45,2.50) {ConfigMap: tagline};
-\node[anchor=west, label, text=black] at (0.45,2.00) {Service: http};
-\node[anchor=west, smalllabel, text=okgreen!65!black] at (0.45,1.20) {tidak berubah};
+  at (0.45,4.38) {DESIRED STATE};
+\node[anchor=north west, subhead] at (0.45,3.82) {deklarasi acuan (manifest beku)};
+\node[anchor=west, label, text=black] at (0.45,3.05) {image: web:v1};
+\node[anchor=west, label, text=black] at (0.45,2.52) {ConfigMap: tagline};
+\node[anchor=west, label, text=black] at (0.45,1.99) {Service: http};
+\node[anchor=west, smalllabel, text=okgreen!65!black] at (0.45,1.25) {acuan tetap};
 
 % Actual state
-\draw[card=driftred!80!black] (7.4,0.75) rectangle (12.8,4.45);
+\draw[card=driftred!80!black] (7.4,0.85) rectangle (12.8,4.55);
 \node[anchor=north west, font=\fontsize{13}{15}\selectfont\bfseries, text=driftred!65!black]
-  at (7.65,4.28) {ACTUAL STATE};
-\node[anchor=north west, subhead] at (7.65,3.72) {klaster};
-\node[anchor=west, label, text=black] at (7.65,3.00) {image: web:v2};
-\node[anchor=west, label, text=black] at (7.65,2.50) {ConfigMap: tagline};
-\node[anchor=west, label, text=black] at (7.65,2.00) {Service: http};
-\node[anchor=west, smalllabel, text=driftred!65!black] at (7.65,1.20) {1 field berbeda};
+  at (7.65,4.38) {ACTUAL STATE};
+\node[anchor=north west, subhead] at (7.65,3.82) {klaster Kubernetes};
+\fill[driftred!18, rounded corners=2pt] (7.58,2.80) rectangle (12.55,3.30);
+\node[anchor=west, label, font=\fontsize{11}{13}\selectfont\bfseries, text=driftred!75!black]
+  at (7.65,3.05) {image: web:v2};
+\node[anchor=west, label, text=black] at (7.65,2.52) {ConfigMap: tagline};
+\node[anchor=west, label, text=black] at (7.65,1.99) {Service: http};
+\node[anchor=west, smalllabel, text=driftred!65!black] at (7.65,1.25) {1 field menyimpang};
 
-% Drift
-\draw[{Latex[length=2mm]}-{Latex[length=2mm]}, line width=1.1pt, draw=driftred!75!black]
-  (5.85,2.50) -- (7.15,2.50);
+% Drift arrow
+\draw[{Latex[length=2mm]}-{Latex[length=2mm]}, line width=1.2pt, draw=driftred!75!black]
+  (5.80,3.05) -- (7.20,3.05);
 \node[above, font=\fontsize{12}{14}\selectfont\bfseries, text=driftred!65!black]
-  at (6.5,2.57) {drift};
-\node[chip=driftred!80!black, text width=3.2cm, minimum height=0.5cm,
-      font=\fontsize{10}{12}\selectfont, text=driftred!65!black] at (6.5,0.15)
-  {perubahan manual};
+  at (6.5,3.14) {drift};
+
+% Cause chip
+\node[chip=driftred!80!black, text width=5.6cm, minimum height=0.52cm,
+      font=\fontsize{10}{12}\selectfont, text=driftred!65!black] at (6.5,0.18)
+  {perubahan langsung (\textit{out-of-band})};
 
 \end{tikzpicture}
 \end{document}
