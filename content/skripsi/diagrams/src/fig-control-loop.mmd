@@ -1,23 +1,25 @@
 flowchart TB
-  subgraph GIT["GitOps: jalur watch ArgoCD v2.12.0"]
+  subgraph GIT["GitOps: jalur watch ArgoCD v2.12.0 (cakupan seluruh manifest Git, termasuk label I)"]
     direction LR
-    G1["Objek klaster berubah"] --> G2["liveStateCache<br/>watch objek"]
+    G1["Objek klaster<br/>berubah"] --> G2["liveStateCache<br/>watch objek"]
     G2 --> G3["handleObjectUpdated"]
-    G3 --> G4["requestAppRefresh"]
+    G3 --> G4["requestAppRefresh<br/>antrean penyegaran"]
     G4 --> G5["CompareAppState<br/>autoSync / selfHeal"]
-    G5 -. "timeout.reconciliation 30 detik<br/>(fallback periodik)" .-> G5
+    G6["timeout.reconciliation<br/>30 detik (fallback periodik)"] -. "picu penyegaran berkala" .-> G4
   end
-  subgraph IMP["Imperatif: jalur watch pemeriksa"]
+  subgraph IMP["Imperatif-watch: pemeriksa luar klaster (cakupan 4 sumber daya kontrak, tanpa label I)"]
     direction LR
-    I1["Objek klaster berubah"] --> I2["Watch pemeriksa<br/>proses terpisah"]
-    I2 --> I3["Diff vs manifest beku<br/>empat sumber daya"]
-    I3 --> I4["Runbook menerapkan<br/>manifest beku"]
-    I4 -. "kejadian berikutnya" .-> I2
+    I1["Objek klaster<br/>berubah"] --> I2["Watch pemeriksa<br/>proses terpisah"]
+    I2 --> I3["Diff vs manifest beku<br/>kontrak 4 sumber daya"]
+    I3 --> I4["Runbook kubectl<br/>terapkan manifest beku"]
+    I4 -. "lanjut pantau kejadian" .-> I2
   end
   GIT ~~~ IMP
   classDef git fill:#e8f0ff,stroke:#2563eb,color:#14212b;
+  classDef timer fill:#fff4d6,stroke:#a16207,color:#14212b;
   classDef imp fill:#eef2f7,stroke:#64748b,color:#14212b;
   class G1,G2,G3,G4,G5 git;
+  class G6 timer;
   class I1,I2,I3,I4 imp;
   style GIT fill:#ffffff,stroke:#60a5fa,stroke-dasharray:5 3
   style IMP fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 3

@@ -1,10 +1,14 @@
 flowchart TB
-  A["Batch final: B--E, H, I (100 sel)"] --> B["Validasi: injeksi, instrumentasi, reset"]
-  B --> C["B--E: waktu deteksi dan pemulihan"]
-  C --> D["I: keberhasilan dan waktu cakupan label"]
-  D --> E["H: rollback referensi image"]
-  E --> F["Biaya kontrol: CPU, memori, rekonsiliasi, API, watch"]
+  A["Sesi final: 100 sel direncanakan<br/>(B--E: 80, H: 10, I: 10)"] --> B["Validasi sesi: 100 terminal<br/>95 baris analisis, 5 I imperatif right-censored"]
+  B --> C["Keluarga Primer B--E (80 sel)<br/>Deteksi &amp; pemulihan<br/>Wilcoxon + Holm (8 uji) + Cliff's delta"]
+  B --> D["Cakupan Label I (10 sel)<br/>Keberhasilan (5/5 vs 0/5)<br/>&amp; waktu cakupan terpisah"]
+  B --> E["Rollback H (10 sel)<br/>Konvergensi referensi image<br/>R2 ke R1 (terpisah)"]
+  B --> F["Biaya Kontrol (50 vs 50 sel)<br/>CPU/memori residen, rekonsiliasi,<br/>API, kejadian (Prometheus 30 dtk)"]
   classDef count fill:#eef2f7,stroke:#64748b,color:#14212b;
-  classDef branch fill:#e8f0ff,stroke:#2563eb,color:#14212b;
+  classDef primary fill:#e8f0ff,stroke:#2563eb,color:#14212b;
+  classDef branch fill:#e7f7ed,stroke:#15803d,color:#14212b;
+  classDef cost fill:#f1eaff,stroke:#6d28d9,color:#14212b;
   class A,B count;
-  class C,D,E,F branch;
+  class C primary;
+  class D,E branch;
+  class F cost;

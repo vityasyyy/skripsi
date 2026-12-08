@@ -3,58 +3,70 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.15) rectangle (13.2,5.95);
+\useasboundingbox (0,0.00) rectangle (14.8,6.05);
 
-\def\xzero{2.35}
-\def\scale{4.0}
+\def\xzero{3.35}
+\def\scale{3.20}
 
-% Grid and axis
-\foreach \v/\x in {0/0,0.5/2.0,1.0/4.0,1.5/6.0,2.0/8.0,2.5/10.0}{
-  \draw[grid] ({\xzero+\x},0.85) -- ({\xzero+\x},5.05);
-  \node[smalllabel, anchor=north] at ({\xzero+\x},0.78) {\v};
+% Subtle vertical gridlines and axis
+\foreach \v/\x in {0/0,{0,5}/1.60,{1,0}/3.20,{1,5}/4.80,{2,0}/6.40,{2,5}/8.00}{
+  \draw[grid] ({\xzero+\x},0.98) -- ({\xzero+\x},5.12);
+  \node[smalllabel, anchor=north] at ({\xzero+\x},0.90) {\v};
 }
-\draw[axis] (\xzero,0.85) -- ({\xzero+10.4},0.85);
-\node[smalllabel, anchor=south east] at ({\xzero+10.4},0.95) {detik};
+\draw[axis] (\xzero,0.98) -- ({\xzero+8.6},0.98);
+\node[smalllabel, anchor=north] at ({\xzero+4.30},0.46) {median waktu pemulihan (detik)};
 
-% Legend
-\fill[gitopsblue!75] (0.15,5.55) rectangle ++(0.28,0.18);
-\node[smalllabel, anchor=west] at (0.50,5.64) {GitOps};
-\fill[imperativegray!65] (2.15,5.55) rectangle ++(0.28,0.18);
-\node[smalllabel, anchor=west] at (2.50,5.64) {Imperatif-watch};
+% Clean inline legend at top
+\fill[gitopsblue!80] (\xzero,5.58) rectangle ++(0.32,0.20);
+\node[smalllabel, anchor=west, text=black] at ({\xzero+0.42},5.68) {GitOps (ArgoCD)};
+\fill[imperativegray!70] ({\xzero+3.65},5.58) rectangle ++(0.32,0.20);
+\node[smalllabel, anchor=west, text=black] at ({\xzero+4.07},5.68) {Imperatif-watch};
 
 % Rows: scenario, y, gitops, imperative
-\def\rowB{4.55}
-\def\rowC{3.55}
-\def\rowD{2.55}
-\def\rowE{1.55}
+\def\rowB{4.60}
+\def\rowC{3.62}
+\def\rowD{2.64}
+\def\rowE{1.66}
 
 % B
-\node[value, anchor=west] at (0.15,\rowB) {B};
-\fill[gitopsblue!75] ({\xzero},{\rowB+0.12}) rectangle ++({2.300*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+2.300*\scale+0.08},{\rowB+0.25}) {2,30};
-\fill[imperativegray!65] ({\xzero},{\rowB-0.38}) rectangle ++({1.199*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+1.199*\scale+0.08},{\rowB-0.25}) {1,20};
+\node[anchor=east, align=right, font=\fontsize{9.6}{11.2}\selectfont, text=black]
+  at ({\xzero-0.22},\rowB) {\textbf{B} Tag image};
+\fill[gitopsblue!80] ({\xzero},{\rowB+0.06}) rectangle ++({2.300*\scale},0.28);
+\node[smalllabel, anchor=west, text=gitopsblue!90!black] at ({\xzero+2.300*\scale+0.10},{\rowB+0.20}) {\textbf{2,30}};
+\fill[imperativegray!70] ({\xzero},{\rowB-0.32}) rectangle ++({1.199*\scale},0.28);
+\node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.199*\scale+0.10},{\rowB-0.18}) {\textbf{1,20}};
+\node[anchor=west, font=\fontsize{8.5}{10.0}\selectfont, text=okgreen!60!black]
+  at ({\xzero+9.20},\rowB) {* $p=0{,}0156$};
 
 % C
-\node[value, anchor=west] at (0.15,\rowC) {C};
-\fill[gitopsblue!75] ({\xzero},{\rowC+0.12}) rectangle ++({2.197*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+2.197*\scale+0.08},{\rowC+0.25}) {2,20};
-\fill[imperativegray!65] ({\xzero},{\rowC-0.38}) rectangle ++({1.265*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+1.265*\scale+0.08},{\rowC-0.25}) {1,27};
+\node[anchor=east, align=right, font=\fontsize{9.6}{11.2}\selectfont, text=black]
+  at ({\xzero-0.22},\rowC) {\textbf{C} ConfigMap};
+\fill[gitopsblue!80] ({\xzero},{\rowC+0.06}) rectangle ++({2.197*\scale},0.28);
+\node[smalllabel, anchor=west, text=gitopsblue!90!black] at ({\xzero+2.197*\scale+0.10},{\rowC+0.20}) {\textbf{2,20}};
+\fill[imperativegray!70] ({\xzero},{\rowC-0.32}) rectangle ++({1.265*\scale},0.28);
+\node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.265*\scale+0.10},{\rowC-0.18}) {\textbf{1,27}};
+\node[anchor=west, font=\fontsize{8.5}{10.0}\selectfont, text=okgreen!60!black]
+  at ({\xzero+9.20},\rowC) {* $p=0{,}0156$};
 
 % D
-\node[value, anchor=west] at (0.15,\rowD) {D};
-\fill[gitopsblue!75] ({\xzero},{\rowD+0.12}) rectangle ++({1.264*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+1.264*\scale+0.08},{\rowD+0.25}) {1,26};
-\fill[imperativegray!65] ({\xzero},{\rowD-0.38}) rectangle ++({1.178*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+1.178*\scale+0.08},{\rowD-0.25}) {1,18};
+\node[anchor=east, align=right, font=\fontsize{9.6}{11.2}\selectfont, text=black]
+  at ({\xzero-0.22},\rowD) {\textbf{D} Hapus Deploy};
+\fill[gitopsblue!80] ({\xzero},{\rowD+0.06}) rectangle ++({1.264*\scale},0.28);
+\node[smalllabel, anchor=west, text=gitopsblue!90!black] at ({\xzero+1.264*\scale+0.10},{\rowD+0.20}) {\textbf{1,26}};
+\fill[imperativegray!70] ({\xzero},{\rowD-0.32}) rectangle ++({1.178*\scale},0.28);
+\node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.178*\scale+0.10},{\rowD-0.18}) {\textbf{1,18}};
+\node[anchor=west, font=\fontsize{8.5}{10.0}\selectfont, text=imperativegray]
+  at ({\xzero+9.20},\rowD) {ns $p=0{,}0684$};
 
 % E
-\node[value, anchor=west] at (0.15,\rowE) {E};
-\fill[gitopsblue!75] ({\xzero},{\rowE+0.12}) rectangle ++({2.497*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+2.497*\scale+0.08},{\rowE+0.25}) {2,50};
-\fill[imperativegray!65] ({\xzero},{\rowE-0.38}) rectangle ++({1.224*\scale},0.26);
-\node[smalllabel, anchor=west] at ({\xzero+1.224*\scale+0.08},{\rowE-0.25}) {1,22};
+\node[anchor=east, align=right, font=\fontsize{9.6}{11.2}\selectfont, text=black]
+  at ({\xzero-0.22},\rowE) {\textbf{E} Batas memori};
+\fill[gitopsblue!80] ({\xzero},{\rowE+0.06}) rectangle ++({2.497*\scale},0.28);
+\node[smalllabel, anchor=west, text=gitopsblue!90!black] at ({\xzero+2.497*\scale+0.10},{\rowE+0.20}) {\textbf{2,50}};
+\fill[imperativegray!70] ({\xzero},{\rowE-0.32}) rectangle ++({1.224*\scale},0.28);
+\node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.224*\scale+0.10},{\rowE-0.18}) {\textbf{1,22}};
+\node[anchor=west, font=\fontsize{8.5}{10.0}\selectfont, text=okgreen!60!black]
+  at ({\xzero+9.20},\rowE) {* $p=0{,}0156$};
 
 \end{tikzpicture}
 \end{document}

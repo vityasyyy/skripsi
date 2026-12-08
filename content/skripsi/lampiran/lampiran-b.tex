@@ -91,7 +91,7 @@ Batch final \texttt{apples-live-20261203} menghasilkan 95 baris analisis dari 10
     \hline
     Rekonsiliasi, jumlah total (sel nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
     \hline
-    Rekonsiliasi, durasi total & 1770 & 2118 \\
+    Rekonsiliasi, durasi total (detik) & 1770 & 2118 \\
     \hline
     Permintaan API total (sel nol) & 6274 (40/50 nol) & 0 (50/50 nol) \\
     \hline
@@ -99,7 +99,7 @@ Batch final \texttt{apples-live-20261203} menghasilkan 95 baris analisis dari 10
     \hline
   \end{tabularx}
   \par\smallskip
-  {\footnotesize Prometheus \textit{scrape} 30 detik; snapshot dan inkremen per sel bersifat \textit{resolution-limited}; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Jendela diukur pada awal dan akhir setiap sel; \textit{checker} memakai snapshot \texttt{ps}.}
+  {\footnotesize Prometheus \textit{scrape} 30 detik; snapshot dan inkremen per sel bersifat \textit{resolution-limited}; sel nol bukan bukti nol kejadian. Biaya residen ArgoCD merupakan beban dasar bersama (aktif pada kedua lengan), bukan biaya tambahan khusus GitOps. Jendela dicatat pada awal dan akhir setiap sel; \textit{checker} memakai snapshot \texttt{ps}.}
 \end{table}
 
 \section{Definisi Istilah}

@@ -3,21 +3,21 @@
 \begin{center}
 \fbox{\begin{minipage}{0.93\textwidth}
 \small
-\textbf{Apa yang ditunjukkan bab ini.} Bab ini menyajikan hasil deskriptif batch final untuk tiga dimensi: mekanisme rekonsiliasi dua implementasi \textit{watch}, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol. Dari 100 sel, 95 dianalisis dan lima sel I imperatif \textit{right-censored}. Uji berpasangan, ukuran efek, dan tabel biaya dilaporkan pada §\ref{sec:uji-berpasangan} dan §\ref{sec:biaya-kontrol}. Bab ini juga merangkum studi pendahuluan sebagai konteks \textit{polling penalty}, bukan sebagai data primer.
+\textbf{Apa yang ditunjukkan bab ini.} Bab ini menyajikan hasil deskriptif sesi final untuk tiga dimensi: mekanisme rekonsiliasi dua implementasi \textit{watch}, ketepatan waktu deteksi dan pemulihan, serta biaya kontrol. Dari 100 sel, 95 dianalisis dan lima sel I imperatif \textit{right-censored}. Uji berpasangan, ukuran efek, dan tabel biaya dilaporkan pada §\ref{sec:uji-berpasangan} dan §\ref{sec:biaya-kontrol}. Bab ini juga merangkum studi pendahuluan sebagai konteks \textit{polling penalty}, bukan sebagai data primer.
 
-\textbf{Apa yang tidak ditunjukkan.} Bab ini tidak memberi estimasi populasi, hubungan sebab-akibat, atau peringkat universal antara kedua lengan sebelum data batch final dianalisis.
+\textbf{Apa yang tidak ditunjukkan.} Bab ini tidak memberi estimasi populasi, hubungan sebab-akibat, atau peringkat universal antara kedua lengan; seluruh angka berlaku hanya untuk \textit{stack}, konfigurasi, dan cakupan \textit{field} yang diuji.
 \end{minipage}}
 \end{center}
 
 \section{Data yang Dianalisis}
 \label{sec:data-dianalisis}
 
-Batch final menghasilkan 100 sel terminal dari 100 sel yang direncanakan. Sebanyak 95 sel teramati dan 95 baris dianalisis; lima sel I pada lengan imperatif berakhir sebelum label kembali dan dilaporkan sebagai pengamatan \textit{right-censored}. Lima sel itu dikecualikan dari median waktu, tetapi tetap dilaporkan sebagai kegagalan cakupan 0/5. Tidak ada deteksi yang terlewat (\texttt{detection\_missed} = 0). Sepuluh pemeriksaan laporan bernilai benar; klaster dipulihkan ke \texttt{main}, berstatus Synced/Healthy, tanpa Job \texttt{invenio-setup}, dan label dasar sesuai. Tabel~\ref{tab:akuntansi-sel-baru} merangkum akuntansinya.
+Sesi final menghasilkan 100 sel terminal dari 100 sel yang direncanakan. Sebanyak 95 sel teramati dan 95 baris dianalisis; lima sel I pada lengan imperatif berakhir sebelum label kembali dan dilaporkan sebagai pengamatan \textit{right-censored}. Lima sel itu dikecualikan dari median waktu, tetapi tetap dilaporkan sebagai kegagalan cakupan 0/5. Tidak ada deteksi yang terlewat (\texttt{detection\_missed} = 0). Seluruh sepuluh pemeriksaan validitas sesi (kelengkapan sel, konsistensi manifest, ketiadaan residu, dan pemulihan klaster) terpenuhi: klaster kembali ke \texttt{main}, berstatus Synced/Healthy, tanpa Job \texttt{invenio-setup}, dan label dasar sesuai. Tabel~\ref{tab:akuntansi-sel-baru} merangkum akuntansinya, dan Gambar~\ref{fig:alur-analisis} memetakan pemisahan alur analisis per kelompok skenario.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Akuntansi sel batch final}
+  \caption{Akuntansi sel sesi final}
   \label{tab:akuntansi-sel-baru}
   \begin{tabularx}{\textwidth}{|l|r|>{\raggedright\arraybackslash}X|}
     \hline
@@ -41,6 +41,8 @@ Batch final menghasilkan 100 sel terminal dari 100 sel yang direncanakan. Sebany
 \end{table}
 
 Empat kategori kegagalan dibedakan: injeksi tidak valid, kegagalan instrumentasi, pengamatan yang berakhir sebelum peristiwa terjadi, dan kegagalan reset. Tidak ada nilai yang diberi imputasi dan tidak ada pengamatan yang berakhir sebelum peristiwa yang diubah menjadi nol. Data mentah dan keluaran analisis disimpan terpisah dari naskah; hanya identitas dan ringkasan yang dilaporkan.
+
+\input{diagrams/fig-analysis-flow}
 
 \section{Waktu Deteksi}
 \label{sec:waktu-deteksi}
@@ -69,7 +71,7 @@ Waktu deteksi adalah $t_d-t_0$, yaitu waktu sampai observasi pertama pengamat ne
 
 \noindent\footnotesize Selisih median = median imperatif dikurangi median GitOps; ini bukan median selisih berpasangan. Uji berpasangan ada pada §\ref{sec:uji-berpasangan}.\normalsize
 
-Dengan kedua lengan memakai \textit{watch}, waktu deteksi berada pada 0,07--0,13 detik dan praktis setara. Selisih median berada pada kisaran 0,004--0,010 detik, jauh di bawah selisih 4,2--4,3 detik pada batch pendahuluan yang memakai pemeriksa \textit{poll} 5 detik. Pola ini konsisten dengan penghapusan \textit{polling penalty}; uji berpasangan dan ukuran efek ada pada §\ref{sec:uji-berpasangan}.
+Dengan kedua lengan memakai \textit{watch}, waktu deteksi berada pada 0,07--0,13 detik dan setara dalam batas resolusi pengamatan. Selisih median berada pada kisaran 0,004--0,010 detik, jauh di bawah selisih 4,2--4,3 detik pada sesi pendahuluan yang memakai pemeriksa \textit{poll} 5 detik. Pola ini konsisten dengan penghapusan \textit{polling penalty}; uji berpasangan dan ukuran efek ada pada §\ref{sec:uji-berpasangan}.
 
 \section{Waktu Pemulihan}
 \label{sec:waktu-pemulihan}
@@ -98,7 +100,7 @@ Waktu pemulihan adalah $t_r-t_0$, yaitu waktu sampai inventaris dan seluruh \tex
 
 \noindent\footnotesize Selisih median = median imperatif dikurangi median GitOps; nilai negatif berarti imperatif lebih cepat. Ini bukan median selisih berpasangan; uji berpasangan dan ukuran efek ada pada §\ref{sec:uji-berpasangan}.\normalsize
 
-Lengan imperatif-\textit{watch} lebih cepat pada B, C, dan E; selisihnya 0,93--1,27 detik. Pada D selisihnya kecil, yaitu 0,087 detik. Kedua lengan menerapkan manifest beku yang sama untuk sumber daya yang terkena; objek yang hilang dibuat ulang karena manifest diterapkan pada objek yang tidak ada. Perbedaan waktu pemulihan dibahas sebagai perbedaan kapan manifest diterapkan dan kapan keadaan kembali cocok, bukan sebagai waktu internal pengendali.
+Lengan imperatif-\textit{watch} lebih cepat pada mutasi \textit{in-place} B, C, dan E dengan selisih median 0,93--1,27 detik. Pada skenario D (penghapusan Deployment), median GitOps turun ke 1,264 detik sehingga selisihnya mengecil menjadi 0,087 detik terhadap lengan imperatif (1,178 detik). Kedua lengan menerapkan manifest beku yang sama untuk sumber daya yang terkena; objek yang hilang dibuat ulang karena manifest diterapkan pada objek yang tidak ada. Perbedaan waktu pemulihan dibaca sebagai perbedaan kapan manifest diterapkan dan kapan keadaan kembali cocok, bukan sebagai ukuran langsung waktu internal pengendali.
 
 \section{Uji Berpasangan dan Ukuran Efek}
 \label{sec:uji-berpasangan}
@@ -161,7 +163,7 @@ Tabel~\ref{tab:apples-paired} menyajikan median selisih berpasangan, bukan selis
   \end{tabularx}
 \end{table}
 
-Deteksi tidak berbeda secara signifikan pada keempat skenario setelah koreksi Holm ($p=1{,}000$). Pemulihan B, C, dan E signifikan setelah Holm ($p=0{,}0156$), sedangkan D tidak signifikan ($p=0{,}0684$) dan dilaporkan sebagai batas. Ukuran efek pemulihan B, C, dan E besar dan konsisten dengan arah imperatif lebih cepat; D juga besar secara deskriptif tetapi tidak melewati ambang Holm.
+Deteksi tidak berbeda secara signifikan pada keempat skenario setelah koreksi Holm ($p=1{,}000$). Pemulihan B, C, dan E signifikan setelah Holm ($p=0{,}0156$), sedangkan D berada di dekat ambang signifikansi ($p=0{,}0684$) dan tidak signifikan setelah koreksi Holm. Ukuran efek pemulihan B, C, dan E besar dan konsisten dengan arah imperatif lebih cepat; D juga besar secara deskriptif ($\delta = -0{,}82$) tetapi tidak melewati ambang Holm.
 
 \section{Cakupan Skenario I}
 \label{sec:cakupan-i}
@@ -175,7 +177,7 @@ Skenario I mengubah nilai label non-selektor \texttt{app.kubernetes.io/part-of} 
   \label{tab:hasil-i}
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|r|r|>{\raggedright\arraybackslash}X|}
     \hline
-    Lengan & Cakupan & Waktu cakupan & Catatan \\
+    Lengan & Cakupan & Waktu cakupan (detik) & Catatan \\
     \hline
     GitOps & 5/5 & 2,391 & Sinkronisasi ArgoCD; median dari 5 nilai \\
     \hline
@@ -237,7 +239,7 @@ Biaya yang dilaporkan adalah pemakaian CPU dan memori residen komponen kontrol m
     \hline
     Rekonsiliasi, jumlah total (sel nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
     \hline
-    Rekonsiliasi, durasi total & 1770 & 2118 \\
+    Rekonsiliasi, durasi total (detik) & 1770 & 2118 \\
     \hline
     Permintaan API total (sel nol) & 6274 (40/50 nol) & 0 (50/50 nol) \\
     \hline
@@ -245,32 +247,32 @@ Biaya yang dilaporkan adalah pemakaian CPU dan memori residen komponen kontrol m
     \hline
   \end{tabularx}
   \par\smallskip
-  {\footnotesize Prometheus \textit{scrape} 30 detik; snapshot dan inkremen per sel bersifat \textit{resolution-limited}; sel nol bukan bukti nol kejadian. ArgoCD resident adalah lantai bersama, bukan delta perlakuan. Jendela biaya diukur pada awal dan akhir setiap sel; \textit{checker} memakai snapshot \texttt{ps}.}
+  {\footnotesize Prometheus \textit{scrape} 30 detik; snapshot dan inkremen per sel bersifat \textit{resolution-limited}; sel nol bukan bukti nol kejadian. Biaya residen ArgoCD adalah beban dasar bersama (aktif pada kedua lengan), bukan biaya tambahan khusus GitOps. Jendela biaya dicatat pada awal dan akhir setiap sel; \textit{checker} memakai snapshot \texttt{ps}.}
 \end{table}
 
-ArgoCD resident adalah lantai bersama yang berjalan pada kedua lengan, bukan delta perlakuan; karena itu nilai CPU dan memori ArgoCD tidak boleh dibaca sebagai biaya tambahan khusus GitOps. Perbedaan kecil pada CPU dan memori ArgoCD berada dalam batas resolusi pengukuran. Biaya kontrol bukan total biaya kepemilikan; hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur.
+Biaya residen ArgoCD adalah beban dasar bersama yang berjalan pada kedua lengan, bukan biaya tambahan khusus GitOps; karena itu nilai CPU dan memori ArgoCD tidak boleh dibaca sebagai delta perlakuan. Perbedaan kecil pada CPU dan memori ArgoCD berada dalam batas resolusi pengukuran. Biaya kontrol bukan total biaya kepemilikan; hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur.
 
 \section{Validitas dan Batas Kepercayaan}
 \label{sec:batas-kepercayaan}
 
-Hasil batch final dibaca sebagai ringkasan deskriptif dari satu \textit{stack} pada satu klaster, dengan lengan berselang-seling, urutan lengan diacak per pasangan dengan benih tercatat, dan pengulangan yang berbagi \textit{stack} serta periode. Manifest yang sama, mekanisme \textit{watch} pada kedua lengan, dan pengamat netral mengurangi perbedaan yang berasal dari deklarasi, pemicu, dan resolusi pengamatan, tetapi tidak menghapus perbedaan semantik sinyal pengendali, perbedaan implementasi, dan efek periode.
+Hasil sesi final dibaca sebagai ringkasan deskriptif dari satu \textit{stack} pada satu klaster, dengan lengan berselang-seling, urutan lengan diacak per pasangan dengan benih tercatat, dan pengulangan yang berbagi \textit{stack} serta periode. Manifest yang sama, mekanisme \textit{watch} pada kedua lengan, dan pengamat netral mengurangi perbedaan yang berasal dari deklarasi, pemicu, dan resolusi pengamatan, tetapi tidak menghapus perbedaan semantik sinyal pengendali, perbedaan implementasi, dan efek periode.
 
 Biaya kontrol dibatasi pada komponen yang dinyatakan dan tidak mencakup total biaya kepemilikan. Rollback diukur hanya untuk skenario H dan tidak membuktikan kelengkapan audit atau penegakan kebijakan keamanan. Skenario I hanya mengukur keberhasilan dan waktu cakupan satu label, bukan seluruh cakupan \textit{field} GitOps. Uji berpasangan dan ukuran efek dilaporkan sebagai pemeriksaan eksploratif dengan koreksi Holm, bukan estimasi populasi.
 
 \section{Interpretasi Hasil}
 \label{sec:interpretasi-hasil}
 
-Interpretasi disusun per dimensi, bukan sebagai peringkat tunggal. Pada mekanisme, kedua lengan memakai \textit{watch}; waktu deteksi praktis setara pada 0,07--0,13 detik, sehingga selisih besar pada batch pendahuluan tidak muncul kembali. Pada pemulihan, lengan imperatif-\textit{watch} lebih cepat pada B, C, dan E dan signifikan setelah Holm ($p=0{,}0156$); D tidak signifikan setelah Holm ($p=0{,}0684$). Deteksi tidak signifikan pada keempat skenario ($p=1{,}000$). Pada cakupan, GitOps mengembalikan label I 5/5 sedangkan lengan imperatif 0/5; ini menunjukkan batas kontrak pemeriksa, bukan keunggulan waktu universal.
+Interpretasi disusun per dimensi, bukan sebagai peringkat tunggal. Pada mekanisme, kedua lengan memakai \textit{watch}; waktu deteksi setara dalam batas resolusi pengamatan pada 0,07--0,13 detik, sehingga selisih besar pada sesi pendahuluan tidak muncul kembali. Pada pemulihan, lengan imperatif-\textit{watch} lebih cepat pada B, C, dan E dan signifikan setelah Holm ($p=0{,}0156$); D tidak signifikan setelah Holm ($p=0{,}0684$). Deteksi tidak signifikan pada keempat skenario ($p=1{,}000$). Pada cakupan, GitOps mengembalikan label I 5/5 sedangkan lengan imperatif 0/5; ini menunjukkan batas kontrak pemeriksa, bukan keunggulan waktu universal.
 
-Pada rollback, GitOps membutuhkan sekitar 25 detik karena menunggu jadwal \textit{resync} 30 detik, sedangkan lengan imperatif menerapkan manifest dalam sekitar 1,5 detik. Pada biaya, \textit{control plane} ArgoCD tetap residen pada kedua lengan (median 0,2215--0,2405 core; 697,5--699,9 MiB), sedangkan pemeriksa menambahkan sekitar 26,7 MiB dan 0,010 CPU-s per sel; karena ArgoCD berjalan pada kedua lengan, angka residen itu adalah lantai bersama, bukan delta perlakuan. Keunggulan GitOps pada studi ini lebih tepat dibaca sebagai cakupan, audit, dan konsistensi deklaratif, bukan sebagai kecepatan mentah.
+Pada rollback, GitOps membutuhkan sekitar 25 detik karena menunggu jadwal \textit{resync} 30 detik, sedangkan lengan imperatif menerapkan manifest dalam sekitar 1,5 detik. Pada biaya, \textit{control plane} ArgoCD tetap residen pada kedua lengan (median 0,2215--0,2405 core; 697,5--699,9 MiB), sedangkan pemeriksa menambahkan sekitar 26,7 MiB dan 0,010 CPU-s per sel; karena ArgoCD berjalan pada kedua lengan, angka residen itu adalah beban dasar bersama, bukan delta perlakuan. Pada studi ini, keunggulan GitOps yang terukur adalah cakupan deklaratif (skenario I: 5/5 berbanding 0/5), bukan kecepatan deteksi atau pemulihan. Jejak audit dan alur tinjauan adalah properti mekanisme GitOps yang tidak diukur dalam eksperimen ini.
 
 \section{Studi Pendahuluan}
 \label{sec:studi-pendahuluan}
 
-Studi pendahuluan dijalankan sebelum rancangan final dan dipakai sebagai konteks \textit{polling penalty}, bukan sebagai data primer. Batch utama berisi 210 sel dari tujuh skenario, dua mode, dan lima belas pengulangan; 140 sel masuk blok waktu dan 70 sel masuk blok kecocokan. Berkas mentah memuat 211 baris karena satu percobaan \textit{baseline} pra-injeksi diulang, dan analisis menerima 207 baris. Tindak lanjut berisi 80 sel dengan pemeriksa 1 detik; 79 sel dianalisis dan satu sel imperatif pada skenario C gagal instrumentasi sebelum injeksi. Rincian akuntansi, tabel uji, dan ukuran efek ada pada Lampiran B, termasuk §\ref{sec:tindak-lanjut-lampiran}.
+Studi pendahuluan dijalankan sebelum rancangan final dan dipakai sebagai konteks \textit{polling penalty}, bukan sebagai data primer. Sesi pendahuluan utama berisi 210 sel dari tujuh skenario, dua mode, dan lima belas pengulangan; 140 sel masuk blok waktu dan 70 sel masuk blok kecocokan. Berkas mentah memuat 211 baris karena satu percobaan \textit{baseline} pra-injeksi diulang, dan analisis menerima 207 baris. Tindak lanjut berisi 80 sel dengan pemeriksa 1 detik; 79 sel dianalisis dan satu sel imperatif pada skenario C gagal instrumentasi sebelum injeksi. Rincian akuntansi, tabel uji, dan ukuran efek ada pada Lampiran B, termasuk §\ref{sec:tindak-lanjut-lampiran}.
 
-Pada batch utama, waktu deteksi GitOps berada pada 0,96--1,02 detik dan mode imperatif pada 5,22--5,25 detik, dengan selisih 4,2--4,3 detik. Ketika pemeriksa imperatif dijalankan pada 1 detik, selisih deteksi menyusut menjadi 0,25--0,32 detik; deteksi D hanya didukung dua nilai GitOps sehingga tidak dilaporkan. Pola itu menunjukkan bahwa selisih besar pada batch utama sebagian besar berasal dari \textit{polling penalty}, bukan dari kecepatan pengendali. Karena itu rancangan final memberi kedua lengan \textit{watch} dan menghapus lengan \textit{poll}; angka batch pendahuluan tidak dipakai sebagai jawaban akhir.
+Pada sesi pendahuluan utama, waktu deteksi GitOps berada pada 0,96--1,02 detik dan mode imperatif pada 5,22--5,25 detik, dengan selisih 4,2--4,3 detik. Ketika pemeriksa imperatif dijalankan pada 1 detik, selisih deteksi menyusut menjadi 0,25--0,32 detik; deteksi D hanya didukung dua nilai GitOps sehingga tidak dilaporkan. Pola itu menunjukkan bahwa selisih besar pada sesi utama sebagian besar berasal dari \textit{polling penalty}, bukan dari kecepatan pengendali. Karena itu rancangan final memberi kedua lengan \textit{watch} dan menghapus lengan \textit{poll}; angka sesi pendahuluan tidak dipakai sebagai jawaban akhir.
 
-Pada pemulihan batch utama, median GitOps berada pada 1,67--2,76 detik dan median imperatif pada 5,71--6,75 detik; selisih terbesar ada pada D. Pada tindak lanjut 1 detik, B dan E hampir sama, C lebih cepat pada mode imperatif sekitar 1,06 detik, dan D lebih cepat pada GitOps sekitar 1,02 detik. Pemulihan karena itu tidak mengikuti pola deteksi; kecepatan deteksi tidak otomatis berarti kecepatan pemulihan. Skenario F, G, dan A dari batch pendahuluan tetap berada di Lampiran sebagai konteks; ketiganya tidak termasuk rancangan final.
+Pada pemulihan sesi pendahuluan utama, median GitOps berada pada 1,67--2,76 detik dan median imperatif pada 5,71--6,75 detik; selisih terbesar ada pada D. Pada tindak lanjut 1 detik, B dan E hampir sama, C lebih cepat pada mode imperatif sekitar 1,06 detik, dan D lebih cepat pada GitOps sekitar 1,02 detik. Pemulihan karena itu tidak mengikuti pola deteksi; kecepatan deteksi tidak otomatis berarti kecepatan pemulihan. Skenario F, G, dan A dari sesi pendahuluan tetap berada di Lampiran sebagai konteks; ketiganya tidak termasuk rancangan final.
 
-Pelajaran dari studi pendahuluan adalah bahwa \textit{polling penalty} dapat mendominasi selisih deteksi dan bahwa pemulihan bergantung pada jalur koreksi. Rancangan final mengambil pelajaran itu: kedua lengan memakai \textit{watch}, manifest dibekukan, otoritas koreksi disetarakan, cakupan label diuji terpisah, dan rollback diukur sebagai skenario tersendiri. Angka studi pendahuluan tidak digabung dengan batch final.
+Pelajaran dari studi pendahuluan adalah bahwa \textit{polling penalty} dapat mendominasi selisih deteksi dan bahwa pemulihan bergantung pada jalur koreksi. Rancangan final mengambil pelajaran itu: kedua lengan memakai \textit{watch}, manifest ditetapkan sebelum pengujian, otoritas koreksi disetarakan, cakupan label diuji terpisah, dan rollback diukur sebagai skenario tersendiri. Angka studi pendahuluan tidak digabung dengan sesi final.
