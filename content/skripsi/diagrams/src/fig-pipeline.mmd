@@ -1,16 +1,16 @@
 flowchart LR
   subgraph PREP["1. Penetapan"]
-    P1["Manifest beku SHA-256,<br/>kontrak field, dan uji kering"]
+    P1["Manifest acuan SHA-256,<br/>kontrak field, dan uji coba awal"]
   end
-  subgraph LOOP["2. Matriks 100 sel (B--E x10, H x5, I x5)"]
+  subgraph LOOP["2. Matriks 100 percobaan (B--E x10, H x5, I x5)"]
     direction TB
-    L1["Acak urutan lengan per pasangan<br/>(GitOps vs Imperatif-watch)"] --> L2["Verifikasi baseline &amp; aktifkan<br/>pengamat netral (watch + 1 dtk)"]
+    L1["Acak urutan metode per pasangan<br/>(GitOps vs Imperatif-watch)"] --> L2["Verifikasi kondisi awal &amp; aktifkan<br/>pengamat netral (watch + 1 dtk)"]
     L2 --> L3["Injeksi drift (t0) / rollback H<br/>dan tunggu koreksi (batas 300 dtk)"]
     L3 --> L4["Reset klaster terverifikasi<br/>+ jeda antarpercobaan 60 dtk"]
-    L4 -. "sel berikutnya" .-> L1
+    L4 -. "percobaan berikutnya" .-> L1
   end
   subgraph OUT["3. Analisis Terpisah"]
-    A1["Validasi 100 sel (95 teramati,<br/>5 right-censored) lalu analisis<br/>B--E, I, H, dan biaya kontrol"]
+    A1["Validasi 100 percobaan (95 teramati,<br/>5 tersensor kanan) lalu analisis<br/>B--E, I, H, dan biaya kontrol"]
   end
   PREP --> LOOP --> OUT
   classDef prep fill:#eef2f7,stroke:#64748b,color:#14212b;

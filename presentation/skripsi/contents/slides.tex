@@ -117,34 +117,36 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 2. What changed since the seminar
+% 2. Drift and the research question
 % =============================================
 \begin{frame}
-    \frametitle{Perbaikan sejak seminar}
-    \lead{Kritik seminar bahwa perbandingan belum setara dan mekanisme penyebabnya belum terlihat saya jawab dengan sesi ulang \textit{watch-only} yang menyamakan manifest, pengamat, dan otoritas koreksi.}
-    {\fontsize{9.2}{11.4}\selectfont
-    \renewcommand{\arraystretch}{1.16}
-    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}@{}}
-        \toprule
-        \textbf{Poin} & \textbf{Perubahan} & \textbf{Lokasi} \\
-        \midrule
-        Penguji 1 (Pak Arif) & Judul subbab Bab IV formal; alur tahap dulu lalu penyebab; mekanisme dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Bab IV; \S Interpretasi \\
-        Penguji 2 (Pak Faizal) & Perbandingan disamakan: manifest, pengamat, \textit{watch}, otoritas koreksi. Operasi GitOps (ArgoCD \textit{watch} + \textit{fallback} 30 dtk) dibedah & Bab III; Bab II \\
-        Penguatan desain & Tujuan analisis eksplisit; metrik biaya, cakupan, rollback; rekonsiliasi sebagai objek utama; visual mekanisme dan kesetaraan & Bab I; Tabel 4.4--4.8; Gambar 2.1, 3.2, 4.1 \\
-        Ringkasan hasil & Deteksi Holm $p=1{,}000$; pemulihan B/C/E Holm $0{,}0156$; I 5/5 vs 0/5; H 25,574 vs 1,507 dtk & Bab IV \\
-        \bottomrule
-    \end{tabularx}}
+    \frametitle{Drift dan pertanyaan penelitian}
+    \lead{Drift adalah ketidakcocokan antara \textit{desired state} dan \textit{actual state}. Pertanyaannya: apakah GitOps benar-benar lebih unggul daripada pengelolaan imperatif \texttt{kubectl}, dan seberapa besar selisihnya?}
+    \centering
+    \fullslidediagram[0.39\textheight]{fig-drift}
+    \note{Konteks dampak: Zhang dkk. (2026) menemukan 533 dari 719 cacat konfigurasi Kubernetes (74,1\%) berujung \textit{crash}, operasi salah, atau \textit{outage}. Kita menilai kesetaraan \textit{field} terhadap deklarasi acuan.}
 \end{frame}
 
 % =============================================
-% 3. Drift and impact
+% 3. Why comparisons are often biased
 % =============================================
 \begin{frame}
-    \frametitle{Drift dan dampaknya}
-    \lead{Drift adalah ketidakcocokan \textit{desired state} dan \textit{actual state}. 533 dari 719 cacat konfigurasi (74,1\%) berujung \textit{crash}, operasi salah, atau \textit{outage}.}
-    \centering
-    \fullslidediagram[0.40\textheight]{fig-drift}
-    \note{Sumber: Zhang dkk. (2026), 719 cacat dari 2.260 skrip Kubernetes. Kita menilai kecocokan \textit{field}, bukan benar-salahnya nilai.}
+    \frametitle{Mengapa perbandingan sering bias}
+    \lead{Membandingkan operator manual atau skrip \textit{poll} berkala dengan agen \textit{watch} langsung memihak GitOps. Pengujian pendahuluan membuktikan besarnya efek jeda \textit{polling} ini.}
+    {\fontsize{10.6}{12.9}\selectfont
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+        \toprule
+        \textbf{Kondisi pengujian pendahuluan} & \textbf{Selisih deteksi} & \textbf{Makna} \\
+        \midrule
+        Pemeriksa imperatif \textit{poll} 5 dtk & 4,2--4,3 dtk & Selisih besar mengikuti interval pemeriksaan \\
+        Pemeriksa imperatif \textit{poll} 1 dtk & 0,25--0,32 dtk & Selisih menyusut begitu interval disamakan \\
+        \bottomrule
+    \end{tabular}}
+    \vspace{0.16cm}
+
+    {\fontsize{10.2}{12.8}\selectfont Agar eksperimen adil tanpa memihak salah satu metode, metode imperatif diotomasi memakai \textit{watch} sendiri—bukan operator manusia dan bukan \textit{poll} berkala.}
+    \note{Data pendahuluan (210 percobaan + 80 percobaan 1 dtk) hanya menjadi motivasi desain dan dilaporkan terpisah di Lampiran B.}
 \end{frame}
 
 % =============================================
@@ -152,70 +154,48 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Dua implementasi watch}
-    \lead{Kedua lengan bereaksi lewat \textit{watch} terhadap empat sumber daya kontrak yang sama. Yang berbeda adalah cakupan kontrak dan jalur koreksi.}
+    \lead{Kedua metode bereaksi lewat \textit{watch} terhadap empat sumber daya kontrak yang sama. Yang berbeda adalah cakupan kontrak dan jalur koreksinya.}
     \centering
     \fullslidediagram[0.47\textheight]{fig-mechanism}
-    \note{ArgoCD v2.12.0: \texttt{liveStateCache} $\rightarrow$ \texttt{handleObjectUpdated} $\rightarrow$ \texttt{requestAppRefresh} $\rightarrow$ \texttt{processAppRefreshQueueItem} $\rightarrow$ \texttt{CompareAppState}. Pemeriksa imperatif memakai \textit{watch} sendiri, bukan \textit{poll}.}
+    \note{ArgoCD v2.12.0: \texttt{liveStateCache} $\rightarrow$ \texttt{handleObjectUpdated} $\rightarrow$ \texttt{requestAppRefresh} $\rightarrow$ \texttt{processAppRefreshQueueItem} $\rightarrow$ \texttt{CompareAppState}. Pemeriksa imperatif memakai \textit{watch} sendiri lalu menjalankan \textit{runbook} \texttt{kubectl}.}
 \end{frame}
 
 % =============================================
-% 5. Old polling-penalty context
-% =============================================
-\begin{frame}
-    \frametitle{Mengapa bukan poll: konteks pendahuluan}
-    \lead{Sesi pendahuluan menunjukkan selisih besar saat satu lengan memakai \textit{poll} 5 detik; selisih menyusut saat pemeriksa dipercepat ke 1 detik.}
-    {\fontsize{10.6}{12.9}\selectfont
-    \renewcommand{\arraystretch}{1.18}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
-        \toprule
-        \textbf{Kondisi sesi pendahuluan} & \textbf{Selisih deteksi} & \textbf{Arti} \\
-        \midrule
-        Pemeriksa imperatif 5 dtk & 4,2--4,3 dtk & Selisih besar mengikuti interval pemeriksaan \\
-        Pemeriksa imperatif 1 dtk & 0,25--0,32 dtk & Selisih menyusut saat resolusi disamakan \\
-        \bottomrule
-    \end{tabular}}
-    \vspace{0.16cm}
-
-    {\fontsize{10.2}{12.8}\selectfont Angka ini berasal dari sesi pendahuluan 210 sel dan tindak lanjut 80 sel; keduanya bukan data final. Rancangan final menghapus lengan \textit{poll} dan memberi \textit{watch} kepada kedua lengan.}
-    \note{Sesi pendahuluan tidak dipakai untuk menjawab tujuan penelitian final; angka ini hanya konteks \textit{polling penalty}.}
-\end{frame}
-
-% =============================================
-% 6. Watch-only fairness
+% 5. Watch-only fairness
 % =============================================
 \begin{frame}
     \frametitle{Kesetaraan perbandingan watch-only}
-    \lead{Satu manifest beku, satu pengamat netral, dua \textit{watch}, dan otoritas koreksi setara. Pembedanya hanya cakupan kontrak dan jalur koreksi.}
+    \lead{Satu manifest acuan, satu pengamat netral, pemicu \textit{watch} pada kedua metode, dan otoritas koreksi setara. Pembedanya hanya cakupan kontrak dan jalur koreksi.}
     \centering
     \fullslidediagram[0.47\textheight]{fig-fairness}
-    \note{Manifest SHA-256 sama; pengamat mendeteksi ketidakcocokan tanpa mengoreksi; lengan berselang-seling, urutan diacak per pasangan dengan benih tercatat.}
+    \note{Manifest SHA-256 identik; pengamat mendeteksi ketidakcocokan tanpa mengoreksi; kedua metode berjalan bergantian dengan urutan acak per pasangan menggunakan \textit{seed} tercatat.}
 \end{frame}
 
 % =============================================
-% 7. 100-cell design
+% 6. 100-run design
 % =============================================
 \begin{frame}
-    \frametitle{Desain 100 sel}
-    \lead{B--E keluarga primer; H rollback; I cakupan label. Tidak ada lengan poll, blok 5 detik, atau F/G/A.}
+    \frametitle{Desain 100 percobaan}
+    \lead{Tiga kelompok skenario memisahkan drift terkelola (B--E), rollback terencana (H), dan batas cakupan deklaratif (I).}
     {\fontsize{10.4}{12.8}\selectfont
     \renewcommand{\arraystretch}{1.18}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
         \toprule
-        \textbf{Skenario} & \textbf{Isi} & \textbf{Sel} & \textbf{Peran} \\
+        \textbf{Skenario} & \textbf{Intervensi} & \textbf{Percobaan} & \textbf{Peran} \\
         \midrule
-        B--E & Drift terkelola & 80 & Deteksi dan pemulihan primer \\
-        H & Rollback referensi image & 10 & Rollback terpisah \\
-        I & Label non-selektor & 10 & Cakupan terpisah \\
+        B--E & Drift terkelola (4 skenario) & 80 & Deteksi dan pemulihan primer \\
+        H & Rollback referensi \textit{image} & 10 & Rollback terpisah \\
+        I & Label non-selektor & 10 & Cakupan deklaratif terpisah \\
         \bottomrule
     \end{tabular}}
     \vspace{0.18cm}
 
-    {\fontsize{10.4}{12.8}\selectfont 80 = 4 skenario $\times$ 2 lengan $\times$ 10 pengulangan; 10 = 2 lengan $\times$ 5 pengulangan untuk H dan I. Total 100 sel.}
-    \note{Angka 100 adalah matriks desain. Hasil sel, uji berpasangan, dan biaya ada di slide berikutnya.}
+    {\fontsize{10.4}{12.8}\selectfont 80 = 4 skenario $\times$ 2 metode $\times$ 10 pengulangan; 10 = 2 metode $\times$ 5 pengulangan untuk H dan I. Horizon 300 dtk, jeda antarpercobaan 60 dtk.}
+    \note{Beban uji: satu \textit{stack} InvenioRDM multi-service di namespace \texttt{invenio} dengan ArgoCD v2.12.0.}
 \end{frame}
 
 % =============================================
-% 8. Results
+% 7. Results
 % =============================================
 \begin{frame}
     \frametitle{Deteksi setara; pemulihan imperatif lebih cepat}
@@ -226,136 +206,136 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 10. I coverage
+% 8. I coverage
 % =============================================
 \begin{frame}
-    \frametitle{Cakupan skenario I}
-    \lead{Nilai label \texttt{app.kubernetes.io/part-of} diubah; label ada di manifest tetapi di luar kontrak pemeriksa. Pengamat memasukkannya; GitOps memulihkannya.}
+    \frametitle{Cakupan deklaratif: skenario I}
+    \lead{Label \texttt{app.kubernetes.io/part-of} diubah; label ada di manifest acuan tetapi di luar kontrak pemeriksa imperatif. GitOps memulihkannya penuh.}
     {\fontsize{11.0}{13.4}\selectfont
     \renewcommand{\arraystretch}{1.28}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
         \toprule
-        \textbf{Lengan} & \textbf{Label kembali?} & \textbf{Waktu cakupan (dtk)} \\
+        \textbf{Metode} & \textbf{Label kembali?} & \textbf{Waktu cakupan (dtk)} \\
         \midrule
         GitOps & 5/5 & 2,391 \\
-        Imperatif-\textit{watch} & 0/5 & \textit{right-censored} \\
+        Imperatif-\textit{watch} & 0/5 & tersensor kanan \\
         \bottomrule
     \end{tabular}}
     \vspace{0.18cm}
 
-    {\fontsize{10.4}{12.8}\selectfont Keberhasilan dan waktu cakupan dilaporkan terpisah dari waktu deteksi/pemulihan primer. I tidak memperluas keluarga B--E.}
-    \note{Lima sel I imperatif berakhir sebelum label kembali (0/5); tidak diubah menjadi waktu nol. I hanya menguji batas cakupan kontrak.}
+    {\fontsize{10.4}{12.8}\selectfont Keberhasilan dan waktu cakupan dilaporkan terpisah dari metrik deteksi dan pemulihan utama.}
+    \note{Lima percobaan imperatif berakhir sebelum label kembali (0/5); dicatat tersensor kanan, tidak diubah menjadi nol.}
 \end{frame}
 
 % =============================================
-% 11. Rollback
+% 9. Rollback
 % =============================================
 \begin{frame}
-    \frametitle{Rollback skenario H}
-    \lead{Rollback referensi \textit{image} dengan digest yang sama; perubahan tag tidak mengubah digest. H bukan uji build rusak.}
+    \frametitle{Rollback: skenario H}
+    \lead{Rollback referensi \textit{image} dengan digest sama (\textit{tag} berubah, digest tetap). GitOps menunggu siklus \textit{resync} 30 detik.}
     {\fontsize{10.4}{12.8}\selectfont
     \renewcommand{\arraystretch}{1.22}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
         \toprule
-        \textbf{Lengan} & \textbf{Median (dtk)} & \textbf{Rentang (dtk)} & \textbf{Catatan} \\
+        \textbf{Metode} & \textbf{Median (dtk)} & \textbf{Rentang (dtk)} & \textbf{Catatan} \\
         \midrule
         GitOps & 25,574 & 21,9--28,9 & Menunggu \textit{resync} 30 dtk \\
-        Imperatif-\textit{watch} & 1,507 & 1,27--1,53 & Terapkan $R_1$ beku \\
+        Imperatif-\textit{watch} & 1,507 & 1,27--1,53 & Terapkan $R_1$ langsung \\
         \bottomrule
     \end{tabular}}
     \vspace{0.14cm}
 
-    {\fontsize{9.8}{12.2}\selectfont Selisih median -24,067 dtk (imperatif $-$ GitOps). Pull \textit{tag-only} GHCR diblokir 403; \texttt{bad\_image\_equals\_good} true.}
+    {\fontsize{9.8}{12.2}\selectfont Selisih median -24,067 dtk (imperatif $-$ GitOps). Pull \textit{tag-only} GHCR diblokir 403; \texttt{bad\_image\_equals\_good = true}.}
     \note{Hanya H yang mengukur rollback. Audit, alur tinjauan, dan kebijakan keamanan tidak diukur.}
 \end{frame}
 
 % =============================================
-% 12. Cost
+% 10. Cost
 % =============================================
 \begin{frame}
-    \frametitle{Biaya kontrol}
-    \lead{Yang diukur hanya biaya komponen kontrol dalam batas eksperimen; pengamat netral tidak dihitung.}
-    {\fontsize{10.4}{13.0}\selectfont
-    \renewcommand{\arraystretch}{1.24}
-    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.9cm}@{}}
+    \frametitle{Biaya komponen kontrol}
+    \lead{Pengukuran dibatasi pada komponen kontrol di dalam eksperimen; beban pengamat netral tidak dihitung.}
+    {\fontsize{9.8}{12.0}\selectfont
+    \renewcommand{\arraystretch}{1.16}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.8cm}@{}}
         \toprule
-        \textbf{Komponen} & \textbf{Nilai terukur (50 sel/lengan)} & \textbf{Status} \\
+        \textbf{Komponen} & \textbf{Nilai terukur (50 percobaan/metode)} & \textbf{Status} \\
         \midrule
-        ArgoCD \textit{control plane} & CPU median 0,2405 (GitOps) vs 0,2215 (imperatif) core; memori 697,5 vs 699,9 MiB & Beban dasar bersama (aktif di kedua lengan) \\
-        Pemeriksa imperatif & CPU total 3,430 dtk (median 0,010 dtk/sel); RSS median 26,7 MiB & Biaya tambahan proses luar klaster \\
+        ArgoCD \textit{control plane} & CPU median 0,2405 (GitOps) vs 0,2215 (imperatif) core; memori 697,5 vs 699,9 MiB & Beban latar bersama (aktif di kedua metode) \\
+        Pemeriksa imperatif & CPU total 3,430 dtk (median 0,010 dtk/percobaan); RSS median 26,7 MiB & Beban proses luar klaster \\
         \bottomrule
     \end{tabularx}}
-    \vspace{0.18cm}
+    \vspace{0.12cm}
 
-    {\fontsize{10.0}{12.4}\selectfont Prometheus di-\textit{scrape} setiap 30 detik (\textit{resolution-limited}), sehingga sel nol bukan bukti nol kejadian. Ini biaya kontrol, bukan total biaya kepemilikan (TCO).}
-    \note{Hosting Git, CI, penyimpanan, observabilitas, lisensi, dan waktu orang tidak diukur. Rincian counter ada di slide backup.}
+    {\fontsize{9.6}{11.8}\selectfont Prometheus di-\textit{scrape} setiap 30 detik sehingga angka beresolusi terbatas; percobaan bernilai nol bukan bukti ketiadaan kejadian.}
+    \note{Hosting Git, CI, penyimpanan, observabilitas, lisensi, dan jam kerja operator tidak diukur (bukan TCO). Rincian counter ada di backup.}
 \end{frame}
 
 % =============================================
-% 13. Implications
+% 11. Implications
 % =============================================
 \begin{frame}
-    \frametitle{Implikasi}
-    \lead{GitOps tidak lebih cepat di sini. Keunggulan yang terukur adalah cakupan deklaratif (I: 5/5 vs 0/5), sedangkan audit dan alur tinjauan adalah properti mekanisme yang tidak diukur.}
+    \frametitle{Implikasi bagi keputusan adopsi}
+    \lead{GitOps tidak lebih cepat di sini. Keunggulan yang terukur adalah cakupan deklaratif penuh (I: 5/5 vs 0/5), bukan kecepatan respons.}
     {\fontsize{9.2}{11.5}\selectfont
     \renewcommand{\arraystretch}{1.14}
     \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.3cm}@{}}
         \toprule
         \textbf{Dimensi} & \textbf{Temuan} & \textbf{Implikasi} \\
         \midrule
-        Deteksi dan pemulihan & Deteksi setara (0,07--0,13 dtk). Pemulihan imperatif lebih cepat di B/C/E; D berselisih kecil dan tidak signifikan & Jangan memilih GitOps atas dasar kecepatan deteksi; jalur koreksi menentukan \\
-        Cakupan & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 & Periksa kontrak \textit{field}; \textit{Synced} bukan cakupan penuh \\
-        Rollback & GitOps 25,574 dtk; imperatif 1,507 dtk & Toleransi RTO harus memperhitungkan jadwal \textit{resync} \\
-        Biaya & ArgoCD residen 0,2215--0,2405 core, 697,5--699,9 MiB; pemeriksa +26,7 MiB, 0,010 CPU-s/sel & Biaya kontrol bukan TCO; ArgoCD adalah beban dasar bersama \\
+        Deteksi dan pemulihan & Deteksi setara (0,07--0,13 dtk). Pemulihan imperatif lebih cepat di B/C/E; D tidak signifikan & Jangan memilih GitOps atas dasar kecepatan deteksi; jalur koreksi menentukan \\
+        Cakupan deklaratif & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 & Keunggulan utama GitOps ada pada cakupan penuh atas manifest \\
+        Rollback & GitOps 25,574 dtk; imperatif 1,507 dtk & Toleransi RTO harus memperhitungkan siklus \textit{resync} (atau \textit{webhook}) \\
+        Biaya kontrol & ArgoCD residen 0,2215--0,2405 core, 697,5--699,9 MiB; pemeriksa +26,7 MiB & Biaya kontrol bukan TCO; ArgoCD berjalan sebagai beban latar bersama \\
         \bottomrule
     \end{tabularx}}
 \end{frame}
 
 % =============================================
-% 14. Limits
+% 12. Limits
 % =============================================
 \begin{frame}
     \frametitle{Batasan studi}
-    \lead{Hasil sesi final deskriptif untuk satu setup; tidak ada estimasi populasi atau klaim kausal.}
+    \lead{Hasil bersifat eksploratif pada satu lingkungan uji; tidak dimaksudkan sebagai estimasi populasi atau klaim kausal umum.}
     {\fontsize{9.9}{12.0}\selectfont
     \renewcommand{\arraystretch}{1.10}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
         \toprule
-        \textbf{Batas} & \textbf{Arti} \\
+        \textbf{Batas} & \textbf{Makna} \\
         \midrule
-        Satu stack & InvenioRDM pada satu klaster dan satu ArgoCD v2.12.0; tidak digeneralisasi. \\
-        Lengan berselang-seling & Urutan diacak per pasangan dengan benih tercatat; efek periode tidak terpisah sepenuhnya. \\
-        Resolusi pengamat & 1 dtk membatasi ketepatan waktu yang dapat dilaporkan. \\
-        Dua watch & Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. \\
-        Biaya kontrol & Hanya CPU/memori residen dan aktivitas yang diukur; bukan total biaya kepemilikan. \\
-        I dan H & I hanya cakupan satu label; H hanya rollback referensi image. \\
+        Satu \textit{stack} & InvenioRDM pada satu klaster dan satu ArgoCD v2.12.0; tidak digeneralisasi. \\
+        Metode bergantian & Urutan diacak per pasangan dengan \textit{seed} tercatat; efek periode tidak terpisah penuh. \\
+        Resolusi pengamat & Pembacaan penuh 1 dtk membatasi ketepatan waktu yang dapat dilaporkan. \\
+        Dua \textit{watch} & Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. \\
+        Biaya kontrol & Hanya komponen kontrol yang diukur; bukan total biaya kepemilikan. \\
+        Skenario I dan H & I hanya satu label non-selektor; H hanya rollback referensi \textit{image}. \\
         \bottomrule
     \end{tabular}}
-    \note{95 dari 100 sel dianalisis; 5 sel I imperatif right-censored. Uji berpasangan dan tabel biaya dilaporkan di slide sebelumnya.}
+    \note{95 dari 100 percobaan dianalisis penuh; 5 percobaan imperatif skenario I tersensor kanan.}
 \end{frame}
 
 % =============================================
-% 15. Conclusion
+% 13. Conclusion
 % =============================================
 \begin{frame}
     \frametitle{Kesimpulan}
-    \lead{Deteksi setara; pemulihan bergantung jalur koreksi; cakupan, rollback, dan biaya menjadi \textit{trade-off} utama.}
+    \lead{Ketika pemicu disetarakan, deteksi sama cepat; pemulihan bergantung jalur koreksi; cakupan deklaratif menjadi keunggulan terukur GitOps.}
     {\fontsize{10.2}{12.4}\selectfont
     \renewcommand{\arraystretch}{1.10}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
         \toprule
-        \textbf{Dimensi} & \textbf{Hasil deskriptif} \\
+        \textbf{Dimensi} & \textbf{Temuan utama} \\
         \midrule
-        Deteksi & 0,07--0,13 dtk; tidak signifikan di keempat skenario (Holm $p=1{,}000$) \\
-        Pemulihan & B/C/E signifikan setelah Holm ($p=0{,}0156$); D tidak ($p=0{,}0684$) \\
+        Deteksi & 0,07--0,13 dtk; tidak berbeda signifikan di B--E (Holm $p=1{,}000$) \\
+        Pemulihan & B/C/E lebih cepat pada imperatif-\textit{watch} ($p=0{,}0156$); D tidak signifikan ($p=0{,}0684$) \\
         Cakupan I & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 \\
-        Rollback H & GitOps 25,574 dtk; imperatif 1,507 dtk; menunggu resync 30 dtk \\
-        Biaya & ArgoCD CPU 0,2405 vs 0,2215 core; memori 697,5 vs 699,9 MiB; beban dasar bersama \\
+        Rollback H & GitOps 25,574 dtk; imperatif 1,507 dtk (GitOps menunggu \textit{resync} 30 dtk) \\
+        Biaya kontrol & ArgoCD CPU 0,2405 vs 0,2215 core; memori 697,5 vs 699,9 MiB (beban latar bersama) \\
         \bottomrule
     \end{tabular}}
     \vspace{0.10cm}
 
-    {\fontsize{10.4}{12.8}\selectfont Keunggulan GitOps yang terukur pada studi ini adalah cakupan deklaratif (I: 5/5 vs 0/5), bukan kecepatan mentah; audit dan alur tinjauan tidak diukur. Tidak ada peringkat universal.}
+    {\fontsize{10.4}{12.8}\selectfont Pilihan metode bergantung pada kebutuhan cakupan deklaratif, toleransi RTO rollback, dan beban komponen kontrol—bukan klaim kecepatan mentah. Audit dan alur tinjauan tidak diukur.}
 \end{frame}
 
 % =============================================
@@ -364,7 +344,27 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \appendix
 
 % ---------------------------------------------
-% B3: Detailed revision mapping
+% B1: Seminar revisions summary (moved from main)
+% ---------------------------------------------
+\begin{frame}
+    \frametitle{Backup: perbaikan sejak seminar}
+    \lead{Ringkasan tindak lanjut atas masukan seminar: eksperimen ulang \textit{watch-only} yang menyamakan manifest, pengamat, dan otoritas koreksi.}
+    {\fontsize{9.2}{11.4}\selectfont
+    \renewcommand{\arraystretch}{1.16}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}@{}}
+        \toprule
+        \textbf{Poin} & \textbf{Perubahan} & \textbf{Lokasi} \\
+        \midrule
+        Penguji 1 (Pak Arif) & Judul subbab Bab IV formal; alur tahap dulu lalu penyebab; mekanisme dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Bab IV; \S Interpretasi \\
+        Penguji 2 (Pak Faizal) & Perbandingan disamakan: manifest, pengamat, \textit{watch}, otoritas koreksi. Operasi GitOps (ArgoCD \textit{watch} + \textit{fallback} 30 dtk) dibedah & Bab III; Bab II \\
+        Penguatan desain & Rumusan masalah tajam; metrik biaya, cakupan, rollback; rekonsiliasi sebagai objek utama; visual mekanisme dan kesetaraan & Bab I; Tabel 4.4--4.8; Gambar 2.1, 3.2, 4.1 \\
+        Ringkasan hasil & Deteksi Holm $p=1{,}000$; pemulihan B/C/E Holm $0{,}0156$; I 5/5 vs 0/5; H 25,574 vs 1,507 dtk & Bab IV \\
+        \bottomrule
+    \end{tabularx}}
+\end{frame}
+
+% ---------------------------------------------
+% B2: Detailed revision mapping
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: pemetaan detail perubahan}
@@ -375,17 +375,17 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \textbf{Poin} & \textbf{Perubahan} & \textbf{Bukti} \\
         \midrule
         Arif: judul Bab IV formal & Subbab dinamai formal: Waktu Deteksi, Waktu Pemulihan, Uji Berpasangan, Cakupan I, Rollback H, Biaya Kontrol, Validitas, Interpretasi & Bab IV \\
-        Arif: tahap dulu, lalu penyebab & Alur deck: mekanisme, kesetaraan, 100 sel, hasil; penyebab dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Bab II--IV \\
-        Arif: mengapa hasilnya terjadi & Deteksi sama karena kedua lengan \textit{watch}; pemulihan berbeda karena jalur koreksi; I karena cakupan; H karena \textit{resync} 30 dtk & Tabel 4.4--4.8 \\
+        Arif: tahap dulu, lalu penyebab & Alur deck: masalah, mekanisme, kesetaraan, 100 percobaan, hasil; penyebab dijelaskan dari \textit{watch}, cakupan, dan jalur koreksi & Bab II--IV \\
+        Arif: mengapa hasilnya terjadi & Deteksi sama karena kedua metode \textit{watch}; pemulihan berbeda karena jalur koreksi; I karena cakupan; H karena \textit{resync} 30 dtk & Tabel 4.4--4.8 \\
         Faizal: imperatif dan GitOps mungkin sama & Keduanya \textit{watch}, manifest, pengamat, dan otoritas koreksi sama; perbedaan tersisa adalah cakupan dan jalur koreksi & Bab III; I 5/5 vs 0/5; deteksi $p=1{,}000$ \\
         Faizal: lihat operasi GitOps & Jalur ArgoCD v2.12.0 dan \textit{fallback} 30 dtk dibedah; rollback GitOps 25,574 vs 1,507 dtk & Bab II; Tabel 4.7 \\
-        Penguatan desain & Tujuan analisis; biaya, cakupan, rollback; rekonsiliasi sebagai objek utama; visual mekanisme dan kesetaraan & Bab I; Tabel 4.4--4.8; Gambar 2.1, 3.2, 4.1 \\
+        Penguatan desain & Rumusan masalah; biaya, cakupan, rollback; rekonsiliasi sebagai objek utama; visual mekanisme dan kesetaraan & Bab I; Tabel 4.4--4.8; Gambar 2.1, 3.2, 4.1 \\
         \bottomrule
     \end{tabularx}}
 \end{frame}
 
 % ---------------------------------------------
-% B4: Full results table
+% B3: Full results table
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: tabel hasil lengkap}
@@ -405,7 +405,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B5: Scenarios
+% B4: Scenarios
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: skenario lengkap}
@@ -418,12 +418,12 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         B & Tag \textit{image} kontainer web & Primer & \textit{Field image} Deployment \\
         C & Nilai \texttt{INSTANCE\_TAGLINE} ConfigMap & Primer & Nilai deklarasi tidak diubah \\
         D & Deployment web dihapus & Primer & Objek dibuat ulang dari manifest \\
-        E & Batas memori 2Gi $\rightarrow$ 1536Mi & Primer & \textit{Field} yang ditetapkan \\
-        H & Rollback referensi \textit{image}, digest sama & Rollback & Tag-only GHCR 403; cabang per sel disimpan \\
+        E & Batas memori 2Gi $\rightarrow$ 1536Mi & Primer & \textit{Field} kontrak \\
+        H & Rollback referensi \textit{image}, digest sama & Rollback & Tag-only GHCR 403; cabang per percobaan disimpan \\
         I & Nilai label \texttt{part-of} diubah & Cakupan & Di luar kontrak pemeriksa; GitOps memulihkan \\
         \bottomrule
     \end{tabularx}}
-    \note{B--E keluarga primer; H dan I dilaporkan terpisah. Tidak ada F/G/A pada rancangan final.}
+    \note{B--E keluarga primer; H dan I dilaporkan terpisah.}
 \end{frame}
 
 % ---------------------------------------------
@@ -438,35 +438,35 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \textbf{Simbol} & \textbf{Definisi} \\
         \midrule
         $t_0$ & Tepat sebelum perintah injeksi pertama. \\
-        $t_d$ & Observasi pertama pengamat netral atas ketidakcocokan kontrak, dari \textit{watch} atau sampel keadaan penuh 1 dtk; pengamat adalah detektor. \\
-        $t_s$ & Sinyal pengendali pertama: status/diff/operasi ArgoCD atau sinyal pemeriksa imperatif; diagnostik, dapat terjadi setelah $t_d$. \\
-        $t_a$ & Penulisan API korektif pertama menuju manifest beku; diagnostik. \\
-        $t_r$ & Observasi pertama saat inventaris dan semua field cocok, dikonfirmasi observasi all-match berikutnya. \\
-        $t_H$ & Observasi pertama saat keadaan kembali cocok dengan $R_1$ setelah rollback dipicu. \\
+        $t_d$ & Pembacaan pertama pengamat netral atas ketidakcocokan kontrak, dari \textit{watch} atau sampel penuh 1 dtk; pengamat adalah detektor. \\
+        $t_s$ & Sinyal pengendali pertama: status/diff/operasi ArgoCD atau sinyal pemeriksa imperatif; diagnostik, dapat muncul setelah $t_d$. \\
+        $t_a$ & Penulisan API korektif pertama menuju manifest acuan; diagnostik. \\
+        $t_r$ & Pembacaan pertama saat inventaris dan semua \textit{field} cocok, terkonfirmasi pada pembacaan \textit{all-match} berikutnya. \\
+        $t_H$ & Pembacaan pertama saat kondisi kembali cocok dengan $R_1$ setelah rollback dipicu. \\
         \bottomrule
     \end{tabular}
     \end{center}
     \vspace{0.12cm}
-    Pemulihan berarti kecocokan field dan inventaris, bukan kesehatan layanan. Kedua lengan memakai \textit{watch}; pengamat membaca \textit{watch} dan keadaan penuh setiap 1 dtk.}
+    Pemulihan berarti kecocokan \textit{field} dan inventaris, bukan kesehatan layanan. Kedua metode memakai \textit{watch}; pengamat membaca \textit{watch} dan kondisi penuh setiap 1 dtk.}
 \end{frame}
 
 % ---------------------------------------------
 % B6: Mechanism and failure modes
 % ---------------------------------------------
 \begin{frame}
-    \frametitle{Backup: mekanisme dan failure modes}
+    \frametitle{Backup: mekanisme dan kategori kegagalan}
     {\fontsize{9.8}{12.2}\selectfont
     \begin{columns}[T]
         \begin{column}{0.50\textwidth}
             {\color{gitopsblue}\bfseries\fontsize{11.2}{13.2}\selectfont GitOps}\par\vspace{2pt}
             \textit{Watch} objek $\rightarrow$ \texttt{liveStateCache} $\rightarrow$ \texttt{handleObjectUpdated} $\rightarrow$ \texttt{requestAppRefresh} $\rightarrow$ \texttt{CompareAppState} $\rightarrow$ \texttt{autoSync}/\texttt{selfHeal}.\par\vspace{4pt}
-            \texttt{timeout.reconciliation} 30 dtk adalah \textit{fallback}, bukan lantai reaksi.\par\vspace{8pt}
+            \texttt{timeout.reconciliation} 30 dtk adalah \textit{fallback} periodik, bukan batas bawah reaksi.\par\vspace{8pt}
             {\color{imperativegray}\bfseries\fontsize{11.2}{13.2}\selectfont Imperatif}\par\vspace{2pt}
-            Pemeriksa terpisah dengan \textit{watch} sendiri, lalu \textit{runbook} \texttt{kubectl}. Pemeriksa tidak menerima identitas skenario.
+            Pemeriksa mandiri dengan \textit{watch} sendiri, lalu \textit{runbook} \texttt{kubectl}. Pemeriksa tidak menerima identitas skenario.
         \end{column}
         \begin{column}{0.46\textwidth}
-            {\color{ugmblue}\bfseries\fontsize{11.2}{13.2}\selectfont Failure modes}\par\vspace{2pt}
-            Injeksi tidak valid, kegagalan instrumentasi, pengamatan berhenti sebelum peristiwa, dan kegagalan reset adalah kategori berbeda. Tidak ada imputasi; nilai hilang tidak diganti nol.\par\vspace{8pt}
+            {\color{ugmblue}\bfseries\fontsize{11.2}{13.2}\selectfont Kategori kegagalan}\par\vspace{2pt}
+            Injeksi tidak valid, kegagalan instrumentasi, data tersensor kanan, dan kegagalan reset dicatat terpisah. Tidak ada imputasi; nilai hilang tidak diganti nol.\par\vspace{8pt}
             {\color{ugmblue}\bfseries\fontsize{11.2}{13.2}\selectfont Kode}\par\vspace{2pt}
             {\fontsize{9.6}{12.0}\selectfont\ttfamily
             experiments/live/contract.py\\
@@ -532,23 +532,23 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \frametitle{Backup: biaya kontrol lengkap}
     {\fontsize{7.4}{9.2}\selectfont
     \renewcommand{\arraystretch}{1.04}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.1cm}@{}}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
         \toprule
         \textbf{Metrik} & \textbf{GitOps} & \textbf{Imperatif} \\
         \midrule
-        Sel ($n$) & 50 & 50 \\
+        Percobaan ($n$) & 50 & 50 \\
         ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
         ArgoCD memori median (MiB) & 697,5 & 699,9 \\
         \textit{Checker} CPU total (detik) & -- & 3,430 \\
         \textit{Checker} CPU median (detik) & -- & 0,010 \\
         \textit{Checker} RSS median (MiB) & -- & 26,7 \\
-        Rekonsiliasi, jumlah (sel nol) & 1846 (37/50) & 1673 (36/50) \\
+        Rekonsiliasi, jumlah (percobaan nol) & 1846 (37/50) & 1673 (36/50) \\
         Rekonsiliasi, durasi total (detik) & 1770 & 2118 \\
-        Permintaan API (sel nol) & 6274 (40/50) & 0 (50/50) \\
-        Kejadian klaster (sel nol) & 2497 (36/50) & 1654 (37/50) \\
+        Permintaan API (percobaan nol) & 6274 (40/50) & 0 (50/50) \\
+        Kejadian klaster (percobaan nol) & 2497 (36/50) & 1654 (37/50) \\
         \bottomrule
     \end{tabular}}
-    \note{Prometheus 30 dtk; resolution-limited; sel nol bukan bukti nol kejadian; biaya residen ArgoCD adalah beban dasar bersama.}
+    \note{Prometheus 30 dtk (resolusi terbatas); percobaan nol bukan bukti ketiadaan kejadian; konsumsi residen ArgoCD adalah beban latar bersama.}
 \end{frame}
 
 % ---------------------------------------------
@@ -563,7 +563,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \toprule
         \textbf{Kapabilitas} & \textbf{Mekanisme} & \textbf{Status bukti} & \textbf{Implikasi} \\
         \midrule
-        Rollback & \textit{Revert} Git atau terapkan $R_1$ beku & \texttt{terukur} & H: median 25,574 vs 1,507 dtk \\
+        Rollback & \textit{Revert} Git atau terapkan $R_1$ langsung & \texttt{terukur} & H: median 25,574 vs 1,507 dtk \\
         Jejak audit & Riwayat Git, event ArgoCD, audit API & \texttt{mekanisme} & Tidak diukur; butuh audit API \\
         Alur tinjauan & \textit{Pull request} dan \textit{merge} & \texttt{mekanisme} & Tidak diukur; bukan temuan \\
         Kebijakan keamanan & Validasi manifest, RBAC, kebijakan klaster & \texttt{literatur} & Tidak diukur; bukan temuan \\
