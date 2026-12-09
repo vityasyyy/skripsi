@@ -35,7 +35,11 @@ Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas teknis sesi eksperim
     \hline
     Kontrak \textit{field} (empat sumber daya) & Deployment web, ConfigMap aplikasi, Service web, SealedSecret aplikasi \\
     \hline
-    Matriks percobaan & 100 percobaan: 80 percobaan B--E (2 metode $\times$ 10 pengulangan); 10 percobaan H (2 metode $\times$ 5); 10 percobaan I (2 metode $\times$ 5) \\
+    Matriks percobaan utama & 100 percobaan: 80 percobaan empat drift terkelola (2 metode $\times$ 10 pengulangan); 10 percobaan rollback tanpa \textit{webhook} (2 metode $\times$ 5); 10 percobaan drift label non-selektor (2 metode $\times$ 5) \\
+    \hline
+    Sesi lanjutan rollback \textit{webhook} & 5 pengulangan GitOps dengan HTTP \texttt{POST /api/webhook} ke \texttt{argocd-server} (\texttt{webhook-rollback-20261210c}) \\
+    \hline
+    Permukaan kode/konfigurasi & Imperatif-\textit{watch}: 834 baris Python (\texttt{checker.py} 520, \texttt{frozen.py} 314); GitOps: 55 baris YAML (\texttt{invenio-bootstrap.yaml} 34, \texttt{argocd-cm.yaml} 21) \\
     \hline
     Urutan metode & Bergantian per pasangan skenario-pengulangan; urutan diacak per pasangan dengan \textit{seed} yang dicatat pada \texttt{apples-live-20261203.plan.json} \\
     \hline
@@ -309,11 +313,11 @@ Skor 100 adalah patokan pemulihan. Tabel ini tidak diuji dan tidak dipakai untuk
 Proposal menetapkan judul dan beberapa definisi yang kemudian diperbarui sebelum sesi pendahuluan. Perubahan dicatat di sini agar naskah skripsi dan proposal historis dapat dibaca bersama tanpa menyunting proposal.
 
 \begin{enumerate}
-  \item \textbf{Judul.} Istilah ``Prosedur Imperatif Terotomasi'' diganti menjadi ``Prosedur Imperatif'' agar tidak menyiratkan otomasi yang tidak diukur. % style-allow: proposal-history
-  \item \textbf{Skenario G.} Proposal menyebut anotasi sintetis pada Secret; definisi final adalah anotasi pada SealedSecret hidup. Nilai \texttt{spec.encryptedData} tidak dibaca atau ditulis, dan mekanisme pemulihan GitOps tetap tidak diukur.
+  \item \textbf{Judul dan otomasi imperatif.} Pada sesi pendahuluan Oktober 2026, istilah ``Prosedur Imperatif Terotomasi'' sempat disederhanakan menjadi ``Prosedur Imperatif'' pada judul agar selaras dengan pemeriksa berkala saat itu. Pada eksperimen utama Desember 2026, metode imperatif diotomasi penuh melalui pemeriksa mandiri berbasis \textit{watch} (\textit{imperatif-watch}) agar pemicu kedua metode setara. % style-allow: proposal-history
+  \item \textbf{Pemfokusan skenario.} Sesi pendahuluan Oktober 2026 menguji tujuh skenario awal (A--G), termasuk anotasi \textit{SealedSecret} (skenario G) dan \textit{targetPort Service} (skenario F). Pada eksperimen utama Desember 2026, rancangan difokuskan pada enam skenario deskriptif: empat drift terkelola (setara B--E), rollback referensi \textit{image} (tanpa dan dengan \textit{webhook}), serta uji cakupan drift label non-selektor. Data sesi pendahuluan tetap diarsipkan utuh pada lampiran ini dan Lampiran B.
 \end{enumerate}
 
-Kedua perubahan ditetapkan sebelum pengumpulan 29--30 Oktober 2026 (UTC) dan tidak mengubah data yang dianalisis. Perubahan definisi F dicatat pada Bab III §Intervensi dan Skenario. Proposal tidak disunting karena merupakan artefak historis; catatan ini menjadi jejak perbedaannya.
+Proposal historis tidak disunting; catatan ini menjaga keterlacakan perubahan dari rancangan awal ke eksperimen utama.
 
 \section{Sumber dan Lisensi Logo Diagram}
 
@@ -350,4 +354,4 @@ Seluruh artefak yang dirujuk pada lampiran ini telah dihasilkan oleh eksperimen 
 \subsection{Ketersediaan Artefak dan \textit{Provenance}}
 \label{subsec:provenance}
 
-Revisi instrumen pengumpulan yang ditetapkan adalah \texttt{\seqsplit{3572f3c1c11d3abc8b63882c4348b1b803d4256f}}. Analisis primer memakai kode analisis revisi \texttt{a1d43ea}; analisis sensitivitas memakai berkas \path{experiments/sensitivity/} yang ditambahkan pada revisi \texttt{6cfc99e}. Keduanya bukan revisi pengumpulan dan tidak menggantikan identitas instrumen. Dataset mentah, berkas bukti per percobaan, dan tabel LaTeX hasil analisis disimpan di luar dokumen ini bersama checksum SHA-256 masing-masing. Jadi integritas berkas dapat diverifikasi ulang tanpa memuat data sensitif ke dalam dokumen, dan revisi instrumentasi dapat dibedakan dari kode yang dipakai setelah pengumpulan.
+Repositori manifest \textit{stack} InvenioRDM dan konfigurasi ArgoCD tersedia secara publik pada \url{https://github.com/vityasyyy/invenio-rdm-gitops} (konfigurasi \texttt{timeout.reconciliation} 30 detik pada \path{k8s/infra/argocd/patches/argocd-cm.yaml}). Revisi instrumen pengumpulan sesi pendahuluan adalah \texttt{\seqsplit{3572f3c1c11d3abc8b63882c4348b1b803d4256f}}, sedangkan eksperimen utama memakai modul \path{experiments/live/apples/} beserta skrip lanjutan \path{run_webhook_rollback.py}. Dataset mentah, berkas bukti per percobaan, dan tabel LaTeX hasil analisis disimpan di luar dokumen ini bersama checksum SHA-256 masing-masing agar integritas berkas dapat diverifikasi ulang tanpa memuat data sensitif ke dalam naskah.

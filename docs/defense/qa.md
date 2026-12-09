@@ -15,13 +15,7 @@ Naskah dan deck memakai "lengan", "pemeriksaan kecocokan konfigurasi", serta
 
 ## 0.1 Kalau GitOps lebih lambat, kenapa masih dipilih?
 
-Karena studi ini tidak menunjukkan GitOps lebih cepat. Deteksi setara (0,07–0,13
-detik; Holm p=1,000), dan pemulihan B/C/E justru lebih cepat pada
-imperatif-watch (Holm p=0,0156). Keunggulan GitOps yang terukur adalah cakupan:
-I 5/5 versus 0/5. Audit dan konsistensi deklaratif dijelaskan secara mekanisme,
-tidak diukur. Jadi pilihan GitOps harus dibenarkan oleh cakupan, audit, dan alur
-tinjauan, bukan oleh klaim kecepatan. Lihat Bab IV §Uji Berpasangan, §Cakupan I,
-dan Bab V §Peta Kapabilitas.
+Karena keunggulan GitOps bukan kecepatan respons subdetik, melainkan **meniadakan operator manusia sekaligus beban perawatan daemon daftar putih kustom**, sambil menjamin cakupan deklaratif penuh dan orkestrasi dependensi sejak awal. Untuk menyamai deteksi subdetik ArgoCD (0,07–0,13 dtk; Holm p=1,000), kita harus menulis dan merawat **834 baris kode Python** (`checker.py` + `frozen.py`) hanya untuk 4 sumber daya, dan itupun tetap gagal **0/5** pada label non-selektor. ArgoCD cukup bermodal **55 baris YAML deklaratif** untuk melindungi seluruh 26 objek (**5/5**). Keunggulan ~1 dtk pemulihan imperatif pada mutasi *in-place* hanyalah konsekuensi jalan pintas karena melewatkan perbandingan struktural penuh 26 objek (`CompareAppState`). Lihat Bab IV §Cakupan Label Non-Selektor dan §Interpretasi Hasil, serta Bab V §Kesimpulan.
 
 ## 0.2 Apakah perbandingannya adil?
 
@@ -40,48 +34,25 @@ pada pemeriksa 1 detik. Rancangan final memberi watch kepada kedua lengan;
 pertanyaan poll dijawab sebagai konteks, bukan sebagai hasil final. Lihat Bab I
 §Latar Belakang dan Bab II §Mengapa rancangan final watch-only.
 
-## 0.4 Mengapa hanya 100 sel dan satu stack?
+## 0.4 Mengapa hanya 100 sel (+ 5 verifikasi webhook) dan satu stack?
 
-100 sel adalah matriks yang cukup untuk delapan perbandingan primer B–E
-(4 skenario × 2 lengan × 10 pasangan), ditambah H dan I masing-masing 10 sel.
-Satu stack dipakai karena kapasitas dan validitas ekologis; konsekuensinya
-efek periode dan generalisasi terbatas. Ini studi kasus terkontrol, bukan
-estimasi populasi. Lihat Bab III §Desain Penelitian dan Bab V §Keterbatasan.
+100 percobaan utama mencakup delapan perbandingan primer pada empat drift terkelola (drift *tag image*, drift ConfigMap, penghapusan Deployment, drift batas memori; 4 × 2 × 10), ditambah 10 percobaan rollback referensi *image* dan 10 percobaan cakupan label non-selektor—lalu dilengkapi 5 percobaan verifikasi *webhook* eksplisit pada rollback GitOps (`webhook-rollback-20261210c`). Satu stack InvenioRDM multi-service (26 objek) dipakai karena kapasitas dan validitas ekologis; konsekuensinya efek periode dan generalisasi terbatas. Ini studi kasus terkontrol, bukan estimasi populasi. Lihat Bab III §Desain Penelitian dan Bab V §Keterbatasan.
 
-## 0.5 Mengapa H memakai digest yang sama?
+## 0.5 Mengapa rollback GitOps ~24–25 detik? Bukankah bisa dipercepat dengan webhook?
 
-H menguji rollback referensi image, bukan build rusak. Perubahan tag tidak
-mengubah digest; pull tag-only GHCR diblokir 403 pada apparatus ini, dan cabang
-per sel disimpan sampai analisis. `bad_image_equals_good` true. GitOps 25,574
-detik versus imperatif 1,507 detik; GitOps menunggu resync 30 detik. Lihat Bab IV
-§Rollback Skenario H.
+Justru itulah yang kami buktikan langsung dengan eksperimen lanjutan `webhook-rollback-20261210c`! Pada sesi utama GitOps membutuhkan median **25,574 detik** (rentang 21,9–28,9 dtk) vs. imperatif **1,507 detik**. Saat kami mengirim HTTP `POST /api/webhook` nyata ke `argocd-server` (5/5 HTTP 200 dalam <0,1 dtk), log `argocd-application-controller-0` menunjukkan `CompareAppState` selesai hanya dalam **1,7 detik** (`git_ms=1535 ms`, `diff_ms=86 ms`)—nol jeda *polling* 30 detik—namun konvergensi `Deployment/invenio-web` tetap memakan median **24,152 detik** (pasca-*webhook* 22,133 dtk). Penyebab pastinya adalah **orkestrasi *Sync Waves* berurutan (`-1 → 0 → 1 → 2 → 3 → 4`)** lintas 26 objek (`Namespace` → `Quota/ConfigMap/RBAC/SealedSecret` → `DB/Redis/Search` → `PVC` → `Deployment/invenio-web`). Imperatif menembus 1,507 dtk hanya karena melewati seluruh gerbang dependensi itu dan menimpa 1 objek langsung. Digest *image* dijaga tetap sama (`bad_image_equals_good = true`) karena pull *tag-only* GHCR diblokir 403. Lihat Bab II §Bedah ArgoCD dan Bab IV §Rollback Referensi Image.
 
-## 0.6 Mengapa biaya hanya 30 detik dan tidak presisi?
+## 0.6 Mengapa biaya hanya 30 detik dan kenapa permintaan API imperatif bertanda `--`?
 
-Prometheus di-scrape setiap 30 detik; snapshot resident dan inkremen counter
-per sel karena itu resolution-limited. Sel nol bukan bukti nol kejadian. ArgoCD
-resident adalah lantai bersama yang berjalan di kedua lengan, bukan delta
-perlakuan. Angka yang dilaporkan: ArgoCD CPU 0,2215–0,2405 core dan memori
-697,5–699,9 MiB; pemeriksa +26,7 MiB dan 0,010 CPU-s per sel. Ini biaya kontrol,
-bukan TCO. Lihat Bab IV §Biaya Kontrol.
+Prometheus di-*scrape* setiap 30 detik; angka per percobaan beresolusi terbatas dan sel nol bukan bukti nol kejadian. Counter permintaan API Prometheus hanya mencatat panggilan API dari *control plane* ArgoCD (6274), bukan panggilan `kubectl` dari proses pemeriksa luar klaster—karena itu kolom imperatif diberi tanda `-- (tidak diukur untuk kubectl)`, bukan `0`. ArgoCD residen (0,2215–0,2405 core CPU; 697,5–699,9 MiB) adalah beban latar bersama yang aktif di kedua metode; pemeriksa imperatif menambah +26,7 MiB RSS dan 0,010 detik CPU per percobaan. Ini biaya kontrol, bukan TCO. Lihat Bab IV §Biaya Kontrol.
 
-## 0.7 Mengapa I dianggap legitimate?
+## 0.7 Bukankah uji label non-selektor tidak adil karena pemeriksa imperatif bisa saja diprogram mengecek label?
 
-I mengubah nilai label non-selektor `app.kubernetes.io/part-of` yang ada di
-manifest beku tetapi di luar kontrak pemeriksa imperatif. Pengamat memasukkannya;
-pemeriksa tidak; GitOps memulihkannya 5/5 dengan median 2,391 detik, imperatif
-0/5. I bukan metrik waktu primer; ia menunjukkan batas cakupan kontrak. Lihat
-Bab III §Intervensi dan Skenario serta Bab IV §Cakupan Skenario I.
+Benar, secara prinsip pemeriksa imperatif *bisa* diprogram untuk mengecek label itu—tetapi justru itulah poin arsitekturalnya! Uji label `app.kubernetes.io/part-of` adalah demonstrasi **kerapuhan daftar putih (*allowlist*) versus diff deklaratif penuh (*default-full*)**: untuk mengawasi 4 sumber daya saja pemeriksa imperatif sudah menuntut 834 baris Python kustom, dan setiap *field* baru pada manifest tetap lolos sampai kode pemeriksa diubah ulang. ArgoCD dengan 55 baris YAML otomatis melindungi seluruh 26 objek kecuali yang secara sadar dimasukkan ke `ignoreDifferences`. Lihat Bab II §Bedah ArgoCD dan Bab IV §Cakupan Label Non-Selektor.
 
-## 0.8 Apa kontribusi penelitian ini?
+## 0.8 Apa kontribusi dan kebaruan penelitian ini?
 
-Kontribusi utamanya bukan ``GitOps lebih cepat''. Pertama, perbandingan
-watch-only yang menyamakan manifest, pengamat, dan otoritas koreksi. Kedua,
-bukti bahwa deteksi setara ketika kedua lengan watch, sehingga selisih besar
-batch pendahuluan adalah polling penalty. Ketiga, pemisahan deteksi, pemulihan,
-cakupan, rollback, dan biaya kontrol. Keempat, bukti cakupan I dan rollback H
-yang menunjukkan keunggulan dan batas GitOps secara konkret. Lihat Bab V
-§Kesimpulan dan §Peta Kapabilitas.
+Ada empat kontribusi terukur: (1) protokol perbandingan *watch-only* yang menyamakan manifest beku, pengamat netral (aliran *watch* subdetik + konfirmasi 1 dtk), mekanisme *watch*, dan otoritas koreksi; (2) pembuktian bahwa selisih deteksi 4,2–4,3 dtk pada perbandingan lama adalah *polling penalty*; (3) kuantifikasi kompromi arsitektur antara latensi pemulihan (~1 dtk), cakupan penuh (5/5 vs. 0/5), dan beban perawatan kode (55 LOC YAML vs. 834 LOC Python); serta (4) pembedahan kode sumber ArgoCD v2.12.0 + verifikasi *webhook* langsung yang membuktikan latensi rollback ~24–25 dtk berasal dari orkestrasi *Sync Waves* (`-1..3`), bukan sekadar *polling* Git 30 dtk. Lihat Bab II §Studi Empiris Terkait dan Bab V §Kesimpulan.
 
 ## 0.9 Apa yang akan dilakukan berikutnya?
 

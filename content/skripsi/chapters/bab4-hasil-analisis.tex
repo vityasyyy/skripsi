@@ -3,16 +3,14 @@
 \begin{center}
 \fbox{\begin{minipage}{0.93\textwidth}
 \small
-\textbf{Cakupan bab ini.} Bab ini menyajikan hasil eksperimen untuk tiga dimensi utama: mekanisme rekonsiliasi dua implementasi \textit{watch}, waktu respons (deteksi, pemulihan, rollback, dan cakupan), serta biaya komponen kontrol. Dari 100 percobaan, 95 dianalisis penuh dan lima percobaan imperatif pada skenario I berakhir tersensor kanan. Uji berpasangan, ukuran efek, dan tabel biaya dilaporkan pada §\ref{sec:uji-berpasangan} dan §\ref{sec:biaya-kontrol}, diikuti ringkasan studi pendahuluan sebagai konteks \textit{polling penalty}.
-
-\textbf{Batas interpretasi.} Seluruh angka merupakan temuan eksploratif pada satu \textit{stack}, konfigurasi, dan cakupan \textit{field} yang diuji, bukan estimasi populasi atau peringkat universal.
+\textbf{Cakupan bab ini.} Bab ini menyajikan hasil 100 percobaan utama ditambah 5 percobaan verifikasi \textit{webhook} rollback pada tiga dimensi: mekanisme rekonsiliasi dan permukaan kode, waktu respons (deteksi, pemulihan, cakupan label non-selektor, dan rollback), serta biaya komponen kontrol. Seluruh temuan dibaca sebagai bukti empiris eksploratif pada satu \textit{stack} InvenioRDM dan ArgoCD v2.12.0.
 \end{minipage}}
 \end{center}
 
 \section{Data yang Dianalisis}
 \label{sec:data-dianalisis}
 
-Dari 100 percobaan yang direncanakan, seluruhnya mencapai status selesai. Sebanyak 95 percobaan menghasilkan nilai waktu lengkap dan masuk ke analisis utama, sedangkan lima percobaan metode imperatif pada skenario I berakhir sebelum label kembali dan dicatat sebagai data tersensor kanan (\textit{right-censored}). Kelima percobaan itu dikecualikan dari perhitungan median waktu, tetapi tetap dilaporkan sebagai kegagalan cakupan 0/5. Tidak ada deteksi yang terlewat (\texttt{detection\_missed} = 0). Seluruh sepuluh pemeriksaan validitas sesi terpenuhi: klaster kembali ke cabang \texttt{main}, berstatus Synced/Healthy, tanpa Job \texttt{invenio-setup}, dan label dasar sesuai. Tabel~\ref{tab:akuntansi-sel-baru} merangkum akuntansi percobaan, dan Gambar~\ref{fig:alur-analisis} memetakan alur analisis per kelompok skenario.
+Dari 100 percobaan sesi utama (\texttt{apples-live-20261203}), seluruhnya mencapai status akhir. Sebanyak 95 percobaan menghasilkan nilai waktu lengkap dan masuk ke analisis utama, sedangkan lima percobaan metode imperatif pada skenario drift label non-selektor berakhir sebelum label kembali dan dicatat sebagai data tersensor kanan (\textit{right-censored}). Kelima percobaan itu dikecualikan dari perhitungan median waktu, tetapi dilaporkan penuh sebagai kegagalan cakupan 0/5. Tidak ada deteksi yang terlewat (\texttt{detection\_missed} = 0). Seluruh sepuluh pemeriksaan validitas sesi terpenuhi: klaster kembali ke cabang \texttt{main}, berstatus Synced/Healthy, tanpa Job \texttt{invenio-setup}, dan label dasar sesuai. Sesi verifikasi lanjutan rollback GitOps dengan \textit{webhook} eksplisit (\texttt{webhook-rollback-20261210c}) juga mencatat 5/5 percobaan selesai dan terkonfirmasi. Tabel~\ref{tab:akuntansi-sel-baru} merangkum akuntansi percobaan, dan Gambar~\ref{fig:alur-analisis} memetakan alur analisis per kelompok skenario.
 
 \begin{table}[H]
   \centering
@@ -23,114 +21,110 @@ Dari 100 percobaan yang direncanakan, seluruhnya mencapai status selesai. Sebany
     \hline
     Kategori & Jumlah & Komposisi dan penjelasan \\
     \hline
-    Percobaan direncanakan & 100 & 80 percobaan B--E (2 metode $\times$ 10 pengulangan); 10 percobaan H (2 metode $\times$ 5); 10 percobaan I (2 metode $\times$ 5) \\
+    Sesi utama direncanakan & 100 & 80 percobaan empat drift terkelola (2 metode $\times$ 10); 10 percobaan rollback (2 metode $\times$ 5); 10 percobaan label non-selektor (2 metode $\times$ 5) \\
     \hline
-    Percobaan selesai & 100 & Seluruh percobaan mencapai status akhir \\
+    Sesi utama teramati penuh & 95 & 95 baris analisis waktu lengkap \\
     \hline
-    Percobaan teramati penuh & 95 & 95 baris analisis waktu \\
+    Tersensor kanan & 5 & Percobaan label non-selektor metode imperatif; label tidak kembali hingga horizon 300 detik (cakupan 0/5) \\
     \hline
-    Tersensor kanan & 5 & Percobaan I metode imperatif; label tidak kembali hingga horizon \\
+    Sesi lanjutan rollback \textit{webhook} & 5 & 5/5 pengulangan GitOps terkonfirmasi dengan HTTP \texttt{POST /api/webhook} (HTTP 200) \\
     \hline
-    Baris dianalisis & 95 & Metrik waktu B--E, H, dan cakupan I yang teramati \\
-    \hline
-    Baris dikecualikan dari median & 5 & Percobaan I imperatif yang tersensor kanan; dilaporkan sebagai cakupan 0/5 \\
-    \hline
-    \texttt{detection\_missed} & 0 & Tidak ada deteksi yang terlewat \\
+    \texttt{detection\_missed} & 0 & Tidak ada deteksi yang terlewat pada seluruh sesi \\
     \hline
   \end{tabularx}
 \end{table}
 
-Empat kategori kegagalan dipisahkan secara tegas: injeksi tidak valid, kegagalan instrumentasi, data tersensor kanan, dan kegagalan reset. Tidak ada nilai yang diimputasi maupun diubah menjadi nol. Data mentah dan keluaran skrip analisis disimpan terpisah dari naskah; bab ini melaporkan identitas dan ringkasannya.
+Empat kategori kegagalan dipisahkan secara tegas: injeksi tidak valid, kegagalan instrumentasi, data tersensor kanan, dan kegagalan reset. Tidak ada nilai yang diimputasi maupun diubah menjadi nol.
 
 \input{diagrams/fig-analysis-flow}
 
 \section{Waktu Deteksi}
 \label{sec:waktu-deteksi}
 
-Waktu deteksi adalah $t_d-t_0$, yakni durasi sejak injeksi hingga pengamat netral pertama kali melihat ketidakcocokan kontrak pada kedua metode. Pengamat bekerja pada resolusi satu detik sebagai detektor, sedangkan sinyal pengendali $t_s$ dicatat sebagai diagnostik. Tabel~\ref{tab:hasil-deteksi} menyajikan median waktu deteksi keluarga utama B--E.
+Waktu deteksi adalah $t_d-t_0$, yakni durasi sejak injeksi hingga pengamat netral pertama kali menangkap ketidakcocokan kontrak melalui aliran \textit{watch} API Kubernetes (dengan pembacaan kondisi penuh setiap 1 detik sebagai cadangan dan konfirmasi). Tabel~\ref{tab:hasil-deteksi} menyajikan median waktu deteksi empat skenario drift terkelola.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Median waktu deteksi keluarga primer (detik)}
+  \caption{Median waktu deteksi empat skenario drift terkelola (detik)}
   \label{tab:hasil-deteksi}
-  \begin{tabularx}{\textwidth}{|c|r|r|r|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|r|r|r|>{\raggedright\arraybackslash}X|}
     \hline
-    Skenario & GitOps & Imperatif-\textit{watch} & Selisih median & Catatan \\
+    Skenario & GitOps & Imperatif-\textit{watch} & Selisih median & Intervensi target \\
     \hline
-    B & 0,107 & 0,111 & +0,004 & Drift \textit{tag} \textit{image} \\
+    Drift \textit{tag image} & 0,107 & 0,111 & +0,004 & \textit{Tag image} kontainer web \\
     \hline
-    C & 0,110 & 0,100 & -0,010 & Drift nilai ConfigMap \\
+    Drift ConfigMap & 0,110 & 0,100 & -0,010 & \texttt{INSTANCE\_TAGLINE} ConfigMap \\
     \hline
-    D & 0,073 & 0,077 & +0,004 & Deployment dihapus \\
+    Penghapusan Deployment & 0,073 & 0,077 & +0,004 & Objek Deployment web dihapus \\
     \hline
-    E & 0,117 & 0,125 & +0,008 & Batas memori diubah \\
+    Drift batas memori & 0,117 & 0,125 & +0,008 & Batas memori \texttt{2Gi} $\rightarrow$ \texttt{1536Mi} \\
     \hline
   \end{tabularx}
 \end{table}
 
 \noindent\footnotesize Selisih median = median imperatif dikurangi median GitOps; bukan median selisih berpasangan. Uji berpasangan dilaporkan pada §\ref{sec:uji-berpasangan}.\normalsize
 
-Ketika kedua metode sama-sama memakai \textit{watch}, waktu deteksi berada pada rentang 0,07--0,13 detik dan setara dalam batas resolusi pengamatan. Selisih median hanya berkisar 0,004--0,010 detik, jauh di bawah selisih 4,2--4,3 detik pada studi pendahuluan yang memakai pemeriksa berkala 5 detik. Hasil ini mengonfirmasi bahwa selisih deteksi besar sebelumnya disebabkan oleh \textit{polling penalty}.
+Ketika kedua metode sama-sama memakai \textit{watch}, waktu deteksi berada pada rentang 0,07--0,13 detik dan setara secara praktis. Selisih median hanya berkisar 0,004--0,010 detik, jauh di bawah selisih 4,2--4,3 detik pada studi pendahuluan yang memakai pemeriksa berkala 5 detik. Hasil ini mengonfirmasi bahwa selisih deteksi besar pada perbandingan lama berasal dari \textit{polling penalty}.
 
 \section{Waktu Pemulihan}
 \label{sec:waktu-pemulihan}
 
-Waktu pemulihan adalah $t_r-t_0$, yakni durasi hingga inventaris dan seluruh \textit{field} kontrak kembali cocok dengan manifest acuan serta terkonfirmasi pada pembacaan berikutnya. Tabel~\ref{tab:hasil-pemulihan} menyajikan median waktu pemulihan keluarga utama B--E.
+Waktu pemulihan adalah $t_r-t_0$, yakni durasi hingga inventaris dan seluruh \textit{field} kontrak kembali cocok dengan manifest acuan serta terkonfirmasi pada pembacaan berikutnya. Tabel~\ref{tab:hasil-pemulihan} menyajikan median waktu pemulihan empat skenario drift terkelola.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Median waktu pemulihan keluarga primer (detik)}
+  \caption{Median waktu pemulihan empat skenario drift terkelola (detik)}
   \label{tab:hasil-pemulihan}
-  \begin{tabularx}{\textwidth}{|c|r|r|r|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|r|r|r|>{\raggedright\arraybackslash}X|}
     \hline
-    Skenario & GitOps & Imperatif-\textit{watch} & Selisih median & Catatan \\
+    Skenario & GitOps & Imperatif-\textit{watch} & Selisih median & Intervensi target \\
     \hline
-    B & 2,300 & 1,199 & -1,101 & Drift \textit{tag} \textit{image} \\
+    Drift \textit{tag image} & 2,300 & 1,199 & -1,101 & \textit{Tag image} kontainer web \\
     \hline
-    C & 2,197 & 1,265 & -0,932 & Drift nilai ConfigMap \\
+    Drift ConfigMap & 2,197 & 1,265 & -0,932 & \texttt{INSTANCE\_TAGLINE} ConfigMap \\
     \hline
-    D & 1,264 & 1,178 & -0,087 & Deployment dihapus \\
+    Penghapusan Deployment & 1,264 & 1,178 & -0,087 & Objek Deployment web dihapus \\
     \hline
-    E & 2,497 & 1,224 & -1,272 & Batas memori diubah \\
+    Drift batas memori & 2,497 & 1,224 & -1,272 & Batas memori \texttt{2Gi} $\rightarrow$ \texttt{1536Mi} \\
     \hline
   \end{tabularx}
 \end{table}
 
 \noindent\footnotesize Selisih median = median imperatif dikurangi median GitOps; nilai negatif berarti imperatif lebih cepat. Uji berpasangan dilaporkan pada §\ref{sec:uji-berpasangan}.\normalsize
 
-Metode imperatif-\textit{watch} pulih lebih cepat pada mutasi \textit{in-place} B, C, dan E dengan selisih median 0,93--1,27 detik. Pada skenario D (penghapusan Deployment), median GitOps turun menjadi 1,264 detik sehingga selisihnya menyempit menjadi 0,087 detik dibandingkan metode imperatif (1,178 detik). Keduanya menerapkan manifest acuan yang sama; saat Deployment terhapus, manifest otomatis membuatnya ulang.
+Metode imperatif-\textit{watch} pulih lebih cepat pada tiga mutasi \textit{in-place} (drift \textit{tag image}, ConfigMap, dan batas memori) dengan selisih median 0,93--1,27 detik. Selisih sekitar satu detik ini selaras langsung dengan pembedahan kode sumber Bab II §\ref{sec:bedah-argocd}: pemeriksa imperatif langsung menembakkan \texttt{kubectl apply} ke satu objek dari salinan lokal tanpa antrean, sedangkan ArgoCD melewati \texttt{appRefreshQueue}, memanggil \texttt{GetRepoObjs} ke \texttt{argocd-repo-server}, menjalankan \texttt{CompareAppState} ternormalisasi atas seluruh 26 objek, memperbarui status CRD \texttt{Application}, lalu mengeksekusi \texttt{selfHeal} lewat \texttt{appOperationQueue}. Pada penghapusan Deployment, median GitOps turun menjadi 1,264 detik sehingga selisihnya menyempit menjadi 0,087 detik dibandingkan imperatif-\textit{watch} (1,178 detik) karena biaya pembuatan ulang objek oleh API Kubernetes mendominasi kedua jalur.
 
 \section{Uji Berpasangan dan Ukuran Efek}
 \label{sec:uji-berpasangan}
 
-Tabel~\ref{tab:apples-paired} melaporkan median selisih berpasangan (imperatif dikurangi GitOps) dari uji \textit{Wilcoxon signed-rank} pada 10 pasangan lengkap dengan koreksi Holm atas delapan perbandingan dan \textit{bootstrap} 2000 (\textit{seed} 20261203). Nilai negatif berarti metode imperatif lebih cepat; nilai positif berarti metode imperatif lebih lambat.
+Tabel~\ref{tab:apples-paired} melaporkan median selisih berpasangan (imperatif dikurangi GitOps) dari uji \textit{Wilcoxon signed-rank} pada 10 pasangan lengkap dengan koreksi Holm atas delapan perbandingan dan \textit{bootstrap} 2000 (\textit{seed} 20261203). Nilai negatif berarti imperatif-\textit{watch} lebih cepat; nilai positif berarti lebih lambat.
 
 \begin{table}[H]
   \centering
   \scriptsize
-  \caption{Uji berpasangan B--E (imperatif $-$ GitOps)}
+  \caption{Uji berpasangan empat skenario drift terkelola (imperatif $-$ GitOps)}
   \label{tab:apples-paired}
-  \begin{tabularx}{\textwidth}{|c|l|c|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{1.2cm}|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|l|c|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{1.2cm}|}
     \hline
     Skenario & Metrik & $n$ & Median selisih berpasangan [95\% CI] (detik) & Holm $p$ \\
     \hline
-    B & Deteksi & 10 & +0,0047 [-0,0135; +0,0099] & 1,000 \\
+    Drift \textit{tag image} & Deteksi & 10 & +0,0047 [-0,0135; +0,0099] & 1,000 \\
     \hline
-    B & Pemulihan & 10 & -1,1273 [-1,830; -1,067] & 0,0156 \\
+    Drift \textit{tag image} & Pemulihan & 10 & -1,1273 [-1,830; -1,067] & 0,0156 \\
     \hline
-    C & Deteksi & 10 & -0,0126 [-0,021; +0,006] & 1,000 \\
+    Drift ConfigMap & Deteksi & 10 & -0,0126 [-0,021; +0,006] & 1,000 \\
     \hline
-    C & Pemulihan & 10 & -1,1151 [-2,648; -0,609] & 0,0156 \\
+    Drift ConfigMap & Pemulihan & 10 & -1,1151 [-2,648; -0,609] & 0,0156 \\
     \hline
-    D & Deteksi & 10 & +0,0009 [-0,005; +0,017] & 1,000 \\
+    Penghapusan Deployment & Deteksi & 10 & +0,0009 [-0,005; +0,017] & 1,000 \\
     \hline
-    D & Pemulihan & 10 & -0,0848 [-0,398; -0,045] & 0,0684 \\
+    Penghapusan Deployment & Pemulihan & 10 & -0,0848 [-0,398; -0,045] & 0,0684 \\
     \hline
-    E & Deteksi & 10 & +0,0094 [-0,020; +0,021] & 1,000 \\
+    Drift batas memori & Deteksi & 10 & +0,0094 [-0,020; +0,021] & 1,000 \\
     \hline
-    E & Pemulihan & 10 & -1,2273 [-2,088; -0,871] & 0,0156 \\
+    Drift batas memori & Pemulihan & 10 & -1,2273 [-2,088; -0,871] & 0,0156 \\
     \hline
   \end{tabularx}
 \end{table}
@@ -138,83 +132,87 @@ Tabel~\ref{tab:apples-paired} melaporkan median selisih berpasangan (imperatif d
 \begin{table}[H]
   \centering
   \scriptsize
-  \caption{Ukuran efek Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap} B--E}
+  \caption{Ukuran efek Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap}}
   \label{tab:apples-effects}
-  \begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|l|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
     \hline
     Skenario & Metrik & Cliff's $\delta$ [95\% CI] & Arah \\
     \hline
-    B & Deteksi & 0,16 [-0,38; 0,72] & Imperatif lebih lambat \\
+    Drift \textit{tag image} & Deteksi & 0,16 [-0,38; 0,72] & Imperatif lebih lambat \\
     \hline
-    B & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    Drift \textit{tag image} & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
     \hline
-    C & Deteksi & -0,26 [-0,68; 0,16] & Imperatif lebih cepat \\
+    Drift ConfigMap & Deteksi & -0,26 [-0,68; 0,16] & Imperatif lebih cepat \\
     \hline
-    C & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
+    Drift ConfigMap & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
     \hline
-    D & Deteksi & 0,28 [-0,32; 0,78] & Imperatif lebih lambat \\
+    Penghapusan Deployment & Deteksi & 0,28 [-0,32; 0,78] & Imperatif lebih lambat \\
     \hline
-    D & Pemulihan & -0,82 [-1,00; -0,44] & Imperatif lebih cepat \\
+    Penghapusan Deployment & Pemulihan & -0,82 [-1,00; -0,44] & Imperatif lebih cepat \\
     \hline
-    E & Deteksi & 0,22 [-0,28; 0,70] & Imperatif lebih lambat \\
+    Drift batas memori & Deteksi & 0,22 [-0,28; 0,70] & Imperatif lebih lambat \\
     \hline
-    E & Pemulihan & -0,96 [-1,00; -0,84] & Imperatif lebih cepat \\
+    Drift batas memori & Pemulihan & -0,96 [-1,00; -0,84] & Imperatif lebih cepat \\
     \hline
   \end{tabularx}
 \end{table}
 
-Waktu deteksi tidak berbeda signifikan pada keempat skenario setelah koreksi Holm ($p=1{,}000$). Sebaliknya, pemulihan B, C, dan E lebih cepat secara signifikan pada metode imperatif-\textit{watch} ($p=0{,}0156$) dengan ukuran efek besar ($\delta = -0{,}96$ hingga $-1{,}00$). Pada skenario D, arah selisih tetap lebih cepat pada metode imperatif ($\delta = -0{,}82$), tetapi tidak melewati ambang signifikansi setelah koreksi Holm ($p=0{,}0684$).
+Waktu deteksi tidak berbeda signifikan pada keempat skenario setelah koreksi Holm ($p=1{,}000$). Sebaliknya, pemulihan pada tiga mutasi \textit{in-place} lebih cepat secara signifikan pada imperatif-\textit{watch} ($p=0{,}0156$) dengan ukuran efek besar ($\delta = -0{,}96$ hingga $-1{,}00$). Pada penghapusan Deployment, selisih tidak melewati ambang signifikansi setelah koreksi Holm ($p=0{,}0684$).
 
-\section{Cakupan Skenario I}
+\section{Cakupan Label Non-Selektor dan Permukaan Kode}
 \label{sec:cakupan-i}
 
-Skenario I mengubah label non-selektor \texttt{app.kubernetes.io/part-of} pada Deployment web. Label ini tercantum di manifest acuan tetapi tidak masuk dalam kontrak pemeriksa imperatif. Pengamat memasukkannya dalam cakupan skenario I, sedangkan metode GitOps memulihkannya otomatis melalui sinkronisasi deklaratif.
+Skenario ini mengubah label non-selektor \texttt{app.kubernetes.io/part-of} pada Deployment web. Label tercantum di manifest acuan, tetapi tidak masuk dalam daftar putih kontrak pemeriksa imperatif.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Hasil cakupan skenario I}
+  \caption{Hasil cakupan label non-selektor dan perbandingan permukaan kode}
   \label{tab:hasil-i}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|r|r|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|r|r|r|>{\raggedright\arraybackslash}X|}
     \hline
-    Metode & Cakupan & Waktu cakupan (detik) & Catatan \\
+    Metode & Cakupan & Waktu (detik) & Permukaan kode & Model cakupan \\
     \hline
-    GitOps & 5/5 & 2,391 & Sinkronisasi ArgoCD; median dari 5 nilai \\
+    GitOps (ArgoCD) & 5/5 & 2,391 & 55 baris YAML & \textit{Default-full} (seluruh 26 objek manifest kecuali \texttt{ignoreDifferences}) \\
     \hline
-    Imperatif-\textit{watch} & 0/5 & \textit{right-censored} & Label di luar kontrak pemeriksa; 5 percobaan berakhir sebelum label kembali \\
+    Imperatif-\textit{watch} & 0/5 & \textit{right-censored} & 834 baris Python & Daftar putih (\textit{allowlist}) eksplisit atas 4 sumber daya kontrak \\
     \hline
   \end{tabularx}
 \end{table}
 
-GitOps memulihkan label pada 5/5 percobaan dengan median 2,391 detik, sementara metode imperatif tidak memulihkannya pada satu pun percobaan (0/5). Temuan ini memperlihatkan keunggulan cakupan deklaratif GitOps atas seluruh isi manifest dibandingkan pemeriksa imperatif yang hanya mengawasi daftar \textit{field} kontrak.
+GitOps memulihkan label pada 5/5 percobaan (median 2,391 detik), sedangkan imperatif-\textit{watch} tidak memulihkannya pada satu pun percobaan (0/5). Hasil ini bukan berarti pemeriksa imperatif secara prinsip mustahil diprogram untuk mengawasi label, melainkan mendemonstrasikan \textbf{kerapuhan arsitektur daftar putih}: untuk menghapus operator manusia dan menyamai deteksi subdetik ArgoCD, tim harus menulis dan merawat 834 baris kode Python kustom (\texttt{checker.py} 520 baris + \texttt{frozen.py} 314 baris) hanya untuk empat sumber daya, dan setiap \textit{field} baru tetap lolos sampai kode pemeriksa diubah ulang. Sebaliknya, ArgoCD hanya membutuhkan 55 baris YAML deklaratif (\texttt{invenio-bootstrap.yaml} 34 baris + \texttt{argocd-cm.yaml} 21 baris) untuk melindungi seluruh 26 objek secara otomatis.
 
-\section{Rollback Skenario H}
+\section{Rollback Referensi \textit{Image}: Sesi Utama dan Verifikasi \textit{Webhook}}
 \label{sec:rollback-h}
 
-Skenario H mengukur waktu rollback referensi \textit{image} kembali ke $R_1$ dengan digest tetap sama (\texttt{bad\_image\_equals\_good = true}, karena pull \textit{tag-only} GHCR diblokir 403). Tabel~\ref{tab:hasil-rollback} merangkum hasilnya.
+Skenario rollback mengukur konvergensi metadata referensi \textit{image} kembali ke $R_1$ dengan digest tetap sama (\texttt{bad\_image\_equals\_good = true} karena pull \textit{tag-only} GHCR diblokir 403). Untuk menguji apakah latensi $\sim$25,6 detik pada sesi utama berasal dari jeda \textit{polling} Git 30 detik atau dari mekanisme internal sinkronisasi ArgoCD, kami menambahkan 5 pengulangan verifikasi dengan pengiriman HTTP \texttt{POST /api/webhook} langsung ke \texttt{argocd-server} segera setelah \texttt{git push} (\texttt{webhook-rollback-20261210c}). Tabel~\ref{tab:hasil-rollback} merangkum ketiga kondisi itu.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Hasil rollback skenario H}
+  \caption{Hasil rollback referensi \textit{image} (sesi utama dan verifikasi \textit{webhook})}
   \label{tab:hasil-rollback}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|r|r|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|r|r|>{\raggedright\arraybackslash}X|}
     \hline
-    Metode & Median (detik) & Rentang (detik) & Catatan \\
+    Kondisi & Median (detik) & Rentang (detik) & Mekanisme teramati \\
     \hline
-    GitOps & 25,574 & 21,9--28,9 & Menunggu jadwal \textit{resync} 30 detik \\
+    Imperatif-\textit{watch} ($n=5$) & 1,507 & 1,27--1,53 & Menerapkan $R_1$ langsung ke 1 objek Deployment tanpa validasi dependensi \\
     \hline
-    Imperatif-\textit{watch} & 1,507 & 1,27--1,53 & Menerapkan $R_1$ langsung dari salinan acuan \\
+    GitOps sesi utama ($n=5$) & 25,574 & 21,90--28,90 & \texttt{git revert} + \texttt{push}, lalu sinkronisasi penuh lintas \textit{sync-wave} \\
+    \hline
+    GitOps + \textit{webhook} eksplisit ($n=5$) & 24,152 & 23,31--24,23 & \texttt{git push} 1,951 dtk + \textit{webhook} HTTP 200 (0,089 dtk) + pasca-\textit{webhook} 22,133 dtk \\
     \hline
   \end{tabularx}
 \end{table}
 
-Selisih median mencapai -24,067 detik (imperatif dikurangi GitOps). Metode GitOps memerlukan sekitar 25,6 detik karena perubahan pada repositori Git baru terbaca pada siklus \textit{resync} berkala 30 detik (tanpa \textit{webhook}), sedangkan metode imperatif menerapkan $R_1$ langsung dalam sekitar 1,5 detik.
+Hasil sesi verifikasi \textit{webhook} menyingkap temuan mekanisme yang penting dan meluruskan asumsi umum tentang jeda rollback ArgoCD. Meskipun seluruh 5 pengiriman \textit{webhook} diterima dengan HTTP 200 dalam <0,1 detik dan log \texttt{argocd-application-controller} mencatat \texttt{CompareAppState} selesai hanya dalam \textbf{1,7 detik} (\texttt{git\_ms=1535 ms}, \texttt{diff\_ms=86 ms})—membuktikan tidak ada jeda \textit{polling} 30 detik—waktu konvergensi \texttt{Deployment/invenio-web} tetap ketat pada \textbf{24,152 detik} (pasca-\textit{webhook} median \textbf{22,133 detik}, rentang 20,93--22,19 detik).
+
+Penelusuran log sinkronisasi ArgoCD membuktikan penyebab pastinya: pada perubahan revisi Git, ArgoCD mengeksekusi \textbf{orkestrasi \textit{Sync Waves} berurutan (\texttt{-1} $\rightarrow$ \texttt{0} $\rightarrow$ \texttt{1} $\rightarrow$ \texttt{2} $\rightarrow$ \texttt{3} $\rightarrow$ \texttt{4})} lintas seluruh 26 objek manifest InvenioRDM. Sebelum menyentuh \texttt{Deployment/invenio-web} pada gelombang ke-3, ArgoCD terlebih dahulu memverifikasi kesehatan gelombang \texttt{-1} (\texttt{Namespace}), gelombang \texttt{0} (\texttt{Quota}, \texttt{ConfigMap}, RBAC, \texttt{SealedSecret}), gelombang \texttt{1} (layanan basis data/pencarian/Redis), dan gelombang \texttt{2} (PVC penyimpanan)—masing-masing memakan $\sim$4--5 detik per batas gelombang. Pola ketat 21,9--28,9 detik pada sesi utama (bukan sebaran seragam 2--30 detik seperti timer berkala) serta 23,3--24,2 detik pada verifikasi \textit{webhook} sama-sama mencerminkan biaya orkestrasi dependensi penuh itu, sedangkan imperatif-\textit{watch} menembus 1,507 detik semata karena melewati seluruh gerbang dependensi dan menimpa satu Deployment secara langsung.
 
 \section{Biaya Kontrol}
 \label{sec:biaya-kontrol}
 
-Biaya kontrol mencakup pemakaian CPU dan memori residen komponen pengendali masing-masing metode, jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch} selama jendela percobaan, di luar beban pengamat netral. Metrik Prometheus diambil pada interval \textit{scrape} 30 detik sehingga bersifat perkiraan beresolusi terbatas. Tabel~\ref{tab:hasil-biaya} merangkum hasil dari 50 percobaan per metode.
+Biaya kontrol mencakup pemakaian CPU dan memori residen komponen pengendali masing-masing metode serta aktivitas rekonsiliasi selama jendela percobaan, di luar beban pengamat netral. Metrik Prometheus diambil pada interval \textit{scrape} 30 detik. Tabel~\ref{tab:hasil-biaya} merangkum hasil dari 50 percobaan per metode.
 
 \begin{table}[H]
   \centering
@@ -223,7 +221,7 @@ Biaya kontrol mencakup pemakaian CPU dan memori residen komponen pengendali masi
   \label{tab:hasil-biaya}
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
     \hline
-    Metrik & GitOps & Imperatif \\
+    Metrik & GitOps & Imperatif-\textit{watch} \\
     \hline
     Percobaan ($n$) & 50 & 50 \\
     \hline
@@ -237,45 +235,37 @@ Biaya kontrol mencakup pemakaian CPU dan memori residen komponen pengendali masi
     \hline
     \textit{Checker} RSS median (MiB) & -- & 26,7 \\
     \hline
-    Rekonsiliasi, jumlah total (percobaan nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
+    Rekonsiliasi ArgoCD, jumlah (percobaan nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
     \hline
-    Rekonsiliasi, durasi total (detik) & 1770 & 2118 \\
+    Rekonsiliasi ArgoCD, durasi total (detik) & 1770 & 2118 \\
     \hline
-    Permintaan API total (percobaan nol) & 6274 (40/50 nol) & 0 (50/50 nol) \\
+    Permintaan API ArgoCD total (percobaan nol) & 6274 (40/50 nol) & -- (tidak diukur untuk \texttt{kubectl}) \\
     \hline
-    Kejadian klaster total (percobaan nol) & 2497 (36/50 nol) & 1654 (37/50 nol) \\
+    Kejadian klaster ArgoCD total (percobaan nol) & 2497 (36/50 nol) & 1654 (37/50 nol) \\
     \hline
   \end{tabularx}
   \par\smallskip
-  {\footnotesize Interval \textit{scrape} Prometheus 30 detik membuat angka per percobaan beresolusi terbatas; percobaan bernilai nol bukan bukti ketiadaan kejadian. Konsumsi residen ArgoCD merupakan beban latar bersama karena tetap aktif pada kedua metode, bukan biaya tambahan khusus GitOps. Pemeriksa imperatif diukur dengan snapshot \texttt{ps}.}
+  {\footnotesize Interval \textit{scrape} Prometheus 30 detik membatasi resolusi per percobaan; percobaan bernilai nol bukan bukti ketiadaan kejadian. Konsumsi residen ArgoCD merupakan beban latar bersama karena \textit{control plane} ArgoCD tetap aktif pada kedua metode (hanya \textit{auto-sync}/\textit{self-heal} yang ditangguhkan saat metode imperatif). Counter permintaan API Prometheus hanya mencatat panggilan dari ArgoCD, bukan panggilan \texttt{kubectl} dari pemeriksa luar klaster.}
 \end{table}
 
-Karena \textit{control plane} ArgoCD tetap berjalan di latar selama percobaan metode imperatif (hanya fitur \textit{auto-sync}/\textit{self-heal} yang ditangguhkan), konsumsi CPU dan memori ArgoCD pada Tabel~\ref{tab:hasil-biaya} merupakan beban latar bersama, bukan selisih biaya antarmetode. Perbedaan tipis pada kedua angka itu berada di dalam batas resolusi pengukuran. Biaya di luar komponen kontrol—seperti hosting Git, CI, penyimpanan, observabilitas, lisensi, dan jam kerja operator—tidak diukur.
+Karena \textit{control plane} ArgoCD tetap berjalan di latar selama percobaan metode imperatif, konsumsi CPU (0,2215--0,2405 core) dan memori (697,5--699,9 MiB) ArgoCD pada Tabel~\ref{tab:hasil-biaya} merupakan beban latar bersama, bukan selisih biaya bersih antarmetode. Pemeriksa imperatif sendiri hanya menambah beban proses ringan di host luar klaster (RSS median 26,7 MiB; CPU median 0,010 detik per percobaan).
 
-\section{Validitas dan Batas Kepercayaan}
-\label{sec:batas-kepercayaan}
-
-Hasil eksperimen ini dibaca sebagai temuan empiris deskriptif pada satu \textit{stack} dan satu klaster dengan kedua metode berjalan bergantian serta diacak urutannya per pasangan. Penyamaan manifest, mekanisme \textit{watch}, dan pengamat netral menghilangkan bias deklarasi, pemicu, dan alat ukur, tetapi tidak menghapus perbedaan semantik sinyal pengendali maupun efek periode.
-
-Pengukuran biaya hanya berlaku untuk komponen kontrol dalam batas resolusi 30 detik. Rollback H hanya menguji satu pola rollback referensi \textit{image}, dan cakupan I hanya menguji satu label non-selektor. Uji berpasangan serta ukuran efek disajikan sebagai analisis eksploratif, bukan estimasi populasi.
-
-\section{Interpretasi Hasil}
+\section{Interpretasi Hasil dan Kompromi Arsitektur}
 \label{sec:interpretasi-hasil}
 
-Hasil eksperimen memperlihatkan kompromi yang jelas antar-dimensi:
+Seluruh dimensi hasil membentuk satu cerita arsitektural yang utuh mengenai \textbf{biaya tersembunyi untuk meniru GitOps secara imperatif}:
 \begin{itemize}
-  \item \textbf{Deteksi:} dengan mekanisme \textit{watch} yang setara, waktu deteksi kedua metode sama cepat (0,07--0,13 detik; Holm $p=1{,}000$). Selisih besar 4,2--4,3 detik yang dulu muncul saat metode imperatif memakai \textit{poll} 5 detik hilang sepenuhnya.
-  \item \textbf{Pemulihan drift terkelola:} pada mutasi \textit{in-place} B, C, dan E, metode imperatif-\textit{watch} lebih cepat sekitar 0,93--1,27 detik (Holm $p=0{,}0156$) karena \textit{runbook} langsung menerapkan manifest begitu \textit{watch} menerima perubahan, tanpa melalui antrean penyegaran dan perbandingan penuh seperti ArgoCD. Pada penghapusan Deployment (D), selisih menyusut menjadi 0,087 detik dan tidak signifikan (Holm $p=0{,}0684$).
-  \item \textbf{Cakupan deklaratif:} pada skenario I, GitOps memulihkan label di luar kontrak pemeriksa pada 5/5 percobaan (median 2,391 detik), sedangkan metode imperatif gagal pada seluruh percobaan (0/5).
-  \item \textbf{Rollback:} pada skenario H, GitOps membutuhkan median 25,574 detik karena menunggu siklus \textit{resync} 30 detik untuk membaca perubahan Git, sedangkan metode imperatif menerapkan $R_1$ langsung dalam 1,507 detik.
-  \item \textbf{Biaya kontrol:} \textit{control plane} ArgoCD membebani klaster secara residen (median 0,2215--0,2405 core CPU; 697,5--699,9 MiB memori) sebagai beban latar bersama pada kedua metode, sedangkan pemeriksa imperatif hanya menambah sekitar 26,7 MiB RSS dan 0,010 detik CPU per percobaan.
+  \item \textbf{Menyingkirkan manusia secara imperatif tidak gratis:} Tanpa otomasi kustom, pengelolaan imperatif bergantung pada operator manusia atau pemeriksaan berkala yang memicu \textit{polling penalty} 4,2--4,3 detik. Untuk menyamai kecepatan deteksi ArgoCD (0,07--0,13 detik; Holm $p=1{,}000$), kami harus membangun dan merawat 834 baris kode Python pemeriksa kustom berbasis daftar putih hanya untuk empat sumber daya.
+  \item \textbf{Keunggulan $\sim$1 detik pemulihan imperatif adalah harga dari jalan pintas:} Imperatif-\textit{watch} unggul 0,93--1,27 detik pada mutasi \textit{in-place} (Holm $p=0{,}0156$) karena hanya menimpa 1 objek lokal tanpa rendering manifest, tanpa normalisasi, dan tanpa perbandingan 26 objek. Jalan pintas yang sama langsung gagal total (0/5) begitu drift menyentuh label non-selektor di luar daftar putih, sementara ArgoCD memulihkannya 5/5 dalam 2,391 detik hanya bermodal 55 baris YAML deklaratif.
+  \item \textbf{Latensi rollback $\sim$24--25 detik ArgoCD adalah biaya orkestrasi \textit{Sync Waves}:} Verifikasi \textit{webhook} eksplisit (median 24,152 detik; \texttt{CompareAppState} 1,7 detik) membuktikan bahwa selisih terhadap imperatif (1,507 detik) berasal dari validasi kesehatan bertahap lintas empat gelombang dependensi (\texttt{-1} hingga \texttt{2}) sebelum menyentuh Deployment web di gelombang \texttt{3}, bukan semata menunggu timer 30 detik.
+  \item \textbf{Kompromi sumber daya:} ArgoCD menuntut kapasitas residen \textit{control plane} ($\sim$0,22--0,24 core CPU, $\sim$700 MiB memori) sebagai ganti hilangnya kebutuhan perawatan skrip pemeriksa kustom.
 \end{itemize}
 
-Karena itu, pada lingkungan uji ini keunggulan GitOps yang benar-benar terukur adalah cakupan deklaratif penuh terhadap manifest (skenario I: 5/5 vs 0/5), bukan kecepatan deteksi atau pemulihan. Properti lain seperti jejak audit dan alur tinjauan merupakan karakter mekanisme GitOps yang tidak diukur dalam eksperimen ini.
+Dengan demikian—secara konsisten dengan seluruh bukti terukur—keunggulan nyata GitOps bukanlah kecepatan respons subdetik, melainkan \textbf{kemampuannya meniadakan operator manusia sekaligus beban perawatan daemon daftar putih kustom, sambil menjamin cakupan deklaratif penuh dan orkestrasi dependensi lintas \textit{stack} sejak awal}.
 
 \section{Studi Pendahuluan}
 \label{sec:studi-pendahuluan}
 
-Sebelum eksperimen utama \textit{watch-only}, penelitian ini menjalankan pengujian pendahuluan untuk memeriksa pengaruh interval pemeriksaan (\textit{polling penalty}). Pengujian pendahuluan utama terdiri atas 210 percobaan (7 skenario, 2 metode, 15 pengulangan; 207 baris dianalisis), diikuti pengujian tindak lanjut 80 percobaan dengan interval pemeriksa 1 detik (79 baris dianalisis; satu percobaan imperatif skenario C gagal instrumentasi). Rincian lengkap akuntansi dan uji statistiknya dicatat pada Lampiran B (§\ref{sec:tindak-lanjut-lampiran}).
+Sebelum eksperimen utama \textit{watch-only}, kami menjalankan dua sesi pendahuluan untuk mengukur pengaruh interval pemeriksaan (\textit{polling penalty}): sesi awal 210 percobaan dengan pemeriksa berkala 5 detik (7 skenario A--G, 207 baris dianalisis) dan sesi tindak lanjut 80 percobaan dengan interval 1 detik (79 baris dianalisis). Rincian lengkap akuntansi dan uji statistiknya diarsipkan pada Lampiran A--B.
 
-Pada pengujian pendahuluan utama dengan pemeriksa imperatif berkala 5 detik, waktu deteksi GitOps berada pada 0,96--1,02 detik dan metode imperatif pada 5,22--5,25 detik (selisih 4,2--4,3 detik). Begitu interval pemeriksa dipercepat ke 1 detik, selisih deteksi menyusut drastis menjadi 0,25--0,32 detik. Pola itu membuktikan bahwa selisih deteksi besar sebelumnya sebagian besar berasal dari jeda \textit{polling}, bukan kecepatan pengendali. Pelajaran inilah yang mendasari penyetaraan mekanisme \textit{watch} pada eksperimen utama. Data studi pendahuluan tidak digabungkan dengan hasil eksperimen utama.
+Pada pemeriksa berkala 5 detik, waktu deteksi GitOps berada pada 0,96--1,02 detik sedangkan imperatif pada 5,22--5,25 detik (selisih 4,2--4,3 detik). Begitu interval pemeriksa dipercepat ke 1 detik, selisih deteksi langsung menyusut ke 0,25--0,32 detik. Pola inilah yang membuktikan keberadaan \textit{polling penalty} dan melandasi rancangan \textit{watch-only} pada eksperimen utama. Data pendahuluan tidak digabungkan dengan hasil utama.

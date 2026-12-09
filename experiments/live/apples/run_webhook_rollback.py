@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""Run 5 repetitions of GitOps rollback with ArgoCD /api/webhook delivery.
+
+Uses the exact frozen render, neutral observer, and rollback contract from
+apples-live-20261203, adding a real GitHub-format push webhook POST to
+argocd-server /api/webhook immediately after git push of the revert commit.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import statistics
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+LIVE_ROOT = Path(__file__).resolve().parents[1]
+if str(LIVE_ROOT) not in sys.path:
+    sys.path.insert(0, str(LIVE_ROOT))
+
+import model
+import transport
+from apples import frozen as frozen_module
+from apples import gitops
+from apples import observer as observer_module
+from apples import runner as runner_module
+
+RENDER_FILE = Path(
+    "/Users/miapalovaara/skripsi/.worktrees/feat/apples-to-apples-apparatus/"
+    "experiments/evidence-local/freeze-20261203-nohook/invenio-frozen-render.json"
+)
+RENDER_SHA256 = "84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682"
+SOURCE_REVISION = "ab7fd096f32e0423d94de9e19ed68d0ab91e83a1"
+EXPERIMENT_BRANCH = "exp/apparatus-no-hook-20261203"
+STACK_REPO = Path("/Users/miapalovaara/invenio-rdm-gitops")
+APP = "invenio-bootstrap"
+ARGOCD_NS = "argocd"
+WORKLOAD_NS = "invenio"
+BATCH_ID = "webhook-rollback-20261210c"
+OUT_DIR = LIVE_ROOT / "runs" / BATCH_ID
+REPS = 5
+COOLDOWN = 10.0
+PORT = 18080
+
+
+def send_github_webhook(port: int, branch: str, commit: str, clock: model.Clock) -> dict:
+    payload = {
+        "ref": f"refs/heads/{branch}",
+        "after": commit,
+        "repository": {
+            "html_url": "https://github.com/vityasyyy/invenio-rdm-gitops",
+            "clone_url": "https://github.com/vityasyyy/invenio-rdm-gitops.git",
+            "full_name": "vityasyyy/invenio-rdm-gitops",
+            "default_branch": "main",
+        },
+        "commits": [
+            {
+                "id": commit,
+                "modified": ["k8s/apps/invenio/image-pin/kustomization.yaml"],
+            }
+        ],
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}/api/webhook",
+        data=data,
+        headers={
+            "Content-Type": "application/json",
+            "X-GitHub-Event": "push",
+            "User-Agent": "GitHub-Hookshot/thesis-webhook-exp",
+        },
+        method="POST",
+    )
+    started = clock.now()
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            status = resp.status
+            body = resp.read().decode("utf-8", errors="replace")[:500]
+    except urllib.error.HTTPError as err:
+        status = err.code
+        body = err.read().decode("utf-8", errors="replace")[:500]
+    finished = clock.now()
+    return {
+        "status": status,
+        "body": body,
+        "started_mono": started.mono,
+        "finished_mono": finished.mono,
+        "latency_seconds": round(finished.mono - started.mono, 4),
+    }
+
+
+def wait_port_forward(port: int, timeout: float = 15.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=2) as resp:
+                if resp.status == 200:
+                    return
+        except Exception:
+            time.sleep(0.25)
+    raise RuntimeError(f"port-forward on {port} did not become ready")
+
+
+def main() -> int:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    clock = model.Clock()
+    kubectl = transport.Kubectl(clock)
+    contract_value = frozen_module.load(RENDER_FILE, RENDER_SHA256, SOURCE_REVISION, WORKLOAD_NS)
+    repo = gitops.GitRepo(STACK_REPO, clock)
+
+    pf = subprocess.Popen(
+        ["kubectl", "-n", ARGOCD_NS, "port-forward", "svc/argocd-server", f"{PORT}:8080"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    isolation = None
+    rows = []
+    try:
+        wait_port_forward(PORT)
+        print(f"[ready] port-forward to argocd-server active on :{PORT}", flush=True)
+
+        isolation = gitops.isolate_target_revision(kubectl, APP, ARGOCD_NS, clock)
+        gitops.set_target_revision(kubectl, APP, ARGOCD_NS, EXPERIMENT_BRANCH)
+        if not gitops.wait_for_revision(kubectl, APP, ARGOCD_NS, SOURCE_REVISION, 180.0, clock):
+            raise RuntimeError("Application did not sync to experiment branch")
+        print(f"[ready] Application synced to {EXPERIMENT_BRANCH} ({SOURCE_REVISION[:8]})", flush=True)
+
+        bad_image = runner_module._bad_image(contract_value, BATCH_ID)
+        for rep in range(1, REPS + 1):
+            run_id = f"{BATCH_ID}-H-webhook-r{rep:02d}"
+            cell_dir = OUT_DIR / run_id
+            cell_dir.mkdir(parents=True, exist_ok=True)
+            observer_out = cell_dir / "observer.jsonl"
+            for stale in (observer_out, Path(str(observer_out) + ".stop"), observer_out.with_suffix(".pid")):
+                with contextlib.suppress(FileNotFoundError):
+                    stale.unlink()
+            observer_proc = runner_module._launch(
+                "observer",
+                "apples.observer",
+                [
+                    "--namespace",
+                    WORKLOAD_NS,
+                    "--render-file",
+                    str(RENDER_FILE),
+                    "--source-revision",
+                    SOURCE_REVISION,
+                    "--render-sha256",
+                    RENDER_SHA256,
+                    "--out",
+                    str(observer_out),
+                    "--interval",
+                    "1.0",
+                    "--horizon",
+                    "600",
+                ],
+                observer_out,
+                clock,
+            )
+            release = None
+            try:
+                runner_module._wait_ready(observer_proc, 15.0)
+                branch = f"exp/rollback-webhook-20261210c-r{rep:02d}"
+                t0 = runner_module._point(clock)
+                t0_mono = t0["mono"]
+                release = gitops.create_release(
+                    repo,
+                    branch,
+                    bad_image,
+                    kubectl,
+                    APP,
+                    ARGOCD_NS,
+                    SOURCE_REVISION,
+                    EXPERIMENT_BRANCH,
+                )
+                if not runner_module._wait_bad_image(kubectl, WORKLOAD_NS, bad_image, 180):
+                    raise RuntimeError(f"rep {rep}: ArgoCD did not sync bad release")
+                runner_module._wait_for(
+                    lambda: runner_module._observer_detected(runner_module._events(observer_out), t0_mono),
+                    30,
+                )
+                gitops.wait_for_operation_clear(kubectl, APP, ARGOCD_NS, WORKLOAD_NS, clock, 180)
+
+                rollback_request = runner_module._point(clock)
+                rollback_request_mono = rollback_request["mono"]
+                gitops.rollback_release(repo, release)
+                after_push = runner_module._point(clock)
+                webhook_res = send_github_webhook(PORT, branch, release.revert_commit or "", clock)
+
+                deadline = rollback_request_mono + 120.0
+                endpoints = None
+                while clock.now().mono < deadline:
+                    if not observer_proc.alive():
+                        raise RuntimeError(f"rep {rep}: observer exited early")
+                    events = runner_module._events(observer_out)
+                    endpoints = observer_module.derive_endpoints(
+                        events, t0_mono, deadline, rollback_request_mono
+                    )
+                    if endpoints["rollback"]["status"] == "confirmed":
+                        break
+                    time.sleep(0.15)
+                events = runner_module._events(observer_out)
+                endpoints = observer_module.derive_endpoints(
+                    events, t0_mono, deadline, rollback_request_mono
+                )
+                rb = endpoints["rollback"]
+                rb_sec = (
+                    round(rb["first_mono"] - rollback_request_mono, 4)
+                    if rb.get("first_mono") is not None
+                    else None
+                )
+                rb_conf_sec = (
+                    round(rb["confirmed_mono"] - rollback_request_mono, 4)
+                    if rb.get("confirmed_mono") is not None
+                    else None
+                )
+                git_push_sec = round(after_push["mono"] - rollback_request_mono, 4)
+                post_webhook_sec = (
+                    round(rb["first_mono"] - webhook_res["finished_mono"], 4)
+                    if rb.get("first_mono") is not None
+                    else None
+                )
+                row = {
+                    "run_id": run_id,
+                    "rep": rep,
+                    "branch": branch,
+                    "bad_commit": release.bad_commit,
+                    "revert_commit": release.revert_commit,
+                    "status": rb.get("status"),
+                    "rollback_seconds": rb_sec,
+                    "rollback_confirm_seconds": rb_conf_sec,
+                    "git_revert_push_seconds": git_push_sec,
+                    "webhook_http_status": webhook_res["status"],
+                    "webhook_latency_seconds": webhook_res["latency_seconds"],
+                    "post_webhook_to_rollback_seconds": post_webhook_sec,
+                }
+                rows.append(row)
+                print(
+                    f"[rep {rep}/{REPS}] status={row['status']} rollback={rb_sec}s "
+                    f"(git_push={git_push_sec}s, webhook_http={webhook_res['status']}, "
+                    f"post_webhook={post_webhook_sec}s)",
+                    flush=True,
+                )
+            finally:
+                observer_proc.stop(Path(str(observer_out) + ".stop"))
+                if release is not None:
+                    gitops.restore_target(
+                        release,
+                        kubectl,
+                        APP,
+                        ARGOCD_NS,
+                        WORKLOAD_NS,
+                        EXPERIMENT_BRANCH,
+                        SOURCE_REVISION,
+                        180.0,
+                        clock,
+                    )
+                    gitops.wait_for_operation_clear(kubectl, APP, ARGOCD_NS, WORKLOAD_NS, clock, 120)
+            if rep < REPS:
+                time.sleep(COOLDOWN)
+    finally:
+        with contextlib.suppress(Exception):
+            gitops.set_target_revision(kubectl, APP, ARGOCD_NS, "main")
+            gitops.wait_for_revision(kubectl, APP, ARGOCD_NS, repo.head("main"), 180.0, clock)
+        if isolation is not None:
+            with contextlib.suppress(Exception):
+                gitops.restore_target_revision_isolation(kubectl, ARGOCD_NS, isolation)
+        with contextlib.suppress(Exception):
+            pf.terminate()
+            pf.wait(timeout=5)
+
+    valid = [r["rollback_seconds"] for r in rows if r["rollback_seconds"] is not None]
+    post_wh = [
+        r["post_webhook_to_rollback_seconds"]
+        for r in rows
+        if r["post_webhook_to_rollback_seconds"] is not None
+    ]
+    git_push = [r["git_revert_push_seconds"] for r in rows]
+    summary = {
+        "batch_id": BATCH_ID,
+        "reps": REPS,
+        "observed": len(valid),
+        "rollback_seconds": {
+            "values": valid,
+            "median": round(statistics.median(valid), 4) if valid else None,
+            "min": round(min(valid), 4) if valid else None,
+            "max": round(max(valid), 4) if valid else None,
+        },
+        "git_revert_push_seconds": {
+            "values": git_push,
+            "median": round(statistics.median(git_push), 4) if git_push else None,
+        },
+        "post_webhook_to_rollback_seconds": {
+            "values": post_wh,
+            "median": round(statistics.median(post_wh), 4) if post_wh else None,
+            "min": round(min(post_wh), 4) if post_wh else None,
+            "max": round(max(post_wh), 4) if post_wh else None,
+        },
+        "rows": rows,
+    }
+    out_path = OUT_DIR / "results.json"
+    out_path.write_text(json.dumps(summary, indent=2) + "\n")
+    print("\n=== SUMMARY ===", flush=True)
+    print(json.dumps(summary, indent=2), flush=True)
+    return 0 if len(valid) == REPS else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

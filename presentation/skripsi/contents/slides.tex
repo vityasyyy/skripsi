@@ -154,10 +154,10 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Dua implementasi watch}
-    \lead{Kedua metode bereaksi lewat \textit{watch} terhadap empat sumber daya kontrak yang sama. Yang berbeda adalah cakupan kontrak dan jalur koreksinya.}
+    \lead{Kedua metode bereaksi lewat \textit{watch} terhadap empat sumber daya kontrak. Perbedaannya ada pada cakupan deklaratif, beban kode, dan jalur koreksi.}
     \centering
     \fullslidediagram[0.47\textheight]{fig-mechanism}
-    \note{ArgoCD v2.12.0: \texttt{liveStateCache} $\rightarrow$ \texttt{handleObjectUpdated} $\rightarrow$ \texttt{requestAppRefresh} $\rightarrow$ \texttt{processAppRefreshQueueItem} $\rightarrow$ \texttt{CompareAppState}. Pemeriksa imperatif memakai \textit{watch} sendiri lalu menjalankan \textit{runbook} \texttt{kubectl}.}
+    \note{ArgoCD v2.12.0 (55 LOC YAML): \texttt{LiveStateCache} $\rightarrow$ \texttt{handleObjectUpdated} $\rightarrow$ \texttt{CompareAppState} (26 objek) $\rightarrow$ \texttt{autoSync}/\texttt{selfHeal}. Pemeriksa imperatif (834 LOC Python): \textit{watch} 4 objek lalu \textit{runbook} \texttt{kubectl}.}
 \end{frame}
 
 % =============================================
@@ -175,22 +175,22 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % 6. 100-run design
 % =============================================
 \begin{frame}
-    \frametitle{Desain 100 percobaan}
-    \lead{Tiga kelompok skenario memisahkan drift terkelola (B--E), rollback terencana (H), dan batas cakupan deklaratif (I).}
-    {\fontsize{10.4}{12.8}\selectfont
-    \renewcommand{\arraystretch}{1.18}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+    \frametitle{Desain 100 percobaan + 5 verifikasi webhook}
+    \lead{Tiga kelompok skenario memisahkan empat drift terkelola, rollback referensi \textit{image}, dan uji cakupan label non-selektor.}
+    {\fontsize{9.2}{11.0}\selectfont
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.2cm}@{}}
         \toprule
-        \textbf{Skenario} & \textbf{Intervensi} & \textbf{Percobaan} & \textbf{Peran} \\
+        \textbf{Kelompok skenario} & \textbf{Intervensi} & \textbf{Percobaan} & \textbf{Peran} \\
         \midrule
-        B--E & Drift terkelola (4 skenario) & 80 & Deteksi dan pemulihan primer \\
-        H & Rollback referensi \textit{image} & 10 & Rollback terpisah \\
-        I & Label non-selektor & 10 & Cakupan deklaratif terpisah \\
+        Empat drift terkelola & Tag \textit{image}, ConfigMap, hapus Deploy, batas memori & 80 & Deteksi \& pemulihan primer \\
+        Rollback referensi \textit{image} & Konvergensi $R_2 \rightarrow R_1$ (sesi utama + \textit{webhook}) & 10 + 5 & Rollback \& \textit{sync-wave} \\
+        Drift label non-selektor & Label \texttt{part-of} di luar daftar putih & 10 & Cakupan deklaratif \\
         \bottomrule
     \end{tabular}}
-    \vspace{0.18cm}
+    \vspace{0.04cm}
 
-    {\fontsize{10.4}{12.8}\selectfont 80 = 4 skenario $\times$ 2 metode $\times$ 10 pengulangan; 10 = 2 metode $\times$ 5 pengulangan untuk H dan I. Horizon 300 dtk, jeda antarpercobaan 60 dtk.}
+    {\fontsize{9.2}{11.0}\selectfont 80 = 4 skenario $\times$ 2 metode $\times$ 10 pengulangan; 10 = 2 metode $\times$ 5 pengulangan, ditambah 5 pengulangan verifikasi \textit{webhook} GitOps. Horizon 300 dtk, jeda 60 dtk.}
     \note{Beban uji: satu \textit{stack} InvenioRDM multi-service di namespace \texttt{invenio} dengan ArgoCD v2.12.0.}
 \end{frame}
 
@@ -198,55 +198,56 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % 7. Results
 % =============================================
 \begin{frame}
-    \frametitle{Deteksi setara; pemulihan imperatif lebih cepat}
-    \lead{Deteksi 0,07--0,13 dtk (Holm $p=1{,}000$). Pemulihan B/C/E lebih cepat pada imperatif-\textit{watch} ($p=0{,}0156$); D berselisih kecil (-0,085 dtk) dan tidak signifikan ($p=0{,}0684$).}
+    \frametitle{Deteksi setara; pemulihan $\sim$1 dtk lebih cepat di imperatif}
+    \lead{Deteksi 0,07--0,13 dtk (Holm $p=1{,}000$). Pemulihan imperatif lebih cepat 0,93--1,27 dtk pada tiga mutasi \textit{in-place} ($p=0{,}0156$); hapus Deployment tidak signifikan ($p=0{,}0684$).}
     \centering
     \fullslidediagram[0.43\textheight]{fig-recovery-bars}
-    \note{Batang = median pemulihan; * signifikan Holm $p=0{,}0156$ (B/C/E); ns $p=0{,}0684$ (D). Tabel lengkap di backup.}
+    \note{Selisih $\sim$1 dtk adalah biaya \texttt{CompareAppState} ArgoCD atas 26 objek dibanding \texttt{kubectl apply} 1 objek lokal. * signifikan Holm $p=0{,}0156$; ns $p=0{,}0684$.}
 \end{frame}
 
 % =============================================
 % 8. I coverage
 % =============================================
 \begin{frame}
-    \frametitle{Cakupan deklaratif: skenario I}
-    \lead{Label \texttt{app.kubernetes.io/part-of} diubah; label ada di manifest acuan tetapi di luar kontrak pemeriksa imperatif. GitOps memulihkannya penuh.}
-    {\fontsize{11.0}{13.4}\selectfont
-    \renewcommand{\arraystretch}{1.28}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+    \frametitle{Cakupan deklaratif dan beban perawatan kode}
+    \lead{Label non-selektor \texttt{app.kubernetes.io/part-of} ada di manifest acuan tetapi di luar daftar putih pemeriksa imperatif. ArgoCD memulihkannya otomatis.}
+    {\fontsize{10.4}{12.8}\selectfont
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
         \toprule
-        \textbf{Metode} & \textbf{Label kembali?} & \textbf{Waktu cakupan (dtk)} \\
+        \textbf{Metode} & \textbf{Cakupan} & \textbf{Waktu (dtk)} & \textbf{Permukaan kode/konfig} \\
         \midrule
-        GitOps & 5/5 & 2,391 \\
-        Imperatif-\textit{watch} & 0/5 & tersensor kanan \\
+        GitOps (ArgoCD) & 5/5 & 2,391 & 55 baris YAML (26 objek penuh) \\
+        Imperatif-\textit{watch} & 0/5 & tersensor kanan & 834 baris Python (4 objek daftar putih) \\
         \bottomrule
     \end{tabular}}
-    \vspace{0.18cm}
+    \vspace{0.16cm}
 
-    {\fontsize{10.4}{12.8}\selectfont Keberhasilan dan waktu cakupan dilaporkan terpisah dari metrik deteksi dan pemulihan utama.}
-    \note{Lima percobaan imperatif berakhir sebelum label kembali (0/5); dicatat tersensor kanan, tidak diubah menjadi nol.}
+    {\fontsize{10.2}{12.6}\selectfont Menyamai otomatisasi ArgoCD secara imperatif menuntut perawatan kode \textit{allowlist} yang rapuh terhadap setiap \textit{field} baru.}
+    \note{Lima percobaan imperatif berakhir sebelum label kembali (0/5); dicatat tersensor kanan, bukan nol.}
 \end{frame}
 
 % =============================================
 % 9. Rollback
 % =============================================
 \begin{frame}
-    \frametitle{Rollback: skenario H}
-    \lead{Rollback referensi \textit{image} dengan digest sama (\textit{tag} berubah, digest tetap). GitOps menunggu siklus \textit{resync} 30 detik.}
-    {\fontsize{10.4}{12.8}\selectfont
-    \renewcommand{\arraystretch}{1.22}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
+    \frametitle{Rollback: orkestrasi Sync Waves vs. apply langsung}
+    \lead{Verifikasi \textit{webhook} eksplisit membuktikan jeda $\sim$24--25 dtk ArgoCD berasal dari urutan \textit{sync-wave} (\texttt{-1} ke \texttt{3}), bukan menunggu \textit{polling} Git 30 dtk.}
+    {\fontsize{10.0}{12.4}\selectfont
+    \renewcommand{\arraystretch}{1.20}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
         \toprule
-        \textbf{Metode} & \textbf{Median (dtk)} & \textbf{Rentang (dtk)} & \textbf{Catatan} \\
+        \textbf{Kondisi ($n=5$)} & \textbf{Median} & \textbf{Rentang} & \textbf{Mekanisme teramati} \\
         \midrule
-        GitOps & 25,574 & 21,9--28,9 & Menunggu \textit{resync} 30 dtk \\
-        Imperatif-\textit{watch} & 1,507 & 1,27--1,53 & Terapkan $R_1$ langsung \\
+        Imperatif-\textit{watch} & 1,507 dtk & 1,27--1,53 dtk & Timpa 1 Deployment langsung \\
+        GitOps sesi utama & 25,574 dtk & 21,9--28,9 dtk & Sinkronisasi penuh 26 objek \\
+        GitOps + \textit{webhook} (HTTP 200) & 24,152 dtk & 23,3--24,2 dtk & \texttt{CompareAppState} 1,7 dtk; \textit{sync-wave} $\sim$20 dtk \\
         \bottomrule
     \end{tabular}}
-    \vspace{0.14cm}
+    \vspace{0.12cm}
 
-    {\fontsize{9.8}{12.2}\selectfont Selisih median -24,067 dtk (imperatif $-$ GitOps). Pull \textit{tag-only} GHCR diblokir 403; \texttt{bad\_image\_equals\_good = true}.}
-    \note{Hanya H yang mengukur rollback. Audit, alur tinjauan, dan kebijakan keamanan tidak diukur.}
+    {\fontsize{9.6}{12.0}\selectfont Gelombang \texttt{-1} (Namespace) $\rightarrow$ \texttt{0} (Quota/ConfigMap/Secret) $\rightarrow$ \texttt{1} (DB/Redis/Search) $\rightarrow$ \texttt{2} (PVC) $\rightarrow$ \texttt{3} (Deployment web).}
+    \note{Digest \textit{image} konstan (\texttt{bad\_image\_equals\_good = true}, GHCR 403). Pasca-\textit{webhook} median 22,133 dtk.}
 \end{frame}
 
 % =============================================
@@ -276,17 +277,17 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Implikasi bagi keputusan adopsi}
-    \lead{GitOps tidak lebih cepat di sini. Keunggulan yang terukur adalah cakupan deklaratif penuh (I: 5/5 vs 0/5), bukan kecepatan respons.}
+    \lead{Saat pemicu disetarakan, keunggulan GitOps bukan kecepatan mentah, melainkan peniadaan operator manusia dan perawatan kode kustom dengan cakupan deklaratif penuh.}
     {\fontsize{9.2}{11.5}\selectfont
     \renewcommand{\arraystretch}{1.14}
     \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.3cm}@{}}
         \toprule
         \textbf{Dimensi} & \textbf{Temuan} & \textbf{Implikasi} \\
         \midrule
-        Deteksi dan pemulihan & Deteksi setara (0,07--0,13 dtk). Pemulihan imperatif lebih cepat di B/C/E; D tidak signifikan & Jangan memilih GitOps atas dasar kecepatan deteksi; jalur koreksi menentukan \\
-        Cakupan deklaratif & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 & Keunggulan utama GitOps ada pada cakupan penuh atas manifest \\
-        Rollback & GitOps 25,574 dtk; imperatif 1,507 dtk & Toleransi RTO harus memperhitungkan siklus \textit{resync} (atau \textit{webhook}) \\
-        Biaya kontrol & ArgoCD residen 0,2215--0,2405 core, 697,5--699,9 MiB; pemeriksa +26,7 MiB & Biaya kontrol bukan TCO; ArgoCD berjalan sebagai beban latar bersama \\
+        Deteksi \& pemulihan & Deteksi setara (0,07--0,13 dtk). Imperatif lebih cepat $\sim$1 dtk di 3 mutasi \textit{in-place} & Keunggulan $\sim$1 dtk muncul karena melewatkan diff penuh 26 objek \\
+        Cakupan \& kode & GitOps 5/5 (55 LOC YAML); imperatif 0/5 (834 LOC Python) & GitOps menghapus beban perawatan \textit{allowlist} kustom \\
+        Rollback & GitOps 25,574 / 24,152 dtk (\textit{webhook}) vs. imperatif 1,507 dtk & Jeda $\sim$20 dtk adalah biaya orkestrasi \textit{sync-wave} dependensi \\
+        Biaya kontrol & ArgoCD residen $\sim$0,23 core, $\sim$700 MiB; pemeriksa +26,7 MiB & Kapasitas \textit{control plane} ditukar dengan nol perawatan skrip \\
         \bottomrule
     \end{tabularx}}
 \end{frame}
@@ -297,21 +298,21 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \begin{frame}
     \frametitle{Batasan studi}
     \lead{Hasil bersifat eksploratif pada satu lingkungan uji; tidak dimaksudkan sebagai estimasi populasi atau klaim kausal umum.}
-    {\fontsize{9.9}{12.0}\selectfont
-    \renewcommand{\arraystretch}{1.10}
+    {\fontsize{9.5}{11.4}\selectfont
+    \renewcommand{\arraystretch}{1.06}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
         \toprule
         \textbf{Batas} & \textbf{Makna} \\
         \midrule
         Satu \textit{stack} & InvenioRDM pada satu klaster dan satu ArgoCD v2.12.0; tidak digeneralisasi. \\
         Metode bergantian & Urutan diacak per pasangan dengan \textit{seed} tercatat; efek periode tidak terpisah penuh. \\
-        Resolusi pengamat & Pembacaan penuh 1 dtk membatasi ketepatan waktu yang dapat dilaporkan. \\
+        Resolusi pengamat & Deteksi lewat aliran \textit{watch} (subdetik); cadangan penuh dan konfirmasi tiap 1 dtk. \\
         Dua \textit{watch} & Sinyal ArgoCD dan sinyal pemeriksa tidak identik secara semantik. \\
-        Biaya kontrol & Hanya komponen kontrol yang diukur; bukan total biaya kepemilikan. \\
-        Skenario I dan H & I hanya satu label non-selektor; H hanya rollback referensi \textit{image}. \\
+        Biaya kontrol & Hanya komponen kontrol (Prometheus 30 dtk); bukan total biaya kepemilikan. \\
+        Skenario khusus & Uji cakupan 1 label non-selektor; rollback metadata \textit{tag} (digest konstan). \\
         \bottomrule
     \end{tabular}}
-    \note{95 dari 100 percobaan dianalisis penuh; 5 percobaan imperatif skenario I tersensor kanan.}
+    \note{95 dari 100 percobaan utama dianalisis penuh (5 label imperatif tersensor kanan) + 5/5 verifikasi \textit{webhook} terkonfirmasi.}
 \end{frame}
 
 % =============================================
@@ -319,23 +320,23 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 % =============================================
 \begin{frame}
     \frametitle{Kesimpulan}
-    \lead{Ketika pemicu disetarakan, deteksi sama cepat; pemulihan bergantung jalur koreksi; cakupan deklaratif menjadi keunggulan terukur GitOps.}
-    {\fontsize{10.2}{12.4}\selectfont
-    \renewcommand{\arraystretch}{1.10}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
+    \lead{Keunggulan nyata GitOps bukan kecepatan subdetik, melainkan cakupan deklaratif penuh dan orkestrasi dependensi tanpa perawatan skrip daftar putih kustom.}
+    {\fontsize{9.6}{11.6}\selectfont
+    \renewcommand{\arraystretch}{1.06}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{9.0cm}@{}}
         \toprule
         \textbf{Dimensi} & \textbf{Temuan utama} \\
         \midrule
-        Deteksi & 0,07--0,13 dtk; tidak berbeda signifikan di B--E (Holm $p=1{,}000$) \\
-        Pemulihan & B/C/E lebih cepat pada imperatif-\textit{watch} ($p=0{,}0156$); D tidak signifikan ($p=0{,}0684$) \\
-        Cakupan I & GitOps 5/5 (median 2,391 dtk); imperatif 0/5 \\
-        Rollback H & GitOps 25,574 dtk; imperatif 1,507 dtk (GitOps menunggu \textit{resync} 30 dtk) \\
-        Biaya kontrol & ArgoCD CPU 0,2405 vs 0,2215 core; memori 697,5 vs 699,9 MiB (beban latar bersama) \\
+        Deteksi & Setara 0,07--0,13 dtk pada 4 drift terkelola (Holm $p=1{,}000$) \\
+        Pemulihan & Imperatif lebih cepat $\sim$1 dtk di 3 mutasi \textit{in-place} ($p=0{,}0156$); hapus Deploy ns ($p=0{,}0684$) \\
+        Cakupan \& kode & GitOps 5/5 (2,391 dtk; 55 LOC YAML) vs. imperatif 0/5 (834 LOC Python) \\
+        Rollback & GitOps 25,574 / 24,152 dtk (\textit{webhook}) vs. imperatif 1,507 dtk (biaya \textit{sync-wave} \texttt{-1..3}) \\
+        Biaya kontrol & ArgoCD $\sim$0,23 core, $\sim$700 MiB (beban latar); pemeriksa +26,7 MiB RSS \\
         \bottomrule
     \end{tabular}}
     \vspace{0.10cm}
 
-    {\fontsize{10.4}{12.8}\selectfont Pilihan metode bergantung pada kebutuhan cakupan deklaratif, toleransi RTO rollback, dan beban komponen kontrol—bukan klaim kecepatan mentah. Audit dan alur tinjauan tidak diukur.}
+    {\fontsize{10.2}{12.6}\selectfont Adopsi GitOps tepat ketika tim membutuhkan cakupan deklaratif penuh dan urutan dependensi lintas \textit{stack} tanpa membangun dan merawat daemon pemeriksa kustom.}
 \end{frame}
 
 % =============================================
@@ -544,7 +545,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \textit{Checker} RSS median (MiB) & -- & 26,7 \\
         Rekonsiliasi, jumlah (percobaan nol) & 1846 (37/50) & 1673 (36/50) \\
         Rekonsiliasi, durasi total (detik) & 1770 & 2118 \\
-        Permintaan API (percobaan nol) & 6274 (40/50) & 0 (50/50) \\
+        Permintaan API ArgoCD (percobaan nol) & 6274 (40/50) & -- (tidak diukur untuk \texttt{kubectl}) \\
         Kejadian klaster (percobaan nol) & 2497 (36/50) & 1654 (37/50) \\
         \bottomrule
     \end{tabular}}
@@ -572,16 +573,17 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % ---------------------------------------------
-% B10: References
+% B11: References
 % ---------------------------------------------
 \begin{frame}
     \frametitle{Backup: rujukan utama}
-    {\fontsize{8.8}{11.0}\selectfont
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Kagganti Nataraja, P. (2025). \textit{A Security-Centric Analysis of Declarative and Imperative Deployment Approaches in Kubernetes-Based Application Environments}. National College of Ireland.\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Matubber, M. E. (2025). \textit{Managing 5G Kubernetes Infrastructures Using GitOps Principles}. KTH Royal Institute of Technology.\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Rahman, A., Shamim, S. I., Bose, D. B., dkk. (2023). Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study. \textit{ACM TOSEM}.\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Shrestha, R. dan Ali, A. A. N. (2024). Configuration Management in Kubernetes Environments: A GitOps Approach. \textit{IEEE/ACM UCC}.\par\vspace{4pt}
-    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Zhang, Y., Paul, U., d'Amorim, M., dan Rahman, A. (2026). Configuration Defects in Kubernetes. \textit{IEEE TSE}, 52(3), 1125-1144.\par
+    {\fontsize{8.2}{10.2}\selectfont
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Beetz, F. dan Harrer, S. (2022). GitOps: The Evolution of DevOps? \textit{IEEE Software}, 39(4), 70--75.\par\vspace{3pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Gu, J. T., Sun, X., Zhang, W., dkk. (2023). Acto: Automatic End-to-End Testing for Operation Correctness of Cloud System Management. \textit{ACM SOSP '23}, 59--74.\par\vspace{3pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Ramadoni, Utami, E., dan Al Fatta, H. (2021). Analysis on the Use of Declarative and Pull-Based Deployment Models on GitOps Using Argo CD. \textit{IEEE ICOIACT}.\par\vspace{3pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Shrestha, R. dan Ali, A. A. N. (2024). Configuration Management in Kubernetes Environments: A GitOps Approach. \textit{IEEE/ACM UCC}.\par\vspace{3pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Sun, X., Luo, W., Gu, J. T., dkk. (2022). Automatic Reliability Testing for Cluster Management Controllers. \textit{USENIX OSDI '22}, 143--159.\par\vspace{3pt}
+    \noindent\hangindent=0.45cm\hangafter=1 \textbullet\ Zhang, Y., Paul, U., d'Amorim, M., dan Rahman, A. (2026). Configuration Defects in Kubernetes. \textit{IEEE TSE}, 52(3), 1125--1144.\par
     }
 \end{frame}
 

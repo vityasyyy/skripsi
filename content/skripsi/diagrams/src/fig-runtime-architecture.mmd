@@ -3,7 +3,7 @@ flowchart LR
   subgraph HOST["Host Eksperimen (Luar Klaster)"]
     MAN["Salinan Manifest Beku<br/>byte &amp; SHA-256 sama"]
     IMP["Pemeriksa Imperatif-Watch<br/>+ Runbook kubectl<br/>(aktif saat metode imperatif)"]
-    INJ["Injektor Skenario<br/>B--E, H, I"]
+    INJ["Injektor 6 Skenario<br/>Drift, Rollback, &amp; Label"]
     OBS["Pengamat Netral (baca-saja)<br/>watch + keadaan penuh 1 dtk"]
   end
   subgraph K8S["Klaster Kubernetes RKE2"]

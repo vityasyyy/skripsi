@@ -2,135 +2,108 @@
 
 \section{Penyimpangan Konfigurasi (\textit{Configuration Drift})}
 
-\textit{Configuration drift} adalah ketidakcocokan antara \textit{actual state} sistem dan \textit{desired state} yang ditetapkan sebagai acuan deklaratif \citep{pohjola2025mitigating}. Drift berbeda dari cacat statis. Konfigurasi yang tidak aman dapat tetap cocok dengan acuannya, sedangkan perubahan aktual yang tidak cocok dengan acuan merupakan drift meskipun nilai aktual belum dinilai dampaknya. Penelitian ini mengukur kesetaraan terhadap deklarasi, bukan kebenaran semantik atau keamanan seluruh manifest.
+\textit{Configuration drift} adalah ketidakcocokan antara \textit{actual state} sistem yang berjalan dan \textit{desired state} yang ditetapkan dalam deklarasi acuan \citep{pohjola2025mitigating}. Drift berbeda dari cacat statis. Sebuah manifest bisa mengandung konfigurasi yang keliru atau tidak aman tetapi tetap selaras dengan kondisi klaster; sebaliknya, perubahan langsung di klaster yang menyimpang dari deklarasi tetap merupakan drift sekalipun belum memicu gangguan. Kami mengukur kesetaraan terhadap deklarasi acuan, bukan kebenaran semantik atau keamanan isi manifest.
 
-Bukti empiris menunjukkan bahwa masalah ini nyata. \citet{zhang2026configuration} mempelajari 719 \textit{defect} konfigurasi dari 2.260 skrip Kubernetes dan mengidentifikasi 15 kategori \textit{defect}, dengan 533 dari 719 \textit{defect} (74,1\%) menyebabkan \textit{crash}, operasi yang salah, atau \textit{outage}. \citet{rahman2023security} menambahkan bahwa \textit{security misconfiguration} pada manifest Kubernetes \textit{open-source} mencakup 11 kategori yang berulang, termasuk kontainer yang berjalan sebagai \textit{root}, tanpa \textit{drop capabilities}, dan tanpa \textit{resource limits}. Kedua studi menunjukkan bahwa drift dan salah konfigurasi bukan masalah kosmetik, melainkan ancaman terhadap keandalan dan keamanan layanan.
+Penelitian empiris menegaskan besarnya dampak salah konfigurasi pada klaster Kubernetes. \citet{zhang2026configuration} menganalisis 719 cacat konfigurasi statis dari 2.260 skrip Kubernetes dan memetakannya ke 15 kategori, dengan 533 cacat (74,1\%) memicu \textit{crash}, perilaku salah, atau \textit{outage}. \citet{rahman2023security} menambahkan bahwa kesalahan konfigurasi keamanan pada manifest Kubernetes \textit{open-source} berulang pada 11 kategori, seperti kontainer berjalan sebagai \textit{root}, tanpa pembatasan kapabilitas, dan tanpa batas sumber daya. Studi-studi ini memeriksa cacat statis pada manifest, bukan mutasi runtime seperti \texttt{kubectl edit}, tetapi keduanya menunjukkan bahwa konfigurasi Kubernetes rapuh terhadap perubahan yang tidak terkendali.
 
-\citet{pohjola2025mitigating} memberikan kerangka konseptual untuk memahami sumber dan dampak drift pada sistem \textit{Infrastructure-as-Code} (IaC). Kerangka itu mengidentifikasi tiga faktor pendorong utama. Pertama, keahlian manusia yang tidak konsisten; kedua, tekanan waktu yang memicu perubahan cepat dan tidak terdokumentasi; ketiga, ketiadaan mekanisme deteksi otomatis pada \textit{pipeline deployment}. Kerangka itu tidak khusus Kubernetes, tetapi prinsipnya berlaku pada platform orkestrasi berbasis konfigurasi deklaratif.
+Pada tingkat pengelolaan infrastruktur, \citet{pohjola2025mitigating} memetakan tiga pemicu utama drift dalam sistem \textit{Infrastructure-as-Code} (IaC): keahlian operator yang tidak seragam, tekanan waktu saat insiden yang mendorong perubahan cepat tanpa dokumentasi, dan ketiadaan deteksi otomatis pada alur rilis. Di klaster Kubernetes, drift runtime lazim muncul ketika operator menyunting objek langsung lewat \texttt{kubectl edit}, \texttt{kubectl patch}, atau \texttt{kubectl scale} tanpa memperbarui repositori acuan, atau ketika prosedur \textit{rollback} tidak terikat pada versi konfigurasi yang tercatat \citep{morris2020iac, yuen2021gitops}.
 
-Literatur juga mencatat beberapa faktor yang memperburuk drift pada Kubernetes:
-\begin{enumerate}
-  \item perubahan langsung pada klaster melalui \texttt{kubectl\allowbreak{} edit}, \texttt{kubectl\allowbreak{} patch}, atau \texttt{kubectl\allowbreak{} scale} tanpa memperbarui repositori \textit{source of truth} \citep{zhang2026configuration};
-  \item prosedur \textit{deployment} yang tidak terdokumentasi, sehingga urutan perintah berbeda antarpelaksana dan \textit{state} klaster menjadi tidak deterministik \citep{pohjola2025mitigating};
-  \item kurangnya mekanisme \textit{rollback} terintegrasi, karena kemampuan mengembalikan perubahan bergantung pada pencatatan versi dan ketersediaan nilai acuan \citep{rahman2023security}; dan
-  \item ketiadaan pemeriksaan berkala antara \textit{actual state} dan \textit{desired state}, sehingga drift dapat terakumulasi tanpa terdeteksi \citep{zhang2026configuration}.
-\end{enumerate}
+\section{Paradigma Pengelolaan Konfigurasi: Imperatif, Deklaratif, dan GitOps}
 
-\section{Dasar Teknis}
+Kubernetes mewarisi arsitektur manajemen klaster dari Borg dan Omega dengan menjadikan manifest deklaratif dan loop kendali (\textit{control loop}) sebagai fondasi \citep{burns2016borg, verma2015borg}. Setiap pengendali di dalam \textit{control plane} menjalankan siklus \textit{observe--compare--act}: membaca kondisi aktual objek, membandingkannya dengan spesifikasi target, lalu menerbitkan mutasi API hingga keduanya selaras.
 
-\subsection{Kubernetes dan Orkestrasi Kontainer}
-Kubernetes adalah platform orkestrasi kontainer \textit{open-source} yang mengotomasi \textit{deployment}, \textit{scaling}, dan manajemen aplikasi terkemas \citep{burns2016borg, verma2015borg}. Kubernetes berakar pada pengalaman Google mengelola \textit{workload} besar di Borg dan Omega. Pada Kubernetes, \textit{desired state} dideklarasikan melalui manifest, dan \textit{control plane} bertanggung jawab mencapai serta mempertahankannya. Model ini membuat konfigurasi dapat diperiksa dan direkonsiliasi, tetapi juga membuka celah antara deklarasi dan \textit{actual state}.
+Dalam praktik operasional, terdapat dua paradigma utama untuk mengendalikan konfigurasi di atas Kubernetes \citep{scott2015plp}:
+\begin{itemize}
+  \item \textbf{Paradigma imperatif} menyatakan perubahan sebagai urutan perintah eksplisit (misalnya \texttt{kubectl apply}, \texttt{patch}, atau \texttt{rollout}) yang dijalankan oleh operator, skrip, atau pipeline CI/CD berbasis dorong (\textit{push}) \citep{humble2010continuous}. Pendekatan ini bisa diotomasi dengan \textit{runbook} atau \textit{playbook} baku untuk mengurangi variasi antaroperator \citep{schlette2024playbook}, tetapi tanpa agen pemantau kontinu, sistem tetap bergantung pada operator atau jadwal pemeriksaan eksternal untuk mendeteksi drift.
+  \item \textbf{Paradigma deklaratif dan GitOps} menjadikan repositori Git terversi sebagai \textit{single source of truth} bagi \textit{desired state} \citep{chacon2014git, opengitops2021}. CNCF GitOps Working Group merumuskan empat prinsip OpenGitOps: (1) sistem dinyatakan secara deklaratif, (2) \textit{desired state} disimpan dan diberi versi di Git, (3) perubahan yang disetujui ditarik otomatis oleh agen perangkat lunak, dan (4) agen secara kontinu mendeteksi serta mengoreksi penyimpangan \citep{opengitops2021}.
+\end{itemize}
 
-\subsection{Git dan \textit{Version Control}}
-Git adalah sistem \textit{version control} terdistribusi yang merekam perubahan berkas beserta metadata penulis, waktu, dan pesan \textit{commit} \citep{chacon2014git}. Dalam GitOps, Git berfungsi sebagai \textit{single source of truth} \citep{opengitops2021}, sehingga repositori menyimpan deklarasi \textit{desired state} infrastruktur dan aplikasi dan perubahan dapat dilacak, ditinjau, serta dikembalikan. Namun, riwayat Git hanya merekam perubahan deklarasi. Perubahan langsung pada klaster memerlukan bukti tambahan dari pengendali atau audit API.
+\citet{beetz2022gitops} menelaah posisi GitOps sebagai evolusi DevOps dan menekankan bahwa pemisahan kunci antara model \textit{push} dan \textit{pull} terletak pada keberadaan agen rekonsiliasi otonom di dalam klaster. Pada model \textit{pull-based}, agen menarik deklarasi dari Git dan menyelaraskannya secara berkelanjutan tanpa pipeline eksternal memegang kredensial tulis klaster untuk setiap rilis \citep{ramadoni2021analysis, yuen2021gitops}. Meski begitu, \citet{sun2022sieve} dan \citet{gu2023acto} membuktikan bahwa loop rekonsiliasi pengendali Kubernetes bukan jaminan bebas cacat: urutan kejadian asinkron, \textit{cache} yang tertinggal, atau kondisi kegagalan parsial dapat menghambat konvergensi. Cakupan agen GitOps juga tetap terbatas pada \textit{field} yang dideklarasikan dan kebijakan sinkronisasi yang aktif \citep{argocd2024}.
 
-\subsection{\textit{Continuous Integration} dan \textit{Continuous Deployment}}
-\textit{Continuous Integration} (CI) menguji dan menggabungkan perubahan kode ke \textit{branch} utama secara otomatis. \textit{Continuous Deployment} (CD) memperluas CI dengan menempatkan perubahan yang lulus pengujian ke lingkungan produksi tanpa langkah rilis oleh operator \citep{humble2010continuous}, dan GitOps merupakan paradigma khusus di dalam CD yang memakai Git sebagai sumber kebenaran.
+\section{Bedah Arsitektur dan Kode Sumber ArgoCD v2.12.0}
+\label{sec:bedah-argocd}
 
-\subsection{\textit{Infrastructure-as-Code}}
-\textit{Infrastructure-as-Code} (IaC) mendefinisikan dan mengelola infrastruktur melalui berkas konfigurasi yang diberi versi \citep{morris2020iac}, sehingga \textit{version control}, \textit{code review}, dan reproduksibilitas lingkungan dapat diterapkan. Pada Kubernetes, IaC diwujudkan melalui manifest deklaratif yang mendefinisikan \textit{desired state} klaster.
-
-\section{Paradigma Deklaratif dan Imperatif}
-
-Dalam paradigma imperatif, tindakan manajemen dinyatakan sebagai perintah atau urutan tindakan yang mengubah \textit{actual state} sistem; dalam paradigma deklaratif, \textit{desired state} dinyatakan dan pengendali berupaya mendekatinya \citep{scott2015plp}. Keduanya dapat diotomasi. Perbedaannya terletak pada cara kondisi akhir ditentukan dan dipulihkan, bukan pada ada atau tidaknya otomasi.
-
-Penelitian ini membandingkan dua implementasi yang telah ditetapkan: prosedur imperatif yang memakai pemeriksa dan \textit{runbook} \texttt{kubectl} dengan koreksi tetap, serta prosedur GitOps yang memakai rekonsiliasi ArgoCD terhadap deklarasi di Git. Kedua implementasi memakai \textit{watch}; perbandingan tidak menguji seluruh kemungkinan desain imperatif atau GitOps, sehingga hanya berlaku untuk implementasi dan konfigurasi yang dijalankan.
-
-\section{GitOps dan ArgoCD}
-
-GitOps adalah paradigma di dalam CD yang menggunakan repositori Git sebagai \textit{single source of truth} untuk \textit{desired state} infrastruktur dan aplikasi. CNCF GitOps Working Group merumuskan empat prinsip OpenGitOps \citep{opengitops2021}. Pertama, sistem dideklarasikan secara deklaratif. Kedua, \textit{desired state} disimpan dan diberi versi di Git. Ketiga, perubahan \textit{desired state} ditarik secara otomatis oleh agen perangkat lunak. Keempat, agen secara terus-menerus mendeteksi serta mengoreksi deviasi dari \textit{desired state}.
-
-GitOps mendukung pencatatan versi, peninjauan perubahan, dan penggunaan revisi sebelumnya sebagai acuan pemulihan \citep{yuen2021gitops}. Pada model \textit{pull-based}, agen di dalam klaster menarik deklarasi tanpa pipeline eksternal menerapkan setiap perubahan ke API klaster, tetapi kebutuhan kredensial dan akses operasional tetap bergantung pada rancangan sistem \citep{utami2021analysis}. Klaim adopsi dan manfaat GitOps juga muncul dalam artikel industri CNCF 2025, tetapi artikel itu dipakai sebagai konteks, bukan sebagai bukti \textit{peer-review} \citep{cncf2025gitops}.
-
-ArgoCD menyediakan pengendali aplikasi yang membandingkan sumber daya teramati dengan deklarasi repositori. Jika kebijakan dan cakupan mengizinkan, pengendali dapat melakukan sinkronisasi atau koreksi otomatis \citep{argocd2024}. Perilaku aktual bergantung pada konfigurasi aplikasi, izin, ketersediaan pengendali, jenis sumber daya, dan cakupan inventaris. Karena itu, rekonsiliasi tidak menjamin setiap perubahan akan ditemukan atau dipulihkan. Pengendali deklaratif juga bekerja pada resolusi dan kebijakan tertentu. Keberhasilan konvergensi tidak dapat diasumsikan untuk semua sumber daya atau gangguan \citep{argocd2024}.
-
-Rekonsiliasi GitOps memiliki batas yang perlu dinyatakan. Cakupan \textit{diff} ArgoCD hanya mencakup \textit{field} yang dibandingkan, dan semantik \textit{apply} seperti \textit{client-side apply} dapat mempertahankan anotasi atau \textit{field} yang tidak dinyatakan. Cakupan pengendali juga bergantung pada jenis sumber daya dan pengendali yang aktif, sehingga tidak semua \textit{field} berada di bawah kendali agen. GitOps hanya menegakkan \textit{field} yang dideklarasikan; \textit{drift} di luar deklarasi dapat bertahan meskipun status aplikasi Synced. Karena itu, GitOps bukan penghapus \textit{drift} universal \citep{argocd2024}.
-
-Metrik organisasi seperti \textit{deployment frequency}, \textit{lead time for changes}, \textit{time to restore service}, dan \textit{change failure rate} tidak identik dengan pengukuran penelitian ini \citep{forsgren2018accelerate}. Metrik itu berguna untuk menilai kinerja organisasi, tetapi tidak membuktikan bahwa satu prosedur selalu lebih unggul. Penelitian ini memakai konstruk yang lebih terbatas, yaitu kesetaraan \textit{field} konfigurasi, waktu deteksi, waktu pemulihan, waktu rollback, dan cakupan label.
-
-\section{Mekanisme Rekonsiliasi: Dua Implementasi \textit{Watch}}
-\label{sec:mekanisme-rekonsiliasi}
-
-Perbedaan kedua metode tidak terletak pada ada atau tidaknya \textit{watch}, melainkan pada cara \textit{watch} dijalankan, cakupan kontrak yang diperiksa, dan jalur koreksinya. Keduanya bereaksi terhadap perubahan objek secara langsung sehingga perbandingan tidak lagi bias oleh selisih antara \textit{poll} dan \textit{watch}.
-
-\subsection{Jalur \textit{watch} pada ArgoCD}
-
-Pada ArgoCD v2.12.0, \textit{live state cache} berlangganan pembaruan objek dari API Kubernetes. Ketika sebuah objek berubah, \textit{cluster cache} memanggil \textit{callback} pembaruan di \texttt{controller/cache/cache.go} yang diteruskan ke \texttt{ApplicationController.handleObjectUpdated} di \texttt{controller/appcontroller.go}. Handler itu memetakan objek ke Application yang mengelolanya, menentukan tingkat perbandingan, lalu memanggil \texttt{requestAppRefresh}. Permintaan penyegaran masuk ke antrean dan diproses oleh \texttt{processAppRefreshQueueItem}, yang menjalankan \texttt{CompareAppState} di \texttt{controller/state.go}. Jika kebijakan aplikasi mengizinkan, hasil perbandingan memicu \texttt{autoSync} atau \texttt{selfHeal} \citep{argocd2024source, argocd2024}.
-
-Jalur ini menjelaskan mengapa reaksi ArgoCD bisa muncul sebelum siklus \textit{resync} berkala tiba. Parameter \texttt{timeout.reconciliation} berperan sebagai jaring pengaman periodik, bukan satu-satunya pemicu. Pada klaster uji, nilai itu disetel 30 detik melalui \path{k8s/infra/argocd/patches/argocd-cm.yaml} \citep{invenioGitops2026}. Kecepatan reaksi aktual tetap bergantung pada antrean pengendali, waktu perbandingan, pembaruan status, dan resolusi pengamat; jalur \textit{watch} memungkinkan reaksi cepat, tetapi tidak menjamin angka waktu tertentu.
-
-\subsection{Jalur \textit{watch} pada pemeriksa imperatif}
-
-Metode imperatif juga memakai \textit{watch}, tetapi pemeriksanya berjalan sebagai proses mandiri di luar klaster. Pemeriksa berlangganan perubahan pada empat sumber daya kontrak, membandingkan kondisi aktual dengan manifest acuan, lalu menjalankan \textit{runbook} \texttt{kubectl} untuk memulihkan sumber daya yang menyimpang. Tanpa jeda pemeriksaan berkala, sinyal pengendali $t_s$ muncul segera setelah perubahan terdeteksi.
-
-Cakupan pemeriksa imperatif dibatasi pada daftar \textit{field} di dalam kontrak. Label non-selektor yang tercantum di manifest acuan tetapi berada di luar kontrak tidak akan dikoreksi pemeriksa; kasus ini diuji secara terpisah pada skenario I. Gambar~\ref{fig:kontrol-loop-imperatif-gitops} membandingkan kedua jalur \textit{watch} beserta perbedaan cakupannya.
+Sebagian besar evaluasi empiris memperlakukan ArgoCD sebagai kotak hitam yang dianggap bekerja lewat siklus \textit{polling} 3 menit (\texttt{timeout.reconciliation} bawaan). Pemeriksaan langsung terhadap kode sumber ArgoCD v2.12.0 \citep{argocd2024source} menunjukkan bahwa arsitektur internalnya memiliki \textbf{dua jalur pemicu yang asimetris}: jalur berbasis kejadian (\textit{event-driven}) untuk drift di sisi klaster dan jalur berbasis jadwal atau \textit{webhook} untuk perubahan di sisi Git. Gambar~\ref{fig:kontrol-loop-imperatif-gitops} memetakan jalur rekonsiliasi ArgoCD dibandingkan dengan pemeriksa imperatif-\textit{watch}.
 
 \input{diagrams/fig-control-loop}
 
-\subsection{Alasan rancangan \textit{watch-only}}
+\subsection{Jalur \textit{Watch} Sisi Klaster dan Biaya Konvergensi Penuh}
 
-Pengujian pendahuluan yang membandingkan pemeriksa imperatif berkala 5 detik dengan ArgoCD menghasilkan selisih deteksi 4,2--4,3 detik, lalu menyusut menjadi 0,25--0,32 detik ketika interval pemeriksa dipercepat ke 1 detik. Pola itu membuktikan bahwa sebagian besar selisih berasal dari jeda \textit{polling} (\textit{polling penalty}), bukan dari mekanisme rekonsiliasi. Oleh karena itu, eksperimen utama memakai mekanisme \textit{watch} pada kedua metode agar perbedaan yang terukur mencerminkan perbedaan cakupan kontrak, sinyal pengendali, dan jalur koreksi. Data pengujian pendahuluan tetap dicatat sebagai konteks pada Bab IV dan Lampiran B.
-
-\subsection{Konsekuensi untuk kesetaraan perbandingan}
-
-Perbandingan yang timpang—misalnya mencampur \textit{poll} dengan \textit{watch}, memakai manifest berbeda, atau memberi kewenangan koreksi yang tidak sama—akan mengaburkan penyebab selisih waktu. Eksperimen ini menyamakan empat syarat sekaligus: pengamat netral, manifest acuan identik, pemicu \textit{watch} pada kedua metode, dan otoritas koreksi yang setara.
-
-\section{Prinsip Kesetaraan Perbandingan}
-\label{sec:prinsip-kesetaraan}
-
-\subsection{Pengamat netral}
-
-Pengamat netral adalah instrumen baca-saja yang berdiri di luar jalur koreksi kedua metode. Pengamat membaca kejadian \textit{watch} serta melakukan pembacaan penuh kondisi klaster setiap satu detik, mendeteksi ketidakcocokan terhadap kontrak, dan mencatat sinyal pengendali sebagai diagnostik tanpa pernah menulis ke klaster. Karena kedua metode diukur dengan instrumen dan kontrak \textit{field} yang sama, selisih hasil tidak berasal dari perbedaan alat ukur.
-
-\subsection{Manifest acuan yang identik}
-
-Kedua metode memakai satu hasil render manifest yang dibekukan dengan sidik SHA-256 yang sama. GitOps membaca manifest itu dari repositori Git, sedangkan metode imperatif membaca salinan baca-saja dengan isi byte identik sebagai acuan pemeriksa dan \textit{runbook}. Tidak ada manifest kedua yang dapat diubah terpisah, sehingga perbedaan hasil tidak mungkin berasal dari perbedaan deklarasi.
-
-\subsection{Otoritas koreksi yang setara}
-
-Kedua metode diberi kewenangan untuk mengubah himpunan sumber daya dan \textit{field} yang sama serta menerapkan manifest acuan yang sama. Metode imperatif menjalankan \textit{runbook} tetap, sedangkan GitOps menjalankan sinkronisasi atau \textit{self-heal}. Keduanya tidak menerima identitas skenario, label injeksi, atau petunjuk khusus. Kesetaraan di sini bersifat prosedural: keduanya mampu membawa klaster ke kondisi acuan yang sama meskipun jalur kodenya berbeda.
-
-\subsection{Batas biaya operasional yang eksplisit}
-
-Biaya yang diukur dibatasi pada pemakaian CPU dan memori residen komponen kontrol masing-masing metode selama jendela pengujian, ditambah jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch}. Pada metode GitOps, komponen yang dicatat meliputi \textit{application controller}, \textit{repo server}, \textit{API server}, dan Redis. Pada metode imperatif, komponen yang dicatat adalah proses pemeriksa dan \textit{runbook}. Pengamat netral tidak dimasukkan ke biaya metode. Hosting Git, CI, \textit{registry}, penyimpanan, observabilitas, lisensi, jam kerja operator, dan biaya organisasi berada di luar batas pengukuran agar biaya kontrol tidak disamakan dengan total biaya kepemilikan.
-
-\section{\textit{Runbook} dan Standardisasi Prosedur}
-
-\textit{Runbook} adalah panduan operasional baku untuk menanggapi insiden atau memulihkan layanan. Dalam operasi TI, \textit{runbook} berfungsi sebagai \textit{playbook} yang menetapkan urutan langkah korektif secara konsisten \citep{schlette2024playbook}, sehingga mengurangi variasi akibat perbedaan keahlian atau keputusan subjektif operator.
-
-Pada penelitian ini, metode imperatif diwujudkan melalui pemeriksa dan \textit{runbook} otomatis yang tetap. Pemeriksa memakai \textit{watch} sendiri, membandingkan kondisi aktual dengan manifest acuan, lalu menjalankan perintah \texttt{kubectl} baku tanpa menerima petunjuk identitas skenario. Dengan cara ini, eksperimen benar-benar menguji mekanisme pengelolaan, bukan kecepatan mengetik operator.
-
-\section{Studi Empiris Terkait}
-
-Beberapa studi sebelumnya telah mengevaluasi GitOps dan pendekatan konfigurasi lain. Shrestha dan Ali membandingkan GitOps dengan Ansible pada waktu induksi, penemuan, dan pemulihan drift \citep{shrestha2024configuration}. Kagganti Nataraja menguji perbandingan terkontrol pada klaster Minikube satu node dengan variasi konfigurasi keamanan \citep{kaggantinataraja2025security}. Matubber mengevaluasi manajemen infrastruktur Kubernetes berbasis GitOps terhadap pembanding semi-otomatis \citep{matubber2025managing}.
-
-Selain itu, Utami dan Al Fatta membahas perbandingan model \textit{deployment} deklaratif berbasis tarik (\textit{pull}) dengan model berbasis dorong (\textit{push}) \citep{utami2021analysis}; Paavola mengkaji pengelolaan banyak aplikasi Kubernetes dengan prinsip GitOps \citep{paavola2021managing}; dan D'Amore menguraikan implementasi ArgoCD pada lingkungan Kubernetes \textit{hybrid cloud} \citep{damore2021gitops}. Studi-studi itu memberi konteks implementasi tanpa diperlakukan sebagai bukti bahwa satu metode selalu lebih unggul. Perbandingan antarstudi harus selalu dibaca sesuai alat, lingkungan, dan konfigurasi yang diuji.
-
-\section{Mengapa Deteksi, Pemulihan, dan Rollback Dipisahkan}
-
-Deteksi dan pemulihan adalah dua tahap yang berbeda. Deteksi menandai saat kondisi aktual mulai menyimpang dari deklarasi, sedangkan pemulihan menandai saat seluruh \textit{field} yang diperiksa kembali cocok. Satu metode bisa mendeteksi cepat tetapi pulih lambat, atau sebaliknya, sehingga keduanya diukur terpisah.
-
-Rollback juga berbeda dari pemulihan drift. Pemulihan mengembalikan klaster ke manifest yang sedang berlaku, sedangkan rollback mengembalikan klaster ke manifest acuan sebelumnya setelah perubahan terencana. Kecepatan rollback bergantung pada ketersediaan revisi sebelumnya, kewenangan koreksi, dan jalur penerapannya, sehingga rollback diukur melalui skenario tersendiri.
-
-Sinyal pengendali $t_s$ dan penulisan korektif pertama $t_a$ dicatat sebagai diagnostik (dirinci pada Bab III §Definisi Variabel dan Metrik). Cakupan label pada skenario I dan biaya komponen kontrol juga dilaporkan secara terpisah.
-
-\section{Klasifikasi Beban Uji}
-
-Aplikasi Kubernetes dapat dikelompokkan berdasarkan arsitektur dan pengelolaan \textit{state} \citep{siddiqui2023microservices, aghili2024workload}:
+Untuk perubahan objek di dalam klaster, ArgoCD tidak menunggu timer periodik. Alur eksekusinya pada tag \texttt{v2.12.0} melewati lima tahap berurutan \citep{argocd2024source}:
 \begin{enumerate}
-  \item \textit{Workload} web \textit{stateless}, yakni layanan tanpa \textit{state} internal sehingga permintaan dapat dilayani oleh instans mana pun;
-  \item \textit{workload} berbasis data yang menyimpan \textit{state}, seperti basis data, mesin pencari, atau \textit{object storage}, yang menuntut urutan \textit{deployment} dan penanganan drift lebih ketat; serta
-  \item \textit{workload} komposit multi-service, yakni aplikasi dengan banyak komponen saling bergantung, meliputi layanan web, \textit{ingress}, \textit{Transport Layer Security} (TLS), Secret, pemantauan, cadangan, dan kebijakan keamanan.
+  \item \textbf{Penangkapan kejadian (\texttt{controller/cache/cache.go}):} \texttt{LiveStateCache} berlangganan \textit{informer watch} dari API Kubernetes. Begitu objek termutasi, \textit{cache} meneruskan notifikasi ke \textit{callback} pengendali.
+  \item \textbf{Pemetaan dan penyaringan (\texttt{controller/appcontroller.go}, baris 391):} \texttt{ApplicationController.handleObjectUpdated} memetakan objek yang berubah ke \texttt{Application} pemiliknya, menolak referensi melingkar (\texttt{isSelfReferencedApp}), memeriksa kepemilikan \textit{shard} dan namespace (\texttt{canProcessApp}), menetapkan tingkat perbandingan \texttt{CompareWithRecent}, lalu memanggil \texttt{requestAppRefresh} (baris 856).
+  \item \textbf{Antrean penyegaran (\texttt{appRefreshQueue}):} Permintaan masuk ke antrean kerja berbatas laju (\textit{rate-limited workqueue}) untuk menggabungkan beberapa kejadian beruntun sebelum diproses oleh \texttt{processAppRefreshQueueItem} (baris 1469).
+  \item \textbf{Perbandingan struktural penuh (\texttt{controller/state.go}, baris 394):} \texttt{appStateManager.CompareAppState} memanggil \texttt{GetRepoObjs} (baris 452) untuk mengambil seluruh manifest terender dari \texttt{argocd-repo-server} melalui gRPC (dengan dukungan \textit{cache} Redis). ArgoCD lalu menjalankan perbandingan pohon struktural ternormalisasi atas \textbf{seluruh objek} milik \texttt{Application}—pada beban uji kami sebanyak 26 objek—serta memperbarui status CRD \texttt{Application}.
+  \item \textbf{Koreksi terkelola (\texttt{controller/appcontroller.go}, baris 1831):} Jika status berubah menjadi \texttt{OutOfSync} dan \texttt{selfHeal} aktif, fungsi \texttt{autoSync} memastikan tidak ada operasi lain yang sedang berjalan, mengecek penjaga anti-loop tak hingga (\texttt{alreadyAttemptedSync} dan batas tunda \textit{self-heal}), lalu memasukkan operasi sinkronisasi ke \texttt{appOperationQueue}.
 \end{enumerate}
 
-Beban uji penelitian ini adalah InvenioRDM, aplikasi repositori ilmiah multi-service yang menggabungkan layanan web, basis data, antrean, mesin pencari, dan \textit{object storage}. Kompleksitas dependensi itu menjadikannya relevan untuk menguji drift secara realistis, meski hasilnya tetap terbatas pada konteks satu \textit{stack} ini.
+Rangkaian lima tahap ini menjelaskan dua konsekuensi arsitektural sekaligus. Pertama, reaksi terhadap drift di klaster berjalan subdetik sebelum siklus \textit{resync} berkala tiba. Kedua, setiap pemulihan ArgoCD menanggung latensi tambahan sekitar satu detik dibandingkan skrip \texttt{kubectl apply} langsung—bukan karena kelambatan \textit{watch}, melainkan karena ArgoCD melakukan rendering manifest, normalisasi, perbandingan penuh lintas 26 objek, penjagaan konkurensi, dan pembaruan status CRD sebelum menulis perbaikan ke API Kubernetes.
 
-\section{Ruang Kontribusi Penelitian}
+\subsection{Cakupan Deklaratif Penuh versus Daftar Putih (\textit{Allowlist})}
 
-Kontribusi penelitian ini bersifat terukur dan terbatas pada lingkungan uji:
+Perbedaan mendasar kedua terletak pada model cakupan perbandingan. Di dalam \texttt{CompareAppState}, ArgoCD membandingkan seluruh pohon YAML yang dideklarasikan di Git terhadap keadaan aktual objek secara bawaan (\textit{default-full}). Sebuah \textit{field} hanya dikecualikan apabila operator menuliskannya secara eksplisit di daftar pengecualian (\texttt{ignoreDifferences}). Konsekuensinya, penambahan label, anotasi, atau sumber daya baru ke repositori Git otomatis masuk ke cakupan proteksi tanpa menyentuh kode pengendali.
+
+Sebaliknya, pemeriksa imperatif kustom bekerja dengan model daftar putih (\textit{allowlist}): hanya objek dan \textit{field} yang secara eksplisit ditulis dalam kode pemeriksa yang akan diawasi dan dipulihkan. Setiap kali tim menambah \textit{field} baru pada manifest aplikasi, kode pemeriksa harus diperbarui dan diuji ulang; jika tidak, drift pada \textit{field} baru itu lolos tanpa koreksi.
+
+\subsection{Pemicu Sisi Git (\textit{Webhook} vs. \texttt{timeout.reconciliation}) dan \textit{Sync Waves}}
+
+Berbeda dari sisi klaster yang memiliki \textit{informer watch} Kubernetes, repositori Git eksternal tidak menyediakan aliran \textit{watch} bawaan ke pengendali ArgoCD. Untuk perubahan di sisi Git seperti \textit{rollback}, ArgoCD mengandalkan dua mekanisme pemicu ditambah satu mekanisme urutan eksekusi:
+\begin{itemize}
+  \item \textbf{Jadwal cadangan (\texttt{timeout.reconciliation}):} tanpa notifikasi \textit{webhook}, perubahan Git baru terbaca saat timer periodik jatuh tempo (bawaan 180 detik; disetel 30 detik pada klaster uji).
+  \item \textbf{Notifikasi kejadian (\texttt{util/webhook/webhook.go}, baris 242):} \texttt{ArgoCDWebhookHandler.HandleEvent} menerima payload HTTP \texttt{push} dari penyedia Git, mencocokkan URL repositori (\texttt{sourceUsesURL}), cabang (\texttt{sourceRevisionHasChanged}), dan berkas yang berubah (\texttt{AppFilesHaveChanged}), lalu memanggil \texttt{argo.RefreshApp(..., RefreshTypeNormal)} pada baris 298 untuk langsung membangunkan \texttt{appRefreshQueue}.
+  \item \textbf{Orkestrasi urutan dependensi (\textit{Sync Waves}):} ketika sinkronisasi penuh atas revisi Git baru dimulai oleh \texttt{appOperationQueue}, ArgoCD mengeksekusi seluruh 26 objek aplikasi secara bertahap menurut anotasi \texttt{argocd.argoproj.io/sync-wave}—pada beban uji InvenioRDM mulai dari gelombang \texttt{-1} (\texttt{Namespace}), \texttt{0} (\texttt{ResourceQuota}, \texttt{LimitRange}, \texttt{ConfigMap}, RBAC, \texttt{SealedSecret}), \texttt{1} (layanan basis data/pencarian/Redis), \texttt{2} (PVC penyimpanan), hingga gelombang \texttt{3} (\texttt{Deployment} web, worker, dan scheduler) serta gelombang \texttt{4} (PDB, HPA, \texttt{IngressRoute}). Setiap batas gelombang diverifikasi kesehatannya sebelum gelombang berikutnya diterapkan.
+\end{itemize}
+
+Temuan kode dan manifest ini krusial untuk menafsirkan hasil rollback pada Bab IV: bahkan saat \textit{webhook} Git diterima seketika dan \texttt{CompareAppState} selesai dalam kurang dari dua detik, penerapan ulang \texttt{Deployment/invenio-web} pada gelombang ke-3 tetap harus melewati empat gerbang gelombang sebelumnya (\texttt{-1} sampai \texttt{2})—kontras dengan \textit{runbook} imperatif yang langsung menimpa satu objek tanpa validasi dependensi lintas \textit{stack}.
+
+\section{Studi Empiris Terkait dan Celah Penelitian}
+
+Sejumlah penelitian telah mengevaluasi penerapan GitOps pada Kubernetes. \citet{ramadoni2021analysis} membandingkan model \textit{deployment} deklaratif berbasis tarik dengan model berbasis dorong menggunakan ArgoCD. \citet{shrestha2024configuration} mengukur waktu induksi, deteksi, dan pemulihan drift antara GitOps dan Ansible. \citet{kaggantinataraja2025security} melakukan perbandingan terkontrol antara pendekatan deklaratif dan imperatif pada klaster Minikube satu node dengan fokus aspek keamanan. \citet{matubber2025managing} mengevaluasi pengelolaan infrastruktur Kubernetes 5G berbasis GitOps terhadap pembanding semi-otomatis, sementara \citet{paavola2021managing} dan \citet{damore2021gitops} mendokumentasikan penerapan ArgoCD pada lingkungan multi-aplikasi dan \textit{hybrid cloud}. Artikel industri CNCF juga banyak mengangkat manfaat adopsi GitOps, namun kami hanya menggunakannya sebagai konteks, bukan bukti \textit{peer-review} \citep{cncf2025gitops}. Karena literatur \textit{peer-review} mengenai pengukuran empiris drift GitOps masih terbatas, kami menyertakan tesis magister yang relevan dan menyeimbangkannya dengan kajian \textit{peer-review} tentang GitOps serta keandalan pengendali Kubernetes \citep{beetz2022gitops, sun2022sieve, gu2023acto}.
+
+Tabel~\ref{tab:matriks-studi-terkait} memetakan posisi penelitian ini terhadap studi empiris sebelumnya.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Perbandingan studi empiris terkait pengelolaan konfigurasi Kubernetes}
+  \label{tab:matriks-studi-terkait}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    Studi & Beban uji & Pembanding & Pemicu setara? & Pengamat netral? & Celah yang tersisa \\
+    \hline
+    \citet{ramadoni2021analysis} & Aplikasi web sederhana & Push CI/CD vs. ArgoCD & Tidak & Tidak & Fokus alur rilis; tidak mengukur latensi drift dan biaya kontrol \\
+    \hline
+    \citet{shrestha2024configuration} & \textit{Workload} uji Kubernetes & Ansible vs. GitOps & Tidak (push berkala) & Tidak & Tidak mengisolasi \textit{polling penalty} maupun cakupan manifest penuh \\
+    \hline
+    \citet{kaggantinataraja2025security} & Minikube 1 node & Imperatif vs. deklaratif & Tidak & Tidak & Klaster node tunggal; fokus misconfig keamanan, tanpa biaya kontrol \\
+    \hline
+    \citet{matubber2025managing} & Infrastruktur 5G K8s & Semi-otomatis vs. GitOps & Tidak & Tidak & Pembanding masih bergantung pemicu manual; tanpa pembedahan kode \\
+    \hline
+    \textbf{Penelitian ini} & \textbf{InvenioRDM multi-service (26 objek)} & \textbf{Imperatif-\textit{watch} (834 LOC) vs. ArgoCD v2.12.0} & \textbf{Ya (\textit{watch-only} + uji \textit{webhook})} & \textbf{Ya (baca-saja, manifest beku)} & \textbf{Menutup bias pemicu, mengukur cakupan, rollback, biaya kontrol, dan kode} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Dari pemetaan Tabel~\ref{tab:matriks-studi-terkait}, terlihat celah penelitian yang jelas: belum ada evaluasi empiris pada beban uji multi-service nyata yang secara bersamaan (1) menyingkirkan \textit{polling penalty} dengan menyamakan pemicu \textit{watch} pada kedua metode, (2) membekukan satu manifest acuan dengan SHA-256 identik, (3) memisahkan pengamat netral baca-saja dari jalur koreksi, (4) menguji asimetri pemicu rollback dengan dan tanpa \textit{webhook}, serta (5) menelusuri kode sumber ArgoCD untuk menjelaskan kompromi antara latensi pemulihan, cakupan deklaratif penuh, dan beban perawatan kode.
+
+\section{Landasan Evaluasi Eksperimen}
+
+\subsection{Pemisahan Konstruk Metrik}
+
+Metrik kinerja organisasi seperti DORA (\textit{deployment frequency}, \textit{lead time for changes}, \textit{time to restore service}, dan \textit{change failure rate}) mengukur efektivitas tim lintas proses rilis, sehingga tidak identik dengan perilaku mekanisme rekonsiliasi \citep{forsgren2018accelerate}. Kami memisahkan lima konstruk teknis agar tidak saling mengaburkan:
 \begin{enumerate}
-  \item perbandingan empiris terkontrol pada aplikasi multi-service InvenioRDM nyata, bukan \textit{workload} sintetis;
-  \item pembedahan jalur kode dan konfigurasi dua implementasi \textit{watch} yang diuji langsung terhadap sinyal pengendali teramati;
-  \item protokol kesetaraan yang menyamakan manifest acuan, pengamat netral, mekanisme \textit{watch}, dan otoritas koreksi sehingga hasil tidak terdistorsi oleh bias pembanding; serta
-  \item pemisahan tegas antara waktu deteksi, pemulihan, rollback, cakupan deklaratif, dan biaya komponen kontrol tanpa mengklaim superioritas universal.
+  \item \textbf{Waktu deteksi:} durasi sejak injeksi hingga pengamat netral pertama kali melihat ketidakcocokan kontrak.
+  \item \textbf{Waktu pemulihan:} durasi hingga seluruh \textit{field} kontrak kembali cocok dengan manifest acuan dan terkonfirmasi. Satu metode dapat mendeteksi cepat tetapi pulih lambat, sehingga keduanya wajib diukur terpisah.
+  \item \textbf{Waktu rollback:} durasi konvergensi klaster ke manifest acuan sebelumnya setelah perubahan terencana dibatalkan.
+  \item \textbf{Cakupan deklaratif dan beban kode:} kemampuan memulihkan \textit{field} di luar daftar putih pemeriksa imperatif serta ukuran kode/konfigurasi yang dibutuhkan untuk menjaga otomatisasi.
+  \item \textbf{Biaya operasional komponen kontrol:} konsumsi CPU, memori residen, dan aktivitas rekonsiliasi komponen pengendali selama pengujian, di luar total biaya kepemilikan.
 \end{enumerate}
+
+\subsection{Klasifikasi Beban Uji}
+
+Aplikasi Kubernetes lazim dikelompokkan menjadi \textit{workload} web \textit{stateless}, \textit{workload} berbasis data (\textit{stateful}), dan \textit{workload} komposit multi-service yang memadukan layanan web, basis data, antrean, mesin pencari, \textit{object storage}, serta kebijakan keamanan \citep{siddiqui2023microservices, aghili2024workload}. Kami memilih InvenioRDM—aplikasi repositori ilmiah multi-service dengan 26 objek manifest terender—karena kompleksitas dependensinya merepresentasikan klaster produksi secara lebih realistis dibandingkan kontainer tunggal sintetis.
+
+\subsection{Landasan Statistik Nonparametrik dan Sensor Kanan}
+
+Waktu respons sistem terdistribusi kerap miring (\textit{skewed}) dan sampel pada studi kasus terkontrol berukuran terbatas, sehingga uji parametrik berbasis normalitas mudah menyesatkan \citep{wohlin2012experimentation, kitchenham2024small}. Karena itu, kami memakai median sebagai ukuran pemusatan utama, uji berpasangan \textit{Wilcoxon signed-rank} dengan koreksi Holm untuk pengujian jamak, serta ukuran efek nonparametrik Cliff's $\delta$ beserta interval kepercayaan \textit{bootstrap}. Pengamatan yang belum konvergen hingga batas waktu 300 detik dicatat sebagai data tersensor kanan (\textit{right-censored}) dan tidak pernah diisi nol, agar kegagalan pemulihan tercermin secara jujur dalam analisis.

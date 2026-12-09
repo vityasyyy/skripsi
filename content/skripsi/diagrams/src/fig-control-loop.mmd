@@ -1,25 +1,28 @@
 flowchart TB
-  subgraph GIT["GitOps: jalur watch ArgoCD v2.12.0 (cakupan seluruh manifest Git, termasuk label I)"]
+  subgraph GIT["GitOps: ArgoCD v2.12.0 (55 LOC YAML; cakupan penuh 26 objek manifest)"]
     direction LR
-    G1["Objek klaster<br/>berubah"] --> G2["liveStateCache<br/>watch objek"]
-    G2 --> G3["handleObjectUpdated"]
-    G3 --> G4["requestAppRefresh<br/>antrean penyegaran"]
-    G4 --> G5["CompareAppState<br/>autoSync / selfHeal"]
-    G6["timeout.reconciliation<br/>30 detik (fallback periodik)"] -. "picu penyegaran berkala" .-> G4
+    G1["Objek klaster<br/>berubah"] --> G2["LiveStateCache<br/>watch informer"]
+    G2 --> G3["handleObjectUpdated<br/>&amp; appRefreshQueue"]
+    G3 --> G4["CompareAppState<br/>diff penuh 26 objek"]
+    G4 --> G5["autoSync / selfHeal<br/>appOperationQueue"]
+    G6["timeout.reconciliation<br/>30 dtk (poll Git cadangan)"] -. "tanpa webhook" .-> G3
+    G7["util/webhook/webhook.go<br/>HandleEvent -> RefreshApp"] -. "dengan webhook" .-> G3
   end
-  subgraph IMP["Imperatif-watch: pemeriksa luar klaster (cakupan 4 sumber daya kontrak, tanpa label I)"]
+  subgraph IMP["Imperatif-watch: pemeriksa kustom (834 LOC Python; daftar putih 4 sumber daya)"]
     direction LR
-    I1["Objek klaster<br/>berubah"] --> I2["Watch pemeriksa<br/>proses terpisah"]
-    I2 --> I3["Diff vs manifest beku<br/>kontrak 4 sumber daya"]
+    I1["Objek klaster<br/>berubah"] --> I2["Watch pemeriksa<br/>proses luar klaster"]
+    I2 --> I3["Diff vs manifest beku<br/>allowlist 4 sumber daya"]
     I3 --> I4["Runbook kubectl<br/>terapkan manifest beku"]
-    I4 -. "lanjut pantau kejadian" .-> I2
+    I4 -. "lanjut pantau" .-> I2
   end
   GIT ~~~ IMP
   classDef git fill:#e8f0ff,stroke:#2563eb,color:#14212b;
   classDef timer fill:#fff4d6,stroke:#a16207,color:#14212b;
+  classDef hook fill:#e7f7ed,stroke:#15803d,color:#14212b;
   classDef imp fill:#eef2f7,stroke:#64748b,color:#14212b;
   class G1,G2,G3,G4,G5 git;
   class G6 timer;
+  class G7 hook;
   class I1,I2,I3,I4 imp;
   style GIT fill:#ffffff,stroke:#60a5fa,stroke-dasharray:5 3
   style IMP fill:#ffffff,stroke:#94a3b8,stroke-dasharray:5 3

@@ -2,57 +2,53 @@
 
 \section{Kesimpulan}
 
-Penelitian ini membandingkan mekanisme rekonsiliasi, waktu respons (deteksi, pemulihan, dan rollback), cakupan deklaratif, serta biaya operasional komponen kontrol antara prosedur imperatif-\textit{watch} otomatis dan GitOps pada satu \textit{stack} InvenioRDM.
+Kami membandingkan mekanisme rekonsiliasi, waktu respons (deteksi, pemulihan, dan rollback), cakupan deklaratif, permukaan perawatan kode, serta biaya operasional komponen kontrol antara prosedur imperatif-\textit{watch} otomatis dan GitOps (ArgoCD v2.12.0) pada satu \textit{stack} InvenioRDM multi-service.
 
 \subsection{Temuan Utama}
 \label{subsec:temuan-utama}
 
-Dari 100 percobaan, 95 dianalisis penuh dan lima percobaan imperatif pada skenario I berakhir tersensor kanan. Temuan utamanya sebagai berikut:
+Dari 100 percobaan utama (95 teramati penuh, 5 percobaan label non-selektor imperatif tersensor kanan) dan 5 percobaan verifikasi \textit{webhook} rollback (5/5 terkonfirmasi), kami merangkum lima temuan utama:
 \begin{enumerate}
-  \item \textbf{Mekanisme dan deteksi.} Ketika kedua metode memakai \textit{watch}, waktu deteksi berada pada 0,07--0,13 detik dan tidak berbeda signifikan pada keempat skenario B--E setelah koreksi Holm ($p=1{,}000$). Selisih besar 4,2--4,3 detik pada pengujian pendahuluan tidak muncul kembali, menegaskan bahwa selisih lama disebabkan oleh \textit{polling penalty}.
-  \item \textbf{Pemulihan dan rollback.} Metode imperatif-\textit{watch} pulih lebih cepat secara signifikan pada mutasi \textit{in-place} B, C, dan E (median selisih berpasangan -1,127, -1,115, dan -1,227 detik; Holm $p=0{,}0156$), sementara penghapusan Deployment (D) tidak signifikan (Holm $p=0{,}0684$). Pada rollback H, GitOps membutuhkan median 25,574 detik karena menunggu siklus \textit{resync} 30 detik, sedangkan metode imperatif hanya 1,507 detik.
-  \item \textbf{Cakupan deklaratif.} Pada skenario I, GitOps memulihkan label non-selektor di luar kontrak pemeriksa pada 5/5 percobaan (median 2,391 detik), sedangkan metode imperatif gagal memulihkannya (0/5).
-  \item \textbf{Biaya kontrol.} \textit{Control plane} ArgoCD mencatat konsumsi residen median 0,2405 berbanding 0,2215 core CPU dan 697,5 berbanding 699,9 MiB memori sebagai beban latar bersama yang aktif pada kedua metode. Pemeriksa imperatif menambah total 3,430 detik CPU (median 0,010 detik per percobaan) dan RSS median 26,7 MiB. Seluruh metrik Prometheus dibatasi resolusi \textit{scrape} 30 detik.
+  \item \textbf{Deteksi setara saat pemicu disamakan.} Dengan mekanisme \textit{watch} pada kedua metode, waktu deteksi berada pada 0,07--0,13 detik dan tidak berbeda signifikan pada keempat skenario drift terkelola (Holm $p=1{,}000$). Selisih 4,2--4,3 detik pada studi pendahuluan terbukti berasal dari \textit{polling penalty}.
+  \item \textbf{Pemulihan $\sim$1 detik lebih cepat pada imperatif-\textit{watch} adalah konsekuensi jalan pintas.} Pada tiga mutasi \textit{in-place} (drift \textit{tag image}, ConfigMap, dan batas memori), imperatif-\textit{watch} pulih lebih cepat 0,93--1,27 detik (Holm $p=0{,}0156$; Cliff's $\delta = -0{,}96$ hingga $-1{,}00$) karena langsung menerapkan satu objek tanpa rendering, normalisasi, maupun perbandingan 26 objek seperti \texttt{CompareAppState} ArgoCD. Pada penghapusan Deployment, selisih menyusut menjadi 0,087 detik dan tidak signifikan (Holm $p=0{,}0684$).
+  \item \textbf{Keunggulan cakupan deklaratif penuh dan efisiensi permukaan kode.} Pada uji drift label non-selektor, GitOps memulihkan 5/5 percobaan (median 2,391 detik) dengan konfigurasi 55 baris YAML deklaratif, sedangkan imperatif-\textit{watch} gagal pada seluruh percobaan (0/5) meskipun sudah menuntut 834 baris kode Python kustom untuk mengawasi empat sumber daya kontrak.
+  \item \textbf{Latensi rollback GitOps bersumber dari orkestrasi \textit{Sync Waves}, bukan sekadar \textit{polling} Git.} Rollback referensi \textit{image} memakan median 25,574 detik pada sesi utama GitOps dan 24,152 detik pada verifikasi \textit{webhook} eksplisit (HTTP 200; \texttt{CompareAppState} selesai dalam 1,7 detik), dibandingkan 1,507 detik pada imperatif-\textit{watch}. Penelusuran log pengendali membuktikan bahwa $\sim$20 detik waktu tunggu pasca-\textit{webhook} berasal dari verifikasi berurutan empat gelombang dependensi (\texttt{sync-wave -1} sampai \texttt{2}) sebelum menerapkan Deployment web pada gelombang \texttt{3}.
+  \item \textbf{Biaya komponen kontrol.} \textit{Control plane} ArgoCD mencatat konsumsi residen median 0,2405 (GitOps) vs. 0,2215 (imperatif) core CPU dan 697,5 vs. 699,9 MiB memori sebagai beban latar bersama, sedangkan pemeriksa imperatif di luar klaster memakai CPU median 0,010 detik per percobaan dan RSS median 26,7 MiB.
 \end{enumerate}
 
-Secara keseluruhan, hasil ini menjawab pertanyaan utama pada Bab I: ketika perbandingan dibuat adil dengan menyetarakan pemicu \textit{watch}, manifest acuan, pengamat netral, dan otoritas koreksi, anggapan bahwa GitOps unggul dalam kecepatan deteksi atau pemulihan drift tidak terbukti. Keunggulan GitOps yang benar-benar terukur adalah cakupan deklaratif penuh terhadap seluruh isi manifest (skenario I: 5/5 vs 0/5). Oleh karena itu, keputusan mengadopsi GitOps pada lingkungan serupa sebaiknya didasarkan pada kebutuhan cakupan deklaratif dan tata kelola mekanismenya—sambil memperhitungkan jeda rollback berbasis \textit{resync} serta beban residen \textit{control plane}—bukan pada asumsi kecepatan respons semata.
-
-\subsection{Kesimpulan Rancangan}
-\label{subsec:kesimpulan-rancangan}
-
-Tiga pelajaran rancangan penting dari eksperimen ini: pertama, perbandingan mekanisme menuntut kesetaraan manifest, pengamat netral, mekanisme \textit{watch}, dan kewenangan koreksi agar selisih waktu tidak terdistorsi oleh bias pembanding. Kedua, jalur \textit{watch} ArgoCD menjelaskan mengapa reaksi drift dapat mendahului interval \textit{resync} 30 detik, sedangkan perubahan pada repositori Git tanpa \textit{webhook} tetap menunggu siklus \textit{resync}. Ketiga, deteksi, pemulihan, cakupan, rollback, dan biaya kontrol adalah dimensi yang saling bebas sehingga harus diukur terpisah.
+Secara keseluruhan, hasil ini menjawab pertanyaan utama penelitian secara tegas: \textbf{keunggulan GitOps yang terbukti bukanlah kecepatan respons subdetik, melainkan peniadaan operator manusia sekaligus peniadaan perawatan daemon daftar putih kustom, dengan jaminan cakupan deklaratif penuh dan orkestrasi dependensi lintas \textit{stack} sejak awal}. Keputusan adopsi GitOps pada klaster serupa semestinya didasarkan pada nilai cakupan deklaratif, disiplin dependensi \textit{sync-wave}, dan pengurangan beban perawatan kode—bukan pada asumsi bahwa GitOps selalu lebih cepat dalam hitungan detik.
 
 \section{Peta Kapabilitas}
 \label{sec:peta-kapabilitas}
 
-Tabel~\ref{tab:peta-kapabilitas} memetakan empat kapabilitas yang lazim dikaitkan dengan GitOps beserta status buktinya. Hanya rollback yang diukur langsung melalui skenario H; jejak audit, alur tinjauan, dan kebijakan keamanan tidak diukur.
+Tabel~\ref{tab:peta-kapabilitas} memetakan empat kapabilitas yang lazim dikaitkan dengan GitOps beserta status buktinya agar batas antara hasil terukur dan karakter mekanisme tetap jelas.
 
 \begin{table}[H]
   \centering
   \small
   \caption{Peta kapabilitas dan status bukti}
   \label{tab:peta-kapabilitas}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}X|}
     \hline
     Kapabilitas & Mekanisme & Status bukti & Implikasi \\
     \hline
-    Rollback & Skenario H: \textit{revert} Git lalu rekonsiliasi ArgoCD, atau \textit{runbook} menerapkan $R_1$ & \texttt{terukur} & Diukur lewat H; median 25,574 vs 1,507 detik \\
+    Rollback & \textit{Revert} Git + \textit{sync-wave} ArgoCD, atau \textit{runbook} langsung ke 1 objek & \texttt{terukur} & Median 25,574 / 24,152 dtk (\textit{webhook}) vs. 1,507 dtk \\
     \hline
-    Jejak audit & Riwayat Git, event ArgoCD, audit API & \texttt{dijelaskan secara mekanisme} & Tidak diukur; butuh audit API \\
+    Cakupan penuh & Diff struktural \texttt{CompareAppState} vs. daftar putih 834 LOC & \texttt{terukur} & Label non-selektor 5/5 vs. 0/5 \\
     \hline
-    Alur tinjauan & \textit{Pull request} dan \textit{merge} & \texttt{dijelaskan secara mekanisme} & Tidak diukur; bukan temuan \\
+    Jejak audit & Riwayat Git, event ArgoCD, audit API & \texttt{mekanisme} & Tidak diukur; butuh log audit API \\
     \hline
-    Kebijakan keamanan & Validasi manifest, RBAC, kebijakan klaster & \texttt{diasumsikan dari literatur} & Tidak diukur; bukan temuan \\
+    Alur tinjauan & \textit{Pull request} dan \textit{merge} & \texttt{mekanisme} & Tidak diukur; di luar lingkup \\
+    \hline
+    Kebijakan keamanan & Validasi manifest, RBAC, kebijakan klaster & \texttt{literatur} & Tidak diukur; di luar lingkup \\
     \hline
   \end{tabularx}
 \end{table}
 
-Peta ini memperjelas batas kesimpulan: rollback dapat diukur karena memiliki kondisi acuan yang jelas, sedangkan audit, kebijakan keamanan, dan alur tinjauan memerlukan data serta proses organisasi di luar lingkungan eksperimen.
-
 \section{Biaya dan \textit{Overhead}}
 \label{sec:biaya-overhead}
 
-Pengukuran biaya dibatasi pada komponen kontrol yang dinyatakan pada Bab III: CPU dan memori residen komponen pengendali masing-masing metode, jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch}. Tabel~\ref{tab:biaya-metrik} merangkum komponen yang diukur beserta komponen biaya organisasi yang berada di luar batas eksperimen.
+Tabel~\ref{tab:biaya-metrik} merangkum batas komponen biaya yang diukur beserta komponen biaya organisasi yang berada di luar cakupan eksperimen.
 
 \begin{table}[H]
   \centering
@@ -63,58 +59,34 @@ Pengukuran biaya dibatasi pada komponen kontrol yang dinyatakan pada Bab III: CP
     \hline
     Kategori & Metrik atau komponen & Status \\
     \hline
-    \textit{Control plane} ArgoCD & CPU median 0,2405 (GitOps) vs 0,2215 (imperatif) core; memori 697,5 vs 699,9 MiB & Diukur (beban latar bersama) \\
+    \textit{Control plane} ArgoCD & CPU median 0,2405 (GitOps) vs. 0,2215 (imperatif) core; memori 697,5 vs. 699,9 MiB & Diukur (beban latar bersama) \\
     \hline
-    Pemeriksa imperatif & CPU total 3,430 detik; CPU median 0,010 detik; RSS median 26,7 MiB & Diukur \\
+    Pemeriksa imperatif & CPU total 3,430 detik (median 0,010 detik); RSS median 26,7 MiB & Diukur \\
     \hline
-    Aktivitas rekonsiliasi & Jumlah 1846 vs 1673; durasi 1770 vs 2118 detik; API 6274 vs 0; kejadian 2497 vs 1654 & Diukur (resolusi 30 detik) \\
+    Permukaan kode/konfig & 55 baris YAML (ArgoCD) vs. 834 baris Python (pemeriksa kustom) & Diukur \\
     \hline
-    Hosting Git dan CI & Menit CI, jumlah \textit{build}, dan penyimpanan \textit{registry} & Tidak diukur \\
+    Aktivitas ArgoCD & Rekonsiliasi 1846 vs. 1673; durasi 1770 vs. 2118 detik; API ArgoCD 6274 & Diukur (Prometheus 30 detik) \\
     \hline
-    Observabilitas & Penyimpanan metrik, retensi log, dan biaya penyimpanan & Tidak diukur \\
-    \hline
-    Operasi dan pembelajaran & Jam kerja operator untuk RBAC, peningkatan versi, insiden, dan pelatihan & Tidak diukur \\
-    \hline
-    Kapasitas cadangan & \textit{Headroom} CPU, memori, dan penyimpanan & Tidak diukur \\
+    Biaya luar klaster & Hosting Git, CI, penyimpanan observabilitas, lisensi, jam kerja operator & Tidak diukur (bukan TCO) \\
     \hline
   \end{tabularx}
 \end{table}
-
-Karena beban pengamat netral tidak dimasukkan dan komponen di luar klaster (hosting Git, CI, penyimpanan observabilitas, lisensi, serta jam kerja operator) tidak diukur, hasil ini hanya menggambarkan biaya operasional komponen kontrol, bukan total biaya kepemilikan.
-
-\section{Aspek yang Tidak Diukur}
-\label{sec:aspek-tidak-diukur}
-
-Sejumlah manfaat organisasi yang sering dikaitkan dengan GitOps—seperti kolaborasi tim, waktu tinjauan kode, kelengkapan jejak audit, kejelasan kepemilikan insiden, dan penegakan kebijakan keamanan—tidak diukur dalam eksperimen ini. Penelitian lanjutan dapat mengevaluasinya melalui pendekatan kualitatif atau metode campuran, misalnya wawancara operator, analisis cap waktu \textit{pull request}, dan rekonstruksi log audit API server.
 
 \section{Keterbatasan Penelitian}
 \label{sec:keterbatasan}
 
 Penelitian ini memiliki empat keterbatasan utama:
 \begin{enumerate}
-  \item \textbf{Cakupan kasus tunggal:} pengujian hanya memakai satu klaster, satu \textit{stack} InvenioRDM, dan satu perangkat GitOps (ArgoCD v2.12.0). Kedua metode berjalan bergantian pada \textit{stack} yang sama sehingga efek periode dan beban latar tidak terpisah penuh meski urutan diacak per pasangan.
-  \item \textbf{Resolusi pengukuran:} pengamat netral melakukan pembacaan penuh setiap satu detik, sinyal pengendali kedua metode memiliki semantik berbeda, dan 5 percobaan imperatif skenario I berakhir tersensor kanan.
-  \item \textbf{Cakupan biaya dan skenario:} metrik Prometheus beresolusi 30 detik, rollback H hanya menguji referensi \textit{image} dengan digest sama, cakupan I hanya menguji satu label non-selektor, serta audit dan kebijakan keamanan tidak diukur.
-  \item \textbf{Konteks studi pendahuluan:} data pendahuluan (210 percobaan utama dan 80 percobaan tindak lanjut) memakai pemeriksa berkala (\textit{poll}) sehingga hanya dipakai sebagai konteks \textit{polling penalty} dan tidak digabung dengan data utama.
+  \item \textbf{Studi kasus tunggal:} pengujian memakai satu klaster RKE2, satu \textit{stack} InvenioRDM, dan satu perangkat GitOps (ArgoCD v2.12.0) dengan kedua metode bergantian sehingga efek periode tidak terpisah penuh.
+  \item \textbf{Batas resolusi dan semantik:} pembacaan penuh pengamat berjalan tiap 1 detik (sebagai cadangan dan konfirmasi aliran \textit{watch}), sinyal pengendali kedua metode berbeda secara semantik, dan metrik Prometheus beresolusi 30 detik.
+  \item \textbf{Cakupan skenario khusus:} rollback hanya menguji metadata referensi \textit{image} dengan digest sama (tanpa unduh \textit{image} baru), dan uji cakupan hanya menguji satu label non-selektor.
+  \item \textbf{Dimensi organisasi:} jejak audit API server, waktu tinjauan \textit{pull request}, penegakan kebijakan keamanan, dan total biaya kepemilikan tidak diukur.
 \end{enumerate}
 
 \section{Saran dan Pekerjaan Lanjutan}
 \label{sec:pekerjaan-lanjutan}
 
-\subsection{Replikasi dan Perluasan Implementasi}
-\label{subsec:replikasi}
-
-Prioritas pertama adalah replikasi pada minimal tiga \textit{stack} independen yang terisolasi guna memisahkan efek urutan dari efek metode sekaligus mengukur varians antar-\textit{stack}. Prioritas berikutnya adalah menguji perangkat GitOps lain (seperti Flux) serta memperluas jenis \textit{workload} (baik \textit{stateless} maupun \textit{stateful}) dan cakupan \textit{field} dengan definisi metrik yang sama.
-
-\subsection{Biaya Organisasi, Audit, dan Studi Kualitatif}
-\label{subsec:biaya-kualitatif}
-
-Pengukuran total biaya kepemilikan perlu dilengkapi dengan data hosting Git, CI, penyimpanan observabilitas, lisensi, dan jam kerja operator. Di sisi tata kelola, jejak audit dapat diuji melalui log audit API server yang menautkan perubahan langsung (\textit{out-of-band}) dengan pelakunya, sementara kolaborasi dan waktu tinjauan dapat dievaluasi lewat studi kualitatif atau campuran.
-
-\subsection{Agenda yang Diprioritaskan}
-\label{subsec:agenda}
-
-Tabel~\ref{tab:lanjutan} merangkum prioritas pekerjaan lanjutan berdasarkan rasio nilai inferensial terhadap sumber daya yang dibutuhkan.
+Tabel~\ref{tab:lanjutan} merangkum prioritas penelitian lanjutan berdasarkan nilai inferensial terhadap sumber daya yang dibutuhkan.
 
 \begin{table}[H]
   \centering
@@ -125,19 +97,15 @@ Tabel~\ref{tab:lanjutan} merangkum prioritas pekerjaan lanjutan berdasarkan rasi
     \hline
     Prioritas & Pekerjaan & Nilai utama & Sumber daya \\
     \hline
-    1 & Replikasi pada tiga \textit{stack} terisolasi & Memisahkan efek urutan dari efek metode & Tinggi \\
+    1 & Replikasi pada minimal tiga \textit{stack} terisolasi & Memisahkan efek urutan dan mengukur varians antar-\textit{stack} & Tinggi \\
     \hline
-    2 & Perbandingan alat GitOps kedua, misalnya Flux & Menguji generalitas pola cakupan \textit{field} & Sedang \\
+    2 & Perbandingan dengan perangkat GitOps lain (misalnya Flux) & Menguji generalitas pola cakupan dan orkestrasi dependensi & Sedang \\
     \hline
-    3 & Pengukuran total biaya kepemilikan dan jam kerja operator & Melengkapi biaya kontrol dengan biaya organisasi & Sedang \\
+    3 & Evaluasi dampak variasi jumlah \textit{sync-wave} terhadap RTO rollback & Mengukur kurva kompromi urutan dependensi vs. kecepatan rollback & Rendah \\
     \hline
-    4 & Audit API server dan pengujian kebijakan keamanan & Mengukur jejak audit dan penegakan kebijakan & Tinggi \\
+    4 & Pengukuran total biaya kepemilikan dan jam kerja perawatan kode & Melengkapi biaya kontrol dengan biaya rekayasa jangka panjang & Sedang \\
     \hline
-    5 & Studi kualitatif atau campuran & Mengukur kolaborasi, tinjauan, dan kepemilikan insiden & Sedang \\
-    \hline
-    6 & Perluasan cakupan label dan \textit{workload} \textit{stateful}/\textit{stateless} & Menguji validitas eksternal cakupan dan jenis beban & Sedang \\
+    5 & Audit log API server dan pengujian kebijakan keamanan & Mengukur jejak audit \textit{out-of-band} dan penegakan kebijakan & Tinggi \\
     \hline
   \end{tabularx}
 \end{table}
-
-Setelah mekanisme \textit{watch} disetarakan, langkah paling bernilai bukan lagi sekadar menambah pengulangan pada klaster yang sama, melainkan memisahkan efek urutan lewat replikasi terisolasi, menguji variasi cakupan deklaratif, dan mengukur dimensi tata kelola yang belum terliput dalam studi ini.

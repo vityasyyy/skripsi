@@ -5,101 +5,35 @@
 
 Lampiran ini memuat hasil statistik sesi eksperimen utama (uji berpasangan, ukuran efek, dan biaya kontrol), definisi istilah statistik, rumus teknis, tabel uji sesi pendahuluan, analisis sensitivitas, dan panduan membaca hasil. Sesi pendahuluan bukan data utama; angka rinci dan istilah teknis ditempatkan di sini agar narasi Bab IV tetap ringkas.
 
-\section{Hasil Sesi Utama: Uji Berpasangan, Ukuran Efek, dan Biaya}
+\section{Rincian Verifikasi Rollback \textit{Webhook} dan Rujukan Sesi Utama}
 \label{sec:lampiran-b-apples}
 
-Sesi utama \texttt{apples-live-20261203} menghasilkan 95 baris analisis dari 100 percobaan; lima percobaan imperatif pada skenario I berakhir tersensor kanan. Tabel~\ref{tab:lampiran-b-apples-paired} sampai Tabel~\ref{tab:lampiran-b-apples-costs} memuat nilai uji berpasangan, ukuran efek, dan biaya kontrol. Data mentah bersifat lokal dan diabaikan Git; skrip analisis yang dipakai adalah \path{experiments/analysis/analyze_apples.py} dan \path{experiments/analysis/analyze_apples_paired.py}.
+Ringkasan uji berpasangan, ukuran efek Cliff's $\delta$, dan biaya kontrol untuk sesi utama \texttt{apples-live-20261203} (100 percobaan; 95 teramati penuh, 5 percobaan label non-selektor imperatif tersensor kanan) telah disajikan utuh pada Bab IV (Tabel~\ref{tab:apples-paired}, Tabel~\ref{tab:apples-effects}, dan Tabel~\ref{tab:hasil-biaya}) dan tidak diduplikasi di sini. Skrip analisis yang digunakan adalah \path{experiments/analysis/analyze_apples.py} dan \path{experiments/analysis/analyze_apples_paired.py}.
+
+Tabel~\ref{tab:lampiran-b-webhook} memuat hasil per pengulangan dari sesi verifikasi \textit{webhook} eksplisit (\texttt{webhook-rollback-20261210c}, skrip \path{experiments/live/apples/run_webhook_rollback.py}) yang membuktikan bahwa pengiriman HTTP \texttt{POST /api/webhook} (HTTP 200 dalam <0,1 detik) tetap menghasilkan median konvergensi 24,152 detik karena orkestrasi berurutan \textit{sync-wave} (\texttt{-1} hingga \texttt{3}) lintas 26 objek manifest.
 
 \begin{table}[H]
   \centering
   \scriptsize
-  \caption{Uji berpasangan B--E (imperatif $-$ GitOps)}
-  \label{tab:lampiran-b-apples-paired}
-  \begin{tabularx}{\textwidth}{|c|l|c|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{1.2cm}|}
+  \caption{Hasil per pengulangan verifikasi rollback GitOps dengan \textit{webhook} eksplisit (\texttt{webhook-rollback-20261210c})}
+  \label{tab:lampiran-b-webhook}
+  \begin{tabularx}{\textwidth}{|c|c|r|r|r|r|>{\raggedright\arraybackslash}X|}
     \hline
-    Skenario & Metrik & $n$ & Median selisih berpasangan [95\% CI] (detik) & Holm $p$ \\
+    Rep & HTTP \textit{webhook} & \texttt{git push} (dtk) & Latensi \textit{webhook} (dtk) & Pasca-\textit{webhook} (dtk) & Total rollback (dtk) & Status \\
     \hline
-    B & Deteksi & 10 & +0,0047 [-0,0135; +0,0099] & 1,000 \\
+    1 & 200 & 2,292 & 0,090 & 20,926 & 23,308 & \texttt{confirmed} \\
     \hline
-    B & Pemulihan & 10 & -1,1273 [-1,830; -1,067] & 0,0156 \\
+    2 & 200 & 2,012 & 0,087 & 21,539 & 23,637 & \texttt{confirmed} \\
     \hline
-    C & Deteksi & 10 & -0,0126 [-0,021; +0,006] & 1,000 \\
+    3 & 200 & 1,930 & 0,089 & 22,133 & 24,152 & \texttt{confirmed} \\
     \hline
-    C & Pemulihan & 10 & -1,1151 [-2,648; -0,609] & 0,0156 \\
+    4 & 200 & 1,921 & 0,099 & 22,166 & 24,186 & \texttt{confirmed} \\
     \hline
-    D & Deteksi & 10 & +0,0009 [-0,005; +0,017] & 1,000 \\
+    5 & 200 & 1,951 & 0,088 & 22,190 & 24,229 & \texttt{confirmed} \\
     \hline
-    D & Pemulihan & 10 & -0,0848 [-0,398; -0,045] & 0,0684 \\
-    \hline
-    E & Deteksi & 10 & +0,0094 [-0,020; +0,021] & 1,000 \\
-    \hline
-    E & Pemulihan & 10 & -1,2273 [-2,088; -0,871] & 0,0156 \\
+    \textbf{Median} & \textbf{200} & \textbf{1,951} & \textbf{0,089} & \textbf{22,133} & \textbf{24,152} & \textbf{5/5 selesai} \\
     \hline
   \end{tabularx}
-  \par\smallskip
-  {\footnotesize Wilcoxon \textit{signed-rank} pada 10 pasangan lengkap; koreksi Holm atas delapan perbandingan; \textit{bootstrap} 2000 (\textit{seed} 20261203). Nilai positif berarti metode imperatif lebih lambat.}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \scriptsize
-  \caption{Ukuran efek Cliff's $\delta$ dengan interval kepercayaan \textit{bootstrap} B--E}
-  \label{tab:lampiran-b-apples-effects}
-  \begin{tabularx}{\textwidth}{|c|l|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}
-    \hline
-    Skenario & Metrik & Cliff's $\delta$ [95\% CI] & Arah \\
-    \hline
-    B & Deteksi & 0,16 [-0,38; 0,72] & Imperatif lebih lambat \\
-    \hline
-    B & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
-    \hline
-    C & Deteksi & -0,26 [-0,68; 0,16] & Imperatif lebih cepat \\
-    \hline
-    C & Pemulihan & -1,00 [-1,00; -1,00] & Imperatif lebih cepat \\
-    \hline
-    D & Deteksi & 0,28 [-0,32; 0,78] & Imperatif lebih lambat \\
-    \hline
-    D & Pemulihan & -0,82 [-1,00; -0,44] & Imperatif lebih cepat \\
-    \hline
-    E & Deteksi & 0,22 [-0,28; 0,70] & Imperatif lebih lambat \\
-    \hline
-    E & Pemulihan & -0,96 [-1,00; -0,84] & Imperatif lebih cepat \\
-    \hline
-  \end{tabularx}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \scriptsize
-  \caption{Biaya kontrol per metode pada sesi utama (50 percobaan per metode)}
-  \label{tab:lampiran-b-apples-costs}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
-    \hline
-    Metrik & GitOps & Imperatif \\
-    \hline
-    Percobaan ($n$) & 50 & 50 \\
-    \hline
-    ArgoCD CPU median (core) & 0,2405 & 0,2215 \\
-    \hline
-    ArgoCD memori median (MiB) & 697,5 & 699,9 \\
-    \hline
-    \textit{Checker} CPU total (detik) & -- & 3,430 \\
-    \hline
-    \textit{Checker} CPU median (detik) & -- & 0,010 \\
-    \hline
-    \textit{Checker} RSS median (MiB) & -- & 26,7 \\
-    \hline
-    Rekonsiliasi, jumlah total (percobaan nol) & 1846 (37/50 nol) & 1673 (36/50 nol) \\
-    \hline
-    Rekonsiliasi, durasi total (detik) & 1770 & 2118 \\
-    \hline
-    Permintaan API total (percobaan nol) & 6274 (40/50 nol) & 0 (50/50 nol) \\
-    \hline
-    Kejadian klaster total (percobaan nol) & 2497 (36/50 nol) & 1654 (37/50 nol) \\
-    \hline
-  \end{tabularx}
-  \par\smallskip
-  {\footnotesize Interval \textit{scrape} Prometheus 30 detik membuat angka per percobaan beresolusi terbatas; percobaan bernilai nol bukan bukti ketiadaan kejadian. Konsumsi residen ArgoCD merupakan beban latar bersama yang aktif pada kedua metode, bukan biaya tambahan khusus GitOps. Jendela dicatat pada awal dan akhir setiap percobaan; pemeriksa memakai snapshot \texttt{ps}.}
 \end{table}
 
 \section{Definisi Istilah}

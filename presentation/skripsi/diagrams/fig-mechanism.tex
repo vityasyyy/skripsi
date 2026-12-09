@@ -16,8 +16,8 @@
 % GitOps row
 \node[anchor=west, font=\fontsize{11.0}{13.0}\selectfont\bfseries, text=gitopsblue]
   at (0.10,4.95) {GitOps};
-\node[anchor=west, font=\fontsize{8.2}{9.8}\selectfont, text=gitopsblue!80!black, align=left]
-  at (0.10,4.28) {cakupan:\\seluruh manifest\\di Git};
+\node[anchor=west, font=\fontsize{8.0}{9.6}\selectfont, text=gitopsblue!80!black, align=left]
+  at (0.10,4.24) {55 LOC YAML:\\seluruh 26 objek\\di manifest Git};
 \node[step=gitopsblue] (g1) at (4.05,4.60) {\textbf{Objek}\\berubah};
 \node[step=gitopsblue] (g2) at (7.30,4.60) {\textbf{liveStateCache}\\watch objek};
 \node[step=gitopsblue] (g3) at (10.55,4.60) {\textbf{handleObjectUpdated}\\requestAppRefresh};
@@ -28,7 +28,7 @@
 \draw[accentarrow=gitopsblue] (g3.east) -- (g4.west);
 \draw[arrow, dashed, draw=gitopsblue!75] (g4.north) -- ++(0,0.34) -| (g3.north);
 \node[smalllabel, anchor=south, text=gitopsblue!80!black] at (11.75,5.50)
-  {30 dtk: \textit{fallback} periodik, bukan lantai reaksi};
+  {Sisi Git: \texttt{timeout.reconciliation} 30 dtk atau \textit{webhook} \texttt{/api/webhook}};
 
 % Divider
 \draw[line width=0.5pt, dashed, draw=imperativegray!30] (0.10,3.30) -- (15.25,3.30);
@@ -36,8 +36,8 @@
 % Imperative row
 \node[anchor=west, font=\fontsize{11.0}{13.0}\selectfont\bfseries, text=imperativegray]
   at (0.10,2.20) {Imperatif};
-\node[anchor=west, font=\fontsize{8.2}{9.8}\selectfont, text=imperativegray, align=left]
-  at (0.10,1.53) {cakupan:\\4 sumber daya\\kontrak};
+\node[anchor=west, font=\fontsize{8.0}{9.6}\selectfont, text=imperativegray, align=left]
+  at (0.10,1.49) {834 LOC Python:\\daftar putih 4\\sumber daya};
 \node[step=imperativegray] (i1) at (4.05,1.85) {\textbf{Objek}\\berubah};
 \node[step=imperativegray] (i2) at (7.30,1.85) {\textbf{Watch}\\pemeriksa luar};
 \node[step=imperativegray] (i3) at (10.55,1.85) {\textbf{Diff}\\vs manifest beku};
@@ -51,7 +51,7 @@
 
 % Bottom takeaway strip
 \node[anchor=west, font=\fontsize{8.8}{10.8}\selectfont, text=ugmblue] at (0.10,0.45)
-  {Keduanya bereaksi lewat \textit{watch}; pembedanya adalah cakupan kontrak (I) dan jalur koreksi (B-E, H).};
+  {Keduanya bereaksi lewat \textit{watch}; pembedanya ada pada cakupan deklaratif, beban kode, dan jalur koreksi.};
 
 \end{tikzpicture}
 \end{document}

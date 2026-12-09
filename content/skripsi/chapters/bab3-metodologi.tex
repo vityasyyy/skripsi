@@ -2,15 +2,15 @@
 
 \section{Desain Penelitian}
 
-Penelitian ini memakai desain studi kasus komparatif terkontrol atas dua metode pengelolaan konfigurasi pada satu \textit{stack} InvenioRDM mirip produksi \citep{wohlin2012experimentation, runeson2009case}. Metode imperatif-\textit{watch} dijalankan oleh proses pemeriksa mandiri di luar klaster yang berlangganan \textit{watch} atas empat sumber daya kontrak, membandingkannya dengan manifest acuan, lalu menjalankan \textit{runbook} \texttt{kubectl} untuk memulihkan sumber daya yang menyimpang. Metode GitOps memakai ArgoCD v2.12.0 dengan \textit{auto-sync} dan \textit{self-heal} aktif \citep{argocd2025sync}.
+Kami memakai desain studi kasus komparatif terkontrol atas dua metode pengelolaan konfigurasi pada satu \textit{stack} InvenioRDM mirip produksi \citep{wohlin2012experimentation, runeson2009case}. Metode imperatif-\textit{watch} dijalankan oleh proses pemeriksa mandiri di luar klaster yang berlangganan \textit{watch} atas empat sumber daya kontrak, membandingkannya dengan manifest acuan, lalu menjalankan \textit{runbook} \texttt{kubectl} untuk memulihkan sumber daya yang menyimpang. Metode GitOps memakai ArgoCD v2.12.0 dengan \textit{auto-sync} dan \textit{self-heal} aktif \citep{argocd2025sync}.
 
-Kedua metode tidak dijalankan sebagai dua \textit{deployment} terpisah. Pada setiap percobaan metode imperatif, fitur \textit{auto-sync} dan \textit{self-heal} ArgoCD pada aplikasi \texttt{apps} dan \texttt{invenio-bootstrap} ditangguhkan sementara, sehingga pemeriksa dan \textit{runbook} bekerja penuh melalui \texttt{kubectl}. Setelah percobaan selesai, konfigurasi ArgoCD dipulihkan dan diverifikasi. Pada percobaan metode GitOps, ArgoCD tetap aktif. Tidak ada eksekusi paralel, \textit{stack} kembar, atau operator manusia yang mengetik perintah selama pengukuran, sehingga variasi kecepatan reaksi manusia tidak masuk ke dalam data.
+Kedua metode tidak dijalankan pada dua klaster terpisah. Pada setiap percobaan metode imperatif, fitur \textit{auto-sync} dan \textit{self-heal} ArgoCD pada aplikasi \texttt{apps} dan \texttt{invenio-bootstrap} ditangguhkan sementara, sehingga pemeriksa dan \textit{runbook} bekerja penuh melalui \texttt{kubectl}. Setelah percobaan selesai, konfigurasi ArgoCD dipulihkan dan diverifikasi. Pada percobaan metode GitOps, ArgoCD tetap aktif. Tidak ada eksekusi paralel, \textit{stack} kembar, atau operator manusia yang mengetik perintah selama pengukuran, sehingga variasi kecepatan reaksi manusia tidak masuk ke data.
 
-Eksperimen ini dirancang sebagai perbandingan \textit{watch-only}. Kedua metode memakai \textit{watch} terhadap empat sumber daya kontrak yang sama tanpa pemeriksaan berkala (\textit{poll}), sehingga selisih yang teramati mencerminkan perbedaan cakupan kontrak, sinyal pengendali, dan jalur koreksi. Seluruh pengukuran dicatat oleh satu pengamat netral baca-saja yang berlangganan \textit{watch} dan membaca kondisi penuh klaster setiap satu detik. Kedua metode dijalankan bergantian dalam setiap pasangan skenario-pengulangan, dengan urutan acak per pasangan menggunakan nilai awal pengacakan (\textit{random seed}) yang dicatat.
+Eksperimen utama dirancang sebagai perbandingan \textit{watch-only}. Kedua metode memakai \textit{watch} terhadap empat sumber daya kontrak yang sama tanpa pemeriksaan berkala (\textit{poll}), sehingga selisih yang teramati mencerminkan perbedaan cakupan kontrak, sinyal pengendali, dan jalur koreksi. Seluruh pengukuran dicatat oleh satu pengamat netral baca-saja. Kedua metode berjalan bergantian dalam setiap pasangan skenario-pengulangan dengan urutan acak per pasangan berdasarkan nilai awal pengacakan (\textit{random seed}) yang dicatat.
 
-Matriks eksperimen terdiri atas 100 percobaan: 80 percobaan untuk skenario penyimpangan terkelola B--E (dua metode, sepuluh pengulangan), 10 percobaan untuk skenario rollback H (dua metode, lima pengulangan), dan 10 percobaan untuk skenario cakupan label I (dua metode, lima pengulangan). Data pengujian pendahuluan berbasis \textit{poll} tetap disimpan terpisah pada Bab IV §Studi Pendahuluan dan Lampiran B sebagai konteks \textit{polling penalty}.
+Matriks utama terdiri atas 100 percobaan pada enam skenario: 80 percobaan untuk empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori; dua metode, sepuluh pengulangan), 10 percobaan untuk rollback referensi \textit{image} tanpa \textit{webhook} (dua metode, lima pengulangan), dan 10 percobaan untuk uji cakupan drift label non-selektor (dua metode, lima pengulangan). Sebagai tindak lanjut langsung atas asimetri pemicu sisi Git yang terungkap dari pembedahan \texttt{util/webhook/webhook.go}, kami menjalankan sesi tambahan 5 pengulangan rollback GitOps dengan pengiriman \textit{webhook} Git nyata ke endpoint \texttt{/api/webhook} \texttt{argocd-server} menggunakan manifest beku dan pengamat netral yang sama. Data pengujian pendahuluan berbasis \textit{poll} (7 skenario awal A--G, termasuk skenario \textit{SealedSecret} dan \textit{Service} yang menjadi alasan pemfokusan enam skenario utama) disimpan terpisah pada Bab IV §Studi Pendahuluan dan Lampiran A--B agar rekam jejak rancangan tetap transparan.
 
-Lingkungan, manifest, \textit{image}, dan instrumen dibekukan sebelum pengumpulan dimulai dan tidak diubah selama sesi berlangsung. Identitas teknis lengkap untuk reproduksi dicatat pada Lampiran A. Karena pengulangan berlangsung bergantian pada satu \textit{stack} dan satu periode pengamatan, percobaan tidak sepenuhnya independen dan tidak dimaksudkan sebagai inferensi populasi \citep{cook1979quasi}. Pengacakan urutan per pasangan mengurangi bias urutan, sedangkan efek periode yang tersisa dibahas pada §Ancaman terhadap Validitas.
+Lingkungan, manifest, \textit{image}, dan instrumen dibekukan sebelum pengumpulan dimulai dan tidak diubah selama sesi berlangsung. Karena pengulangan berjalan bergantian pada satu \textit{stack} dan satu periode pengamatan, percobaan tidak sepenuhnya independen dan tidak dimaksudkan sebagai inferensi populasi \citep{cook1979quasi}. Pengacakan urutan per pasangan mengurangi bias urutan, sedangkan efek periode yang tersisa dibahas pada §Ancaman terhadap Validitas.
 
 \section{Kontrak Perbandingan yang Adil}
 \label{sec:kontrak-perbandingan}
@@ -18,64 +18,64 @@ Lingkungan, manifest, \textit{image}, dan instrumen dibekukan sebelum pengumpula
 \subsection{Pengamat Netral}
 \label{subsec:pengamat-netral}
 
-Pengamat netral adalah proses terpisah dari kedua metode. Pengamat tidak memiliki kredensial tulis ke klaster, tidak melakukan koreksi, dan tidak menerima informasi identitas skenario. Tugasnya hanya membaca dan mencatat: berlangganan \textit{watch} objek Kubernetes untuk menangkap perubahan seketika, sekaligus membaca kondisi penuh klaster setiap satu detik guna memeriksa inventaris serta seluruh \textit{field} kontrak. \textit{Watch} menangkap kejadian di antara sampel berkala, sedangkan pembacaan penuh mencegah kejadian terlewat dan menjadi dasar konfirmasi pemulihan.
+Pengamat netral adalah proses terpisah dari kedua metode. Pengamat tidak memiliki kredensial tulis ke klaster, tidak melakukan koreksi, dan tidak menerima informasi identitas skenario. Tugasnya hanya membaca dan mencatat melalui dua jalur yang saling melengkapi:
+\begin{enumerate}
+  \item \textbf{Aliran \textit{watch} API Kubernetes (subdetik):} menangkap kejadian perubahan objek secara langsung sehingga waktu deteksi $t_d$ tercatat pada resolusi subdetik begitu perubahan diterima API server.
+  \item \textbf{Pembacaan kondisi penuh berkala (interval 1 detik):} memeriksa inventaris dan seluruh \textit{field} kontrak setiap satu detik sebagai jaring pengaman apabila kejadian terlewat sekaligus menjadi syarat konfirmasi pemulihan (dua pembacaan cocok berturut-turut).
+\end{enumerate}
 
-Pengamat berperan sebagai detektor bagi kedua metode. Waktu deteksi $t_d$ adalah pembacaan pertama pengamat yang menangkap ketidakcocokan kontrak terhadap manifest acuan, baik melalui \textit{watch} maupun sampel kondisi penuh satu detik, tanpa menunggu sinyal pengendali. Sinyal pengendali dicatat terpisah sebagai diagnostik $t_s$; jika pengamat melihat ketidakcocokan tetapi pengendali tidak mengeluarkan sinyal, kejadian tetap dihitung sebagai deteksi dan perbedaannya dilaporkan sebagai temuan mekanisme.
+Pemisahan dua jalur ini menjelaskan mengapa waktu deteksi $t_d$ dapat diukur pada presisi subdetik (0,07--0,13 detik) meskipun cadangan pemeriksaan penuh berjalan pada interval 1 detik. Pengamat berperan sebagai detektor bagi kedua metode tanpa menunggu sinyal pengendali. Sinyal pengendali dicatat terpisah sebagai diagnostik $t_s$; jika pengamat melihat ketidakcocokan tetapi pengendali tidak mengeluarkan sinyal, kejadian tetap dihitung sebagai deteksi dan ketiadaan $t_s$ dilaporkan sebagai temuan mekanisme.
 
-Pengamat memakai kontrak \textit{field} yang sama pada kedua metode. Interval satu detik adalah batas resolusi pembacaan penuh, bukan klaim bahwa setiap kejadian tepat satu detik. Jeda pembacaan aktual dan sampel yang hilang dicatat seluruhnya. Pada skenario I, pengamat memasukkan label non-selektor ke cakupan pemeriksaannya, sedangkan pemeriksa imperatif tidak; perbedaan ini dilaporkan sebagai hasil cakupan, bukan waktu deteksi utama.
-
-\subsection{Pemeriksa Imperatif-\textit{Watch}}
+\subsection{Pemeriksa Imperatif-\textit{Watch} dan Permukaan Kode}
 \label{subsec:pemeriksa-watch}
 
-Pemeriksa imperatif adalah bagian dari metode imperatif, bukan pengamat. Proses ini berlangganan \textit{watch} terhadap empat sumber daya kontrak, menghitung selisih kondisi aktual terhadap manifest acuan, lalu menjalankan \textit{runbook} \texttt{kubectl} untuk memulihkan sumber daya yang menyimpang. Pemeriksa tidak menerima identitas skenario, label injeksi, atau petunjuk koreksi tambahan apa pun.
+Pemeriksa imperatif adalah bagian dari metode imperatif, bukan pengamat. Proses ini berjalan di luar klaster, berlangganan \textit{watch} terhadap empat sumber daya kontrak, menghitung selisih kondisi aktual terhadap manifest acuan, lalu menjalankan \textit{runbook} \texttt{kubectl} untuk memulihkan sumber daya yang menyimpang. Pemeriksa tidak menerima identitas skenario, label injeksi, atau petunjuk koreksi tambahan apa pun.
 
-Pemisahan peran antara pemeriksa dan pengamat sangat menentukan: pemeriksa menghasilkan sinyal pengendali $t_s$ dan tindakan koreksi, sedangkan pengamat mencatat waktu deteksi $t_d$ dan memverifikasi pemulihan. Jika pengamat merangkap pemeriksa, $t_d$ akan identik dengan $t_s$ secara definisi sehingga perbandingan menjadi tidak adil.
+Untuk menyingkirkan operator manusia dari jalur respons imperatif dan menyamai mekanisme \textit{watch} ArgoCD, kami membangun perangkat lunak pemeriksa kustom sebanyak 834 baris kode Python—terdiri atas modul pemeriksa \texttt{checker.py} (520 baris) dan modul pemuat kontrak beku \texttt{frozen.py} (314 baris)—yang hanya mengawasi daftar putih empat sumber daya pada satu namespace. Sebagai pembanding permukaan konfigurasi, metode GitOps hanya memerlukan 55 baris YAML deklaratif (34 baris manifest \texttt{Application} \texttt{invenio-bootstrap} dan 21 baris konfigurasi \texttt{argocd-cm}) untuk merekonsiliasi seluruh 26 objek manifest.
 
 \subsection{Manifest Acuan yang Dibekukan}
 \label{subsec:manifest-beku}
 
-Kedua metode mengacu pada satu hasil render manifest yang dibekukan dengan sidik SHA-256 tunggal. GitOps membaca manifest itu dari repositori Git, sedangkan metode imperatif membaca salinan baca-saja dengan isi byte identik sebagai acuan pemeriksa dan \textit{runbook}. Tidak ada manifest kedua yang dapat diubah terpisah, sehingga perbedaan hasil tidak mungkin berasal dari perbedaan deklarasi.
+Kedua metode mengacu pada satu hasil render manifest yang dibekukan dengan sidik SHA-256 tunggal. GitOps membaca manifest itu dari repositori Git, sedangkan metode imperatif membaca salinan baca-saja dengan isi byte identik sebagai acuan pemeriksa dan \textit{runbook}. Tidak ada manifest kedua yang dapat diubah terpisah, sehingga selisih hasil tidak berasal dari perbedaan deklarasi.
 
 \subsection{Otoritas Koreksi yang Setara}
 \label{subsec:otoritas-koreksi}
 
-Kedua metode diberi kewenangan yang sama untuk mengubah himpunan sumber daya dan \textit{field} kontrak dengan menerapkan manifest acuan yang sama. Metode imperatif menjalankan \textit{runbook} tetap yang menerapkan manifest acuan—jika objek terhapus, manifest otomatis membuatnya ulang tanpa strategi khusus. Metode GitOps menjalankan sinkronisasi atau \textit{self-heal} terhadap deklarasi yang sama. Kesetaraan di sini bersifat prosedural: keduanya mampu membawa klaster ke kondisi acuan yang sama meskipun jalur implementasinya berbeda.
+Kedua metode diberi kewenangan yang sama untuk mengubah himpunan sumber daya dan \textit{field} kontrak dengan menerapkan manifest acuan yang sama. Metode imperatif menjalankan \textit{runbook} tetap yang menerapkan manifest acuan—jika objek terhapus, manifest otomatis membuatnya ulang tanpa strategi khusus. Metode GitOps menjalankan sinkronisasi atau \textit{self-heal} terhadap deklarasi yang sama.
 
 \subsection{Batas Pengukuran Biaya Kontrol}
 \label{subsec:batas-biaya}
 
 Biaya yang diukur dibatasi pada pemakaian CPU dan memori residen komponen kontrol masing-masing metode selama jendela percobaan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch}. Pada metode GitOps, komponen yang dicatat adalah \textit{application controller}, \textit{repo server}, \textit{API server}, dan Redis. Pada metode imperatif, komponen yang dicatat adalah proses pemeriksa dan \textit{runbook}. Pengamat netral tidak dimasukkan ke biaya metode.
 
-Batas ini mengecualikan hosting Git, CI, \textit{registry}, penyimpanan, observabilitas, lisensi, jam kerja operator, pelatihan, dan biaya organisasi. Nilai yang dilaporkan mencerminkan biaya operasional komponen kontrol di dalam eksperimen, bukan total biaya kepemilikan. Metrik dicatat pada awal dan akhir setiap percobaan melalui Prometheus dengan interval \textit{scrape} 30 detik (sehingga beresolusi terbatas) serta snapshot \texttt{ps} untuk proses pemeriksa. Rincian alat dan satuan dicatat pada Lampiran A.
+Batas ini mengecualikan hosting Git, CI, \textit{registry}, penyimpanan, observabilitas, lisensi, jam kerja operator, pelatihan, dan biaya organisasi. Metrik dicatat pada awal dan akhir setiap percobaan melalui Prometheus dengan interval \textit{scrape} 30 detik (beresolusi terbatas) serta snapshot \texttt{ps} untuk proses pemeriksa. Perlu dicatat bahwa counter permintaan API Prometheus hanya mengukur panggilan API dari \textit{control plane} ArgoCD, bukan panggilan \texttt{kubectl} dari proses pemeriksa luar klaster.
 
 \section{Alur Penelitian}
 \label{sec:alur-penelitian}
 
-Pengumpulan data dilakukan pada 3 Desember 2026 setelah seluruh komponen lulus uji coba awal (\textit{dry run}). Horizon pengamatan ditetapkan 300 detik dengan jeda antarpercobaan 60 detik. Matriks 100 percobaan mencakup 10 pengulangan per metode untuk skenario B--E serta 5 pengulangan per metode untuk skenario H dan I. Data uji coba awal tidak digabungkan ke data utama; uji coba awal hanya memastikan pengamat, pemeriksa, injektor, dan prosedur reset berjalan sesuai spesifikasi.
+Pengumpulan data utama dilakukan pada 3 Desember 2026 setelah seluruh komponen lulus uji coba awal (\textit{dry run}). Horizon pengamatan ditetapkan 300 detik dengan jeda antarpercobaan 60 detik. Data uji coba awal tidak digabungkan ke data utama; uji coba awal hanya memastikan pengamat, pemeriksa, injektor, dan prosedur reset berjalan sesuai spesifikasi.
 
-Setiap sesi mengikuti urutan berikut: identitas sistem dan manifest dibekukan, uji coba awal dijalankan, kondisi awal diverifikasi, pasangan skenario-pengulangan dibentuk dengan urutan metode diacak menggunakan \textit{seed} yang dicatat, satu intervensi dijalankan, pengamat mencatat ketidakcocokan dan konvergensi, koreksi berjalan, kondisi awal dipulihkan dan diverifikasi kembali, lalu data dianalisis per skenario. Pada skenario H, rollback dipicu setelah perubahan referensi \textit{image} terverifikasi, lalu pengamatan dilanjutkan hingga kondisi acuan sebelumnya kembali atau horizon tercapai.
+Setiap sesi mengikuti urutan berikut: identitas sistem dan manifest dibekukan, uji coba awal dijalankan, kondisi awal diverifikasi, pasangan skenario-pengulangan dibentuk dengan urutan metode diacak menggunakan \textit{seed} yang dicatat, satu intervensi dijalankan, pengamat mencatat ketidakcocokan dan konvergensi, koreksi berjalan, kondisi awal dipulihkan dan diverifikasi kembali, lalu data dianalisis per skenario. Pada skenario rollback, perintah rollback dipicu setelah perubahan referensi \textit{image} terverifikasi, lalu pengamatan dilanjutkan hingga kondisi acuan sebelumnya kembali atau horizon tercapai.
 
 \input{diagrams/fig-pipeline}
 
-Gambar~\ref{fig:bagan-alir-eksperimen} merangkum alur satu sesi, mulai dari pembekuan manifest dan uji coba awal hingga reset terverifikasi dan jeda 60 detik antarpercobaan. Tidak ada jeda buatan setelah injeksi untuk mensimulasikan reaksi manusia.
+Gambar~\ref{fig:bagan-alir-eksperimen} merangkum alur satu sesi, mulai dari pembekuan manifest dan uji coba awal hingga reset terverifikasi dan jeda 60 detik antarpercobaan.
 
 \section{Beban Uji dan Lingkungan}
 \label{sec:beban-uji}
 
-Beban uji adalah \textit{stack} InvenioRDM multi-service pada namespace \texttt{invenio}. Render eksperimental berasal dari cabang \texttt{exp/apparatus-no-hook-20261203} yang memuat 26 objek Kubernetes tanpa Job \texttt{invenio-setup} \textit{PostSync}, dengan SHA-256 \texttt{\seqsplit{84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682}} dan revisi sumber \texttt{\seqsplit{ab7fd096f32e0423d94de9e19ed68d0ab91e83a1}}. Kedua metode memakai render yang sama. Setelah sesi selesai, \texttt{targetRevision} dan \texttt{ignoreDifferences} dikembalikan ke cabang \texttt{main} sebagai bagian dari prosedur pemulihan lingkungan.
+Beban uji adalah \textit{stack} InvenioRDM multi-service pada namespace \texttt{invenio}.\footnote{Repositori manifest \textit{stack} dan konfigurasi klaster uji tersedia di \url{https://github.com/vityasyyy/invenio-rdm-gitops}.} Render eksperimental berasal dari cabang \texttt{exp/apparatus-no-hook-20261203} yang memuat 26 objek Kubernetes tanpa Job \texttt{invenio-setup} \textit{PostSync}, dengan SHA-256 \texttt{\seqsplit{84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682}} dan revisi sumber \texttt{\seqsplit{ab7fd096f32e0423d94de9e19ed68d0ab91e83a1}}. Kedua metode memakai render yang sama. Setelah sesi selesai, \texttt{targetRevision} dan \texttt{ignoreDifferences} dikembalikan ke cabang \texttt{main} sebagai bagian dari prosedur pemulihan lingkungan.
 
-Kontrak \textit{field} mencakup empat sumber daya utama: Deployment web, ConfigMap konfigurasi aplikasi, Service web, dan SealedSecret aplikasi. Nama objek, hash render, dan daftar \textit{field} ditetapkan sebelum pengumpulan dan dirinci pada Lampiran A.
-
-Pengujian berlangsung pada satu klaster Kubernetes dengan satu \textit{stack} InvenioRDM dan satu implementasi GitOps (ArgoCD v2.12.0). Namespace \texttt{exp-invenio-drift} hanya berfungsi sebagai namespace karantina yang selalu diperiksa agar kosong dari residu. Spesifikasi lengkap perangkat dan versi runtime dicatat pada Lampiran A. Nilai \texttt{timeout.reconciliation} 30 detik pada \path{k8s/infra/argocd/patches/argocd-cm.yaml} merupakan parameter konfigurasi repositori \textit{stack} \citep{invenioGitops2026}; perilaku aktual jalur \textit{watch} diuji langsung melalui catatan pengamat dan sinyal pengendali.
+Kontrak \textit{field} mencakup empat sumber daya utama: Deployment web, ConfigMap konfigurasi aplikasi, Service web, dan SealedSecret aplikasi. Pengujian berlangsung pada satu klaster Kubernetes (RKE2 v1.32.6, tiga node Ubuntu 24.04) dengan ArgoCD v2.12.0. Namespace \texttt{exp-invenio-drift} hanya berfungsi sebagai namespace karantina yang selalu diperiksa agar kosong dari residu. Parameter \texttt{timeout.reconciliation} disetel 30 detik pada \path{k8s/infra/argocd/patches/argocd-cm.yaml}; perilaku aktual jalur \textit{watch} diuji langsung melalui catatan pengamat dan sinyal pengendali.
 
 \input{diagrams/fig-runtime-architecture}
 
-Gambar~\ref{fig:arsitektur-runtime} memisahkan jalur deklarasi, jalur koreksi kedua metode, dan jalur pengamatan: Git menyimpan manifest acuan bagi ArgoCD di dalam klaster, sedangkan salinan manifest dengan SHA-256 identik dipakai oleh pemeriksa imperatif-\textit{watch} dan \textit{runbook} \texttt{kubectl} di host eksperimen. Pengamat netral berdiri terpisah secara baca-saja untuk membaca kondisi klaster dan sinyal pengendali. Prometheus dan penyimpanan persisten berada di luar kontrak pemeriksaan kecocokan.
+Gambar~\ref{fig:arsitektur-runtime} memisahkan jalur deklarasi, jalur koreksi kedua metode, dan jalur pengamatan: Git menyimpan manifest acuan bagi ArgoCD di dalam klaster, sedangkan salinan manifest dengan SHA-256 identik dipakai oleh pemeriksa imperatif-\textit{watch} dan \textit{runbook} \texttt{kubectl} di host eksperimen. Pengamat netral berdiri terpisah secara baca-saja untuk membaca kondisi klaster dan sinyal pengendali.
 
 \section{Intervensi dan Skenario}
 \label{sec:intervensi-skenario}
 
-Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu percobaan. Tabel~\ref{tab:skenario-intervensi} merangkum keenam skenario yang diuji: B--E sebagai keluarga utama untuk deteksi dan pemulihan drift terkelola, H untuk rollback referensi \textit{image}, dan I untuk uji cakupan label non-selektor.
+Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu percobaan. Tabel~\ref{tab:skenario-intervensi} merangkum keenam skenario utama yang diuji beserta peran dan batas interpretasinya.
 
 \begin{table}[H]
   \centering
@@ -83,21 +83,21 @@ Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu per
   \caption{Daftar skenario intervensi eksperimen}
   \label{tab:skenario-intervensi}
   \footnotesize
-  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}X|}
     \hline
     Skenario & Intervensi & Peran & Batas interpretasi \\
     \hline
-    B & Mengubah \textit{tag} \textit{image} kontainer web menjadi \textit{tag} \textit{drift} & Primer & \textit{Field} \textit{image} pada Deployment web; nilai acuan tidak diubah \\
+    Drift \textit{tag image} & Mengubah \textit{tag image} kontainer web menjadi \textit{tag drift} & Primer (20 percobaan) & \textit{Field image} pada Deployment web; nilai acuan tidak diubah \\
     \hline
-    C & Mengubah nilai \texttt{INSTANCE\_}\allowbreak\texttt{TAGLINE} pada ConfigMap & Primer & Nilai deklarasi tidak diubah; kesetaraan ConfigMap diperiksa \\
+    Drift ConfigMap & Mengubah nilai \texttt{INSTANCE\_}\allowbreak\texttt{TAGLINE} pada ConfigMap & Primer (20 percobaan) & Nilai deklarasi tidak diubah; kesetaraan ConfigMap diperiksa \\
     \hline
-    D & Menghapus Deployment web & Primer & Pemulihan dinilai terhadap inventaris dan nilai acuan; objek dibuat ulang saat manifest diterapkan \\
+    Penghapusan Deployment & Menghapus objek Deployment web & Primer (20 percobaan) & Pemulihan dinilai terhadap inventaris dan nilai acuan; objek dibuat ulang saat manifest diterapkan \\
     \hline
-    E & Mengubah batas memori kontainer web dari \texttt{2Gi} menjadi \texttt{1536Mi} & Primer & Hanya \textit{field} kontrak yang dinilai \\
+    Drift batas memori & Mengubah batas memori kontainer web dari \texttt{2Gi} menjadi \texttt{1536Mi} & Primer (20 percobaan) & Hanya \textit{field} kontrak yang dinilai \\
     \hline
-    H & Rollback referensi \textit{image} dengan digest sama & Rollback & Perubahan tag tidak mengubah digest; pull \textit{tag-only} GHCR diblokir 403; cabang per percobaan disimpan hingga analisis \\
+    Rollback referensi \textit{image} & Mengembalikan referensi \textit{image} dari $R_2$ ke $R_1$ (digest sama) & Rollback (10 + 5 \textit{webhook}) & Perubahan \textit{tag} tidak mengubah digest; pull \textit{tag-only} GHCR diblokir 403; diuji tanpa dan dengan \textit{webhook} Git \\
     \hline
-    I & Mengubah nilai label non-selektor \texttt{part-of} pada Deployment web & Cakupan & Label ada di manifest acuan tetapi di luar kontrak pemeriksa imperatif; pengamat memasukkannya untuk I; GitOps memulihkannya \\
+    Drift label non-selektor & Mengubah label \texttt{app.kubernetes.io/part-of} pada Deployment web & Cakupan (10 percobaan) & Label ada di manifest acuan tetapi di luar daftar putih pemeriksa imperatif; menguji kerapuhan daftar putih vs. diff penuh \\
     \hline
   \end{tabularx}
 \end{table}
@@ -105,71 +105,68 @@ Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu per
 \begin{table}[H]
   \centering
   \small
-  \caption{Peta peran skenario dalam analisis}
+  \caption{Peta peran kelompok skenario dalam analisis}
   \label{tab:peta-skenario}
   \scriptsize
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
     \hline
-    Skenario & Peran & Keluarga primer? & Dilaporkan di mana & Catatan \\
+    Kelompok skenario & Peran & Keluarga primer? & Dilaporkan di mana & Catatan \\
     \hline
-    B--E & Drift terkelola & Ya & Bab IV §Waktu Deteksi dan §Waktu Pemulihan & Empat skenario; delapan perbandingan; 10 pengulangan per metode \\
+    Empat drift terkelola & Drift terkelola & Ya & Bab IV §Waktu Deteksi dan §Waktu Pemulihan & 4 skenario; 8 perbandingan; 10 pengulangan per metode \\
     \hline
-    H & Rollback & Tidak & Bab IV §Rollback Skenario H & 5 pengulangan per metode; rollback referensi \textit{image} \\
+    Rollback referensi \textit{image} & Rollback & Tidak & Bab IV §Rollback Referensi Image & 5 pengulangan/metode (tanpa \textit{webhook}) + 5 pengulangan GitOps (\textit{webhook}) \\
     \hline
-    I & Cakupan label & Tidak & Bab IV §Cakupan Skenario I & 5 pengulangan per metode; keberhasilan dan waktu cakupan terpisah \\
+    Drift label non-selektor & Cakupan deklaratif & Tidak & Bab IV §Cakupan Label Non-Selektor & 5 pengulangan/metode; keberhasilan dan waktu cakupan terpisah \\
     \hline
   \end{tabularx}
 \end{table}
 
-Tabel~\ref{tab:peta-skenario} memetakan peran setiap skenario agar analisis rollback (H) dan cakupan (I) tidak tercampur dengan estimasi drift terkelola (B--E).
+Tabel~\ref{tab:peta-skenario} memetakan peran setiap kelompok skenario agar analisis rollback dan cakupan deklaratif tidak tercampur dengan estimasi drift terkelola. Pada uji cakupan label non-selektor, label \texttt{app.kubernetes.io/part-of} sengaja dipilih karena tercantum pada manifest acuan tetapi tidak masuk ke daftar putih kontrak pemeriksa imperatif—dirancang sebagai demonstrasi mekanisme perbedaan \textit{allowlist} versus \textit{full-manifest diff}, bukan untuk mengklaim bahwa pemeriksa imperatif secara prinsip mustahil memeriksa label.
 
-Pada skenario B, \textit{tag} \textit{image} Deployment web diubah dan diverifikasi lewat pembacaan balik. Pada C, nilai ConfigMap diubah tanpa menyentuh deklarasi. Pada D, Deployment web dihapus sehingga pemulihan menuntut pembuatan ulang objek beserta seluruh \textit{field} kontraknya. Pada E, batas memori kontainer web diubah. Pada skenario I, label \texttt{app.kubernetes.io/part-of} pada Deployment web diubah; label ini tercantum pada manifest acuan tetapi berada di luar kontrak pemeriksa imperatif. Pengamat memasukkan label ini pada evaluasi I, sementara metode GitOps memulihkannya melalui sinkronisasi deklaratif.
-
-\section{Protokol Rollback Skenario H}
+\section{Protokol Rollback Referensi \textit{Image} (Tanpa dan Dengan \textit{Webhook})}
 \label{sec:protokol-rollback}
 
-Skenario H mengukur rollback referensi \textit{image} dengan digest yang sama. Protokol memakai dua manifest dengan isi byte identik pada kedua metode: $R_1$ sebagai manifest acuan terverifikasi dan $R_2$ sebagai perubahan referensi \textit{image} yang tetap menunjuk digest yang sama.
+Skenario rollback mengukur konvergensi metadata referensi \textit{image} kembali ke $R_1$ dengan digest tetap sama. Protokol memakai dua manifest dengan isi byte identik pada kedua metode: $R_1$ sebagai manifest acuan terverifikasi dan $R_2$ sebagai perubahan referensi \textit{image} yang tetap menunjuk digest yang sama. Karena pull \textit{tag-only} dari GHCR diblokir dengan HTTP 403 pada lingkungan uji, $R_2$ tidak merepresentasikan \textit{build} rusak (\texttt{bad\_image\_equals\_good = true}), sehingga waktu unduh \textit{image} dan \textit{startup} kontainer dikendalikan tetap konstan.
 
-Pada lingkungan uji, pull \textit{tag-only} dari GHCR diblokir dengan status HTTP 403. Karena digest tidak berubah, $R_2$ tidak merepresentasikan \textit{build} yang rusak (\texttt{bad\_image\_equals\_good = true}). Cabang Git per percobaan disimpan hingga analisis selesai agar referensi dapat diaudit.
-
-Satu percobaan H berjalan melalui enam tahap:
+Satu percobaan rollback berjalan melalui enam tahap:
 \begin{enumerate}
   \item Kondisi awal diverifikasi terhadap $R_1$ (inventaris, seluruh \textit{field} kontrak, dan kesehatan layanan).
-  \item $R_2$ diterapkan melalui jalur masing-masing metode: di-\textit{commit} ke Git lalu disinkronkan ArgoCD pada metode GitOps, atau diterapkan lewat \textit{runbook} pada metode imperatif.
-  \item Penerapan $R_2$ diverifikasi lewat pembacaan balik; pengamat wajib melihat kondisi cocok dengan $R_2$ minimal satu kali sebelum rollback dipicu. Jika gagal teramati, percobaan dicatat sebagai kegagalan injeksi.
-  \item Rollback dipicu pada waktu $t_{0,H}$: mengembalikan repositori Git ke revisi $R_1$ (atau \textit{revert} setara) untuk GitOps, atau menjalankan \textit{runbook} rollback $R_1$ dari salinan acuan untuk metode imperatif.
-  \item Pengamatan berlanjut hingga klaster kembali cocok penuh dengan $R_1$ dan terkonfirmasi pada pembacaan berikutnya, atau hingga horizon 300 detik tercapai.
+  \item $R_2$ diterapkan melalui jalur masing-masing metode: di-\textit{commit} ke cabang eksperimen Git lalu disinkronkan ArgoCD pada metode GitOps, atau diterapkan lewat \textit{runbook} pada metode imperatif.
+  \item Penerapan $R_2$ diverifikasi lewat pembacaan balik; pengamat wajib melihat kondisi cocok dengan $R_2$ minimal satu kali sebelum rollback dipicu.
+  \item Rollback dipicu pada waktu $t_{0,H}$:
+    \begin{itemize}
+      \item \textbf{Imperatif-\textit{watch}:} menjalankan \textit{runbook} rollback $R_1$ langsung ke objek \texttt{Deployment/invenio-web} dari salinan acuan.
+      \item \textbf{GitOps sesi utama (5 pengulangan):} menjalankan \texttt{git revert} dan \texttt{git push} ke cabang eksperimen, lalu ArgoCD menyinkronkan ulang seluruh 26 objek menurut urutan \textit{sync-wave} (\texttt{-1} sampai \texttt{4}).
+      \item \textbf{GitOps verifikasi \textit{webhook} eksplisit (sesi lanjutan, 5 pengulangan):} menjalankan \texttt{git revert} dan \texttt{git push} yang identik, lalu segera mengirim permintaan HTTP \texttt{POST} berformat \textit{push event} GitHub ke endpoint \texttt{/api/webhook} pada \texttt{argocd-server} untuk memisahkan latensi pemicu Git dari latensi eksekusi \textit{sync-wave} secara langsung.
+    \end{itemize}
+  \item Pengamatan berlanjut hingga klaster kembali cocok penuh dengan $R_1$ dan terkonfirmasi pada pembacaan berikutnya, atau hingga batas horizon tercapai.
   \item Kondisi awal dipulihkan dan diverifikasi sebelum percobaan berikutnya.
 \end{enumerate}
 
-Waktu rollback didefinisikan sebagai $t_H-t_{0,H}$, yakni durasi hingga kecocokan penuh pertama dengan $R_1$ setelah rollback dipicu, dengan keberhasilan rollback dicatat terpisah. Intervensi manusia di tengah rollback dilarang. Skenario H dipisahkan dari B--E karena peristiwa awalnya adalah rollback terencana, bukan drift tak terduga.
+Waktu rollback didefinisikan sebagai $t_H-t_{0,H}$, yakni durasi sejak perintah rollback dimulai hingga kecocokan penuh pertama dengan $R_1$ yang terkonfirmasi.
 
 \section{Definisi Variabel dan Metrik}
 \label{sec:definisi-metrik}
 
-Variabel penelitian dikelompokkan ke dalam tiga kategori agar batas kontrol eksperimen jelas:
+Variabel penelitian dikelompokkan ke dalam tiga kategori:
 \begin{enumerate}
   \item \textbf{Variabel bebas (perlakuan):} metode pengelolaan konfigurasi, yakni metode GitOps (ArgoCD v2.12.0 dengan \textit{watch}, \textit{auto-sync}, dan \textit{self-heal}) serta metode imperatif-\textit{watch} (pemeriksa luar klaster berbasis \textit{watch} dan \textit{runbook} \texttt{kubectl}).
-  \item \textbf{Variabel terikat (luaran yang diukur):} waktu deteksi ($t_d - t_0$) dan waktu pemulihan ($t_r - t_0$) pada B--E; waktu dan keberhasilan rollback ($t_H - t_{0,H}$) pada H; keberhasilan dan waktu cakupan label pada I; serta biaya komponen kontrol (CPU/memori residen, jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch}). Sinyal pengendali ($t_s$) dan penulisan korektif pertama ($t_a$) dicatat sebagai variabel diagnostik.
-  \item \textbf{Variabel terkendali:} satu manifest acuan (SHA-256 identik), kontrak empat sumber daya yang sama, mekanisme \textit{watch} pada kedua metode, satu pengamat netral baca-saja (resolusi 1 detik), otoritas koreksi setara, horizon pengamatan 300 detik, jeda antarpercobaan 60 detik, dan urutan metode yang diacak per pasangan menggunakan \textit{seed} tercatat.
+  \item \textbf{Variabel terikat (luaran):} waktu deteksi ($t_d - t_0$) dan waktu pemulihan ($t_r - t_0$) pada empat skenario drift terkelola; waktu dan keberhasilan rollback ($t_H - t_{0,H}$) tanpa dan dengan \textit{webhook}; keberhasilan dan waktu cakupan label non-selektor; ukuran permukaan kode/konfigurasi; serta biaya komponen kontrol. Sinyal pengendali ($t_s$) dan penulisan korektif pertama ($t_a$) dicatat dalam berkas bukti mentah sebagai variabel diagnostik.
+  \item \textbf{Variabel terkendali:} satu manifest acuan (SHA-256 identik), kontrak empat sumber daya yang sama, mekanisme \textit{watch} pada kedua metode, satu pengamat netral baca-saja (aliran \textit{watch} subdetik + cadangan penuh 1 detik), otoritas koreksi setara, horizon 300 detik, jeda 60 detik, dan urutan metode yang diacak per pasangan menggunakan \textit{seed} tercatat.
 \end{enumerate}
 
-Seluruh penanda waktu berasal dari satu pengamat netral pada host pencatat. Setiap kejadian dicatat dengan jam monotonik dalam detik desimal serta cap waktu UTC untuk audit. Durasi dihitung dari selisih jam monotonik, bukan selisih waktu sistem (\textit{wall clock}). Cap waktu menandai selesainya pembacaan atau evaluasi, bukan awal pengambilan data dan bukan hasil interpolasi.
-
+Seluruh penanda waktu berasal dari satu pengamat netral pada host pencatat menggunakan jam monotonik dalam detik desimal disertai cap waktu UTC untuk audit:
 \begin{itemize}
-  \item $t_0$: waktu monotonik tepat sebelum perintah injeksi pertama dijalankan. Penerimaan injeksi diverifikasi lewat pembacaan balik ($t_i$); injeksi yang gagal tidak dihitung sebagai waktu deteksi nol.
-  \item $t_d$: waktu selesainya pembacaan pertama pengamat netral yang mendeteksi ketidakcocokan kontrak terhadap manifest acuan (dari \textit{watch} atau sampel kondisi penuh 1 detik), tanpa menunggu sinyal pengendali.
-  \item $t_s$: waktu selesainya sinyal pertama dari pengendali metode (status Application ArgoCD atau sinyal pemeriksa imperatif). $t_s$ bersifat diagnostik; jika pengamat mendeteksi ketidakcocokan tetapi $t_s$ tidak muncul hingga horizon, $t_d$ tetap sah dan ketiadaan $t_s$ dicatat sebagai temuan mekanisme.
-  \item $t_a$: waktu selesainya penulisan API korektif pertama menuju manifest acuan (oleh sinkronisasi/\textit{self-heal} ArgoCD atau oleh \textit{runbook} \texttt{kubectl}); dicatat sebagai diagnostik.
+  \item $t_0$: waktu monotonik tepat sebelum perintah injeksi pertama dijalankan. Penerimaan injeksi diverifikasi lewat pembacaan balik ($t_i$).
+  \item $t_d$: waktu selesainya pembacaan pertama pengamat netral yang mendeteksi ketidakcocokan kontrak terhadap manifest acuan (dari aliran \textit{watch} atau cadangan sampel penuh 1 detik), tanpa menunggu sinyal pengendali.
+  \item $t_s$ dan $t_a$: penanda diagnostik internal pada berkas bukti mentah untuk sinyal pertama pengendali ($t_s$) dan penulisan API korektif pertama ($t_a$).
   \item $t_r$: waktu selesainya pembacaan pertama saat inventaris dan seluruh \textit{field} kontrak kembali cocok dengan manifest acuan, dengan syarat pembacaan \textit{all-match} berikutnya juga selesai dalam jendela yang sama. Jika konfirmasi tidak tercapai, percobaan dicatat sebagai data tersensor kanan.
   \item $t_H$: waktu selesainya pembacaan pertama saat kondisi penuh kembali cocok dengan $R_1$ setelah rollback dipicu pada $t_{0,H}$ dan terkonfirmasi pada pembacaan berikutnya; waktu rollback adalah $t_H-t_{0,H}$.
 \end{itemize}
 
 \input{diagrams/fig-measurement-timeline}
 
-Gambar~\ref{fig:timeline-pengukuran} memetakan $t_0$, $t_d$, $t_s$, $t_a$, dan $t_r$ pada satu garis waktu tanpa memaksakan urutan antara $t_d$, $t_s$, dan $t_a$; selisihnya dilaporkan sebagai diagnostik.
-
-Pemulihan dalam studi ini bermakna kesetaraan inventaris dan \textit{field} konfigurasi, bukan jaminan kesehatan seluruh layanan. Kesehatan layanan diperiksa sebagai pengaman sebelum injeksi dan setelah pemulihan, tetapi tidak dimasukkan ke skor kecocokan konfigurasi. Keberhasilan cakupan label pada skenario I dilaporkan terpisah dari $t_r$ utama. Biaya komponen kontrol dicatat sesuai batas pada §\ref{subsec:batas-biaya} dan dirinci pada Tabel~\ref{tab:hasil-biaya} serta Lampiran A--B.
+Gambar~\ref{fig:timeline-pengukuran} memetakan $t_0$, $t_d$, $t_s$, $t_a$, dan $t_r$ pada satu garis waktu tanpa memaksakan urutan antara $t_d$, $t_s$, dan $t_a$. Pemulihan bermakna kesetaraan inventaris dan \textit{field} konfigurasi, bukan jaminan kesehatan seluruh layanan; kesehatan layanan tetap diperiksa sebagai pengaman sebelum injeksi dan setelah pemulihan.
 
 \section{Protokol Pengulangan dan Penanganan Kegagalan}
 \label{sec:protokol-pengulangan}
@@ -177,36 +174,32 @@ Pemulihan dalam studi ini bermakna kesetaraan inventaris dan \textit{field} konf
 Setiap pengulangan mengikuti enam langkah baku:
 \begin{enumerate}
   \item Pemeriksaan kesiapan awal dijalankan; bukti kondisi dasar, inventaris, kesehatan layanan, dan status instrumentasi disimpan bersama konteks runtime.
-  \item Pengamat netral diaktifkan sebelum injeksi dan metode sesuai jadwal dipastikan aktif. Pada metode imperatif, \textit{auto-sync}/\textit{self-heal} pada \texttt{apps} lalu \texttt{invenio-bootstrap} ditangguhkan sementara, spesifikasi aslinya disimpan, dan penangguhannya diverifikasi. Pada metode GitOps, keduanya dipastikan aktif.
-  \item Satu skenario dijalankan pada satu metode per percobaan. $t_0$, $t_i$, dan verifikasi penerimaan injeksi dicatat tanpa menempelkan label skenario ke sumber daya target. Pengamat mencatat $t_d$, pengendali mencatat $t_s$, dan penulisan korektif pertama dicatat sebagai $t_a$.
-  \item Pengamatan berjalan pada interval nominal satu detik tanpa jeda tunggu buatan. Jika perubahan diterima tetapi ketidakcocokan terlalu singkat untuk tertangkap pengamat, keterbatasan observasi dicatat apa adanya tanpa dianggap nol.
-  \item Pengamatan berlanjut hingga pemulihan terkonfirmasi atau horizon 300 detik tercapai. Pada H, rollback dipicu setelah $R_2$ teramati lalu diamati hingga $R_1$ kembali; pada I, keberhasilan cakupan label dicatat terpisah. Seluruh kejadian, jeda sampel, dan galat API disimpan.
-  \item Kondisi awal dipulihkan dan diverifikasi menyeluruh (inventaris, \textit{field}, kesehatan, HPA, kekosongan namespace karantina, status aplikasi, data, dan antrean). Pada metode imperatif, \textit{auto-sync}/\textit{self-heal} pada \texttt{invenio-bootstrap} lalu \texttt{apps} dipulihkan ke konfigurasi semula. Kegagalan reset dicatat sebagai \texttt{reset\_failure}. Jeda antarpercobaan ditetapkan 60 detik.
+  \item Pengamat netral diaktifkan sebelum injeksi dan metode sesuai jadwal dipastikan aktif. Pada metode imperatif, \textit{auto-sync}/\textit{self-heal} pada \texttt{apps} lalu \texttt{invenio-bootstrap} ditangguhkan sementara, spesifikasi aslinya disimpan, dan penangguhannya diverifikasi.
+  \item Satu skenario dijalankan pada satu metode per percobaan tanpa menempelkan label skenario ke sumber daya target.
+  \item Pengamatan berjalan lewat aliran \textit{watch} dengan cadangan sampel penuh 1 detik tanpa jeda tunggu buatan.
+  \item Pengamatan berlanjut hingga pemulihan terkonfirmasi atau horizon 300 detik tercapai. Seluruh kejadian, jeda sampel, dan galat API disimpan.
+  \item Kondisi awal dipulihkan dan diverifikasi menyeluruh (inventaris, \textit{field}, kesehatan, HPA, kekosongan namespace karantina, dan status aplikasi). Pada metode imperatif, \textit{auto-sync}/\textit{self-heal} pada \texttt{invenio-bootstrap} lalu \texttt{apps} dikembalikan ke konfigurasi semula. Jeda antarpercobaan ditetapkan 60 detik (15 detik pada sesi lanjutan rollback \textit{webhook}).
 \end{enumerate}
 
-Jika $t_d$, $t_s$, $t_a$, atau $t_r$ belum terjadi saat horizon 300 detik tercapai, hasilnya dicatat sebagai data tersensor kanan pada batas horizon. Nilai yang hilang tidak pernah diganti nol, dan percobaan tidak dibuang hanya karena pemulihannya gagal. Kegagalan injeksi, kegagalan instrumentasi, gangguan infrastruktur, dan ketiadaan deteksi dikelompokkan secara terpisah.
-
-Percobaan dengan perintah injeksi berhasil tetapi tanpa bukti perubahan \textit{field} sasaran ditandai sebagai injeksi tidak valid. Jika perubahan terdeteksi pengamat tetapi sinyal pengendali tidak muncul hingga horizon, $t_d$ tetap sah dan ketiadaan $t_s$ dilaporkan sebagai temuan mekanisme. Jika pemulihan terlalu cepat sehingga $t_d$ belum sempat teramati, titik akhir dicatat kosong, bukan nol.
+Jika $t_d$ atau $t_r$ belum terjadi saat horizon 300 detik tercapai, hasilnya dicatat sebagai data tersensor kanan pada batas horizon. Nilai yang hilang tidak pernah diganti nol, dan percobaan tidak dibuang hanya karena pemulihannya gagal. Kegagalan injeksi, kegagalan instrumentasi, data tersensor kanan, dan kegagalan reset dipisahkan secara tegas.
 
 \section{Analisis Data}
 \label{sec:analisis-data}
 
-Unit analisis adalah satu injeksi terverifikasi pada satu metode dalam satu percobaan. Keluarga pengujian utama ditetapkan sebelum pengumpulan: skenario B--E dengan dua metrik waktu (deteksi dan pemulihan), menghasilkan delapan perbandingan. Skenario H dianalisis terpisah untuk waktu dan keberhasilan rollback, skenario I dianalisis terpisah untuk keberhasilan dan waktu cakupan label, sedangkan biaya kontrol dianalisis secara deskriptif.
+Unit analisis adalah satu injeksi terverifikasi pada satu metode dalam satu percobaan. Keluarga pengujian utama ditetapkan sebelum pengumpulan: empat skenario drift terkelola dengan dua metrik waktu (deteksi dan pemulihan), menghasilkan delapan perbandingan. Rollback referensi \textit{image}, uji cakupan label non-selektor, perbandingan permukaan kode, dan biaya kontrol dianalisis terpisah.
 
-Analisis dilakukan per skenario. Median dipakai sebagai ukuran pemusatan utama disertai rentang atau interval antar-kuartil, dan selisih berpasangan dilaporkan untuk setiap pasangan skenario-pengulangan yang lengkap. Ukuran efek dihitung dengan Cliff's $\delta$ beserta interval kepercayaan \textit{bootstrap} (2000 resampling, \textit{seed} 20261203, $\alpha=0{,}05$), sedangkan data tersensor kanan ditangani dengan Kaplan--Meier dan RMST. Uji \textit{Wilcoxon signed-rank} dipakai bila setiap blok memiliki pasangan lengkap; bila tidak lengkap, uji \textit{Mann--Whitney U} dengan koreksi ikatan dipakai sesuai aturan cadangan yang ditetapkan sebelum analisis. Koreksi Holm diterapkan pada keluarga delapan perbandingan utama.
-
-Karena kedua metode bergantian pada satu \textit{stack} yang sama, nilai $p$, interval kepercayaan, dan ukuran efek dibaca sebagai ringkasan eksploratif pada konfigurasi uji, bukan estimasi populasi.
+Analisis dilakukan per skenario. Median dipakai sebagai ukuran pemusatan utama disertai rentang atau interval kepercayaan, dan selisih berpasangan dilaporkan untuk setiap pasangan skenario-pengulangan yang lengkap. Ukuran efek dihitung dengan Cliff's $\delta$ beserta interval kepercayaan \textit{bootstrap} (2000 resampling, \textit{seed} 20261203, $\alpha=0{,}05$), sedangkan data tersensor kanan ditangani dengan Kaplan--Meier dan RMST. Uji \textit{Wilcoxon signed-rank} dipakai untuk pasangan lengkap (dengan \textit{Mann--Whitney U} sebagai cadangan bila pasangan tidak lengkap), dan koreksi Holm diterapkan pada delapan perbandingan utama.
 
 \section{Ancaman terhadap Validitas dan Keterbatasan Rancangan}
 \label{sec:ancaman-validitas}
 
 \subsection{Validitas Konstruk}
 
-Validitas konstruk dibatasi oleh definisi deteksi pengamat, perbedaan semantik sinyal pengendali, resolusi pembacaan satu detik, kontrak \textit{field} terpilih, dan batas biaya. Deteksi $t_d$ berasal dari pengamat yang sama bagi kedua metode, sedangkan sinyal pengendali $t_s$ berbeda secara semantik (status Application ArgoCD vs sinyal pemeriksa imperatif) dan karena itu hanya dipakai sebagai diagnostik. Skenario I sengaja menguji satu label di luar kontrak imperatif untuk memperlihatkan perbedaan cakupan. Biaya kontrol hanya mencakup komponen yang terukur lewat Prometheus beresolusi 30 detik dan tidak mencerminkan total biaya kepemilikan. Rollback H menguji kembalinya konfigurasi ke $R_1$ tanpa membuktikan kelengkapan audit atau kebijakan keamanan.
+Validitas konstruk dibatasi oleh definisi deteksi pengamat, perbedaan semantik sinyal pengendali ($t_s$ ArgoCD vs. pemeriksa imperatif), kontrak empat sumber daya, dan batas biaya. Uji cakupan label non-selektor sengaja menguji satu label di luar daftar putih pemeriksa imperatif untuk mendemonstrasikan kerapuhan arsitektur \textit{allowlist}. Biaya kontrol hanya mengukur komponen kontrol melalui Prometheus beresolusi 30 detik dan tidak mencerminkan total biaya kepemilikan. Rollback referensi \textit{image} hanya menguji perubahan metadata \textit{tag} dengan digest tetap sama, sehingga waktu unduh \textit{image} dan \textit{startup} kontainer berada di luar cakupan.
 
 \subsection{Validitas Internal}
 
-Validitas internal berpotensi dipengaruhi perubahan beban latar klaster antarwaktu dan pemakaian satu \textit{stack} secara bergantian tanpa isolasi penuh. Pengacakan urutan metode per pasangan dengan \textit{seed} tercatat mengurangi bias urutan, tetapi efek periode tetap ada. Penyamaan manifest, mekanisme \textit{watch}, dan otoritas koreksi menyingkirkan bias deklarasi dan pemicu, meski perbedaan implementasi internal antara pemeriksa \texttt{kubectl} dan ArgoCD tetap melekat. Pembacaan kondisi penuh setiap satu detik oleh pengamat netral juga menambah beban baca klaster yang tidak dianggap nol.
+Validitas internal berpotensi dipengaruhi perubahan beban latar klaster antarwaktu dan pemakaian satu \textit{stack} secara bergantian tanpa isolasi penuh. Pengacakan urutan metode per pasangan dengan \textit{seed} tercatat mengurangi bias urutan, tetapi efek periode tetap ada. Penyamaan manifest, mekanisme \textit{watch}, dan otoritas koreksi menyingkirkan bias deklarasi dan pemicu, meski pembacaan penuh setiap satu detik oleh pengamat netral tetap menambah beban baca klaster.
 
 \subsection{Validitas Eksternal}
 
@@ -214,4 +207,4 @@ Validitas eksternal terbatas pada satu klaster, satu \textit{stack} InvenioRDM m
 
 \subsection{Validitas Kesimpulan}
 
-Jumlah pengulangan per skenario ditetapkan sebelum pengumpulan dan tidak menjamin daya statistik tinggi di setiap skenario \citep{dyba2006power, kitchenham2024small}. Penggunaan uji nonparametrik, ukuran efek, interval kepercayaan, serta pelaporan eksplisit data tersensor kanan menghindari asumsi normalitas yang rapuh. Namun, uji berpasangan tidak menghilangkan ketergantungan akibat pemakaian satu \textit{stack} yang sama, sehingga kesimpulan disajikan secara hati-hati tanpa klaim ekivalensi atau keunggulan universal.
+Jumlah pengulangan per skenario ditetapkan sebelum pengumpulan dan tidak menjamin daya statistik tinggi di setiap skenario \citep{dyba2006power, kitchenham2024small}. Penggunaan uji nonparametrik, ukuran efek, interval kepercayaan, serta pelaporan eksplisit data tersensor kanan menghindari asumsi normalitas yang rapuh. Karena kedua metode berbagi satu \textit{stack}, seluruh inferensi dibaca sebagai ringkasan eksploratif pada konfigurasi uji.

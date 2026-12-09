@@ -1,9 +1,9 @@
 flowchart TB
-  A["Sesi utama: 100 percobaan<br/>(B--E: 80, H: 10, I: 10)"] --> B["Validasi sesi: 100 selesai<br/>95 baris analisis, 5 I imperatif tersensor kanan"]
-  B --> C["Keluarga Primer B--E (80 percobaan)<br/>Deteksi &amp; pemulihan<br/>Wilcoxon + Holm (8 uji) + Cliff's delta"]
-  B --> D["Cakupan Label I (10 percobaan)<br/>Keberhasilan (5/5 vs 0/5)<br/>&amp; waktu cakupan terpisah"]
-  B --> E["Rollback H (10 percobaan)<br/>Konvergensi referensi image<br/>R2 ke R1 (terpisah)"]
-  B --> F["Biaya Kontrol (50 vs 50 percobaan)<br/>CPU/memori residen, rekonsiliasi,<br/>API, kejadian (Prometheus 30 dtk)"]
+  A["Sesi utama: 100 percobaan + 5 rollback webhook<br/>(4 drift terkelola: 80, rollback: 10+5, label: 10)"] --> B["Validasi sesi: 105 selesai<br/>100 baris waktu lengkap, 5 label imperatif tersensor kanan"]
+  B --> C["Empat Drift Terkelola (80 percobaan)<br/>Deteksi &amp; pemulihan<br/>Wilcoxon + Holm (8 uji) + Cliff's delta"]
+  B --> D["Drift Label Non-Selektor (10 percobaan)<br/>Keberhasilan cakupan (5/5 vs 0/5)<br/>&amp; waktu cakupan terpisah"]
+  B --> E["Rollback Referensi Image (10 + 5 percobaan)<br/>Konvergensi metadata tag<br/>tanpa webhook vs dengan webhook"]
+  B --> F["Biaya Kontrol &amp; Permukaan Kode<br/>CPU/memori residen, rekonsiliasi,<br/>55 LOC YAML vs 834 LOC Python"]
   classDef count fill:#eef2f7,stroke:#64748b,color:#14212b;
   classDef primary fill:#e8f0ff,stroke:#2563eb,color:#14212b;
   classDef branch fill:#e7f7ed,stroke:#15803d,color:#14212b;

@@ -110,20 +110,11 @@
 
 @misc{argocd2024source,
   author       = {{Argo Project}},
-  title        = {{Argo CD v2.12.0 source code: \texttt{controller/appcontroller.go}, \texttt{controller/cache/cache.go}, and \texttt{controller/state.go}}},
+  title        = {{Argo CD v2.12.0 Source Code: \texttt{controller/appcontroller.go}, \texttt{controller/cache/cache.go}, \texttt{controller/state.go}, and \texttt{util/webhook/webhook.go}}},
   year         = {2024},
-  howpublished = {\url{https://github.com/argoproj/argo-cd/tree/v2.12.0/controller}},
-  urldate      = {2026-12-03},
-  note         = {Tag v2.12.0; fungsi \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, \texttt{processAppRefreshQueueItem}, dan \texttt{CompareAppState}}
-}
-
-@misc{invenioGitops2026,
-  author       = {Muhammad Argya Vityasy},
-  title        = {{InvenioRDM GitOps stack: ArgoCD configuration}},
-  year         = {2026},
-  howpublished = {\url{https://github.com/vityasyyy/invenio-rdm-gitops}},
-  urldate      = {2026-12-03},
-  note         = {Berkas \url{k8s/infra/argocd/patches/argocd-cm.yaml}; nilai \texttt{timeout.reconciliation} 30 detik adalah konfigurasi apparatus}
+  howpublished = {\url{https://github.com/argoproj/argo-cd/tree/v2.12.0}},
+  urldate      = {2026-12-10},
+  note         = {Tag v2.12.0; fungsi \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, \texttt{processAppRefreshQueueItem}, \texttt{CompareAppState}, \texttt{autoSync}, dan \texttt{HandleEvent}}
 }
 
 @misc{cncf2025gitops,
@@ -135,10 +126,39 @@
   note         = {Artikel industri CNCF, bukan artikel peer-review; hanya untuk konteks}
 }
 
-% === GitOps Academic Evaluation ===
+% === GitOps Academic Evaluation & Controller Reliability ===
 
-@inproceedings{utami2021analysis,
-  author    = {Ervina Utami and Hanif Al Fatta},
+@article{beetz2022gitops,
+  author    = {Florian Beetz and Simon Harrer},
+  title     = {GitOps: The Evolution of DevOps?},
+  journal   = {IEEE Software},
+  year      = {2022},
+  volume    = {39},
+  number    = {4},
+  pages     = {70--75},
+  publisher = {IEEE}
+}
+
+@inproceedings{sun2022sieve,
+  author    = {Xudong Sun and Wenqing Luo and Jiawei Tyler Gu and Aishwarya Ganesan and Ramnatthan Alagappan and Michael Gasch and Lalith Suresh and Tianyin Xu},
+  title     = {Automatic Reliability Testing for Cluster Management Controllers},
+  booktitle = {16th USENIX Symposium on Operating Systems Design and Implementation (OSDI 22)},
+  year      = {2022},
+  publisher = {USENIX Association},
+  pages     = {143--159}
+}
+
+@inproceedings{gu2023acto,
+  author    = {Jiawei Tyler Gu and Xudong Sun and Wentao Zhang and Yuxuan Jiang and Chen Wang and Mandana Vaziri and Owolabi Legunsen and Tianyin Xu},
+  title     = {Acto: Automatic End-to-End Testing for Operation Correctness of Cloud System Management},
+  booktitle = {Proceedings of the 29th Symposium on Operating Systems Principles (SOSP '23)},
+  year      = {2023},
+  publisher = {ACM},
+  pages     = {59--74}
+}
+
+@inproceedings{ramadoni2021analysis,
+  author    = {Ramadoni and Ema Utami and Hanif Al Fatta},
   title     = {Analysis on the Use of Declarative and Pull-Based Deployment Models on GitOps Using Argo CD},
   booktitle = {2021 4th International Conference on Information and Communications Technology (ICOIACT)},
   year      = {2021},
@@ -177,7 +197,7 @@
 % === Configuration Drift & Reliability ===
 
 @article{zhang2026configuration,
-  author    = {Yue Zhang and Uchswas Paul and Marcelo d'Amorim and Akond Rahman},
+  author    = {Yue Zhang and Ucchwas Paul and Marcelo d'Amorim and Akond Rahman},
   title     = {Configuration Defects in Kubernetes},
   journal   = {IEEE Transactions on Software Engineering},
   year      = {2026},
