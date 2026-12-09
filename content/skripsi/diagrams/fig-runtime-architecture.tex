@@ -14,6 +14,6 @@
     Kubernetes & ArgoCD & Git & InvenioRDM & Prometheus & MinIO
   \end{tabular}}
 
-  \caption{Arsitektur runtime setup: Git menyimpan manifest beku untuk ArgoCD di namespace \texttt{argocd}, sedangkan salinan manifest dengan SHA-256 yang sama dipakai pemeriksa imperatif-\textit{watch} dan \textit{runbook} \texttt{kubectl} di host eksperimen. Pengamat netral berdiri terpisah secara baca-saja untuk membaca keadaan klaster dan sinyal kedua lengan setiap 1 detik tanpa mengoreksi. Prometheus, layanan data, dan penyimpanan persisten berada di luar kontrak pemeriksaan kecocokan. Logo komponen dicantumkan sebagai legenda di bawah gambar.}
+  \caption{Arsitektur runtime eksperimen: Git menyimpan manifest acuan bagi ArgoCD di namespace \texttt{argocd}, sedangkan salinan manifest dengan SHA-256 identik dipakai pemeriksa imperatif-\textit{watch} dan \textit{runbook} \texttt{kubectl} di host eksperimen. Pengamat netral berdiri terpisah secara baca-saja untuk membaca kondisi klaster dan sinyal kedua metode setiap 1 detik tanpa melakukan koreksi. Prometheus, layanan data, dan penyimpanan persisten berada di luar kontrak pemeriksaan kecocokan. Logo komponen dicantumkan sebagai legenda di bawah gambar.}
   \label{fig:arsitektur-runtime}
 \end{figure}
