@@ -136,12 +136,12 @@ Tabel~\ref{tab:matriks-studi-terkait} memetakan posisi penelitian ini terhadap s
     \hline
     \citet{matubber2025managing} & Infrastruktur 5G K8s & Semi-otomatis vs. GitOps & Tidak & Tidak & Pembanding masih bergantung pemicu manual; tanpa bedah kode \\
     \hline
-    \textbf{Penelitian ini} & \textbf{InvenioRDM multi-service (26 objek)} & \textbf{Imperatif-\textit{watch} (834 LOC) vs. ArgoCD v2.12.0} & \textbf{Ya (\textit{watch-only} + uji \textit{webhook})} & \textbf{Ya (\textit{read-only}, manifest beku)} & \textbf{Mengukur cakupan evolusi manifest, beban kode, utilisasi sumber daya, \textit{sync-wave}, dan bedah kode} \\
+    \textbf{Penelitian ini} & \textbf{InvenioRDM multi-service (26 objek)} & \textbf{Imperatif-\textit{watch} (834 LOC) vs. ArgoCD v2.12.0} & \textbf{Ya (\textit{watch-only} + \textit{webhook})} & \textbf{Ya (\textit{read-only}, \textit{frozen manifest})} & \textbf{Mengukur evolusi manifest, beban kode, \textit{resident footprint}, \textit{sync-wave}, dan bedah kode} \\
     \hline
   \end{tabularx}
 \end{table}
 
-Pemetaan pada Tabel~\ref{tab:matriks-studi-terkait} memperlihatkan celah penelitian yang jelas. Belum ada evaluasi empiris pada beban uji multi-service nyata yang secara bersamaan: (1) mengukur potensi cakupan deklaratif saat manifest berkembang beserta ukuran kode yang dibutuhkan untuk meniru otomatisasi tanpa manusia secara imperatif, (2) mengukur utilisasi CPU dan memori residen komponen kontrol secara langsung untuk menilai bobot kekhawatiran \textit{overengineering}, (3) memverifikasi mekanisme rollback multi-service dengan pengiriman \textit{webhook} Git nyata, (4) menyamakan pemicu \textit{watch} serta manifest beku di bawah satu pengamat \textit{read-only} terpisah, dan (5) menelusuri kode sumber ArgoCD untuk menjelaskan penyebab mekanis di balik setiap angka empiris.
+Pemetaan pada Tabel~\ref{tab:matriks-studi-terkait} memperlihatkan celah penelitian yang jelas. Belum ada evaluasi empiris pada beban uji multi-service nyata yang secara bersamaan: (1) mengukur cakupan deklaratif saat manifest berkembang beserta ukuran kode yang dibutuhkan untuk meniru otomatisasi tanpa manusia secara imperatif, (2) mengukur \textit{resident footprint} CPU dan memori \textit{control plane} untuk menilai bobot kekhawatiran \textit{overengineering}, (3) memverifikasi mekanisme rollback multi-service dengan pengiriman \textit{webhook} Git nyata, (4) menyamakan pemicu \textit{watch} serta \textit{frozen manifest} di bawah satu \textit{read-only observer} terpisah, dan (5) menelusuri kode sumber ArgoCD untuk menjelaskan penyebab mekanis di balik setiap angka empiris.
 
 \section{Landasan Evaluasi Eksperimen}
 
@@ -150,9 +150,9 @@ Pemetaan pada Tabel~\ref{tab:matriks-studi-terkait} memperlihatkan celah penelit
 Metrik kinerja organisasi seperti DORA (\textit{deployment frequency}, \textit{lead time for changes}, \textit{time to restore service}, dan \textit{change failure rate}) mengukur efektivitas tim lintas proses rilis, sehingga tidak identik dengan perilaku mekanisme rekonsiliasi \citep{forsgren2018accelerate}. Kami memisahkan lima konstruk teknis agar tidak saling mengaburkan:
 \begin{enumerate}
   \item \textbf{Cakupan deklaratif dan beban kode:} kemampuan memulihkan atribut baru saat manifest berkembang tanpa mengubah kode pemeriksa, disertai ukuran kode dan konfigurasi yang dibutuhkan untuk menjaga otomatisasi tanpa manusia.
-  \item \textbf{Utilisasi sumber daya komponen kontrol:} konsumsi CPU, memori residen, dan aktivitas rekonsiliasi komponen pengendali selama pengujian, di luar total biaya kepemilikan organisasi.
+  \item \textbf{Utilisasi sumber daya komponen kontrol:} \textit{resident footprint} CPU dan memori komponen pengendali selama pengujian, di luar total biaya kepemilikan organisasi.
   \item \textbf{Waktu rollback:} durasi konvergensi klaster ke manifest acuan sebelumnya setelah perubahan terencana dibatalkan, termasuk pengujian peran \textit{webhook} dan urutan dependensi \textit{sync-wave}.
-  \item \textbf{Waktu deteksi:} durasi sejak injeksi hingga pengamat \textit{read-only} pertama kali melihat ketidakcocokan kontrak.
+  \item \textbf{Waktu deteksi:} durasi sejak injeksi hingga \textit{read-only observer} pertama kali menangkap ketidakcocokan kontrak.
   \item \textbf{Waktu pemulihan:} durasi hingga seluruh \textit{field} kontrak kembali cocok dengan manifest acuan dan terkonfirmasi. Satu metode dapat mendeteksi cepat tetapi pulih lambat, sehingga keduanya diukur terpisah.
 \end{enumerate}
 
@@ -162,4 +162,4 @@ Aplikasi Kubernetes lazim dikelompokkan menjadi \textit{workload} web \textit{st
 
 \subsection{Landasan Statistik Nonparametrik dan Sensor Kanan}
 
-Waktu respons sistem terdistribusi kerap miring (\textit{skewed}) dan sampel pada studi kasus terkontrol berukuran terbatas, sehingga uji parametrik berbasis normalitas mudah menyesatkan \citep{wohlin2012experimentation, kitchenham2024small}. Karena itu, kami memakai median sebagai ukuran pemusatan utama, uji berpasangan \textit{Wilcoxon signed-rank} dengan koreksi Holm untuk pengujian jamak, serta ukuran efek nonparametrik Cliff's $\delta$ beserta interval kepercayaan \textit{bootstrap}. Pengamatan yang belum konvergen hingga batas waktu 300 detik dicatat sebagai data tersensor kanan (\textit{right-censored}) dan tidak pernah diisi nol, agar kegagalan pemulihan tercermin secara jujur dalam analisis.
+Waktu respons sistem terdistribusi kerap miring (\textit{skewed}) dan sampel pada studi kasus terkontrol berukuran terbatas, sehingga uji parametrik berbasis normalitas mudah menyesatkan \citep{wohlin2012experimentation, kitchenham2024small}. Karena itu, kami memakai median sebagai ukuran pemusatan utama, uji berpasangan \textit{Wilcoxon signed-rank} dengan koreksi Holm untuk pengujian jamak, serta ukuran efek nonparametrik Cliff's $\delta$ beserta interval kepercayaan \textit{bootstrap}. Pengamatan yang belum konvergen hingga batas 300 detik dicatat sebagai \textit{right-censored} dan tidak pernah diisi nol, agar kegagalan pemulihan tercermin secara jujur dalam analisis.

@@ -26,7 +26,7 @@ Pada sisi imperatif, untuk menyingkirkan operator manusia dan menyamai watch Arg
 
 ## 5. Kesetaraan perbandingan watch-only (0:45)
 
-Agar perbandingan tetap setara, empat syarat kita jaga: satu manifest beku dengan SHA-256 identik, satu pengamat read-only terpisah (aliran watch subdetik ditambah konfirmasi kondisi penuh tiap 1 detik), mekanisme watch pada kedua metode, dan otoritas koreksi yang setara. Kedua metode berjalan bergantian per pasangan dengan urutan acak berdasarkan seed tercatat.
+Agar perbandingan tetap setara, empat syarat kita jaga: satu frozen manifest dengan SHA-256 identik, satu read-only observer terpisah (watch stream subdetik ditambah konfirmasi kondisi penuh tiap 1 detik), mekanisme watch pada kedua metode, dan otoritas koreksi yang setara. Kedua metode berjalan bergantian per pasangan dengan urutan acak berdasarkan seed tercatat.
 
 ## 6. Desain 100 percobaan + 5 verifikasi webhook (0:45)
 
@@ -38,9 +38,9 @@ Temuan pertama menjawab potensi otomatisasi tanpa manusia. Kita mensimulasikan e
 
 Hasilnya: ArgoCD memulihkannya 5 dari 5 percobaan dalam median 2,391 detik bermodal 55 baris YAML. Pemeriksa imperatif membiarkannya lolos 0 dari 5, meski kita sudah menulis 834 baris Python. Tentu kode imperatif bisa disunting untuk mengecek label itu, tetapi justru itulah biayanya: setiap kali manifest berkembang, tim harus mengubah, menguji, dan merilis ulang kode pemeriksa, sedangkan GitOps melindunginya otomatis.
 
-## 8. Utilisasi sumber daya: apakah GitOps overengineering? (0:50)
+## 8. Resident footprint: apakah GitOps overengineering? (0:50)
 
-Lalu seberapa berat beban sumber daya ArgoCD? Selama 50 percobaan per metode, seluruh control plane ArgoCD hanya memakai median 0,22 sampai 0,24 core CPU dan sekitar 700 MiB RAM sebagai beban latar bersama pada klaster tiga node. Pemeriksa imperatif luar klaster memang lebih ringan, 26,7 MiB RSS dan 0,010 detik CPU per percobaan, tetapi menuntut perawatan 834 baris kode kustom. Jejak di bawah seperempat inti CPU dan di bawah 1 GiB RAM menunjukkan bahwa GitOps bukan beban sumber daya yang berlebihan bagi stack multi-service.
+Lalu seberapa berat beban sumber daya ArgoCD? Karena control plane ArgoCD tetap aktif di latar saat auto-sync ditangguhkan pada percobaan imperatif, yang kita ukur adalah resident footprint absolut untuk menjalankan ArgoCD di klaster tiga node, bukan selisih konsumsi bersih antarpercobaan. Hasilnya: seluruh control plane ArgoCD hanya menempati 0,22 sampai 0,24 core CPU dan 698 sampai 700 MiB RAM. Pemeriksa imperatif luar klaster memang lebih ringan, 26,7 MiB RSS dan 0,010 detik CPU per percobaan, tetapi menuntut perawatan 834 baris kode kustom. Jejak di bawah seperempat inti CPU dan di bawah 1 GiB RAM menunjukkan bahwa GitOps bukan beban sumber daya yang berlebihan bagi stack multi-service.
 
 ## 9. Rollback: orkestrasi Sync Waves vs. apply langsung (1:10)
 

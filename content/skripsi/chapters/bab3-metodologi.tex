@@ -6,21 +6,21 @@ Kami memakai desain studi kasus komparatif terkontrol atas dua metode pengelolaa
 
 Kedua metode tidak dijalankan pada dua klaster terpisah. Pada setiap percobaan metode imperatif, fitur \textit{auto-sync} dan \textit{self-heal} ArgoCD pada aplikasi \texttt{apps} dan \texttt{invenio-bootstrap} ditangguhkan sementara, sehingga pemeriksa dan \textit{runbook} bekerja penuh melalui \texttt{kubectl}. Setelah percobaan selesai, konfigurasi ArgoCD dipulihkan dan diverifikasi. Pada percobaan metode GitOps, ArgoCD tetap aktif. Tidak ada eksekusi paralel, \textit{stack} kembar, atau operator manusia yang mengetik perintah selama pengukuran, sehingga variasi kecepatan reaksi manusia tidak masuk ke data.
 
-Eksperimen utama dirancang sebagai perbandingan \textit{watch-only}. Kedua metode memakai \textit{watch} terhadap empat sumber daya kontrak yang sama tanpa pemeriksaan berkala (\textit{poll}), sehingga selisih yang teramati mencerminkan perbedaan cakupan kontrak, permukaan kode, utilisasi sumber daya, dan jalur koreksi. Seluruh pengukuran dicatat oleh satu pengamat \textit{read-only} terpisah. Kedua metode berjalan bergantian dalam setiap pasangan skenario-pengulangan dengan urutan acak per pasangan berdasarkan \textit{seed} yang dicatat.
+Eksperimen utama dirancang sebagai perbandingan \textit{watch-only}. Kedua metode memakai \textit{watch} terhadap empat sumber daya kontrak yang sama tanpa pemeriksaan berkala (\textit{poll}), sehingga selisih yang teramati mencerminkan perbedaan cakupan kontrak, permukaan kode, utilisasi sumber daya, dan jalur koreksi. Seluruh pengukuran dicatat oleh satu \textit{read-only observer} terpisah. Kedua metode berjalan bergantian dalam setiap pasangan skenario-pengulangan dengan urutan acak per pasangan berdasarkan \textit{seed} tercatat.
 
-Matriks utama terdiri atas 100 percobaan pada enam skenario: 80 percobaan untuk empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori; dua metode, sepuluh pengulangan), 10 percobaan untuk uji evolusi manifest melalui perubahan label non-selektor (dua metode, lima pengulangan), dan 10 percobaan untuk rollback referensi \textit{image} (dua metode, lima pengulangan). Sebagai tindak lanjut langsung atas temuan kode sumber \texttt{util/webhook/webhook.go}, kami menjalankan sesi tambahan 5 pengulangan rollback GitOps dengan pengiriman \textit{webhook} Git nyata ke endpoint \texttt{/api/webhook} \texttt{argocd-server} menggunakan manifest beku dan pengamat yang sama. Data pengujian pendahuluan berbasis \textit{poll} (210 percobaan interval 5 detik dan 80 percobaan interval 1 detik) disimpan terpisah pada Bab IV dan Lampiran A--B sebagai konteks perancangan.
+Matriks utama terdiri atas 100 percobaan pada enam skenario: 80 percobaan untuk empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori; dua metode, sepuluh pengulangan), 10 percobaan untuk uji evolusi manifest melalui perubahan label non-selektor (dua metode, lima pengulangan), dan 10 percobaan untuk rollback referensi \textit{image} (dua metode, lima pengulangan). Sebagai tindak lanjut langsung atas temuan kode sumber \texttt{util/webhook/webhook.go}, kami menjalankan sesi tambahan 5 pengulangan rollback GitOps dengan pengiriman \textit{webhook} Git nyata ke endpoint \texttt{/api/webhook} \texttt{argocd-server} menggunakan \textit{frozen manifest} dan \textit{read-only observer} yang sama. Ringkasan studi pendahuluan berbasis \textit{poll} (210 percobaan interval 5 detik dan 80 percobaan interval 1 detik) disajikan terpisah pada Bab IV dan Lampiran A sebagai konteks perancangan.
 
 Lingkungan, manifest, \textit{image}, dan instrumen dibekukan sebelum pengumpulan dimulai dan tidak diubah selama sesi berlangsung. Karena pengulangan berjalan bergantian pada satu \textit{stack} dan satu periode pengamatan, percobaan tidak sepenuhnya independen dan tidak dimaksudkan sebagai inferensi populasi \citep{cook1979quasi}. Pengacakan urutan per pasangan mengurangi bias urutan, sedangkan efek periode yang tersisa dibahas pada bagian Ancaman terhadap Validitas.
 
 \section{Kontrak Perbandingan yang Setara}
 \label{sec:kontrak-perbandingan}
 
-\subsection{Pengamat \textit{Read-Only} Terpisah}
+\subsection{\textit{Read-Only Observer} Terpisah}
 \label{subsec:pengamat-netral}
 
-Pengamat adalah proses terpisah dari kedua metode. Pengamat tidak memiliki kredensial tulis ke klaster, tidak melakukan koreksi, dan tidak menerima informasi identitas skenario. Tugasnya hanya membaca dan mencatat melalui dua jalur yang saling melengkapi:
+\textit{Read-only observer} adalah proses terpisah dari kedua metode. Pengamat tidak memiliki kredensial tulis ke klaster, tidak melakukan koreksi, dan tidak menerima informasi identitas skenario. Tugasnya hanya membaca dan mencatat melalui dua jalur yang saling melengkapi:
 \begin{enumerate}
-  \item \textbf{Aliran \textit{watch} API Kubernetes (subdetik):} menangkap kejadian perubahan objek secara langsung sehingga waktu deteksi $t_d$ tercatat pada resolusi subdetik begitu perubahan diterima API server.
+  \item \textbf{\textit{Watch stream} API Kubernetes (subdetik):} menangkap kejadian perubahan objek secara langsung sehingga waktu deteksi $t_d$ tercatat pada resolusi subdetik begitu perubahan diterima API server.
   \item \textbf{Pembacaan kondisi penuh berkala (interval 1 detik):} memeriksa inventaris dan seluruh \textit{field} kontrak setiap satu detik sebagai jaring pengaman apabila kejadian terlewat sekaligus menjadi syarat konfirmasi pemulihan (dua pembacaan cocok berturut-turut).
 \end{enumerate}
 
@@ -83,10 +83,10 @@ def load(path, expected_sha256, expected_revision, namespace):
         raise FrozenError("frozen render must select exactly four contract resources")
 \end{lstlisting}
 
-\subsection{Manifest Acuan yang Dibekukan}
+\subsection{\textit{Frozen Manifest}}
 \label{subsec:manifest-beku}
 
-Kedua metode mengacu pada satu hasil render manifest yang dibekukan dengan sidik SHA-256 tunggal. GitOps membaca manifest itu dari repositori Git, sedangkan metode imperatif membaca salinan \textit{read-only} dengan isi byte identik sebagai acuan pemeriksa dan \textit{runbook}. Tidak ada manifest kedua yang dapat diubah terpisah, sehingga selisih hasil tidak berasal dari perbedaan deklarasi.
+Kedua metode merujuk satu \textit{frozen manifest} dengan sidik SHA-256 tunggal. GitOps membaca manifest itu dari repositori Git, sedangkan metode imperatif membaca salinan \textit{read-only} dengan isi byte identik sebagai acuan pemeriksa dan \textit{runbook}. Tidak ada manifest kedua yang dapat diubah terpisah, sehingga selisih hasil tidak berasal dari perbedaan deklarasi.
 
 \subsection{Otoritas Koreksi yang Setara}
 \label{subsec:otoritas-koreksi}
@@ -96,9 +96,7 @@ Kedua metode diberi kewenangan yang sama untuk mengubah himpunan sumber daya dan
 \subsection{Batas Pengukuran Utilisasi Sumber Daya}
 \label{subsec:batas-biaya}
 
-Utilisasi sumber daya dibatasi pada pemakaian CPU dan memori residen komponen kontrol masing-masing metode selama jendela percobaan, ditambah jumlah dan durasi rekonsiliasi, permintaan API, serta kejadian \textit{watch}. Pada metode GitOps, komponen yang dicatat adalah \textit{application controller}, \textit{repo server}, \textit{API server}, dan Redis. Pada metode imperatif, komponen yang dicatat adalah proses pemeriksa dan \textit{runbook}. Beban pengamat \textit{read-only} tidak dimasukkan ke biaya metode.
-
-Batas ini mengecualikan hosting Git, CI, \textit{registry}, penyimpanan, observabilitas, lisensi, jam kerja operator, pelatihan, dan biaya organisasi. Metrik dicatat pada awal dan akhir setiap percobaan melalui Prometheus dengan interval \textit{scrape} 30 detik (beresolusi terbatas) serta snapshot \texttt{ps} untuk proses pemeriksa. Counter permintaan API Prometheus hanya mengukur panggilan API dari \textit{control plane} ArgoCD, bukan panggilan \texttt{kubectl} dari proses pemeriksa luar klaster.
+Utilisasi sumber daya dibatasi pada \textit{resident footprint} CPU dan memori komponen kontrol masing-masing metode selama jendela percobaan. Pada metode GitOps, komponen yang diukur adalah \textit{application controller}, \textit{repo-server}, API server, dan Redis melalui Prometheus (interval \textit{scrape} 30 detik). Karena \textit{control plane} ArgoCD tetap menyala di latar saat fitur \textit{auto-sync} ditangguhkan pada percobaan imperatif, angka ArgoCD dilaporkan sebagai kapasitas residen absolut untuk menjalankan GitOps di klaster, bukan selisih konsumsi bersih antarpercobaan. Pada metode imperatif, komponen yang diukur adalah proses pemeriksa dan \textit{runbook} melalui snapshot \texttt{ps}. Beban \textit{read-only observer} tidak dimasukkan ke biaya metode, dan biaya organisasi seperti hosting Git, CI, lisensi, serta jam kerja operator berada di luar cakupan.
 
 \section{Alur Penelitian}
 \label{sec:alur-penelitian}
@@ -145,7 +143,7 @@ Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu per
     \hline
     Drift batas memori & Mengubah batas memori kontainer web dari \texttt{2Gi} menjadi \texttt{1536Mi} & Primer (20 percobaan) & Hanya \textit{field} kontrak yang dinilai \\
     \hline
-    Drift label non-selektor & Mengubah label \texttt{app.kubernetes.io/part-of} pada Deployment web & Evolusi manifest (10 percobaan) & Menguji batas perawatan (\textit{maintenance boundary}): atribut ada di manifest acuan tetapi belum masuk \textit{allowlist} pemeriksa imperatif \\
+    Drift label non-selektor & Mengubah label \texttt{app.\allowbreak kubernetes.io/\allowbreak part-of} pada Deployment web & Evolusi manifest (10 percobaan) & Menguji batas perawatan (\textit{maintenance boundary}): atribut ada di manifest acuan tetapi belum masuk \textit{allowlist} pemeriksa imperatif \\
     \hline
     Rollback referensi \textit{image} & Mengembalikan referensi \textit{image} dari $R_2$ ke $R_1$ (digest sama) & Rollback (10 + 5 \textit{webhook}) & Perubahan \textit{tag} tidak mengubah digest; pull \textit{tag-only} GHCR diblokir 403; diuji tanpa dan dengan \textit{webhook} Git \\
     \hline
@@ -201,8 +199,8 @@ Waktu rollback didefinisikan sebagai $t_H-t_{0,H}$, yakni durasi sejak perintah 
 Variabel penelitian dikelompokkan ke dalam tiga kategori:
 \begin{enumerate}
   \item \textbf{Variabel bebas (perlakuan):} metode pengelolaan konfigurasi, yakni metode GitOps (ArgoCD v2.12.0 dengan \textit{watch}, \textit{auto-sync}, dan \textit{self-heal}) serta metode imperatif-\textit{watch} (pemeriksa luar klaster berbasis \textit{watch} dan \textit{runbook} \texttt{kubectl}).
-  \item \textbf{Variabel terikat (luaran):} keberhasilan dan waktu cakupan pada uji evolusi manifest (label non-selektor); ukuran permukaan kode dan konfigurasi; utilisasi CPU, memori residen, dan aktivitas rekonsiliasi komponen kontrol; waktu dan keberhasilan rollback ($t_H - t_{0,H}$) pada sesi utama maupun verifikasi \textit{webhook}; serta waktu deteksi ($t_d - t_0$) dan waktu pemulihan ($t_r - t_0$) pada empat skenario drift terkelola. Sinyal pengendali ($t_s$) dan penulisan korektif pertama ($t_a$) dicatat sebagai diagnostik internal.
-  \item \textbf{Variabel terkendali:} satu manifest acuan (SHA-256 identik), kontrak empat sumber daya yang sama, mekanisme \textit{watch} pada kedua metode, satu pengamat \textit{read-only} terpisah (aliran \textit{watch} subdetik + cadangan penuh 1 detik), otoritas koreksi setara, horizon 300 detik, jeda 60 detik, dan urutan metode yang diacak per pasangan menggunakan \textit{seed} tercatat.
+  \item \textbf{Variabel terikat (luaran):} keberhasilan dan waktu cakupan pada uji evolusi manifest (label non-selektor); ukuran permukaan kode dan konfigurasi; \textit{resident footprint} CPU dan memori komponen kontrol; waktu dan keberhasilan rollback ($t_H - t_{0,H}$) pada sesi utama maupun verifikasi \textit{webhook}; serta waktu deteksi ($t_d - t_0$) dan waktu pemulihan ($t_r - t_0$) pada empat skenario drift terkelola. Sinyal pengendali ($t_s$) dan penulisan korektif pertama ($t_a$) dicatat sebagai diagnostik internal.
+  \item \textbf{Variabel terkendali:} satu \textit{frozen manifest} (SHA-256 identik), kontrak empat sumber daya yang sama, mekanisme \textit{watch} pada kedua metode, satu \textit{read-only observer} terpisah (\textit{watch stream} subdetik + cadangan penuh 1 detik), otoritas koreksi setara, horizon 300 detik, jeda 60 detik, dan urutan metode acak per pasangan dengan \textit{seed} tercatat.
 \end{enumerate}
 
 Seluruh penanda waktu berasal dari satu pengamat \textit{read-only} pada host pencatat menggunakan jam monotonik dalam detik desimal disertai cap waktu UTC untuk audit:
@@ -210,7 +208,7 @@ Seluruh penanda waktu berasal dari satu pengamat \textit{read-only} pada host pe
   \item $t_0$: waktu monotonik tepat sebelum perintah injeksi pertama dijalankan. Penerimaan injeksi diverifikasi lewat pembacaan balik ($t_i$).
   \item $t_d$: waktu selesainya pembacaan pertama pengamat yang mendeteksi ketidakcocokan kontrak terhadap manifest acuan (dari aliran \textit{watch} atau cadangan sampel penuh 1 detik), tanpa menunggu sinyal pengendali.
   \item $t_s$ dan $t_a$: penanda diagnostik internal untuk sinyal pertama pengendali ($t_s$) dan penulisan API korektif pertama ($t_a$).
-  \item $t_r$: waktu selesainya pembacaan pertama saat inventaris dan seluruh \textit{field} kontrak kembali cocok dengan manifest acuan, dengan syarat pembacaan \textit{all-match} berikutnya juga selesai dalam jendela yang sama. Jika konfirmasi tidak tercapai, percobaan dicatat sebagai data tersensor kanan.
+  \item $t_r$: waktu selesainya pembacaan pertama saat inventaris dan seluruh \textit{field} kontrak kembali cocok dengan manifest acuan, dengan syarat pembacaan \textit{all-match} berikutnya juga selesai dalam jendela yang sama. Jika konfirmasi tidak tercapai, percobaan dicatat sebagai \textit{right-censored}.
   \item $t_H$: waktu selesainya pembacaan pertama saat kondisi penuh kembali cocok dengan $R_1$ setelah rollback dipicu pada $t_{0,H}$ dan terkonfirmasi pada pembacaan berikutnya; waktu rollback adalah $t_H-t_{0,H}$.
 \end{itemize}
 
@@ -231,14 +229,14 @@ Setiap pengulangan mengikuti enam langkah baku:
   \item Kondisi awal dipulihkan dan diverifikasi menyeluruh (inventaris, \textit{field}, kesehatan, HPA, kekosongan namespace karantina, dan status aplikasi). Pada metode imperatif, \textit{auto-sync}/\textit{self-heal} pada \texttt{invenio-bootstrap} lalu \texttt{apps} dikembalikan ke konfigurasi semula. Jeda antarpercobaan ditetapkan 60 detik (10 detik pada sesi verifikasi \textit{webhook}).
 \end{enumerate}
 
-Jika $t_d$ atau $t_r$ belum terjadi saat horizon 300 detik tercapai, hasilnya dicatat sebagai data tersensor kanan pada batas horizon. Nilai yang hilang tidak pernah diganti nol, dan percobaan tidak dibuang hanya karena pemulihannya gagal. Kegagalan injeksi, kegagalan instrumentasi, data tersensor kanan, dan kegagalan reset dipisahkan secara tegas.
+Jika $t_d$ atau $t_r$ belum terjadi saat horizon 300 detik tercapai, hasilnya dicatat sebagai \textit{right-censored} pada batas horizon. Nilai yang hilang tidak pernah diganti nol, dan percobaan tidak dibuang hanya karena pemulihannya gagal. Kegagalan injeksi, kegagalan instrumentasi, data \textit{right-censored}, dan kegagalan reset dipisahkan secara tegas.
 
 \section{Analisis Data}
 \label{sec:analisis-data}
 
 Unit analisis adalah satu injeksi terverifikasi pada satu metode dalam satu percobaan. Keluarga pengujian utama ditetapkan sebelum pengumpulan: empat skenario drift terkelola dengan dua metrik waktu (deteksi dan pemulihan), menghasilkan delapan perbandingan. Uji evolusi manifest (label non-selektor), perbandingan permukaan kode, utilisasi sumber daya komponen kontrol, dan rollback referensi \textit{image} dianalisis terpisah sesuai konstruknya.
 
-Analisis dilakukan per skenario. Median dipakai sebagai ukuran pemusatan utama disertai rentang atau interval kepercayaan, dan selisih berpasangan dilaporkan untuk setiap pasangan skenario-pengulangan yang lengkap. Ukuran efek dihitung dengan Cliff's $\delta$ beserta interval kepercayaan \textit{bootstrap} (2000 resampling, \textit{seed} 20261203, $\alpha=0{,}05$), sedangkan data tersensor kanan ditangani dengan Kaplan--Meier dan RMST. Uji \textit{Wilcoxon signed-rank} dipakai untuk pasangan lengkap (dengan \textit{Mann--Whitney U} sebagai cadangan bila pasangan tidak lengkap), dan koreksi Holm diterapkan pada delapan perbandingan utama.
+Analisis dilakukan per skenario. Median dipakai sebagai ukuran pemusatan utama disertai rentang atau interval kepercayaan, dan selisih berpasangan dilaporkan untuk setiap pasangan skenario-pengulangan yang lengkap. Ukuran efek dihitung dengan Cliff's $\delta$ beserta interval kepercayaan \textit{bootstrap} (2000 resampling, \textit{seed} 20261203, $\alpha=0{,}05$). Uji \textit{Wilcoxon signed-rank} dipakai untuk pasangan lengkap, dan koreksi Holm diterapkan pada delapan perbandingan utama, sementara percobaan yang tidak konvergen hingga 300 detik dilaporkan terpisah sebagai \textit{right-censored}.
 
 \section{Ancaman terhadap Validitas dan Keterbatasan Rancangan}
 \label{sec:ancaman-validitas}
@@ -257,4 +255,4 @@ Validitas eksternal terbatas pada satu klaster, satu \textit{stack} InvenioRDM m
 
 \subsection{Validitas Kesimpulan}
 
-Jumlah pengulangan per skenario ditetapkan sebelum pengumpulan dan tidak menjamin daya statistik tinggi di setiap skenario \citep{dyba2006power, kitchenham2024small}. Penggunaan uji nonparametrik, ukuran efek, interval kepercayaan, serta pelaporan eksplisit data tersensor kanan menghindari asumsi normalitas yang rapuh. Karena kedua metode berbagi satu \textit{stack}, seluruh inferensi dibaca sebagai ringkasan eksploratif pada konfigurasi uji.
+Jumlah pengulangan per skenario ditetapkan sebelum pengumpulan dan tidak menjamin daya statistik tinggi di setiap skenario \citep{dyba2006power, kitchenham2024small}. Penggunaan uji nonparametrik, ukuran efek, interval kepercayaan, serta pelaporan eksplisit data \textit{right-censored} menghindari asumsi normalitas yang rapuh. Karena kedua metode berbagi satu \textit{stack}, seluruh inferensi dibaca sebagai ringkasan eksploratif pada konfigurasi uji.

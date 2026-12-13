@@ -116,41 +116,25 @@
 %------------------------------------------------------------
 % Daftar Lambang dan Singkatan (DAFTAR SIMBOL)
 %------------------------------------------------------------
-\nomenclature[001]{ArgoCD}{Alat GitOps \textit{pull-based} yang membandingkan kondisi klaster dengan deklarasi di Git lalu menyelaraskannya secara otomatis}
-\nomenclature[002]{Biaya kontrol}{Sumber daya komputasi dan aktivitas sistem yang dipakai untuk menjalankan komponen pengendali; penelitian ini hanya mengukur biaya komponen kontrol, bukan jam kerja operator, kapasitas cadangan, atau total biaya kepemilikan}
-\nomenclature[003]{Sinyal pengendali}{Waktu hingga sinyal pertama yang dihasilkan pengendali metode, yaitu perubahan status Application pada ArgoCD atau sinyal dari pemeriksa imperatif; dicatat sebagai diagnostik $t_s$}
-\nomenclature[004]{Cliff's $\delta$}{Ukuran efek nonparametrik bernilai $-1$ hingga $1$; nilai $1$ berarti seluruh pengamatan pada satu kelompok lebih besar daripada kelompok pembanding}
-\nomenclature[005]{ConfigMap}{Objek Kubernetes yang menyimpan konfigurasi non-rahasia dalam bentuk pasangan kunci--nilai}
-\nomenclature[006]{Deteksi}{Waktu sejak injeksi hingga pengamat netral pertama kali melihat ketidakcocokan konfigurasi terhadap manifest acuan; pengamat hanya mendeteksi dan tidak melakukan koreksi}
-\nomenclature[007]{\textit{Drift}}{Penyimpangan antara kondisi aktual (\textit{actual state}) klaster dan deklarasi acuan (\textit{desired state})}
-\nomenclature[008]{\textit{Field}}{Bagian konfigurasi (pasangan kunci--nilai) pada objek Kubernetes yang diperiksa kesetaraannya}
-\nomenclature[009]{GitOps}{Paradigma manajemen infrastruktur yang menjadikan repositori Git sebagai satu-satunya sumber kebenaran, dengan agen otomatis yang menjaga keselarasan klaster}
-\nomenclature[010]{Holm}{Metode koreksi nilai $p$ untuk pengujian jamak agar peluang positif palsu tetap terkendali}
-\nomenclature[011]{HPA}{\textit{Horizontal Pod Autoscaler}: pengendali Kubernetes yang menambah atau mengurangi jumlah replika berdasarkan beban}
-\nomenclature[012]{IaC}{\textit{Infrastructure-as-Code}: praktik mendefinisikan infrastruktur melalui berkas konfigurasi yang dikelola dengan kontrol versi}
-\nomenclature[013]{Imperatif}{Pendekatan pengelolaan yang menjalankan perintah eksplisit untuk mengubah kondisi klaster, bukan sekadar mendeklarasikan kondisi akhir}
-\nomenclature[014]{Interval kepercayaan}{Rentang nilai yang wajar bagi suatu estimasi pada tingkat keyakinan tertentu; bukan jaminan rentang nilai populasi}
-\nomenclature[015]{Kaplan--Meier}{Metode estimasi kurva ketahanan yang memperhitungkan data tersensor kanan}
-\nomenclature[016]{Kubernetes}{Platform orkestrasi kontainer yang menjaga kondisi aktual klaster tetap selaras dengan kondisi yang dideklarasikan}
-\nomenclature[017]{Mann--Whitney U}{Uji statistik nonparametrik tidak berpasangan untuk membandingkan dua kelompok}
-\nomenclature[018]{Metode}{Satu pendekatan pengelolaan dalam perbandingan eksperimen, yaitu metode imperatif-\textit{watch} atau metode GitOps}
-\nomenclature[019]{Nilai $p$}{Peluang mengamati selisih sebesar atau lebih ekstrem dari data yang diperoleh bila tidak ada perbedaan sistematis; bukan ukuran besar efek}
-\nomenclature[020]{\textit{Overhead}}{Beban tambahan di luar fungsi utama layanan, seperti konsumsi sumber daya komponen kontrol, penyimpanan, dan perawatan}
-\nomenclature[021]{Pemulihan}{Waktu sejak injeksi hingga seluruh \textit{field} yang diperiksa kembali cocok dengan manifest acuan dan terkonfirmasi pada pembacaan berikutnya}
-\nomenclature[022]{Data tersensor kanan}{Pengamatan (\textit{right-censored}) yang berakhir saat batas waktu tercapai sebelum peristiwa terjadi; durasi pastinya diketahui melebihi batas waktu, tetapi nilai eksaknya tidak teramati}
-\nomenclature[023]{Percobaan}{Satu unit eksekusi protokol untuk satu skenario pada satu metode, mulai dari verifikasi kesiapan hingga pemulihan kondisi awal}
-\nomenclature[024]{Pseudoreplikat}{Pengulangan eksperimen yang berbagi lingkungan dan rentang waktu yang sama sehingga tidak sepenuhnya independen}
-\nomenclature[025]{Rekonsiliasi}{Proses membandingkan kondisi aktual klaster dengan deklarasi acuan lalu menyelaraskannya kembali}
-\nomenclature[026]{RMST}{\textit{Restricted Mean Survival Time}: rata-rata waktu bertahan hingga batas waktu tertentu, tetap terdefinisi meskipun ada data tersensor kanan}
-\nomenclature[027]{\textit{Runbook}}{Skrip atau prosedur operasional tetap untuk menangani insiden dan memulihkan konfigurasi}
-\nomenclature[028]{\textit{SealedSecret}}{Objek Kubernetes yang menyimpan rahasia terenkripsi sehingga aman disimpan di repositori Git}
-\nomenclature[029]{\textit{Self-heal}}{Koreksi otomatis oleh agen rekonsiliasi ketika kondisi aktual klaster menyimpang dari deklarasi}
-\nomenclature[030]{Sesi pengumpulan}{Rangkaian percobaan yang dijalankan secara utuh di bawah satu protokol eksperimen}
-\nomenclature[031]{\textit{Single source of truth}}{Satu lokasi rujukan tunggal yang menjadi acuan resmi bagi suatu konfigurasi}
-\nomenclature[032]{\textit{Stack}}{Kumpulan layanan yang berjalan bersama membentuk satu sistem aplikasi}
-\nomenclature[033]{\textit{State}}{Kondisi objek klaster pada satu waktu; \textit{desired state} adalah deklarasi acuan, sedangkan \textit{actual state} adalah kondisi berjalan di klaster}
-\nomenclature[034]{Ukuran efek}{Besaran perbedaan antarkelompok, seperti Cliff's $\delta$ atau selisih median berpasangan}
-\nomenclature[035]{\textit{Wilcoxon signed-rank}}{Uji statistik nonparametrik berpasangan untuk membandingkan dua metode pada pasangan pengulangan yang sama}
+\nomenclature[001]{ArgoCD}{Pengendali GitOps \textit{pull-based} yang membandingkan kondisi klaster dengan deklarasi di Git lalu menyelaraskannya otomatis}
+\nomenclature[002]{Cliff's $\delta$}{Ukuran efek nonparametrik bernilai $-1$ hingga $1$; nilai $-1$ berarti seluruh pengamatan kelompok pertama lebih kecil daripada kelompok kedua}
+\nomenclature[003]{ConfigMap}{Objek Kubernetes yang menyimpan konfigurasi non-rahasia dalam pasangan kunci--nilai}
+\nomenclature[004]{\textit{Control plane}}{Kumpulan komponen pengendali (\textit{controller}, \textit{repo-server}, API server, Redis) yang menjalankan siklus rekonsiliasi}
+\nomenclature[005]{\textit{Drift}}{Penyimpangan antara kondisi aktual (\textit{actual state}) klaster dan deklarasi acuan (\textit{desired state})}
+\nomenclature[006]{\textit{Field}}{Atribut konfigurasi pada objek Kubernetes yang diperiksa kesetaraannya}
+\nomenclature[007]{\textit{Frozen manifest}}{Satu hasil render manifest tetap dengan sidik SHA-256 tunggal yang dipakai bersama kedua metode}
+\nomenclature[008]{GitOps}{Paradigma manajemen infrastruktur yang menjadikan repositori Git sebagai \textit{single source of truth} dengan agen rekonsiliasi otomatis}
+\nomenclature[009]{Holm}{Metode koreksi nilai $p$ untuk pengujian jamak agar peluang positif palsu tetap terkendali}
+\nomenclature[010]{HPA}{\textit{Horizontal Pod Autoscaler}: pengendali Kubernetes yang mengatur jumlah replika berdasarkan beban}
+\nomenclature[011]{IaC}{\textit{Infrastructure-as-Code}: praktik mendefinisikan infrastruktur melalui berkas konfigurasi berversi}
+\nomenclature[012]{Imperatif}{Pendekatan pengelolaan yang menjalankan perintah eksplisit (\texttt{kubectl}) untuk mengubah kondisi klaster}
+\nomenclature[013]{\textit{Read-only observer}}{Proses pengamat terpisah tanpa kredensial tulis yang mencatat waktu deteksi dan pemulihan kedua metode}
+\nomenclature[014]{\textit{Resident footprint}}{Kapasitas CPU dan memori latar yang ditempati komponen pengendali selama berjalan di klaster}
+\nomenclature[015]{\textit{Right-censored}}{Pengamatan yang mencapai batas \textit{horizon} 300 detik sebelum peristiwa terjadi; durasi pastinya diketahui melebihi 300 detik dan tidak diisi nol}
+\nomenclature[016]{\textit{Runbook}}{Skrip atau prosedur operasional tetap untuk memulihkan konfigurasi}
+\nomenclature[017]{\textit{Self-heal}}{Koreksi otomatis oleh agen rekonsiliasi ketika kondisi aktual klaster menyimpang dari deklarasi}
+\nomenclature[018]{\textit{Sync wave}}{Urutan gelombang sinkronisasi ArgoCD (\texttt{argocd.argoproj.io/sync-wave}) untuk menegakkan dependensi antarobjek}
+\nomenclature[019]{\textit{Wilcoxon signed-rank}}{Uji statistik nonparametrik berpasangan untuk membandingkan dua metode pada pasangan pengulangan yang sama}
 
 % Preliminary Pages (Skripsi: lengkap)
 \cover
@@ -170,17 +154,17 @@
 \lambang
 
 \abstractind
-Banyak tim operasional ragu mengadopsi GitOps karena menganggapnya berlebihan (\textit{overengineering}) untuk klaster Kubernetes skala menengah dan memilih bertahan pada prosedur imperatif berbasis \texttt{kubectl}. Keputusan ini kerap diambil tanpa bukti empiris yang menimbang potensi penuh GitOps, seperti otomatisasi tanpa operator manusia, cakupan deklaratif menyeluruh, dan orkestrasi dependensi, terhadap konsumsi sumber daya \textit{control plane} serta biaya rekayasa untuk membangun otomatisasi setara secara imperatif.
+Banyak tim operasional ragu mengadopsi GitOps karena menganggapnya \textit{overengineering} untuk klaster Kubernetes skala menengah dan memilih bertahan pada alur imperatif berbasis \texttt{kubectl}. Keputusan ini jarang dilandasi bukti empiris yang menimbang potensi penuh GitOps, yakni otomatisasi tanpa operator manusia, cakupan deklaratif menyeluruh, dan orkestrasi dependensi, terhadap jejak sumber daya \textit{control plane} serta biaya rekayasa untuk meniru otomatisasi serupa secara imperatif.
 
-Kami merancang eksperimen komparatif terkontrol pada satu \textit{stack} InvenioRDM multi-service (26 objek Kubernetes) untuk memetakan kompromi kedua paradigma secara seimbang. Agar pengujian tidak bergantung pada kecepatan reaksi operator manusia maupun jeda pemeriksaan berkala, prosedur imperatif diotomasi melalui proses pemeriksa mandiri berbasis \textit{watch} (834 baris kode Python) yang menjalankan \textit{runbook} \texttt{kubectl}. Sebagai pembanding, metode GitOps memakai ArgoCD v2.12.0 dengan \textit{auto-sync} dan \textit{self-heal} aktif (55 baris konfigurasi YAML deklaratif). Keduanya mengacu pada satu manifest beku ber-SHA-256 identik dan diamati secara bergantian oleh satu pengamat \textit{read-only} terpisah (aliran \textit{watch} subdetik dengan konfirmasi kondisi penuh tiap 1 detik) dengan urutan acak berdasarkan \textit{seed} tercatat.
+Kami merancang eksperimen komparatif terkontrol pada satu \textit{stack} InvenioRDM multi-service (26 objek Kubernetes) untuk memetakan kompromi kedua paradigma. Agar hasil tidak terpengaruh kecepatan reaksi operator manusia maupun jeda pemeriksaan berkala, alur imperatif diotomasi melalui proses pemeriksa mandiri berbasis \textit{watch} (834 baris kode Python) yang menjalankan \textit{runbook} \texttt{kubectl}, sedangkan metode GitOps memakai ArgoCD v2.12.0 dengan \textit{auto-sync} dan \textit{self-heal} aktif (55 baris YAML deklaratif). Keduanya merujuk satu \textit{frozen manifest} (SHA-256 identik) dan diamati bergantian oleh satu \textit{read-only observer} terpisah (\textit{watch stream} subdetik dengan konfirmasi penuh tiap 1 detik) dalam urutan acak berdasarkan \textit{seed} tercatat.
 
-Eksperimen utama mencakup 100 percobaan: 80 percobaan pada empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori), 10 percobaan uji evolusi manifest melalui perubahan label non-selektor, serta 10 percobaan rollback referensi \textit{image}. Kami melengkapi data utama dengan 5 percobaan verifikasi pengiriman \textit{webhook} Git nyata pada rollback GitOps serta pembedahan kode sumber ArgoCD v2.12.0.
+Eksperimen utama mencakup 100 percobaan: 80 percobaan pada empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori), 10 percobaan uji evolusi manifest melalui perubahan label non-selektor, serta 10 percobaan rollback referensi \textit{image}. Data ini dilengkapi 5 percobaan verifikasi \textit{webhook} Git nyata pada rollback GitOps serta pembedahan kode sumber ArgoCD v2.12.0.
 
-Dari 100 percobaan utama, 95 teramati penuh dan lima percobaan evolusi manifest pada metode imperatif berakhir tersensor kanan. Pada uji evolusi manifest, ketika satu label baru (\texttt{app.kubernetes.io/part-of}) berada pada deklarasi tanpa mengubah kode pemeriksa, GitOps memulihkannya pada 5/5 percobaan (median 2,391 detik), sedangkan pemeriksa imperatif berbasis \textit{allowlist} membiarkannya lolos pada seluruh percobaan (0/5). Untuk menjalankan proteksi penuh atas 26 objek, \textit{control plane} ArgoCD mencatat konsumsi latar median 0,2215--0,2405 core CPU dan 697,5--699,9 MiB memori, sedangkan pemeriksa imperatif luar klaster menambah 0,010 detik CPU per percobaan dan 26,7 MiB RSS. Pada rollback referensi \textit{image}, GitOps memerlukan median 25,574 detik pada sesi utama dan 24,152 detik dengan pengiriman \textit{webhook} eksplisit (HTTP 200; \texttt{CompareAppState} selesai 1,7 detik), dibandingkan 1,507 detik pada imperatif-\textit{watch}; log pengendali membuktikan bahwa sekitar 20 detik waktu tunggu berasal dari orkestrasi \textit{sync-wave} berurutan (\texttt{-1} hingga \texttt{3}) lintas 26 objek, bukan sekadar menunggu jadwal sinkronisasi berkala. Pada verifikasi waktu empat skenario drift terkelola, deteksi kedua metode setara di 0,07--0,13 detik (Holm $p=1{,}000$), sedangkan pemulihan imperatif-\textit{watch} lebih cepat 0,93--1,27 detik pada tiga mutasi \textit{in-place} (Holm $p=0{,}0156$) dan tidak berbeda signifikan pada penghapusan Deployment ($p=0{,}0684$).
+Dari 100 percobaan utama, 95 teramati penuh dan lima percobaan evolusi manifest pada metode imperatif berakhir \textit{right-censored}. Saat satu label baru (\texttt{app.kubernetes.io/part-of}) berada pada deklarasi tanpa mengubah kode pemeriksa, GitOps memulihkannya pada 5/5 percobaan (median 2,391 detik), sedangkan pemeriksa imperatif berbasis \textit{allowlist} membiarkannya lolos pada seluruh percobaan (0/5). Untuk menjalankan proteksi penuh atas 26 objek, \textit{control plane} ArgoCD menempati \textit{resident footprint} sebesar 0,22--0,24 core CPU dan 698--700 MiB memori pada klaster tiga node, sedangkan proses pemeriksa imperatif luar klaster memakai 0,010 detik CPU per percobaan dan 26,7 MiB RSS. Pada rollback referensi \textit{image}, GitOps memerlukan median 25,574 detik pada sesi utama dan 24,152 detik dengan pengiriman \textit{webhook} eksplisit (HTTP 200; \texttt{CompareAppState} selesai 1,7 detik), dibandingkan 1,507 detik pada imperatif-\textit{watch}; log pengendali membuktikan sekitar 20 detik waktu tunggu berasal dari orkestrasi \textit{sync-wave} berurutan (\texttt{-1} hingga \texttt{3}) lintas 26 objek, bukan sekadar menunggu jadwal sinkronisasi berkala. Pada verifikasi waktu empat skenario drift terkelola, deteksi kedua metode setara di 0,07--0,13 detik (Holm $p=1{,}000$), sementara pemulihan imperatif-\textit{watch} lebih cepat 0,93--1,27 detik pada tiga \textit{in-place mutation} (Holm $p=0{,}0156$) dan tidak berbeda signifikan pada penghapusan Deployment ($p=0{,}0684$).
 
-Temuan ini menunjukkan bahwa GitOps bukan sekadar kompleksitas tambahan pada \textit{stack} multi-service. Nilai utamanya terletak pada peniadaan operator manusia sekaligus penghapusan beban perawatan skrip pemeriksa kustom yang rapuh terhadap perubahan manifest, dengan biaya sumber daya \textit{control plane} yang terukur dan terprediksi.
+Hasil ini menunjukkan bahwa GitOps bukan sekadar \textit{overengineering} bagi \textit{stack} multi-service. Nilai utamanya terletak pada peniadaan operator manusia sekaligus penghapusan beban perawatan skrip \textit{allowlist} kustom yang rapuh saat manifest berkembang, dengan \textit{resident footprint} yang moderat dan terprediksi.
 \par\vspace{0.1cm}
-\noindent\textbf{Kata Kunci:} penyimpangan konfigurasi, Kubernetes, GitOps, prosedur imperatif otomatis, utilisasi sumber daya, \textit{sync-wave}
+\noindent\textbf{Kata Kunci:} penyimpangan konfigurasi, Kubernetes, GitOps, prosedur imperatif otomatis, \textit{resident footprint}, \textit{sync-wave}
 \endabstractind
 
 \abstracteng
@@ -223,6 +207,5 @@ These findings indicate that GitOps is not mere overengineering for multi-servic
 \renewcommand{\thetable}{\thechapter.\arabic{table}}
 \renewcommand{\thefigure}{\thechapter.\arabic{figure}}
 \include{lampiran/lampiran-a}
-\include{lampiran/lampiran-b}
 
 \end{document}

@@ -1,6 +1,54 @@
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{diagrams/fig-measurement-timeline.pdf}
-  \caption{Garis waktu pengukuran: injeksi $t_0$ dan verifikasi penerimaan $t_i$, pengamat netral yang membaca \textit{watch} dan keadaan penuh setiap 1 detik, pemeriksa imperatif dan ArgoCD yang sama-sama memakai \textit{watch}, deteksi $t_d$ sebagai observasi pertama pengamat atas ketidakcocokan kontrak, sinyal pengendali $t_s$ dan penulisan korektif pertama $t_a$ sebagai diagnostik, pemulihan $t_r$ ketika seluruh \textit{field} cocok dan dikonfirmasi observasi berikutnya, serta horizon pengamatan yang bukan nilai nol.}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Stealth,
+    dot/.style={circle, fill=#1, inner sep=2.5pt},
+    ev/.style={align=center, font=\sffamily\scriptsize, inner sep=2pt}
+  ]
+    \definecolor{cBlue}{HTML}{1D4ED8}
+    \definecolor{cOrange}{HTML}{C2410C}
+    \definecolor{cTeal}{HTML}{0F766E}
+    \definecolor{cSlate}{HTML}{475569}
+
+    % Main axis
+    \draw[->, line width=1.1pt, cSlate] (0,0) -- (14.2,0) node[right, font=\sffamily\scriptsize\bfseries]{Waktu monotonik (detik)};
+
+    % Event coordinates
+    \coordinate (t0) at (0.9,0);
+    \coordinate (td) at (3.0,0);
+    \coordinate (ts) at (5.3,0);
+    \coordinate (ta) at (8.2,0);
+    \coordinate (tr) at (10.9,0);
+    \coordinate (th) at (13.3,0);
+
+    % Dots & ticks
+    \node[dot=cOrange] at (t0) {};
+    \node[dot=cBlue] at (td) {};
+    \node[dot=cSlate] at (ts) {};
+    \node[dot=cSlate] at (ta) {};
+    \node[dot=cTeal] at (tr) {};
+    \draw[line width=1.1pt, cOrange, dashed] (th) ++(0,-0.45) -- ++(0,0.9);
+
+    % Labels above
+    \node[ev, above=0.35cm of t0, text=cOrange] {\textbf{$t_0$}\\Injeksi\\dimulai};
+    \node[ev, above=0.35cm of td, text=cBlue] {\textbf{$t_d$}\\Deteksi\\\textit{observer}};
+    \node[ev, above=0.35cm of ts, text=cSlate] {\textbf{$t_s$}\\Sinyal pengendali\\(diagnostik)};
+    \node[ev, above=0.35cm of ta, text=cSlate] {\textbf{$t_a$}\\Tulis API pertama\\(diagnostik)};
+    \node[ev, above=0.35cm of tr, text=cTeal] {\textbf{$t_r$}\\Cocok penuh +\\konfirmasi 1 dtk};
+    \node[ev, above=0.5cm of th, text=cOrange] {\textbf{Horizon}\\300 dtk\\(\textit{right-censored})};
+
+    % Interval brackets below
+    \draw[<->, line width=0.85pt, cBlue] (0.9,-0.65) -- node[below, font=\sffamily\scriptsize\bfseries, text=cBlue]{Waktu deteksi ($t_d - t_0$)} (3.0,-0.65);
+    \draw[<->, line width=0.85pt, cTeal] (0.9,-1.35) -- node[below, font=\sffamily\scriptsize\bfseries, text=cTeal]{Waktu pemulihan ($t_r - t_0$) atau rollback ($t_H - t_{0,H}$)} (10.9,-1.35);
+
+    % Dashed guide lines
+    \draw[dotted, cSlate!60] (t0) -- (0.9,-1.45);
+    \draw[dotted, cBlue!60] (td) -- (3.0,-0.75);
+    \draw[dotted, cTeal!60] (tr) -- (10.9,-1.45);
+  \end{tikzpicture}%
+  }
+  \caption{Garis waktu pengukuran dari satu \textit{read-only observer} menggunakan jam monotonik. Waktu deteksi ($t_d - t_0$) direkam dari aliran \textit{watch} subdetik tanpa menunggu sinyal pengendali, sedangkan pemulihan ($t_r - t_0$) mensyaratkan konfirmasi kecocokan penuh pada pembacaan berikutnya; percobaan yang melampaui 300 detik dicatat sebagai \textit{right-censored}.}
   \label{fig:timeline-pengukuran}
 \end{figure}

@@ -1,6 +1,72 @@
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{diagrams/fig-control-loop.pdf}
-  \caption{Dua implementasi \textit{watch}: GitOps memakai \textit{watch} objek ArgoCD v2.12.0 melalui \texttt{liveStateCache}, \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, dan \texttt{CompareAppState}, dengan \texttt{timeout.reconciliation} 30 detik sebagai jaring pengaman periodik; metode imperatif memakai proses pemeriksa mandiri berbasis \textit{watch} yang membandingkan kondisi aktual terhadap manifest acuan lalu menjalankan \textit{runbook} \texttt{kubectl}.}
+  \definecolor{cBlue}{HTML}{1D4ED8}
+  \definecolor{cSlate}{HTML}{334155}
+  \definecolor{cOrange}{HTML}{C2410C}
+  \definecolor{cTeal}{HTML}{0F766E}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Stealth,
+    node distance=0.55cm and 0.65cm,
+    lane/.style={draw=#1!45, fill=#1!5, rounded corners=5pt, line width=0.8pt, inner sep=10pt},
+    box/.style={draw=#1!75, fill=white, rounded corners=3pt, line width=0.7pt, align=center, minimum height=1.05cm, inner xsep=6pt, inner ysep=4pt},
+    arr/.style={->, line width=0.85pt, draw=#1!80},
+    darr/.style={->, line width=0.8pt, dashed, draw=#1!75},
+    lbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1.5pt, text=#1!90}
+  ]
+    % --- TOP LANE: GitOps (ArgoCD v2.12.0) ---
+    \node[box=cBlue, minimum width=2.4cm] (k8s1) {%
+      \includegraphics[height=11pt]{diagrams/logos/kubernetes.png}\\[-1pt]
+      \textbf{Klaster API}\\{\scriptsize\textit{Informer watch}}};
+    \node[box=cBlue, right=of k8s1, minimum width=2.8cm] (cache) {%
+      \includegraphics[height=11pt]{diagrams/logos/argocd.png}\\[-1pt]
+      \textbf{\texttt{LiveStateCache}}\\{\scriptsize\texttt{handleObjectUpdated}}};
+    \node[box=cBlue, right=of cache, minimum width=2.6cm] (queue) {%
+      \textbf{\texttt{appRefreshQueue}}\\{\scriptsize\textit{Rate-limited queue}}};
+    \node[box=cBlue, right=of queue, minimum width=3.1cm] (comp) {%
+      \textbf{\texttt{CompareAppState}}\\{\scriptsize\texttt{GetRepoObjs} (26 objek)}};
+    \node[box=cTeal, right=of comp, minimum width=2.7cm] (sync) {%
+      \textbf{\texttt{autoSync} / \texttt{selfHeal}}\\{\scriptsize\textit{Sync Waves} \texttt{-1..4}}};
+
+    \node[box=cOrange, above=0.65cm of queue, minimum width=3.4cm] (git) {%
+      \includegraphics[height=11pt]{diagrams/logos/git.png}\\[-1pt]
+      \textbf{Git + \texttt{/api/webhook}}\\{\scriptsize\texttt{HandleEvent} atau \textit{fallback} 30 dtk}};
+
+    \draw[arr=cBlue] (k8s1) -- (cache);
+    \draw[arr=cBlue] (cache) -- (queue);
+    \draw[arr=cBlue] (queue) -- (comp);
+    \draw[arr=cTeal] (comp) -- (sync);
+    \draw[darr=cOrange] (git) -- node[lbl=cOrange, right=3pt]{\scriptsize\texttt{RefreshApp}} (queue);
+    \draw[arr=cTeal] (sync.south) -- ++(0,-0.45) -| node[pos=0.25, below=1pt, font=\sffamily\scriptsize, text=cTeal]{\textit{Apply} terkelola ke API Server} (k8s1.south);
+
+    \node[anchor=south west, font=\sffamily\footnotesize\bfseries, text=cBlue] (tGitops) at ([yshift=0.18cm]k8s1.west |- git.north) {Jalur GitOps: ArgoCD v2.12.0 (55 baris YAML, cakupan penuh 26 objek)};
+    \begin{scope}[on background layer]
+      \node[lane=cBlue, fit=(k8s1)(cache)(queue)(comp)(sync)(git)(tGitops), inner ysep=14pt] (laneGitops) {};
+    \end{scope}
+
+    % --- BOTTOM LANE: Imperatif-watch ---
+    \node[box=cSlate, below=2.1cm of k8s1, minimum width=2.4cm] (k8s2) {%
+      \includegraphics[height=11pt]{diagrams/logos/kubernetes.png}\\[-1pt]
+      \textbf{Klaster API}\\{\scriptsize\textit{Watch} 4 objek}};
+    \node[box=cSlate, right=0.9cm of k8s2, minimum width=3.8cm] (chk) {%
+      \textbf{Pemeriksa Python (834 LOC)}\\{\scriptsize\texttt{checker.py} + \texttt{frozen.py} (\textit{allowlist})}};
+    \node[box=cSlate, right=1.85cm of chk, minimum width=3.2cm] (rb) {%
+      \textbf{\textit{Runbook} \texttt{kubectl apply}}\\{\scriptsize 1 objek lokal (tanpa \textit{sync-wave})}};
+    \node[box=cOrange, right=0.9cm of rb, minimum width=2.9cm] (miss) {%
+      \textbf{Atribut di luar kontrak}\\{\scriptsize Lolos tanpa koreksi (0/5)}};
+
+    \draw[arr=cSlate] (k8s2) -- (chk);
+    \draw[arr=cSlate] (chk) -- node[lbl=cSlate, above=2pt]{\scriptsize cocok kontrak} (rb);
+    \draw[darr=cOrange] (chk.south) -- ++(0,-0.45) -| node[pos=0.25, below=1pt, font=\sffamily\scriptsize, text=cOrange]{di luar \textit{allowlist} (evolusi manifest)} (miss.south);
+    \draw[arr=cSlate] (rb.north) -- ++(0,0.45) -| node[pos=0.25, above=1pt, font=\sffamily\scriptsize, text=cSlate]{tulis langsung ke 1 objek} (k8s2.north);
+
+    \node[anchor=south west, font=\sffamily\footnotesize\bfseries, text=cSlate] (tImp) at ([yshift=0.68cm]k8s2.west |- k8s2.north) {Jalur Imperatif-\textit{watch}: Pemeriksa Kustom (834 baris Python, \textit{allowlist} 4 objek)};
+    \begin{scope}[on background layer]
+      \node[lane=cSlate, fit=(k8s2)(chk)(rb)(miss)(tImp), inner ysep=14pt] (laneImp) {};
+    \end{scope}
+  \end{tikzpicture}%
+  }
+  \caption{Perbandingan mekanisme rekonsiliasi ArgoCD v2.12.0 dan pemeriksa imperatif-\textit{watch}. ArgoCD memproses mutasi klaster lewat \texttt{LiveStateCache} dan membandingkan seluruh 26 objek di \texttt{CompareAppState} (serta mendukung \textit{webhook} Git dan \textit{sync-wave}), sedangkan pemeriksa imperatif langsung menerapkan satu objek lokal dalam batas \textit{allowlist} 4 sumber daya.}
   \label{fig:kontrol-loop-imperatif-gitops}
 \end{figure}

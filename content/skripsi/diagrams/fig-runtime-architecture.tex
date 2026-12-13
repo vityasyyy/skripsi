@@ -1,19 +1,68 @@
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{diagrams/fig-runtime-architecture.pdf}
+  \definecolor{cBlue}{HTML}{1D4ED8}
+  \definecolor{cSlate}{HTML}{334155}
+  \definecolor{cOrange}{HTML}{C2410C}
+  \definecolor{cTeal}{HTML}{0F766E}
+  \definecolor{cPurple}{HTML}{6D28D9}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Stealth,
+    zone/.style={draw=#1!50, fill=#1!5, rounded corners=6pt, line width=0.9pt, inner sep=11pt},
+    comp/.style={draw=#1!75, fill=white, rounded corners=3pt, line width=0.7pt, align=center, inner xsep=7pt, inner ysep=5pt},
+    arr/.style={->, line width=0.85pt, draw=#1!85},
+    darr/.style={->, line width=0.8pt, dashed, draw=#1!80},
+    lbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1.5pt}
+  ]
+    % --- LEFT: Git Source of Truth ---
+    \node[comp=cOrange, minimum width=3.1cm, minimum height=1.5cm] (git) {%
+      \includegraphics[height=14pt]{diagrams/logos/git.png}\\[2pt]
+      \textbf{Repositori Git}\\{\scriptsize\textit{Frozen manifest} (26 objek)}\\{\scriptsize SHA-256 identik}};
 
-  \vspace{4pt}
-  {\scriptsize
-  \begin{tabular}{@{}cccccc@{}}
-    \includegraphics[height=9pt]{diagrams/logos/kubernetes.png} &
-    \includegraphics[height=9pt]{diagrams/logos/argocd.png} &
-    \includegraphics[height=9pt]{diagrams/logos/git.png} &
-    \includegraphics[height=9pt]{diagrams/logos/invenio-rdm.png} &
-    \includegraphics[height=9pt]{diagrams/logos/prometheus.png} &
-    \includegraphics[height=9pt]{diagrams/logos/minio.png} \\
-    Kubernetes & ArgoCD & Git & InvenioRDM & Prometheus & MinIO
-  \end{tabular}}
+    % --- CENTER: RKE2 Cluster ---
+    \node[comp=cBlue, right=1.85cm of git, yshift=1.45cm, minimum width=4.2cm] (argocd) {%
+      \includegraphics[height=13pt]{diagrams/logos/argocd.png}\\[1pt]
+      \textbf{\texttt{ns: argocd} (ArgoCD v2.12.0)}\\{\scriptsize Controller, Repo-Server, API, Redis}\\{\scriptsize 55 baris YAML; \textit{auto-sync} + \textit{self-heal}}};
 
-  \caption{Arsitektur runtime eksperimen: Git menyimpan manifest acuan bagi ArgoCD di namespace \texttt{argocd}, sedangkan salinan manifest dengan SHA-256 identik dipakai pemeriksa imperatif-\textit{watch} dan \textit{runbook} \texttt{kubectl} di host eksperimen. Pengamat \textit{read-only} berdiri terpisah untuk membaca aliran \textit{watch} subdetik serta konfirmasi kondisi penuh tiap 1 detik tanpa melakukan koreksi. Prometheus, layanan data, dan penyimpanan persisten berada di luar kontrak pemeriksaan kecocokan. Logo komponen dicantumkan sebagai legenda di bawah gambar.}
+    \node[comp=cTeal, below=0.9cm of argocd, minimum width=4.2cm] (invenio) {%
+      \includegraphics[height=13pt]{diagrams/logos/invenio-rdm.png}\\[1pt]
+      \textbf{\texttt{ns: invenio} (InvenioRDM)}\\{\scriptsize 26 objek multi-service}\\{\scriptsize Web, Worker, DB, Redis, Search, PVC}};
+
+    \node[comp=cPurple, below=0.85cm of invenio, minimum width=4.2cm] (prom) {%
+      \includegraphics[height=13pt]{diagrams/logos/prometheus.png}\\[1pt]
+      \textbf{Prometheus Monitoring}\\{\scriptsize\textit{Scrape} 30 dtk (\textit{resident footprint})}};
+
+    \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=cBlue] (tCluster) at ([yshift=0.18cm]argocd.north) {\includegraphics[height=10pt]{diagrams/logos/kubernetes.png}\;Klaster RKE2 v1.32.6 (3 Node)};
+    \begin{scope}[on background layer]
+      \node[zone=cBlue, fit=(argocd)(invenio)(prom)(tCluster)] (cluster) {};
+    \end{scope}
+
+    % --- RIGHT: Experiment Host ---
+    \node[comp=cSlate, right=2.45cm of argocd, minimum width=4.2cm] (imp) {%
+      \textbf{Imperatif-\textit{watch} (Luar Klaster)}\\{\scriptsize\texttt{checker.py} + \texttt{frozen.py} (834 LOC)}\\{\scriptsize\textit{Watch} 4 objek + \textit{runbook} \texttt{kubectl}}};
+
+    \node[comp=cTeal, right=2.45cm of invenio, minimum width=4.2cm] (obs) {%
+      \textbf{\textit{Read-Only Observer} Terpisah}\\{\scriptsize Tanpa kredensial tulis}\\{\scriptsize\textit{Watch stream} subdetik + cek penuh 1 dtk}};
+
+    \node[comp=cOrange, right=2.45cm of prom, minimum width=4.2cm] (inj) {%
+      \textbf{Injektor \& \textit{Harness}}\\{\scriptsize Urutan acak (\textit{seed}), reset, jeda 60 dtk}\\{\scriptsize Kirim \textit{webhook} \texttt{/api/webhook}}};
+
+    \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=cSlate] (tHost) at ([yshift=0.18cm]imp.north) {Host Eksperimen (Luar Klaster)};
+    \begin{scope}[on background layer]
+      \node[zone=cSlate, fit=(imp)(obs)(inj)(tHost)] (host) {};
+    \end{scope}
+
+    % --- ARROWS ---
+    \draw[arr=cOrange] (git.east) |- node[lbl, pos=0.72, above=1pt, text=cOrange]{\scriptsize\textit{pull} manifest} (argocd.west);
+    \draw[darr=cOrange] (git.south) |- ([yshift=-0.55cm]cluster.south) -| node[lbl, pos=0.25, below=1pt, text=cOrange]{\scriptsize salinan \textit{read-only} (SHA-256 identik)} ([xshift=0.35cm]host.east) |- (imp.east);
+    \draw[arr=cBlue] (argocd.south) -- node[lbl, right=3pt, text=cBlue]{\scriptsize\textit{watch} + \textit{sync}/\textit{self-heal}} (invenio.north);
+    \draw[darr=cPurple] (prom.north) -- node[lbl, right=3pt, text=cPurple]{\scriptsize metrik \textit{control plane}} (invenio.south);
+    \draw[arr=cSlate] (imp.west) -- ++(-0.75,0) |- node[lbl, pos=0.25, above=1pt, text=cSlate]{\scriptsize\texttt{kubectl apply}} ([yshift=8pt]invenio.east);
+    \draw[darr=cTeal] (invenio.east) -- node[lbl, above=1pt, text=cTeal]{\scriptsize baca status saja} (obs.west);
+    \draw[arr=cOrange] (inj.west) -- ++(-0.75,0) |- node[lbl, pos=0.25, below=1pt, text=cOrange]{\scriptsize injeksi drift} ([yshift=-8pt]invenio.east);
+  \end{tikzpicture}%
+  }
+  \caption{Arsitektur runtime eksperimen pada klaster RKE2 tiga node. Git menyediakan satu \textit{frozen manifest} (SHA-256 identik) bagi ArgoCD di dalam klaster dan salinan \textit{read-only} bagi pemeriksa imperatif-\textit{watch} di host eksperimen, sementara \textit{read-only observer} merekam kondisi klaster secara independen tanpa melakukan koreksi.}
   \label{fig:arsitektur-runtime}
 \end{figure}
