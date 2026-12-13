@@ -3,7 +3,7 @@
 \chapter*{LAMPIRAN A}
 \addcontentsline{toc}{chapter}{LAMPIRAN A}
 
-Lampiran ini memuat identitas sesi eksperimen utama, artefak, perintah, dan skema data dari sesi pendahuluan (210 percobaan serta tindak lanjut 80 percobaan), beserta pemetaan keterbatasan penelitian dan penanganannya. Data sesi pendahuluan disajikan sebagai konteks perancangan yang dirangkum pada Bab IV §Studi Pendahuluan. Seluruh nilai telah disanitasi: tidak ada nilai Secret, kredensial, nama objek privat, maupun URL bertanda tangan di dalam lampiran ini.
+Lampiran ini memuat identitas sesi eksperimen utama, perintah dan skema data dari sesi pendahuluan (210 percobaan serta tindak lanjut 80 percobaan), beserta pemetaan keterbatasan penelitian dan penanganannya. Data sesi pendahuluan disajikan sebagai konteks perancangan yang dirangkum pada Bab IV. Seluruh nilai telah disanitasi: tidak ada nilai Secret, kredensial, nama objek privat, maupun URL bertanda tangan di dalam lampiran ini.
 
 \section{Identitas Sesi Eksperimen Utama}
 \label{sec:lampiran-identitas-baru}
@@ -35,13 +35,13 @@ Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas teknis sesi eksperim
     \hline
     Kontrak \textit{field} (empat sumber daya) & Deployment web, ConfigMap aplikasi, Service web, SealedSecret aplikasi \\
     \hline
-    Matriks percobaan utama & 100 percobaan: 80 percobaan empat drift terkelola (2 metode $\times$ 10 pengulangan); 10 percobaan rollback tanpa \textit{webhook} (2 metode $\times$ 5); 10 percobaan drift label non-selektor (2 metode $\times$ 5) \\
+    Matriks percobaan utama & 100 percobaan: 80 percobaan empat drift terkelola (2 metode $\times$ 10 pengulangan); 10 percobaan evolusi manifest label non-selektor (2 metode $\times$ 5); 10 percobaan rollback (2 metode $\times$ 5) \\
     \hline
     Sesi lanjutan rollback \textit{webhook} & 5 pengulangan GitOps dengan HTTP \texttt{POST /api/webhook} ke \texttt{argocd-server} (\texttt{webhook-rollback-20261210c}) \\
     \hline
     Permukaan kode/konfigurasi & Imperatif-\textit{watch}: 834 baris Python (\texttt{checker.py} 520, \texttt{frozen.py} 314); GitOps: 55 baris YAML (\texttt{invenio-bootstrap.yaml} 34, \texttt{argocd-cm.yaml} 21) \\
     \hline
-    Urutan metode & Bergantian per pasangan skenario-pengulangan; urutan diacak per pasangan dengan \textit{seed} yang dicatat pada \texttt{apples-live-20261203.plan.json} \\
+    Urutan metode & Bergantian per pasangan skenario-pengulangan; urutan diacak per pasangan dengan \textit{seed} tercatat \\
     \hline
     Horizon pengamatan dan jeda antarpercobaan & 300 detik dan 60 detik \\
     \hline
@@ -354,4 +354,4 @@ Seluruh artefak yang dirujuk pada lampiran ini telah dihasilkan oleh eksperimen 
 \subsection{Ketersediaan Artefak dan \textit{Provenance}}
 \label{subsec:provenance}
 
-Repositori manifest \textit{stack} InvenioRDM dan konfigurasi ArgoCD tersedia secara publik pada \url{https://github.com/vityasyyy/invenio-rdm-gitops} (konfigurasi \texttt{timeout.reconciliation} 30 detik pada \path{k8s/infra/argocd/patches/argocd-cm.yaml}). Revisi instrumen pengumpulan sesi pendahuluan adalah \texttt{\seqsplit{3572f3c1c11d3abc8b63882c4348b1b803d4256f}}, sedangkan eksperimen utama memakai modul \path{experiments/live/apples/} beserta skrip lanjutan \path{run_webhook_rollback.py}. Dataset mentah, berkas bukti per percobaan, dan tabel LaTeX hasil analisis disimpan di luar dokumen ini bersama checksum SHA-256 masing-masing agar integritas berkas dapat diverifikasi ulang tanpa memuat data sensitif ke dalam naskah.
+Repositori manifest \textit{stack} InvenioRDM dan konfigurasi ArgoCD tersedia secara publik di \url{https://github.com/vityasyyy/invenio-rdm-gitops}, dengan pengaturan \texttt{timeout.reconciliation: "30s"} pada ConfigMap \texttt{argocd-cm}. Revisi instrumen pengumpulan sesi pendahuluan adalah \texttt{\seqsplit{3572f3c1c11d3abc8b63882c4348b1b803d4256f}}. Dataset mentah, berkas bukti per percobaan, dan keluaran analisis disimpan terpisah bersama checksum SHA-256 masing-masing agar integritas data dapat diverifikasi ulang tanpa memuat data sensitif ke dalam naskah.

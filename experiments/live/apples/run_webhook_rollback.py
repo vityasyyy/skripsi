@@ -22,12 +22,13 @@ LIVE_ROOT = Path(__file__).resolve().parents[1]
 if str(LIVE_ROOT) not in sys.path:
     sys.path.insert(0, str(LIVE_ROOT))
 
-import model
-import transport
-from apples import frozen as frozen_module
-from apples import gitops
-from apples import observer as observer_module
-from apples import runner as runner_module
+import model  # noqa: E402
+import transport  # noqa: E402
+
+from apples import frozen as frozen_module  # noqa: E402
+from apples import gitops  # noqa: E402
+from apples import observer as observer_module  # noqa: E402
+from apples import runner as runner_module  # noqa: E402
 
 RENDER_FILE = Path(
     "/Users/miapalovaara/skripsi/.worktrees/feat/apples-to-apples-apparatus/"
@@ -93,15 +94,20 @@ def send_github_webhook(port: int, branch: str, commit: str, clock: model.Clock)
     }
 
 
+def _probe_healthz(port: int) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=2) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
 def wait_port_forward(port: int, timeout: float = 15.0) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=2) as resp:
-                if resp.status == 200:
-                    return
-        except Exception:
-            time.sleep(0.25)
+        if _probe_healthz(port):
+            return
+        time.sleep(0.25)
     raise RuntimeError(f"port-forward on {port} did not become ready")
 
 
@@ -128,7 +134,10 @@ def main() -> int:
         gitops.set_target_revision(kubectl, APP, ARGOCD_NS, EXPERIMENT_BRANCH)
         if not gitops.wait_for_revision(kubectl, APP, ARGOCD_NS, SOURCE_REVISION, 180.0, clock):
             raise RuntimeError("Application did not sync to experiment branch")
-        print(f"[ready] Application synced to {EXPERIMENT_BRANCH} ({SOURCE_REVISION[:8]})", flush=True)
+        print(
+            f"[ready] Application synced to {EXPERIMENT_BRANCH} ({SOURCE_REVISION[:8]})",
+            flush=True,
+        )
 
         bad_image = runner_module._bad_image(contract_value, BATCH_ID)
         for rep in range(1, REPS + 1):
@@ -136,7 +145,12 @@ def main() -> int:
             cell_dir = OUT_DIR / run_id
             cell_dir.mkdir(parents=True, exist_ok=True)
             observer_out = cell_dir / "observer.jsonl"
-            for stale in (observer_out, Path(str(observer_out) + ".stop"), observer_out.with_suffix(".pid")):
+            stale_files = (
+                observer_out,
+                Path(str(observer_out) + ".stop"),
+                observer_out.with_suffix(".pid"),
+            )
+            for stale in stale_files:
                 with contextlib.suppress(FileNotFoundError):
                     stale.unlink()
             observer_proc = runner_module._launch(
@@ -180,7 +194,9 @@ def main() -> int:
                 if not runner_module._wait_bad_image(kubectl, WORKLOAD_NS, bad_image, 180):
                     raise RuntimeError(f"rep {rep}: ArgoCD did not sync bad release")
                 runner_module._wait_for(
-                    lambda: runner_module._observer_detected(runner_module._events(observer_out), t0_mono),
+                    lambda out=observer_out, t0m=t0_mono: runner_module._observer_detected(
+                        runner_module._events(out), t0m
+                    ),
                     30,
                 )
                 gitops.wait_for_operation_clear(kubectl, APP, ARGOCD_NS, WORKLOAD_NS, clock, 180)
@@ -259,7 +275,9 @@ def main() -> int:
                         180.0,
                         clock,
                     )
-                    gitops.wait_for_operation_clear(kubectl, APP, ARGOCD_NS, WORKLOAD_NS, clock, 120)
+                    gitops.wait_for_operation_clear(
+                        kubectl, APP, ARGOCD_NS, WORKLOAD_NS, clock, 120
+                    )
             if rep < REPS:
                 time.sleep(COOLDOWN)
     finally:

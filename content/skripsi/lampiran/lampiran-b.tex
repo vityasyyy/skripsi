@@ -8,9 +8,9 @@ Lampiran ini memuat hasil statistik sesi eksperimen utama (uji berpasangan, ukur
 \section{Rincian Verifikasi Rollback \textit{Webhook} dan Rujukan Sesi Utama}
 \label{sec:lampiran-b-apples}
 
-Ringkasan uji berpasangan, ukuran efek Cliff's $\delta$, dan biaya kontrol untuk sesi utama \texttt{apples-live-20261203} (100 percobaan; 95 teramati penuh, 5 percobaan label non-selektor imperatif tersensor kanan) telah disajikan utuh pada Bab IV (Tabel~\ref{tab:apples-paired}, Tabel~\ref{tab:apples-effects}, dan Tabel~\ref{tab:hasil-biaya}) dan tidak diduplikasi di sini. Skrip analisis yang digunakan adalah \path{experiments/analysis/analyze_apples.py} dan \path{experiments/analysis/analyze_apples_paired.py}.
+Ringkasan uji berpasangan, ukuran efek Cliff's $\delta$, dan utilisasi sumber daya untuk sesi utama \texttt{apples-live-20261203} (100 percobaan; 95 teramati penuh, 5 percobaan evolusi manifest imperatif tersensor kanan) telah disajikan utuh pada Bab IV (Tabel~\ref{tab:hasil-biaya}, Tabel~\ref{tab:apples-paired}, dan Tabel~\ref{tab:apples-effects}) dan tidak diduplikasi di sini.
 
-Tabel~\ref{tab:lampiran-b-webhook} memuat hasil per pengulangan dari sesi verifikasi \textit{webhook} eksplisit (\texttt{webhook-rollback-20261210c}, skrip \path{experiments/live/apples/run_webhook_rollback.py}) yang membuktikan bahwa pengiriman HTTP \texttt{POST /api/webhook} (HTTP 200 dalam <0,1 detik) tetap menghasilkan median konvergensi 24,152 detik karena orkestrasi berurutan \textit{sync-wave} (\texttt{-1} hingga \texttt{3}) lintas 26 objek manifest.
+Tabel~\ref{tab:lampiran-b-webhook} memuat hasil per pengulangan dari sesi verifikasi \textit{webhook} eksplisit (\texttt{webhook-rollback-20261210c}) yang membuktikan bahwa pengiriman HTTP \texttt{POST /api/webhook} (HTTP 200 dalam kurang dari 0,1 detik) tetap menghasilkan median konvergensi 24,152 detik karena orkestrasi berurutan \textit{sync-wave} (\texttt{-1} hingga \texttt{3}) lintas 26 objek manifest.
 
 \begin{table}[H]
   \centering

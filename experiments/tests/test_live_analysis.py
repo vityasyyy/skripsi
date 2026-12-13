@@ -75,7 +75,9 @@ def make_row(
     return row
 
 
-def paired_batch(scenario="B", reps=range(1, 11), offset=2.0):
+def paired_batch(scenario="B", reps=None, offset=2.0):
+    if reps is None:
+        reps = range(1, 11)
     rows = []
     for rep in reps:
         rows.append(
