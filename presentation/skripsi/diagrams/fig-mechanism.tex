@@ -27,8 +27,8 @@
 \draw[accentarrow=gitopsblue] (g2.east) -- (g3.west);
 \draw[accentarrow=gitopsblue] (g3.east) -- (g4.west);
 \draw[arrow, dashed, draw=gitopsblue!75] (g4.north) -- ++(0,0.34) -| (g3.north);
-\node[smalllabel, anchor=south, text=gitopsblue!80!black] at (11.75,5.50)
-  {Sisi Git: \texttt{timeout.reconciliation} 30 dtk atau \textit{webhook} \texttt{/api/webhook}};
+\node[smalllabel, anchor=south, text=gitopsblue!80!black] at (10.65,5.50)
+  {Sisi Git: \textit{fallback} 30 dtk atau \textit{webhook} \texttt{/api/webhook}};
 
 % Divider
 \draw[line width=0.5pt, dashed, draw=imperativegray!30] (0.10,3.30) -- (15.25,3.30);
@@ -37,10 +37,10 @@
 \node[anchor=west, font=\fontsize{11.0}{13.0}\selectfont\bfseries, text=imperativegray]
   at (0.10,2.20) {Imperatif};
 \node[anchor=west, font=\fontsize{8.0}{9.6}\selectfont, text=imperativegray, align=left]
-  at (0.10,1.49) {834 LOC Python:\\daftar putih 4\\sumber daya};
+  at (0.10,1.49) {834 LOC Python:\\\textit{allowlist} 4\\sumber daya};
 \node[step=imperativegray] (i1) at (4.05,1.85) {\textbf{Objek}\\berubah};
 \node[step=imperativegray] (i2) at (7.30,1.85) {\textbf{Watch}\\pemeriksa luar};
-\node[step=imperativegray] (i3) at (10.55,1.85) {\textbf{Diff}\\vs manifest beku};
+\node[step=imperativegray] (i3) at (10.55,1.85) {\textbf{Diff}\\vs \textit{frozen manifest}};
 \node[step=imperativegray] (i4) at (13.80,1.85) {\textbf{Runbook}\\kubectl apply};
 
 \draw[accentarrow=imperativegray] (i1.east) -- (i2.west);

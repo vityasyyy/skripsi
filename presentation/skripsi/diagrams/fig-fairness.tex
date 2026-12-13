@@ -16,7 +16,7 @@
 % Frozen manifest (top)
 \node[card=ugmblue, fill=ugmblue!8, text width=6.4cm, minimum height=0.90cm,
       font=\linespread{1.04}\fontsize{10.2}{12.2}\selectfont, align=center]
-  (man) at (6.80,6.85) {\textbf{Satu manifest acuan (SHA-256)}\\dipakai identik oleh kedua metode};
+  (man) at (6.80,6.85) {\textbf{Satu \textit{frozen manifest} (SHA-256)}\\dipakai identik oleh kedua metode};
 
 % GitOps column
 \node[step=gitopsblue] (g1) at (3.00,5.20) {\textbf{GitOps}\\commit ke Git};
@@ -24,7 +24,7 @@
 \node[step=gitopsblue] (g3) at (3.00,2.30) {\textbf{Klaster}\\koreksi otomatis};
 
 % Imperative column
-\node[step=imperativegray] (i1) at (10.60,5.20) {\textbf{Imperatif-watch}\\salinan baca-saja};
+\node[step=imperativegray] (i1) at (10.60,5.20) {\textbf{Imperatif-watch}\\salinan \textit{read-only}};
 \node[step=imperativegray] (i2) at (10.60,3.75) {\textbf{Pemeriksa luar}\\watch sendiri};
 \node[step=imperativegray] (i3) at (10.60,2.30) {\textbf{Runbook \texttt{kubectl}}\\terapkan manifest};
 
@@ -44,7 +44,7 @@
 % Neutral observer (bottom)
 \node[card=ugmblue, fill=ugmblue!6, text width=11.8cm, minimum height=0.98cm,
       font=\linespread{1.04}\fontsize{9.6}{11.6}\selectfont, align=center]
-  (obs) at (6.80,0.68) {\textbf{Pengamat netral (baca-saja)}: \textit{watch} + keadaan penuh 1 dtk\\mendeteksi ketidakcocokan ($t_d$) dan pemulihan ($t_r$) tanpa mengoreksi};
+  (obs) at (6.80,0.68) {\textbf{\textit{Read-only observer} terpisah}: \textit{watch stream} + keadaan penuh 1 dtk\\mendeteksi ketidakcocokan ($t_d$) dan pemulihan ($t_r$) tanpa mengoreksi};
 
 % Observation arrows from both arms to neutral observer
 \draw[arrow, dashed, draw=ugmblue!75] (g3.south) -- (g3.south |- obs.north)

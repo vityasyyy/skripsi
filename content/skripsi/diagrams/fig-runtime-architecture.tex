@@ -39,13 +39,13 @@
     \end{scope}
 
     % --- RIGHT: Experiment Host ---
-    \node[comp=cSlate, right=2.45cm of argocd, minimum width=4.2cm] (imp) {%
+    \node[comp=cSlate, right=2.95cm of argocd, minimum width=4.2cm] (imp) {%
       \textbf{Imperatif-\textit{watch} (Luar Klaster)}\\{\scriptsize\texttt{checker.py} + \texttt{frozen.py} (834 LOC)}\\{\scriptsize\textit{Watch} 4 objek + \textit{runbook} \texttt{kubectl}}};
 
-    \node[comp=cTeal, right=2.45cm of invenio, minimum width=4.2cm] (obs) {%
+    \node[comp=cTeal, right=2.95cm of invenio, minimum width=4.2cm] (obs) {%
       \textbf{\textit{Read-Only Observer} Terpisah}\\{\scriptsize Tanpa kredensial tulis}\\{\scriptsize\textit{Watch stream} subdetik + cek penuh 1 dtk}};
 
-    \node[comp=cOrange, right=2.45cm of prom, minimum width=4.2cm] (inj) {%
+    \node[comp=cOrange, right=2.95cm of prom, minimum width=4.2cm] (inj) {%
       \textbf{Injektor \& \textit{Harness}}\\{\scriptsize Urutan acak (\textit{seed}), reset, jeda 60 dtk}\\{\scriptsize Kirim \textit{webhook} \texttt{/api/webhook}}};
 
     \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=cSlate] (tHost) at ([yshift=0.18cm]imp.north) {Host Eksperimen (Luar Klaster)};
@@ -58,9 +58,9 @@
     \draw[darr=cOrange] (git.south) |- ([yshift=-0.55cm]cluster.south) -| node[lbl, pos=0.25, below=1pt, text=cOrange]{\scriptsize salinan \textit{read-only} (SHA-256 identik)} ([xshift=0.35cm]host.east) |- (imp.east);
     \draw[arr=cBlue] (argocd.south) -- node[lbl, right=3pt, text=cBlue]{\scriptsize\textit{watch} + \textit{sync}/\textit{self-heal}} (invenio.north);
     \draw[darr=cPurple] (prom.north) -- node[lbl, right=3pt, text=cPurple]{\scriptsize metrik \textit{control plane}} (invenio.south);
-    \draw[arr=cSlate] (imp.west) -- ++(-0.75,0) |- node[lbl, pos=0.25, above=1pt, text=cSlate]{\scriptsize\texttt{kubectl apply}} ([yshift=8pt]invenio.east);
-    \draw[darr=cTeal] (invenio.east) -- node[lbl, above=1pt, text=cTeal]{\scriptsize baca status saja} (obs.west);
-    \draw[arr=cOrange] (inj.west) -- ++(-0.75,0) |- node[lbl, pos=0.25, below=1pt, text=cOrange]{\scriptsize injeksi drift} ([yshift=-8pt]invenio.east);
+    \draw[arr=cSlate] (imp.west) -- ++(-1.45,0) node[lbl, midway, above=2pt, text=cSlate]{\scriptsize\texttt{kubectl apply}} |- ([yshift=10pt]invenio.east);
+    \draw[darr=cTeal] (invenio.east) -- node[lbl, midway, fill=white, inner sep=2pt, text=cTeal]{\scriptsize baca status saja} (obs.west);
+    \draw[arr=cOrange] (inj.west) -- ++(-1.45,0) node[lbl, midway, below=2pt, text=cOrange]{\scriptsize injeksi drift} |- ([yshift=-10pt]invenio.east);
   \end{tikzpicture}%
   }
   \caption{Arsitektur runtime eksperimen pada klaster RKE2 tiga node. Git menyediakan satu \textit{frozen manifest} (SHA-256 identik) bagi ArgoCD di dalam klaster dan salinan \textit{read-only} bagi pemeriksa imperatif-\textit{watch} di host eksperimen, sementara \textit{read-only observer} merekam kondisi klaster secara independen tanpa melakukan koreksi.}
