@@ -8,6 +8,7 @@ argocd-server /api/webhook immediately after git push of the revert commit.
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import json
 import statistics
@@ -28,6 +29,7 @@ import transport  # noqa: E402
 from apples import frozen as frozen_module  # noqa: E402
 from apples import gitops  # noqa: E402
 from apples import observer as observer_module  # noqa: E402
+from apples import process as process_module  # noqa: E402
 from apples import runner as runner_module  # noqa: E402
 
 RENDER_FILE = Path(
@@ -111,7 +113,24 @@ def wait_port_forward(port: int, timeout: float = 15.0) -> None:
     raise RuntimeError(f"port-forward on {port} did not become ready")
 
 
-def main() -> int:
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python3 -m experiments webhook",
+        description=(
+            "Run live GitOps webhook rollback verification (Scenario H with POST /api/webhook)."
+        ),
+    )
+    parser.add_argument(
+        "--confirm-live",
+        action="store_true",
+        required=True,
+        help="Required confirmation flag before mutating live cluster/Git state.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    build_parser().parse_args(sys.argv[1:] if argv is None else argv)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     clock = model.Clock()
     kubectl = transport.Kubectl(clock)
@@ -153,7 +172,7 @@ def main() -> int:
             for stale in stale_files:
                 with contextlib.suppress(FileNotFoundError):
                     stale.unlink()
-            observer_proc = runner_module._launch(
+            observer_proc = process_module.launch(
                 "observer",
                 "apples.observer",
                 [
@@ -177,9 +196,9 @@ def main() -> int:
             )
             release = None
             try:
-                runner_module._wait_ready(observer_proc, 15.0)
+                process_module.wait_ready(observer_proc, 15.0)
                 branch = f"exp/rollback-webhook-20261210c-r{rep:02d}"
-                t0 = runner_module._point(clock)
+                t0 = process_module.point(clock)
                 t0_mono = t0["mono"]
                 release = gitops.create_release(
                     repo,
@@ -193,18 +212,18 @@ def main() -> int:
                 )
                 if not runner_module._wait_bad_image(kubectl, WORKLOAD_NS, bad_image, 180):
                     raise RuntimeError(f"rep {rep}: ArgoCD did not sync bad release")
-                runner_module._wait_for(
+                process_module.wait_for(
                     lambda out=observer_out, t0m=t0_mono: runner_module._observer_detected(
-                        runner_module._events(out), t0m
+                        process_module.events(out), t0m
                     ),
                     30,
                 )
                 gitops.wait_for_operation_clear(kubectl, APP, ARGOCD_NS, WORKLOAD_NS, clock, 180)
 
-                rollback_request = runner_module._point(clock)
+                rollback_request = process_module.point(clock)
                 rollback_request_mono = rollback_request["mono"]
                 gitops.rollback_release(repo, release)
-                after_push = runner_module._point(clock)
+                after_push = process_module.point(clock)
                 webhook_res = send_github_webhook(PORT, branch, release.revert_commit or "", clock)
 
                 deadline = rollback_request_mono + 120.0
@@ -212,14 +231,14 @@ def main() -> int:
                 while clock.now().mono < deadline:
                     if not observer_proc.alive():
                         raise RuntimeError(f"rep {rep}: observer exited early")
-                    events = runner_module._events(observer_out)
+                    events = process_module.events(observer_out)
                     endpoints = observer_module.derive_endpoints(
                         events, t0_mono, deadline, rollback_request_mono
                     )
                     if endpoints["rollback"]["status"] == "confirmed":
                         break
                     time.sleep(0.15)
-                events = runner_module._events(observer_out)
+                events = process_module.events(observer_out)
                 endpoints = observer_module.derive_endpoints(
                     events, t0_mono, deadline, rollback_request_mono
                 )

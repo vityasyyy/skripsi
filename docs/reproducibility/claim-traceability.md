@@ -1,5 +1,7 @@
 # Claim traceability — numerical claims to evidence
 
+> **Archive note:** Legacy polling-phase scripts referenced below (`harness.py`, `run_matrix.py`, `analyze_live.py`, `rq2_report.py`, `experiments/sensitivity/`) were removed from `main` in PR #72 and remain permanently reproducible at git tag `sidang-skripsi-v1`. Active watch-only & webhook commands run via `python3 -m experiments`.
+
 Scope: every numerical or direction claim in Bab IV, Bab V, both abstracts, and
 the defense deck, plus the accounting claims that those numbers depend on. The
 final 100-cell batch (`apples-live-20261203`) is covered in §0. The earlier

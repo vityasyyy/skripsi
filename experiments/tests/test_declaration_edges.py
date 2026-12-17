@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -305,8 +306,6 @@ class DeclarationEdgesTest(unittest.TestCase):
         bundle = render_bundle()
         object_of(bundle, "Service")["spec"]["ports"][0]["targetPort"] = 8000
         self.assertEqual(load(bundle).resources[2]["fields"]["/spec/ports/0/targetPort"], 8000)
-
-        import tempfile
 
         raw = json.dumps(render_bundle()).encode()
         with tempfile.TemporaryDirectory() as tmp:

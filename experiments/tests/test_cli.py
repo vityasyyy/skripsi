@@ -50,6 +50,41 @@ class CliTests(unittest.TestCase):
             check=False,
         )
 
+    def test_dispatches_analyze_inheriting_caller_cwd(self) -> None:
+        fake = subprocess.CompletedProcess(args=[], returncode=0)
+        with mock.patch("experiments.cli.subprocess.run", return_value=fake) as run_mock:
+            rc = cli.main(["analyze", "--in", "experiments/live/runs/demo.jsonl"])
+        self.assertEqual(rc, 0)
+        run_mock.assert_called_once_with(
+            [
+                sys.executable,
+                str(cli.ANALYSIS_ROOT / "analyze_apples.py"),
+                "--in",
+                "experiments/live/runs/demo.jsonl",
+            ],
+            cwd=None,
+            check=False,
+        )
+
+    def test_webhook_help_prints_usage_without_live_execution(self) -> None:
+        live_root = str(cli.LIVE_ROOT)
+        if live_root not in sys.path:
+            sys.path.insert(0, live_root)
+        from apples import process as process_module
+        from apples import run_webhook_rollback
+
+        for attr in ("launch", "wait_ready", "point", "wait_for", "events"):
+            self.assertTrue(hasattr(process_module, attr), f"missing process.{attr}")
+        with (
+            mock.patch.object(subprocess, "Popen") as popen_mock,
+            redirect_stdout(io.StringIO()) as buf,
+            self.assertRaises(SystemExit) as ctx,
+        ):
+            run_webhook_rollback.main(["--help"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("--confirm-live", buf.getvalue())
+        popen_mock.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

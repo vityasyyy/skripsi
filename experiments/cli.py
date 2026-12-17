@@ -11,7 +11,7 @@ EXPERIMENTS_ROOT = Path(__file__).resolve().parent
 LIVE_ROOT = EXPERIMENTS_ROOT / "live"
 ANALYSIS_ROOT = EXPERIMENTS_ROOT / "analysis"
 
-COMMANDS: dict[str, tuple[str, Path, list[str]]] = {
+COMMANDS: dict[str, tuple[str, Path | None, list[str]]] = {
     "matrix": (
         "Run the paired watch-only drift experiment matrix (dry or full 100-cell batch)",
         LIVE_ROOT,
@@ -24,12 +24,12 @@ COMMANDS: dict[str, tuple[str, Path, list[str]]] = {
     ),
     "analyze": (
         "Summarize a single apples-to-apples batch JSONL",
-        EXPERIMENTS_ROOT,
+        None,
         [str(ANALYSIS_ROOT / "analyze_apples.py")],
     ),
     "analyze-paired": (
         "Run paired nonparametric statistics (Wilcoxon, Holm, Cliff's delta) and cost tables",
-        EXPERIMENTS_ROOT,
+        None,
         [str(ANALYSIS_ROOT / "analyze_apples_paired.py")],
     ),
 }
@@ -58,7 +58,11 @@ def main(argv: list[str] | None = None) -> int:
     if command not in COMMANDS:
         build_parser().error(f"unknown command {command!r} (choose from {', '.join(COMMANDS)})")
     _, cwd, prefix = COMMANDS[command]
-    completed = subprocess.run([sys.executable, *prefix, *args[1:]], cwd=str(cwd), check=False)
+    completed = subprocess.run(
+        [sys.executable, *prefix, *args[1:]],
+        cwd=str(cwd) if cwd is not None else None,
+        check=False,
+    )
     return completed.returncode
 
 
