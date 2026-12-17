@@ -596,7 +596,7 @@ class ControlWriteTests(unittest.TestCase):
             mock.patch.object(runner.os, "replace", side_effect=OSError("disk full")),
             self.assertRaises(OSError),
         ):
-            runner._atomic_write_json(path, {"at": 1})
+            runner.atomic_write_json(path, {"at": 1})
 
     def test_checker_handles_partial_json_with_retry(self):
         temp = tempfile.TemporaryDirectory()

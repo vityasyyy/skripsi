@@ -1,6 +1,6 @@
 # Skrip Analisis Eksperimen
 
-Direktori ini berisi skrip analisis statistik nonparametrik untuk data eksperimen terkontrol.
+Direktori ini berisi skrip analisis statistik nonparametrik untuk data eksperimen terkontrol (diakses lewat `python3 -m experiments analyze` dan `python3 -m experiments analyze-paired`).
 
 ## Skrip Utama
 
@@ -8,8 +8,7 @@ Direktori ini berisi skrip analisis statistik nonparametrik untuk data eksperime
 |---|---|
 | [`analyze_apples.py`](analyze_apples.py) | Ringkasan akuntansi percobaan, median deteksi/pemulihan/rollback, cakupan label non-selektor, dan *resident footprint* untuk sesi utama `apples-live-20261203` |
 | [`analyze_apples_paired.py`](analyze_apples_paired.py) | Uji berpasangan *Wilcoxon signed-rank* (10 pasangan), koreksi Holm (8 perbandingan), serta ukuran efek Cliff's $\delta$ dengan *bootstrap* 2000 (*seed* `20261203`, $\alpha=0{,}05$) |
-| [`core.py`](core.py), [`data.py`](data.py), [`formatting.py`](formatting.py), [`latex.py`](latex.py) | Primitif statistik nonparametrik, pemuat JSONL, dan pemformat tabel |
-| [`analyze_live.py`](analyze_live.py), [`analyze.py`](analyze.py) | Skrip analisis arsip studi pendahuluan *polling* |
+| [`core.py`](core.py), [`formatting.py`](formatting.py), [`stats.py`](stats.py) | Primitif statistik nonparametrik, pemuat JSONL, dan pemformat tabel |
 
 ## Prinsip Analisis
 

@@ -29,7 +29,7 @@ flowchart LR
 ## Quick Start
 
 ### Prasyarat
-- **Lokal:** TeX Live (`pdflatex`, `xelatex`, `bibtex`), Python 3.12+, `ruff`, `mypy`, `coverage`, `shellcheck`.
+- **Lokal:** TeX Live (`pdflatex`, `xelatex`, `bibtex`), Python 3.12+, `ruff`, `mypy`, `coverage`.
 - **Docker:** Jalankan dengan `colima start` lalu pakai target `*-docker`.
 
 ### Perintah Utama
@@ -37,7 +37,8 @@ flowchart LR
 ```bash
 make skripsi                 # Kompilasi naskah skripsi (content/skripsi/main.pdf)
 make presentation-skripsi    # Kompilasi slide sidang (presentation/skripsi/main.pdf)
-make check-experiments       # Jalankan unit test, 100% branch coverage, ruff, mypy, shellcheck
+make check-experiments       # Jalankan unit test, 100% branch coverage, ruff, mypy
+python3 -m experiments --help # CLI apparatus eksperimen dan analisis
 make clean                   # Bersihkan berkas sementara LaTeX
 ```
 
@@ -54,10 +55,10 @@ skripsi/
 │   ├── skripsi/                     # Slide sidang Beamer (contents/, diagrams/)
 │   └── proposal/                    # Arsip slide proposal
 ├── experiments/
+│   ├── cli.py                       # Entrypoint CLI tunggal (`python3 -m experiments`)
 │   ├── live/apples/                 # Apparatus utama watch-only + verifikasi webhook
 │   ├── analysis/                    # Skrip analisis nonparametrik (Wilcoxon, Holm, Cliff's delta)
-│   ├── tests/                       # Unit test offline (100% branch coverage)
-│   └── scripts/                     # Skrip pendukung (linted via shellcheck)
+│   └── tests/                       # Unit test offline (100% branch coverage)
 ├── docs/defense/                    # Panduan Q&A dan pemetaan bukti sidang
 └── .github/workflows/               # CI: Compile LaTeX, Experiments CI, Offline instruments
 ```
@@ -66,7 +67,7 @@ skripsi/
 
 Push dan pull request ke `main` memvalidasi tiga workflow otomatis:
 - **Compile LaTeX:** mengompilasi naskah skripsi, proposal, dan slide sidang.
-- **Experiments CI:** menjalankan `unittest`, 100% *branch coverage*, `ruff`, `mypy`, dan `shellcheck` pada Python 3.9 dan 3.12.
+- **Experiments CI:** menjalankan `unittest`, 100% *branch coverage*, `ruff`, dan `mypy` pada Python 3.9 dan 3.12.
 - **Offline instruments:** memvalidasi instrumen analisis dan skrip pendukung.
 
 ---

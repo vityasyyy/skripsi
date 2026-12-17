@@ -21,5 +21,3 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run stdlib fixture tests (no cluster access or installs)
         run: python3 -m unittest discover -s experiments/tests -v
-      - name: Check shell syntax
-        run: bash -n experiments/scripts/*.sh

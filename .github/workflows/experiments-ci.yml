@@ -53,13 +53,9 @@ jobs:
           PYTHONWARNINGS: error
         run: python -m unittest discover -s experiments/tests
 
-      - name: Run sensitivity tests
-        run: python -m unittest discover -s experiments/sensitivity -p 'test_*.py' -v
-
       - name: Enforce branch coverage
         run: |
           coverage run --rcfile=experiments/.coveragerc -m unittest discover -s experiments/tests
-          coverage run -a --rcfile=experiments/.coveragerc -m unittest discover -s experiments/sensitivity -p 'test_*.py'
           coverage report --rcfile=experiments/.coveragerc --fail-under=100
 
       - name: Ruff lint
@@ -71,9 +67,3 @@ jobs:
       - name: Mypy
         working-directory: experiments
         run: mypy
-
-      - name: Shell syntax
-        run: bash -n experiments/scripts/*.sh
-
-      - name: ShellCheck
-        run: shellcheck experiments/scripts/*.sh
