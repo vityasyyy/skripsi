@@ -1,5 +1,7 @@
 # Thesis source map — section, code, freeze, command
 
+> **Archive note:** Legacy polling-phase scripts referenced below (`harness.py`, `run_matrix.py`, `timeline.py`, `analyze_live.py`) were removed from `main` in PR #72 and remain permanently reproducible at git tag `sidang-skripsi-v1`. Active watch-only & webhook code lives under `experiments/cli.py`, `experiments/live/apples/`, and `experiments/analysis/analyze_apples*.py`.
+
 This map connects each thesis-facing claim block to the code that produces it,
 the frozen revision that owns the numbers, and the command that reproduces the
 view. It does not replace `experiments/REVISIONS.md` or

@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -198,6 +199,120 @@ class DeclarationEdgesTest(unittest.TestCase):
         payload = load(render_bundle()).as_dict()
         self.assertEqual(payload["format"], declaration.FORMAT)
         self.assertEqual(len(payload["resources"]), 4)
+
+    def test_json_integrity_and_envelope_validation(self):
+        raw_dup = b'{"a": 1, "a": 2}'
+        with self.assertRaisesRegex(declaration.DeclarationError, "duplicate JSON keys"):
+            declaration.loads(raw_dup, hashlib.sha256(raw_dup).hexdigest(), REVISION, "invenio")
+
+        raw_nan = b'{"x": NaN}'
+        with self.assertRaisesRegex(declaration.DeclarationError, "non-finite"):
+            declaration.loads(raw_nan, hashlib.sha256(raw_nan).hexdigest(), REVISION, "invenio")
+
+        raw_inf = b'{"x": 1e500}'
+        with self.assertRaisesRegex(declaration.DeclarationError, "non-finite"):
+            declaration.loads(raw_inf, hashlib.sha256(raw_inf).hexdigest(), REVISION, "invenio")
+
+        raw_bad = b"{not-json"
+        with self.assertRaisesRegex(declaration.DeclarationError, "not valid JSON"):
+            declaration.loads(raw_bad, hashlib.sha256(raw_bad).hexdigest(), REVISION, "invenio")
+
+        raw_list = b"[]"
+        with self.assertRaisesRegex(declaration.DeclarationError, "not a JSON object"):
+            declaration.loads(raw_list, hashlib.sha256(raw_list).hexdigest(), REVISION, "invenio")
+
+        raw_ok = json.dumps(render_bundle()).encode()
+        with self.assertRaisesRegex(declaration.DeclarationError, "SHA-256 does not match"):
+            declaration.loads(raw_ok, "0" * 64, REVISION, "invenio")
+
+        bad_fmt = render_bundle()
+        bad_fmt["format"] = "wrong"
+        with self.assertRaisesRegex(declaration.DeclarationError, "format must be"):
+            load(bad_fmt)
+
+        bad_rev_shape = render_bundle()
+        bad_rev_shape["source_revision"] = "short"
+        with self.assertRaisesRegex(declaration.DeclarationError, "40 lowercase hex"):
+            load(bad_rev_shape)
+
+        bad_rev_val = render_bundle()
+        bad_rev_val["source_revision"] = "b" * 40
+        with self.assertRaisesRegex(declaration.DeclarationError, "does not match"):
+            load(bad_rev_val)
+
+    def test_object_structure_and_target_validation(self):
+        bundle = render_bundle()
+        bundle["objects"].append("not-a-dict")
+        with self.assertRaisesRegex(declaration.DeclarationError, "object dictionaries"):
+            load(bundle)
+
+        bundle = render_bundle()
+        del bundle["objects"][0]["apiVersion"]
+        with self.assertRaisesRegex(declaration.DeclarationError, "without apiVersion"):
+            load(bundle)
+
+        bundle = render_bundle()
+        del bundle["objects"][0]["metadata"]["name"]
+        with self.assertRaisesRegex(declaration.DeclarationError, "without a name"):
+            load(bundle)
+
+        bundle = render_bundle()
+        bundle["objects"] = [o for o in bundle["objects"] if o["kind"] != "Service"]
+        with self.assertRaisesRegex(declaration.DeclarationError, "missing Service"):
+            load(bundle)
+
+        bundle = render_bundle()
+        bundle["objects"].append(copy.deepcopy(object_of(bundle, "Service")))
+        with self.assertRaisesRegex(declaration.DeclarationError, "duplicate Service"):
+            load(bundle)
+
+        bundle = render_bundle()
+        object_of(bundle, "Service")["metadata"]["namespace"] = "other"
+        with self.assertRaisesRegex(declaration.DeclarationError, "not in namespace"):
+            load(bundle)
+
+        bundle = render_bundle()
+        object_of(bundle, "Deployment")["spec"]["template"]["spec"]["containers"] = "bad"
+        with self.assertRaisesRegex(declaration.DeclarationError, "no containers"):
+            load(bundle)
+
+        bundle = render_bundle()
+        container = object_of(bundle, "Deployment")["spec"]["template"]["spec"]["containers"][0]
+        container["envFrom"].insert(0, {"secretRef": {"name": "s"}})
+        self.assertEqual(
+            load(bundle).configmap_name, object_of(bundle, "ConfigMap")["metadata"]["name"]
+        )
+
+        bundle = render_bundle()
+        object_of(bundle, "Service")["metadata"]["annotations"] = "bad"
+        with self.assertRaisesRegex(declaration.DeclarationError, "annotations must be an object"):
+            load(bundle)
+
+        bundle = render_bundle()
+        object_of(bundle, "ConfigMap")["data"] = {}
+        with self.assertRaisesRegex(declaration.DeclarationError, "has no data fields"):
+            load(bundle)
+
+        bundle = render_bundle()
+        object_of(bundle, "ConfigMap")["data"] = {"OTHER": "x"}
+        with self.assertRaisesRegex(declaration.DeclarationError, "missing /data/INSTANCE_TAGLINE"):
+            load(bundle)
+
+        bundle = render_bundle()
+        del object_of(bundle, "Service")["spec"]["ports"][0]["port"]
+        with self.assertRaisesRegex(declaration.DeclarationError, "missing required field"):
+            load(bundle)
+
+        bundle = render_bundle()
+        object_of(bundle, "Service")["spec"]["ports"][0]["targetPort"] = 8000
+        self.assertEqual(load(bundle).resources[2]["fields"]["/spec/ports/0/targetPort"], 8000)
+
+        raw = json.dumps(render_bundle()).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "render.json"
+            path.write_bytes(raw)
+            loaded = declaration.load(path, hashlib.sha256(raw).hexdigest(), REVISION, NAMESPACE)
+            self.assertEqual(loaded.source_revision, REVISION)
 
 
 if __name__ == "__main__":

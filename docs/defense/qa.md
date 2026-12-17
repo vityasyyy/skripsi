@@ -1,4 +1,6 @@
-# Defense Q&A — Sidang Skripsi
+# Defense Q&A
+
+> **Archive note:** Legacy polling-phase commands (`harness.py`, `analyze_live.py`) referenced for historical `formal-20261029` / `matched1s-20261127b` context remain permanently reproducible at git tag `sidang-skripsi-v1`. Active watch-only & webhook commands run via `python3 -m experiments`. — Sidang Skripsi
 
 Dokumen ini adalah alat latihan sidang, bukan bagian dari naskah skripsi. Bagian
 0 memuat pertanyaan keras yang paling mungkin muncul. Bagian A membahas rancangan
