@@ -3,71 +3,81 @@
 \chapter*{LAMPIRAN A}
 \addcontentsline{toc}{chapter}{LAMPIRAN A}
 
-Lampiran ini memuat identitas sesi eksperimen utama dan verifikasi \textit{webhook}, hasil per pengulangan verifikasi rollback \textit{webhook}, ringkasan konteks studi pendahuluan (\textit{polling penalty}), serta atribusi lisensi logo yang digunakan pada diagram. Seluruh nilai telah disanitasi sehingga tidak memuat nilai \textit{Secret} maupun kredensial privat.
+Lampiran ini memuat identitas sesi eksperimen utama dan ablasi \textit{webhook}, hasil per pengulangan ablasi \textit{rollback} dengan dan tanpa \textit{sync-wave}, ringkasan konteks studi pendahuluan (\textit{polling penalty}), serta sumber dan lisensi logo pada diagram. Seluruh nilai telah disanitasi sehingga tidak memuat nilai \textit{Secret} maupun kredensial privat.
 
-\section{Identitas Sesi Eksperimen Utama}
+\section{Identitas Sesi Eksperimen Utama dan Ablasi}
 \label{sec:lampiran-identitas-baru}
 
-Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas teknis sesi eksperimen utama dan sesi verifikasi \textit{webhook}. Repositori manifest \textit{stack} InvenioRDM dan konfigurasi ArgoCD tersedia secara publik di \url{https://github.com/vityasyyy/invenio-rdm-gitops}.
+Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas teknis sesi eksperimen utama dan kedua sesi ablasi \textit{webhook}. Repositori manifest \textit{stack} InvenioRDM dan konfigurasi ArgoCD tersedia secara publik di \url{https://github.com/vityasyyy/invenio-rdm-gitops}, sedangkan berkas \texttt{PROVENANCE.json} dan \texttt{SHA256SUMS} tersimpan pada \texttt{experiments/analysis-apples-20261218/}.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Identitas sesi eksperimen utama dan verifikasi \textit{webhook}}
+  \caption{Identitas sesi eksperimen utama dan ablasi \textit{webhook}}
   \label{tab:lampiran-identitas-baru}
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}X|}
     \hline
     Butir & Nilai \\
     \hline
-    Sesi utama & \texttt{apples-live-20261203} (3 Desember 2026) \\
+    Sesi utama & \texttt{apples-live-20261218} (18 Desember 2026) \\
     \hline
-    \textit{Frozen manifest} SHA-256 & \texttt{\seqsplit{84ab51f27301557effc1b2925a69323fe642e22adc8e6be8bb3f717a47129682}} \\
+    \textit{Frozen manifest} (\textit{wave} ON) & \texttt{\seqsplit{804ac4fc0efaa94c298582210eea1475fed94e9e0a1a33147024940e8408b015}} (revisi \texttt{\seqsplit{ab7fd096f32e0423d94de9e19ed68d0ab91e83a1}}) \\
     \hline
-    Revisi sumber & \texttt{\seqsplit{ab7fd096f32e0423d94de9e19ed68d0ab91e83a1}} \\
+    \textit{Frozen manifest} (\textit{wave} OFF) & \texttt{\seqsplit{2e0c0cd58a545e95247151e67fbf8ce278c973c178be6873147fae548e5e5e44}} (revisi \texttt{\seqsplit{7f03b3287fd19157609baa09b0b22d45a17faf92}}) \\
     \hline
     Objek render & 26 objek Kubernetes (tanpa Job \texttt{invenio-setup} \textit{PostSync}) \\
     \hline
     Klaster dan perangkat & RKE2 v1.32.6 (3 node Ubuntu 24.04), ArgoCD v2.12.0, Python 3.12.8, kustomize v5.8.3 \\
     \hline
-    Matriks utama & 100 percobaan: 80 empat drift terkelola (2 $\times$ 10); 10 evolusi manifest label (2 $\times$ 5); 10 rollback (2 $\times$ 5) \\
+    Matriks utama & 140 percobaan: 120 empat drift terkelola (2 $\times$ 15); 10 evolusi manifest label (2 $\times$ 5); 10 \textit{rollback} (2 $\times$ 5) \\
     \hline
-    Sesi verifikasi \textit{webhook} & \texttt{webhook-rollback-20261210c}: 5 pengulangan GitOps dengan HTTP \texttt{POST /api/webhook} \\
+    Sesi ablasi \textit{webhook} & \texttt{webhook-rollback-waves-20261218} (5 rep, \textit{wave} \texttt{-1..4}) dan \texttt{webhook-rollback-nowave-20261218} (5 rep, tanpa \textit{wave}) \\
     \hline
-    Permukaan kode/konfigurasi & Imperatif-\textit{watch}: 834 baris Python (\texttt{checker.py} 520, \texttt{frozen.py} 314); GitOps: 55 baris YAML (\texttt{invenio-bootstrap.yaml} 34, \texttt{argocd-cm.yaml} 21) \\
+    Horizon dan jeda & 300 detik dan 30 detik (10 detik pada sesi ablasi \textit{webhook}) \\
     \hline
-    Horizon dan jeda & 300 detik dan 60 detik (10 detik pada sesi verifikasi \textit{webhook}) \\
-    \hline
-    Parameter statistik & $\alpha = 0{,}05$, \textit{bootstrap} 2000 resampling (\textit{seed} \texttt{20261203}) \\
+    Parameter statistik & $\alpha = 0{,}05$, \textit{bootstrap} 2.000 resampling (\textit{seed} \texttt{20261218}) \\
     \hline
   \end{tabularx}
 \end{table}
 
-\section{Rincian Verifikasi Rollback \textit{Webhook}}
+\section{Rincian Ablasi \textit{Rollback} \textit{Webhook} (\textit{Sync-Wave} ON vs. OFF)}
 \label{sec:lampiran-b-webhook}
 
-Tabel~\ref{tab:lampiran-b-webhook} menyajikan hasil per pengulangan dari sesi verifikasi \textit{webhook} eksplisit (\texttt{webhook-rollback-20261210c}) yang membuktikan bahwa pengiriman HTTP \texttt{POST /api/webhook} (HTTP 200 dalam kurang dari 0,1 detik; \texttt{CompareAppState} 1,7 detik) tetap menghasilkan median konvergensi 24,152 detik karena orkestrasi berurutan \textit{sync-wave} (\texttt{-1} hingga \texttt{3}) lintas 26 objek manifest.
+Tabel~\ref{tab:lampiran-b-webhook} menyajikan hasil per pengulangan dari kedua sesi ablasi \textit{webhook} eksplisit (seluruhnya HTTP 200 dalam $\sim$0,09--0,12 detik). Menghapus anotasi \textit{sync-wave} memangkas median \textit{rollback} dari 24,350 detik menjadi 9,294 detik (presisi \textit{watch}: 23,964 detik menjadi 8,200 detik).
 
 \begin{table}[H]
   \centering
   \scriptsize
-  \setlength{\tabcolsep}{4pt}
-  \caption{Hasil per pengulangan verifikasi rollback GitOps dengan \textit{webhook} eksplisit}
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Hasil per pengulangan ablasi \textit{rollback} GitOps dengan \textit{webhook} eksplisit (detik)}
   \label{tab:lampiran-b-webhook}
-  \begin{tabularx}{\textwidth}{|c|c|r|r|r|r|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|l|c|r|r|r|r|r|}
     \hline
-    Rep & HTTP & \texttt{git push} (dtk) & \textit{Webhook} (dtk) & Pasca-\textit{webhook} (dtk) & Total (dtk) & Status \\
+    Kondisi & Rep & \texttt{git push} & \textit{Webhook} & Pasca-\textit{webhook} & Total ($t_H$) & \textit{Watch} ($t_{H,\text{watch}}$) \\
     \hline
-    1 & 200 & 2,292 & 0,090 & 20,926 & 23,308 & \texttt{confirmed} \\
+    \textit{Sync-wave} ON & 1 & 2,030 & 0,107 & 17,980 & 20,117 & 19,808 \\
     \hline
-    2 & 200 & 2,012 & 0,087 & 21,539 & 23,637 & \texttt{confirmed} \\
+    \textit{Sync-wave} ON & 2 & 2,255 & 0,095 & 23,530 & 25,880 & 25,044 \\
     \hline
-    3 & 200 & 1,930 & 0,089 & 22,133 & 24,152 & \texttt{confirmed} \\
+    \textit{Sync-wave} ON & 3 & 2,098 & 0,094 & 22,158 & 24,350 & 24,055 \\
     \hline
-    4 & 200 & 1,921 & 0,099 & 22,166 & 24,186 & \texttt{confirmed} \\
+    \textit{Sync-wave} ON & 4 & 1,926 & 0,093 & 23,101 & 25,119 & 23,964 \\
     \hline
-    5 & 200 & 1,951 & 0,088 & 22,190 & 24,229 & \texttt{confirmed} \\
+    \textit{Sync-wave} ON & 5 & 1,900 & 0,123 & 20,934 & 22,958 & 22,059 \\
     \hline
-    \textbf{Median} & \textbf{200} & \textbf{1,951} & \textbf{0,089} & \textbf{22,133} & \textbf{24,152} & \textbf{5/5 selesai} \\
+    \textbf{Median (ON)} & \textbf{5/5} & \textbf{2,030} & \textbf{0,095} & \textbf{22,158} & \textbf{24,350} & \textbf{23,964} \\
+    \hline
+    \textit{Sync-wave} OFF & 1 & 1,892 & 0,086 & 7,316 & 9,294 & 8,118 \\
+    \hline
+    \textit{Sync-wave} OFF & 2 & 1,877 & 0,092 & 6,895 & 8,864 & 7,957 \\
+    \hline
+    \textit{Sync-wave} OFF & 3 & 1,856 & 0,095 & 6,646 & 8,597 & 8,200 \\
+    \hline
+    \textit{Sync-wave} OFF & 4 & 2,021 & 0,100 & 7,310 & 9,431 & 8,339 \\
+    \hline
+    \textit{Sync-wave} OFF & 5 & 1,940 & 0,090 & 12,054 & 14,084 & 13,467 \\
+    \hline
+    \textbf{Median (OFF)} & \textbf{5/5} & \textbf{1,892} & \textbf{0,092} & \textbf{7,310} & \textbf{9,294} & \textbf{8,200} \\
     \hline
   \end{tabularx}
 \end{table}
@@ -87,9 +97,9 @@ Sebelum eksperimen utama \textit{watch-only}, kami menjalankan dua sesi pendahul
     \hline
     Sesi pendahuluan & Direncanakan & Dianalisis & Selisih deteksi & Temuan kunci \\
     \hline
-    Pemeriksa \textit{poll} 5 detik (\texttt{formal-20261029}) & 210 & 207 & 4,2--4,3 detik & Selisih besar didominasi jeda pemeriksaan berkala 5 detik \\
+    Pemeriksa \textit{poll} 5 detik (\texttt{formal-20261029}) & 210 & 207 & 4,2--4,3 detik & Selisih besar didominasi jeda pemeriksaan berkala 5 detik (3 gagal status, 1 \textit{batch stop}) \\
     \hline
-    Pemeriksa \textit{poll} 1 detik (\texttt{matched1s-20261127b}) & 80 & 79 & 0,25--0,32 detik & Mempercepat interval ke 1 detik langsung menyusutkan selisih, memotivasi rancangan \textit{watch-only} \\
+    Pemeriksa \textit{poll} 1 detik (\texttt{matched1s-20261127b}) & 80 & 79 & 0,25--0,32 detik & Mempercepat interval ke 1 detik menyusutkan selisih dan membalik pemulihan ConfigMap (1 gagal status) \\
     \hline
   \end{tabularx}
 \end{table}
@@ -97,12 +107,12 @@ Sebelum eksperimen utama \textit{watch-only}, kami menjalankan dua sesi pendahul
 \section{Sumber dan Lisensi Logo Diagram}
 \label{sec:lampiran-logo}
 
-Seluruh logo komponen pada diagram vektor Bab II--III digunakan tanpa perubahan bentuk semata untuk identifikasi komponen. Tabel~\ref{tab:lampiran-logo} mencatat sumber dan ketentuan lisensinya.
+Tabel~\ref{tab:lampiran-logo} mencatat sumber dan ketentuan lisensi logo proyek yang dirujuk dalam arsip diagram repositori penelitian.
 
 \begin{table}[H]
   \centering
   \scriptsize
-  \caption{Sumber dan ketentuan pemakaian logo pada diagram}
+  \caption{Sumber dan ketentuan pemakaian logo proyek}
   \label{tab:lampiran-logo}
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}X|}
     \hline

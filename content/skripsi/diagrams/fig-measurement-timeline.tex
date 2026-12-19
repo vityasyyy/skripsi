@@ -1,54 +1,54 @@
 \begin{figure}[H]
   \centering
-  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\sffamily\footnotesize,
     >=Stealth,
-    dot/.style={circle, fill=#1, inner sep=2.5pt},
+    dot/.style={circle, fill=#1, inner sep=2.3pt},
     ev/.style={align=center, font=\sffamily\scriptsize, inner sep=2pt}
   ]
     \definecolor{cBlue}{HTML}{1D4ED8}
     \definecolor{cOrange}{HTML}{C2410C}
-    \definecolor{cTeal}{HTML}{0F766E}
-    \definecolor{cSlate}{HTML}{475569}
+    \definecolor{cSlate}{HTML}{334155}
 
-    % Main axis
-    \draw[->, line width=1.1pt, cSlate] (0,0) -- (14.2,0) node[right, font=\sffamily\scriptsize\bfseries]{Waktu monotonik (detik)};
+    % Main axis with break before horizon
+    \draw[line width=1pt, cSlate] (0,0) -- (11.2,0);
+    \draw[line width=0.9pt, cSlate] (11.1,-0.16) -- (11.3,0.16);
+    \draw[line width=0.9pt, cSlate] (11.35,-0.16) -- (11.55,0.16);
+    \draw[->, line width=1pt, cSlate] (11.45,0) -- (13.6,0) node[right, font=\sffamily\scriptsize\bfseries]{Waktu (detik)};
 
     % Event coordinates
-    \coordinate (t0) at (0.9,0);
-    \coordinate (td) at (3.0,0);
-    \coordinate (ts) at (5.3,0);
-    \coordinate (ta) at (8.2,0);
-    \coordinate (tr) at (10.9,0);
-    \coordinate (th) at (13.3,0);
+    \coordinate (t0) at (0.8,0);
+    \coordinate (td) at (2.8,0);
+    \coordinate (ts) at (5.0,0);
+    \coordinate (ta) at (7.4,0);
+    \coordinate (tr) at (10.1,0);
+    \coordinate (th) at (12.6,0);
 
-    % Dots & ticks
+    % Dots & horizon tick
     \node[dot=cOrange] at (t0) {};
-    \node[dot=cBlue] at (td) {};
+    \node[dot=cSlate] at (td) {};
     \node[dot=cSlate] at (ts) {};
     \node[dot=cSlate] at (ta) {};
-    \node[dot=cTeal] at (tr) {};
-    \draw[line width=1.1pt, cOrange, dashed] (th) ++(0,-0.45) -- ++(0,0.9);
+    \node[dot=cBlue] at (tr) {};
+    \draw[line width=1pt, cOrange, dashed] (th) ++(0,-0.4) -- ++(0,0.8);
 
     % Labels above
-    \node[ev, above=0.35cm of t0, text=cOrange] {\textbf{$t_0$}\\Injeksi\\dimulai};
-    \node[ev, above=0.35cm of td, text=cBlue] {\textbf{$t_d$}\\Deteksi\\\textit{observer}};
-    \node[ev, above=0.35cm of ts, text=cSlate] {\textbf{$t_s$}\\Sinyal pengendali\\(diagnostik)};
-    \node[ev, above=0.35cm of ta, text=cSlate] {\textbf{$t_a$}\\Tulis API pertama\\(diagnostik)};
-    \node[ev, above=0.35cm of tr, text=cTeal] {\textbf{$t_r$}\\Cocok penuh +\\konfirmasi 1 dtk};
-    \node[ev, above=0.5cm of th, text=cOrange] {\textbf{Horizon}\\300 dtk\\(\textit{right-censored})};
+    \node[ev, above=0.3cm of t0, text=cOrange] {\textbf{$t_0$}\\Injeksi\\dimulai};
+    \node[ev, above=0.3cm of td, text=cSlate] {\textbf{$t_{\text{obs}}$}\\Visibilitas\\\textit{observer}};
+    \node[ev, above=0.3cm of ts, text=cSlate] {\textbf{$t_s$}\\Sinyal\\pengendali};
+    \node[ev, above=0.3cm of ta, text=cSlate] {\textbf{$t_a$}\\Tulis API\\pertama};
+    \node[ev, above=0.3cm of tr, text=cBlue] {\textbf{$t_r$}\\Pulih (\textit{watch})\\+ konfirmasi 1 detik};
+    \node[ev, above=0.45cm of th, text=cOrange] {\textbf{Horizon}\\300 detik\\(\textit{right-censored})};
 
     % Interval brackets below
-    \draw[<->, line width=0.85pt, cBlue] (0.9,-0.65) -- node[below, font=\sffamily\scriptsize\bfseries, text=cBlue]{Waktu deteksi ($t_d - t_0$)} (3.0,-0.65);
-    \draw[<->, line width=0.85pt, cTeal] (0.9,-1.35) -- node[below, font=\sffamily\scriptsize\bfseries, text=cTeal]{Waktu pemulihan ($t_r - t_0$) atau rollback ($t_H - t_{0,H}$)} (10.9,-1.35);
+    \draw[<->, line width=0.8pt, cSlate] (0.8,-0.6) -- node[below, font=\sffamily\scriptsize, text=cSlate]{Cek kesetaraan visibilitas ($t_{\text{obs}} - t_0$)} (2.8,-0.6);
+    \draw[<->, line width=0.85pt, cBlue] (0.8,-1.3) -- node[below, font=\sffamily\scriptsize\bfseries, text=cBlue]{Waktu pemulihan ($t_r - t_0$)} (10.1,-1.3);
 
-    % Dashed guide lines
-    \draw[dotted, cSlate!60] (t0) -- (0.9,-1.45);
-    \draw[dotted, cBlue!60] (td) -- (3.0,-0.75);
-    \draw[dotted, cTeal!60] (tr) -- (10.9,-1.45);
-  \end{tikzpicture}%
-  }
-  \caption{Garis waktu pengukuran dari satu \textit{read-only observer} menggunakan jam monotonik. Waktu deteksi ($t_d - t_0$) direkam dari aliran \textit{watch} subdetik tanpa menunggu sinyal pengendali, sedangkan pemulihan ($t_r - t_0$) mensyaratkan konfirmasi kecocokan penuh pada pembacaan berikutnya; percobaan yang melampaui 300 detik dicatat sebagai \textit{right-censored}.}
+    % Dotted guide lines
+    \draw[dotted, cSlate!60] (t0) -- (0.8,-1.4);
+    \draw[dotted, cSlate!60] (td) -- (2.8,-0.7);
+    \draw[dotted, cBlue!60] (tr) -- (10.1,-1.4);
+  \end{tikzpicture}
+  \caption{Garis waktu pengukuran dari satu \textit{read-only observer} menggunakan jam monotonik. Waktu $t_{\text{obs}} - t_0$ mencatat visibilitas drift eksternal untuk memverifikasi kesetaraan pengamatan, $t_s$ dan $t_a$ mencatat reaksi internal pengendali, sedangkan pemulihan ($t_r - t_0$) dicatat dari aliran \textit{watch} subdetik beserta konfirmasi dua pembacaan penuh berturut-turut. Untuk skenario \textit{rollback}, interval diukur mulai dari permintaan \textit{rollback} ($t_{0,H}$) hingga selesai ($t_H$).}
   \label{fig:timeline-pengukuran}
 \end{figure}

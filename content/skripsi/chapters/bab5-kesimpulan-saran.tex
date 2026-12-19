@@ -2,44 +2,40 @@
 
 \section{Kesimpulan}
 
-Kami mengevaluasi cakupan deklaratif, beban perawatan kode, \textit{resident footprint} komponen kontrol, mekanisme rollback multi-service, serta waktu respons antara prosedur imperatif-\textit{watch} otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD v2.12.0 pada satu \textit{stack} InvenioRDM multi-service (26 objek Kubernetes).
+Kami mengevaluasi cakupan deklaratif saat manifest berkembang, waktu respons pada kondisi pemicu \textit{watch} yang setara, serta mekanisme \textit{rollback} multi-service antara prosedur imperatif-\textit{watch} otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD v2.12.0 pada satu \textit{stack} InvenioRDM multi-service (26 objek Kubernetes).
 
-\subsection{Temuan Utama}
-\label{subsec:temuan-utama}
-
-Dari 100 percobaan utama (95 teramati penuh, 5 percobaan evolusi manifest imperatif \textit{right-censored}) dan 5 percobaan verifikasi \textit{webhook} rollback (5/5 terkonfirmasi), kami merangkum lima temuan utama:
+Dari 140 percobaan sesi utama (133 teramati penuh, 5 percobaan evolusi manifest imperatif \textit{right-censored}, 2 kegagalan instrumentasi timeout API) dan 10 percobaan ablasi \textit{webhook} \textit{rollback} (5 dengan \textit{sync-wave} aktif + 5 tanpa \textit{sync-wave}), kami merangkum empat kesimpulan utama:
 \begin{enumerate}
-  \item \textbf{Cakupan deklaratif penuh dan efisiensi permukaan kode tanpa operator manusia.} Pada uji evolusi manifest (perubahan label non-selektor \texttt{app.kubernetes.io/part-of}), GitOps memulihkan 5/5 percobaan (median 2,391 detik) bermodal 55 baris YAML deklaratif untuk 26 objek. Sebaliknya, pemeriksa imperatif-\textit{watch} membiarkannya lolos pada seluruh percobaan (0/5) meski sudah menuntut 834 baris Python kustom untuk 4 sumber daya, karena setiap atribut baru menuntut perubahan dan rilis ulang kode \textit{allowlist}.
-  \item \textbf{\textit{Resident footprint} ArgoCD moderat.} Seluruh \textit{control plane} ArgoCD menempati kapasitas latar 0,22--0,24 core CPU dan 698--700 MiB RAM pada klaster tiga node, sedangkan pemeriksa imperatif luar klaster memakai CPU median 0,010 detik per percobaan dan RSS 26,7 MiB. Jejak di bawah seperempat inti CPU dan di bawah 1 GiB RAM menunjukkan bahwa menjalankan ArgoCD pada \textit{stack} multi-service bukan beban sumber daya yang berlebihan.
-  \item \textbf{Latensi rollback GitOps bersumber dari orkestrasi \textit{sync-wave}, bukan sekadar \textit{polling} Git.} Rollback referensi \textit{image} memakan median 25,574 detik pada sesi utama GitOps dan 24,152 detik pada verifikasi \textit{webhook} eksplisit (HTTP 200; \texttt{CompareAppState} selesai 1,7 detik), dibandingkan 1,507 detik pada imperatif-\textit{watch}. Log pengendali membuktikan sekitar 20 detik waktu tunggu pasca-\textit{webhook} berasal dari verifikasi berurutan empat gelombang dependensi (\texttt{sync-wave -1} sampai \texttt{2}) sebelum menerapkan Deployment web pada gelombang \texttt{3}.
-  \item \textbf{Verifikasi waktu respons pada pemicu setara.} Dengan \textit{watch} pada kedua metode, waktu deteksi setara di 0,07--0,13 detik (Holm $p=1{,}000$), sedangkan selisih 4,2--4,3 detik pada studi pendahuluan terbukti berasal dari \textit{polling penalty}. Pada tiga \textit{in-place mutation}, imperatif-\textit{watch} pulih 0,93--1,27 detik lebih cepat (Holm $p=0{,}0156$; Cliff's $\delta = -0{,}96$ hingga $-1{,}00$) karena langsung menerapkan satu objek tanpa perbandingan penuh 26 objek, sementara penghapusan Deployment tidak berbeda signifikan ($p=0{,}0684$).
-  \item \textbf{Dasar rekomendasi adopsi.} GitOps bukan \textit{overengineering} bagi tim yang mengelola \textit{stack} multi-service dan ingin menyingkirkan ketergantungan pada operator manusia tanpa membangun serta merawat mesin rekonsiliasi kustom. Prosedur imperatif tetap memadai hanya pada lingkungan sederhana dengan sedikit objek stabil di mana intervensi manual atau daftar pemeriksaan statis masih dapat diterima.
+  \item \textbf{Cakupan deklaratif penuh saat manifest berkembang.} Pada uji evolusi manifest (perubahan label non-selektor \texttt{app.kubernetes.io/part-of}), GitOps memulihkan 4/4 percobaan valid (median 3,069 detik; \textit{watch} 1,960 detik) tanpa menyentuh kode pengendali. Sebaliknya, pemeriksa imperatif-\textit{watch} berbasis \textit{allowlist} membiarkannya lolos pada seluruh percobaan (0/5, \textit{right-censored}) karena setiap atribut baru menuntut penyuntingan dan rilis ulang kode kontrak.
+  \item \textbf{Keunggulan kecepatan GitOps pada studi lama berasal dari bias \textit{polling}.} Saat kedua metode sama-sama memakai \textit{watch} ($n=15$ pasangan lengkap per skenario), visibilitas eksternal pengamat setara di 0,078--0,126 detik (Holm $p \ge 0{,}1279$). Pada tiga \textit{in-place mutation}, imperatif-\textit{watch} justru pulih 1,3--2,0 detik lebih cepat (Holm $p = 0{,}0005$; Cliff's $\delta = -1{,}00$; presisi \textit{watch} 0,55--0,58 detik vs. 1,84--2,43 detik) karena langsung menerapkan satu objek tanpa perbandingan penuh 26 objek. Pada penghapusan Deployment, kedua metode tidak berbeda signifikan (Holm $p = 0{,}6753$).
+  \item \textbf{Orkestrasi \textit{sync-wave} adalah penyebab utama latensi \textit{rollback} GitOps.} Ablasi \textit{webhook} membuktikan secara kausal bahwa menghapus anotasi \textit{sync-wave} (\texttt{-1..4}) memangkas median \textit{rollback} GitOps dari 24,350 detik menjadi 9,294 detik (pengurangan 15,056 detik atau 61,8\%; presisi \textit{watch} 23,964 detik menjadi 8,200 detik). Sisa $\sim$7,3 detik pasca-\textit{webhook} berasal dari siklus tarik Git, render, dan perbandingan penuh 26 objek di ArgoCD, dibandingkan 1,323 detik pada \texttt{kubectl apply} langsung tanpa validasi dependensi.
+  \item \textbf{Dasar rekomendasi adopsi.} Bagi tim yang mengelola \textit{stack} multi-service yang sering berkembang, GitOps layak diadopsi untuk memperoleh cakupan deklaratif menyeluruh dan orkestrasi dependensi dengan beban latar eksploratif yang moderat ($\sim$0,25 core CPU dan $<$700 MiB RAM pada klaster tiga node). Prosedur imperatif tetap memadai pada lingkungan sederhana dengan sedikit objek stabil yang masih dapat menerima daftar pemeriksaan statis.
 \end{enumerate}
 
-\section{Peta Kapabilitas dan Ringkasan Sumber Daya}
+\section{Peta Kapabilitas dan Status Bukti}
 \label{sec:peta-kapabilitas}
 \label{sec:biaya-overhead}
 
-Tabel~\ref{tab:peta-kapabilitas} memetakan kapabilitas serta batas pengukuran sumber daya agar pembedaan antara bukti terukur dan aspek di luar lingkup tetap jelas.
+Tabel~\ref{tab:peta-kapabilitas} memetakan kapabilitas serta status bukti agar pembedaan antara bukti terukur, catatan eksploratif, dan aspek di luar lingkup tetap jelas.
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Peta kapabilitas, sumber daya, dan status bukti}
+  \caption{Peta kapabilitas dan status bukti}
   \label{tab:peta-kapabilitas}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|}
     \hline
     Dimensi & Mekanisme / komponen & Status bukti & Temuan utama \\
     \hline
-    Evolusi manifest \& kode & Diff penuh \texttt{CompareAppState} (55 YAML) vs. \textit{allowlist} (834 Python) & \texttt{terukur} & Label non-selektor 5/5 vs. 0/5 \\
+    Evolusi manifest & Diff penuh \texttt{CompareAppState} vs. \textit{allowlist} 4 objek & \texttt{terukur} & Label non-selektor 4/4 valid vs. 0/5 \\
     \hline
-    \textit{Resident footprint} & \textit{Control plane} ArgoCD vs. proses \textit{checker} luar klaster & \texttt{terukur} & 0,22--0,24 core, 698--700 MiB vs. 26,7 MiB RSS \\
+    Drift terkelola (\textit{watch}) & \textit{Watch} + \textit{self-heal} vs. \textit{checker} + \texttt{kubectl apply} & \texttt{terukur} & Imp. lebih cepat 1,3--2,0 dtk pada B, C, E ($p=0{,}0005$); D setara ($p=0{,}675$) \\
     \hline
-    Rollback multi-service & \textit{Revert} Git + \textit{sync-wave} ArgoCD vs. \textit{runbook} 1 objek & \texttt{terukur} & 25,574 / 24,152 dtk (\textit{webhook}) vs. 1,507 dtk \\
+    \textit{Rollback} \& ablasi & \textit{Revert} Git + \textit{webhook} (\textit{wave} ON/OFF) vs. \textit{runbook} & \texttt{terukur} & 24,35 dtk (\textit{wave} ON) $\rightarrow$ 9,29 dtk (OFF) vs. 1,32 dtk \\
     \hline
-    Jejak audit \& tinjauan & Riwayat Git, \textit{pull request}, log audit API server & \texttt{mekanisme} & Tidak diukur; di luar lingkup eksperimen \\
+    Beban latar \textit{control plane} & Prometheus 30 dtk (ArgoCD) & \texttt{eksploratif} & $\sim$0,25 core CPU, 675--688 MiB RAM (satuan berbeda dari \texttt{ps}) \\
     \hline
-    Biaya organisasi (TCO) & Hosting Git, CI, lisensi, jam kerja operator & \texttt{luar lingkup} & Tidak diukur; bukan total biaya kepemilikan \\
+    Jejak audit \& TCO & Riwayat Git, \textit{pull request}, log audit API, jam kerja & \texttt{luar lingkup} & Tidak diukur dalam eksperimen ini \\
     \hline
   \end{tabularx}
 \end{table}
@@ -49,9 +45,9 @@ Tabel~\ref{tab:peta-kapabilitas} memetakan kapabilitas serta batas pengukuran su
 
 Penelitian ini memiliki empat keterbatasan utama:
 \begin{enumerate}
-  \item \textbf{Studi kasus tunggal:} pengujian memakai satu klaster RKE2, satu \textit{stack} InvenioRDM, dan satu perangkat GitOps (ArgoCD v2.12.0) dengan kedua metode bergantian sehingga efek periode tidak terpisah penuh.
-  \item \textbf{Batas pengukuran:} \textit{control plane} ArgoCD tetap menyala di latar pada kedua metode (sehingga yang diukur adalah \textit{resident footprint} absolut, bukan selisih konsumsi bersih), metrik Prometheus beresolusi 30 detik, dan sinyal pengendali kedua metode berbeda secara semantik.
-  \item \textbf{Cakupan skenario khusus:} rollback hanya menguji metadata referensi \textit{image} dengan digest sama (tanpa unduh \textit{image} baru), dan uji evolusi manifest hanya menguji satu label non-selektor.
+  \item \textbf{Studi kasus tunggal:} pengujian memakai satu klaster RKE2, satu \textit{stack} InvenioRDM, dan satu perangkat GitOps (ArgoCD v2.12.0, tanpa Flux CD) dengan kedua metode bergantian sehingga efek periode tidak terpisah penuh.
+  \item \textbf{Batas telemetri:} \textit{control plane} ArgoCD tetap menyala di latar pada kedua metode (sehingga beban CPU/memori bersifat eksploratif), stempel waktu operasi ArgoCD beresolusi 1 detik UTC, dan dua percobaan gagal akibat timeout jaringan sementara ke API server.
+  \item \textbf{Cakupan skenario khusus:} \textit{rollback} utama menahan \textit{digest image} tetap untuk mengisolasi latensi \textit{control plane} dari waktu \textit{boot} kontainer ($\sim$130 detik), dan uji evolusi manifest hanya menguji satu label non-selektor.
   \item \textbf{Dimensi organisasi:} jejak audit API server, waktu tinjauan \textit{pull request}, penegakan kebijakan keamanan, dan total biaya kepemilikan tidak diukur.
 \end{enumerate}
 
@@ -71,13 +67,13 @@ Tabel~\ref{tab:lanjutan} merangkum prioritas penelitian lanjutan berdasarkan nil
     \hline
     1 & Replikasi pada minimal tiga \textit{stack} terisolasi & Memisahkan efek urutan dan mengukur varians antar-\textit{stack} & Tinggi \\
     \hline
-    2 & Perbandingan dengan perangkat GitOps lain (misalnya Flux) & Menguji generalitas pola cakupan, \textit{resident footprint}, dan orkestrasi dependensi & Sedang \\
+    2 & Perbandingan dengan perangkat GitOps lain (misalnya Flux CD) & Menguji generalitas pola cakupan, beban latar, dan orkestrasi dependensi & Sedang \\
     \hline
-    3 & Evaluasi dampak variasi jumlah \textit{sync-wave} terhadap RTO rollback & Mengukur kurva kompromi urutan dependensi vs. kecepatan rollback & Rendah \\
+    3 & Uji \textit{rollback} \textit{digest} berbeda dan drift \textit{stateful} (DB/PVC) & Melengkapi isolasi \textit{control plane} dengan dinamika \textit{rolling update} penuh & Sedang \\
     \hline
-    4 & Pengukuran total biaya kepemilikan dan jam kerja perawatan kode & Melengkapi \textit{resident footprint} dengan biaya rekayasa jangka panjang & Sedang \\
+    4 & Pengukuran total biaya kepemilikan dan jam kerja perawatan skrip & Melengkapi catatan beban latar dengan biaya rekayasa jangka panjang & Sedang \\
     \hline
-    5 & Audit log API server dan pengujian kebijakan keamanan & Mengukur jejak audit \textit{out-of-band} dan penegakan kebijakan & Tinggi \\
+    5 & Audit log API server dan penegakan kebijakan (Kyverno/OPA) & Mengukur jejak audit \textit{out-of-band} dan pencegahan drift di gerbang admisi & Tinggi \\
     \hline
   \end{tabularx}
 \end{table}
