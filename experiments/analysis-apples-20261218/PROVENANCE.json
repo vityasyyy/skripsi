@@ -1,0 +1,35 @@
+{
+  "branches": {
+    "no_waves": {
+      "branch": "exp/apparatus-no-hook-nowave-20261218",
+      "object_count": 26,
+      "render_sha256": "2e0c0cd58a545e95247151e67fbf8ce278c973c178be6873147fae548e5e5e44",
+      "source_revision": "7f03b3287fd19157609baa09b0b22d45a17faf92"
+    },
+    "with_waves": {
+      "branch": "exp/apparatus-no-hook-20261203",
+      "object_count": 26,
+      "render_sha256": "804ac4fc0efaa94c298582210eea1475fed94e9e0a1a33147024940e8408b015",
+      "source_revision": "ab7fd096f32e0423d94de9e19ed68d0ab91e83a1"
+    }
+  },
+  "cooldown_seconds": {
+    "main": 30.0,
+    "webhook": 10.0
+  },
+  "core_reps": 15,
+  "edge_reps": 5,
+  "generated_utc": "2026-12-18T13:29:22.876276+00:00",
+  "horizon_seconds": 300.0,
+  "main_batch_id": "apples-live-20261218",
+  "raw_artifact_sha256": {
+    "experiments/live/runs/apples-live-20261218.plan.json": "53635ba23049c4b12a2ffe68d5cd9c27b860a2c580efd4932f9bd53062aff588",
+    "experiments/live/runs/apples-live-20261218.report.json": "7904679e3d684c5a356ca9de2b5e982921fb7dc6441f76d507bec6085a4c9b18",
+    "experiments/live/runs/apples-live-20261218.rows.jsonl": "cd578f4e2ba0b4db522ed27735a7eae9055d0708b448aaa1112b10cdf5bc05fd",
+    "experiments/live/runs/webhook-rollback-nowave-20261218/results.json": "5962514f5597dea5b873f5444836d6f9ccf77346156d1f8c99aa762053418464",
+    "experiments/live/runs/webhook-rollback-waves-20261218/results.json": "89f66c0a3a887879ca1e1da7e50742f3af2e9ed0b4b7e88774c750124ca21157"
+  },
+  "seed": 20261218,
+  "webhook_nowave_batch_id": "webhook-rollback-nowave-20261218",
+  "webhook_waves_batch_id": "webhook-rollback-waves-20261218"
+}

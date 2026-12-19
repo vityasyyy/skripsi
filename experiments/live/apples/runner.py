@@ -204,7 +204,11 @@ def _release_tag(batch_id: str) -> str:
     return "rollback-" + hashlib.sha256(batch_id.encode()).hexdigest()[:8]
 
 
-def _bad_image(contract_value: frozen_module.Frozen, batch_id: str) -> str:
+def _bad_image(
+    contract_value: frozen_module.Frozen, batch_id: str, bad_image_override: str | None = None
+) -> str:
+    if bad_image_override:
+        return bad_image_override
     image = frozen_module.image_from_declaration(contract_value)
     repository, _, digest = image.partition("@")
     if ":" in repository.rsplit("/", 1)[-1]:
@@ -213,17 +217,26 @@ def _bad_image(contract_value: frozen_module.Frozen, batch_id: str) -> str:
     return reference + ("@" + digest if digest else "")
 
 
-def h_reference(contract_value: frozen_module.Frozen, batch_id: str) -> dict:
+def h_reference(
+    contract_value: frozen_module.Frozen, batch_id: str, bad_image_override: str | None = None
+) -> dict:
     good = frozen_module.image_from_declaration(contract_value)
-    bad = _bad_image(contract_value, batch_id)
+    bad = _bad_image(contract_value, batch_id, bad_image_override)
     good_digest = good.split("@", 1)[1] if "@" in good else None
     bad_digest = bad.split("@", 1)[1] if "@" in bad else None
+    same = bad_digest is not None and bad_digest == good_digest
     return {
-        "kind": "image-reference rollback (same digest)",
+        "kind": (
+            "image-reference rollback (same digest)"
+            if same
+            else "image-digest rollback (distinct digest)"
+        ),
         "good_image": good,
         "bad_image": bad,
+        "good_digest": good_digest,
+        "bad_digest": bad_digest,
         "digest": bad_digest or good_digest,
-        "bad_image_equals_good": bad_digest is not None and bad_digest == good_digest,
+        "bad_image_equals_good": same,
     }
 
 
@@ -557,10 +570,11 @@ def _execute_injection(
     stack_repo: str,
     branch_prefix: str,
     experiment_branch: str | None,
+    bad_image_override: str | None = None,
 ) -> None:
     assert state.observer_out is not None
     if cell.scenario == "H":
-        bad_image = _bad_image(contract_value, batch_id)
+        bad_image = _bad_image(contract_value, batch_id, bad_image_override)
         if cell.arm == "imperative":
             atomic_write_json(state.control_dir / "armed.json", {"at": point(clock)})
             state.t0 = point(clock)
@@ -712,6 +726,7 @@ def _collect_audit(
     batch_id: str,
     app: str,
     argocd_namespace: str,
+    bad_image_override: str | None = None,
 ) -> None:
     if state.contract_value is not None and state.contract_value.apply_manifests:
         affected = _scenario_resource(state.contract_value, cell.scenario)
@@ -720,7 +735,9 @@ def _collect_audit(
                 "good": frozen_module.manifest_sha256(state.contract_value.manifest(affected)),
                 "bad": frozen_module.manifest_sha256(
                     frozen_module.apply_manifest(
-                        state.contract_value, affected, _bad_image(state.contract_value, batch_id)
+                        state.contract_value,
+                        affected,
+                        _bad_image(state.contract_value, batch_id, bad_image_override),
                     )
                 ),
             }
@@ -913,6 +930,7 @@ def run_cell(
     branch_prefix: str,
     collect_costs: bool = True,
     experiment_branch: str | None = None,
+    bad_image_override: str | None = None,
 ) -> dict:
     """Run one cell and return its row, preserving evidence on every failure."""
     clock = model.Clock()
@@ -967,6 +985,7 @@ def run_cell(
             stack_repo=stack_repo,
             branch_prefix=branch_prefix,
             experiment_branch=experiment_branch,
+            bad_image_override=bad_image_override,
         )
         _await_endpoints(
             state,
@@ -1020,7 +1039,13 @@ def run_cell(
                 state.observer.stop(Path(str(state.observer_out) + ".stop"))
             )
         _collect_audit(
-            state, cell, clock, batch_id=batch_id, app=app, argocd_namespace=argocd_namespace
+            state,
+            cell,
+            clock,
+            batch_id=batch_id,
+            app=app,
+            argocd_namespace=argocd_namespace,
+            bad_image_override=bad_image_override,
         )
         _teardown_and_reset(
             state,
@@ -1053,7 +1078,7 @@ def run_cell(
                 "coverage": state.coverage,
                 "i_reset": state.i_reset_evidence,
                 "h_reference": (
-                    h_reference(state.contract_value, batch_id)
+                    h_reference(state.contract_value, batch_id, bad_image_override)
                     if cell.scenario == "H" and state.contract_value is not None
                     else None
                 ),

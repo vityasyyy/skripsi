@@ -1,0 +1,165 @@
+{
+  "batch_id": "apples-live-20261218",
+  "measurement": {
+    "method": "Prometheus instant queries at cell start/end via kubectl exec; checker ps snapshots",
+    "observer_excluded": true,
+    "prometheus_scrape_seconds": 30,
+    "resolution_limited": true,
+    "resolution_note": "30 s scrape interval; per-cell counter increments and resident snapshots are resolution-limited and not exact attribution. Zero increments are not evidence of zero events."
+  },
+  "per_arm": {
+    "gitops": {
+      "checker_cpu_seconds_delta": {
+        "median": null,
+        "n": 0,
+        "total": null
+      },
+      "checker_rss_bytes_end": {
+        "median": null,
+        "n": 0
+      },
+      "checker_rss_bytes_start": {
+        "median": null,
+        "n": 0
+      },
+      "cluster_api_resource_objects_gauge": {
+        "median": 0.0,
+        "n": 69,
+        "note": "gauge, not an additive counter; excluded from incremental totals"
+      },
+      "incremental": {
+        "argocd_app_k8s_request_total": {
+          "max": 1275.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 69,
+          "resolution_limited": true,
+          "total": 4957.0,
+          "zero_cells": 57
+        },
+        "argocd_app_reconcile_count": {
+          "max": 318.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 69,
+          "resolution_limited": true,
+          "total": 1632.0,
+          "zero_cells": 53
+        },
+        "argocd_app_reconcile_sum": {
+          "max": 351.43390001915395,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 69,
+          "resolution_limited": true,
+          "total": 1772.4129660613835,
+          "zero_cells": 52
+        },
+        "argocd_cluster_events_total": {
+          "max": 434.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 69,
+          "resolution_limited": true,
+          "total": 2095.0,
+          "zero_cells": 54
+        }
+      },
+      "n_cells": 70,
+      "resident_cpu_cores": {
+        "max": 0.418723783336199,
+        "median": 0.2523387474095653,
+        "min": 0.17791364561722556,
+        "n": 69
+      },
+      "resident_memory_bytes": {
+        "max": 900288512.0,
+        "median": 721502208.0,
+        "min": 602554368.0,
+        "n": 69
+      }
+    },
+    "imperative": {
+      "checker_cpu_seconds_delta": {
+        "median": 0.05000000000000002,
+        "n": 70,
+        "total": 20.72
+      },
+      "checker_rss_bytes_end": {
+        "median": 28016640.0,
+        "n": 70
+      },
+      "checker_rss_bytes_start": {
+        "median": 27754496.0,
+        "n": 70
+      },
+      "cluster_api_resource_objects_gauge": {
+        "median": 0.0,
+        "n": 70,
+        "note": "gauge, not an additive counter; excluded from incremental totals"
+      },
+      "incremental": {
+        "argocd_app_k8s_request_total": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 70,
+          "resolution_limited": true,
+          "total": 0.0,
+          "zero_cells": 70
+        },
+        "argocd_app_reconcile_count": {
+          "max": 284.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 70,
+          "resolution_limited": true,
+          "total": 1619.0,
+          "zero_cells": 57
+        },
+        "argocd_app_reconcile_sum": {
+          "max": 388.2586865518242,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 70,
+          "resolution_limited": true,
+          "total": 2105.973025115207,
+          "zero_cells": 58
+        },
+        "argocd_cluster_events_total": {
+          "max": 404.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 70,
+          "resolution_limited": true,
+          "total": 1700.0,
+          "zero_cells": 56
+        }
+      },
+      "n_cells": 70,
+      "resident_cpu_cores": {
+        "max": 0.36769483365683037,
+        "median": 0.2497453128595289,
+        "min": 0.1315291231932022,
+        "n": 70
+      },
+      "resident_memory_bytes": {
+        "max": 868229120.0,
+        "median": 707477504.0,
+        "min": 566984704.0,
+        "n": 70
+      }
+    }
+  },
+  "seed": 20261218,
+  "warnings": [
+    "gitops: argocd_app_reconcile_count has zero increments in 53 cells",
+    "gitops: argocd_app_reconcile_sum has zero increments in 52 cells",
+    "gitops: argocd_app_k8s_request_total has zero increments in 57 cells",
+    "gitops: argocd_cluster_events_total has zero increments in 54 cells",
+    "imperative: argocd_app_reconcile_count has zero increments in 57 cells",
+    "imperative: argocd_app_reconcile_sum has zero increments in 58 cells",
+    "imperative: argocd_app_k8s_request_total has zero increments in 70 cells",
+    "imperative: argocd_cluster_events_total has zero increments in 56 cells"
+  ]
+}

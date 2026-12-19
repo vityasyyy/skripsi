@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -24,6 +25,26 @@ TERMINAL_STATUSES = {
     "arm_state_mismatch",
     "failure",
 }
+
+
+def _relative_point(point: dict | None, origin: dict | None) -> float | None:
+    if not isinstance(point, dict) or not isinstance(origin, dict):
+        return None
+    if point.get("mono") is not None and origin.get("mono") is not None:
+        return relative(point.get("mono"), origin.get("mono"))
+    p_utc = point.get("utc")
+    o_utc = origin.get("utc")
+    if isinstance(p_utc, str) and isinstance(o_utc, str):
+        try:
+            delta = (
+                datetime.fromisoformat(p_utc.replace("Z", "+00:00"))
+                - datetime.fromisoformat(o_utc.replace("Z", "+00:00"))
+            ).total_seconds()
+        except ValueError:
+            return None
+        else:
+            return delta
+    return None
 
 
 def placeholder_frozen(
@@ -136,11 +157,19 @@ def format_row(
         "recovery": recovery,
         "recovery_status": recovery.get("status", "not_observed"),
         "recovery_seconds": relative(recovery.get("first_mono"), t0_mono),
+        "recovery_watch_seconds": relative(recovery.get("watch_first_mono"), t0_mono),
         "recovery_confirm_seconds": relative(recovery.get("confirmed_mono"), t0_mono),
         "rollback_request": rollback_request,
         "rollback": rollback,
         "rollback_seconds": relative(rollback.get("first_mono"), rollback_mono),
+        "rollback_watch_seconds": relative(rollback.get("watch_first_mono"), rollback_mono),
         "rollback_confirm_seconds": relative(rollback.get("confirmed_mono"), rollback_mono),
+        "controller_signal_seconds": _relative_point(
+            audit_evidence.get("t_s"), rollback_request if cell.scenario == "H" else t0
+        ),
+        "controller_write_seconds": _relative_point(
+            audit_evidence.get("t_a"), rollback_request if cell.scenario == "H" else t0
+        ),
         "corrector": corrector,
         "apply_mode": "full-manifest" if corrector == "imperative" else "argocd-sync",
         "apply_manifest_sha256": apply_hashes,
@@ -283,7 +312,7 @@ def build_report(batch_id: str, plan: dict, rows: list, cooldowns: list, out: Pa
     )
     h_references = [row.get("h_reference") for row in h_rows if row.get("h_reference")]
     h_reference_ok = bool(h_references) and all(
-        item.get("bad_image_equals_good") is True for item in h_references
+        bool(item.get("good_image")) and bool(item.get("bad_image")) for item in h_references
     )
     reset_ok = (
         bool(analyzed)

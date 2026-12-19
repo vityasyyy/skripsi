@@ -122,14 +122,14 @@
 \nomenclature[004]{\textit{Control plane}}{Kumpulan komponen pengendali (\textit{controller}, \textit{repo-server}, API server, Redis) yang menjalankan siklus rekonsiliasi}
 \nomenclature[005]{\textit{Drift}}{Penyimpangan antara kondisi aktual (\textit{actual state}) klaster dan deklarasi acuan (\textit{desired state})}
 \nomenclature[006]{\textit{Field}}{Atribut konfigurasi pada objek Kubernetes yang diperiksa kesetaraannya}
-\nomenclature[007]{\textit{Frozen manifest}}{Satu hasil render manifest tetap dengan sidik SHA-256 tunggal yang dipakai bersama kedua metode}
+\nomenclature[007]{\textit{Frozen manifest}}{Satu hasil render manifest tetap dengan hash SHA-256 tunggal yang dipakai bersama kedua metode}
 \nomenclature[008]{GitOps}{Paradigma manajemen infrastruktur yang menjadikan repositori Git sebagai \textit{single source of truth} dengan agen rekonsiliasi otomatis}
 \nomenclature[009]{Holm}{Metode koreksi nilai $p$ untuk pengujian jamak agar peluang positif palsu tetap terkendali}
 \nomenclature[010]{HPA}{\textit{Horizontal Pod Autoscaler}: pengendali Kubernetes yang mengatur jumlah replika berdasarkan beban}
 \nomenclature[011]{IaC}{\textit{Infrastructure-as-Code}: praktik mendefinisikan infrastruktur melalui berkas konfigurasi berversi}
 \nomenclature[012]{Imperatif}{Pendekatan pengelolaan yang menjalankan perintah eksplisit (\texttt{kubectl}) untuk mengubah kondisi klaster}
-\nomenclature[013]{\textit{Read-only observer}}{Proses pengamat terpisah tanpa kredensial tulis yang mencatat waktu deteksi dan pemulihan kedua metode}
-\nomenclature[014]{\textit{Resident footprint}}{Kapasitas CPU dan memori latar yang ditempati komponen pengendali selama berjalan di klaster}
+\nomenclature[013]{\textit{Read-only observer}}{Proses pengamat terpisah tanpa kredensial tulis yang mencatat visibilitas drift ($t_{\text{obs}}$) dan pemulihan ($t_r$) kedua metode}
+\nomenclature[014]{\textit{Resident footprint}}{Beban latar tetap CPU dan memori yang ditempati komponen pengendali selama berjalan di klaster}
 \nomenclature[015]{\textit{Right-censored}}{Pengamatan yang mencapai batas \textit{horizon} 300 detik sebelum peristiwa terjadi; durasi pastinya diketahui melebihi 300 detik dan tidak diisi nol}
 \nomenclature[016]{\textit{Runbook}}{Skrip atau prosedur operasional tetap untuk memulihkan konfigurasi}
 \nomenclature[017]{\textit{Self-heal}}{Koreksi otomatis oleh agen rekonsiliasi ketika kondisi aktual klaster menyimpang dari deklarasi}
@@ -141,6 +141,34 @@
 \titlepageind
 \approvalpage
 \declarepage
+
+\motto
+\begin{flushright}
+\textit{``Ukur terlebih dahulu sebelum menyimpulkan; pisahkan asumsi dari bukti.''}
+\end{flushright}
+
+\acknowledment
+\begin{flushright}
+Skripsi ini dipersembahkan untuk orang tua, keluarga, dosen pembimbing, dan rekan-rekan yang selalu memberi dukungan selama proses penelitian.
+\end{flushright}
+
+\preface
+Puji syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa atas terselesaikannya skripsi berjudul \textit{Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}. Skripsi ini disusun sebagai salah satu syarat memperoleh gelar Sarjana Komputer pada Program Studi Ilmu Komputer, Departemen Ilmu Komputer dan Elektronika, Fakultas Matematika dan Ilmu Pengetahuan Alam, Universitas Gadjah Mada.
+
+Penulis menyampaikan terima kasih kepada:
+\begin{enumerate}
+  \item Bapak Guntur Budi Herwanto, S.Kom., M.Cs., selaku dosen pembimbing yang telah membimbing arah metodologi, rancangan eksperimen, dan penulisan naskah ini;
+  \item Bapak Arif Nurwidyantoro, S.Kom., M.Cs., Ph.D., dan Bapak Faizal Makhrus, S.Kom., M.Sc., Ph.D., selaku tim penguji atas masukan dan evaluasi terhadap penelitian ini;
+  \item Orang tua, keluarga, serta rekan-rekan mahasiswa Ilmu Komputer UGM atas dukungan dan diskusi sepanjang pengerjaan tugas akhir ini.
+\end{enumerate}
+
+Penulis menyadari naskah ini masih memiliki keterbatasan. Masukan yang membangun sangat diharapkan agar penelitian ini bermanfaat bagi praktisi maupun peneliti selanjutnya.
+
+\vspace{1.2cm}
+\begin{flushright}
+Yogyakarta, Desember 2026\\[1.5cm]
+Muhammad Argya Vityasy
+\end{flushright}
 
 \tableofcontents
 \clearpage
@@ -154,31 +182,31 @@
 \lambang
 
 \abstractind
-Banyak tim operasional ragu mengadopsi GitOps karena menganggapnya \textit{overengineering} untuk klaster Kubernetes skala menengah dan memilih bertahan pada alur imperatif berbasis \texttt{kubectl}. Keputusan ini jarang dilandasi bukti empiris yang menimbang potensi penuh GitOps, yakni otomatisasi tanpa operator manusia, cakupan deklaratif menyeluruh, dan orkestrasi dependensi, terhadap jejak sumber daya \textit{control plane} serta biaya rekayasa untuk meniru otomatisasi serupa secara imperatif.
+Banyak tim operasional ragu mengadopsi GitOps karena menganggapnya berlebihan (\textit{overengineering}) bagi klaster Kubernetes skala menengah dan memilih bertahan pada prosedur imperatif berbasis \texttt{kubectl}. Di sisi lain, sebagian besar studi sebelumnya membandingkan GitOps terhadap alur manual atau \textit{polling} berkala, sehingga keunggulan kecepatan GitOps tercampur dengan bias pemicu.
 
-Kami merancang eksperimen komparatif terkontrol pada satu \textit{stack} InvenioRDM multi-service (26 objek Kubernetes) untuk memetakan kompromi kedua paradigma. Agar hasil tidak terpengaruh kecepatan reaksi operator manusia maupun jeda pemeriksaan berkala, alur imperatif diotomasi melalui proses pemeriksa mandiri berbasis \textit{watch} (834 baris kode Python) yang menjalankan \textit{runbook} \texttt{kubectl}, sedangkan metode GitOps memakai ArgoCD v2.12.0 dengan \textit{auto-sync} dan \textit{self-heal} aktif (55 baris YAML deklaratif). Keduanya merujuk satu \textit{frozen manifest} (SHA-256 identik) dan diamati bergantian oleh satu \textit{read-only observer} terpisah (\textit{watch stream} subdetik dengan konfirmasi penuh tiap 1 detik) dalam urutan acak berdasarkan \textit{seed} tercatat.
+Kami merancang eksperimen komparatif terkontrol pada satu \textit{stack} InvenioRDM multi-service (26 objek Kubernetes) untuk memetakan kompromi kedua paradigma secara adil. Agar hasil bebas dari variasi operator manusia maupun jeda \textit{polling}, prosedur imperatif diotomasi lewat pemeriksa mandiri berbasis \textit{watch} yang menjalankan \textit{runbook} \texttt{kubectl}, sedangkan metode GitOps memakai ArgoCD v2.12.0 dengan \textit{auto-sync} dan \textit{self-heal} aktif. Keduanya merujuk satu \textit{frozen manifest} (hash SHA-256 identik) dan diamati bergantian oleh satu \textit{read-only observer} terpisah dalam urutan acak berpasangan.
 
-Eksperimen utama mencakup 100 percobaan: 80 percobaan pada empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori), 10 percobaan uji evolusi manifest melalui perubahan label non-selektor, serta 10 percobaan rollback referensi \textit{image}. Data ini dilengkapi 5 percobaan verifikasi \textit{webhook} Git nyata pada rollback GitOps serta pembedahan kode sumber ArgoCD v2.12.0.
+Eksperimen utama mencakup 140 percobaan: 120 percobaan pada empat skenario drift terkelola ($n=15$ pasangan/skenario), 10 percobaan uji evolusi manifest melalui perubahan label non-selektor, dan 10 percobaan \textit{rollback} referensi \textit{image}. Data ini dilengkapi 10 percobaan ablasi \textit{webhook} eksplisit pada \textit{rollback} GitOps (5 dengan \textit{sync-wave} aktif dan 5 tanpa \textit{sync-wave}) serta bedah kode ArgoCD v2.12.0.
 
-Dari 100 percobaan utama, 95 teramati penuh dan lima percobaan evolusi manifest pada metode imperatif berakhir \textit{right-censored}. Saat satu label baru (\texttt{app.kubernetes.io/part-of}) berada pada deklarasi tanpa mengubah kode pemeriksa, GitOps memulihkannya pada 5/5 percobaan (median 2,391 detik), sedangkan pemeriksa imperatif berbasis \textit{allowlist} membiarkannya lolos pada seluruh percobaan (0/5). Untuk menjalankan proteksi penuh atas 26 objek, \textit{control plane} ArgoCD menempati \textit{resident footprint} sebesar 0,22--0,24 core CPU dan 698--700 MiB memori pada klaster tiga node, sedangkan proses pemeriksa imperatif luar klaster memakai 0,010 detik CPU per percobaan dan 26,7 MiB RSS. Pada rollback referensi \textit{image}, GitOps memerlukan median 25,574 detik pada sesi utama dan 24,152 detik dengan pengiriman \textit{webhook} eksplisit (HTTP 200; \texttt{CompareAppState} selesai 1,7 detik), dibandingkan 1,507 detik pada imperatif-\textit{watch}; log pengendali membuktikan sekitar 20 detik waktu tunggu berasal dari orkestrasi \textit{sync-wave} berurutan (\texttt{-1} hingga \texttt{3}) lintas 26 objek, bukan sekadar menunggu jadwal sinkronisasi berkala. Pada verifikasi waktu empat skenario drift terkelola, deteksi kedua metode setara di 0,07--0,13 detik (Holm $p=1{,}000$), sementara pemulihan imperatif-\textit{watch} lebih cepat 0,93--1,27 detik pada tiga \textit{in-place mutation} (Holm $p=0{,}0156$) dan tidak berbeda signifikan pada penghapusan Deployment ($p=0{,}0684$).
+Dari 140 percobaan utama, 133 teramati penuh, 5 percobaan evolusi manifest imperatif berakhir \textit{right-censored}, dan 2 percobaan GitOps gagal instrumentasi akibat timeout sementara API server. Saat satu label baru (\texttt{app.kubernetes.io/part-of}) berada pada deklarasi tanpa menyunting kode pemeriksa, GitOps memulihkannya pada 4/4 percobaan valid (median 3,069 detik; \textit{watch} 1,960 detik), sedangkan pemeriksa imperatif berbasis \textit{allowlist} membiarkannya lolos seluruhnya (0/5). Pada empat skenario drift terkelola, visibilitas eksternal pengamat setara di 0,078--0,126 detik (Holm $p \ge 0{,}1279$), sedangkan pemulihan imperatif-\textit{watch} lebih cepat 1,3--2,0 detik pada tiga \textit{in-place mutation} (Holm $p=0{,}0005$; Cliff's $\delta=-1{,}00$; terkonfirmasi pada presisi \textit{watch} 0,55--0,58 detik vs. 1,84--2,43 detik) dan tidak berbeda signifikan pada penghapusan Deployment ($p=0{,}6753$). Pada \textit{rollback}, ablasi \textit{webhook} membuktikan secara kausal bahwa menghapus anotasi \textit{sync-wave} (\texttt{-1..4}) memangkas median durasi GitOps dari 24,350 detik menjadi 9,294 detik (-61,8\%), dibandingkan 1,323 detik pada imperatif-\textit{watch}. Catatan eksploratif menunjukkan \textit{control plane} ArgoCD menempati beban latar $\sim$0,25 core CPU dan $<$700 MiB RAM pada klaster tiga node.
 
-Hasil ini menunjukkan bahwa GitOps bukan sekadar \textit{overengineering} bagi \textit{stack} multi-service. Nilai utamanya terletak pada peniadaan operator manusia sekaligus penghapusan beban perawatan skrip \textit{allowlist} kustom yang rapuh saat manifest berkembang, dengan \textit{resident footprint} yang moderat dan terprediksi.
+Hasil ini menunjukkan bahwa nilai utama GitOps pada \textit{stack} multi-service terletak pada cakupan deklaratif penuh saat manifest berkembang dan orkestrasi dependensi lintas objek, bukan pada keunggulan kecepatan mentah.
 \par\vspace{0.1cm}
-\noindent\textbf{Kata Kunci:} penyimpangan konfigurasi, Kubernetes, GitOps, prosedur imperatif otomatis, \textit{resident footprint}, \textit{sync-wave}
+\noindent\textbf{Kata Kunci:} penyimpangan konfigurasi, Kubernetes, GitOps, prosedur imperatif otomatis, ablasi \textit{sync-wave}, ArgoCD
 \endabstractind
 
 \abstracteng
-Operations teams often hesitate to adopt GitOps, viewing it as overengineering for medium-scale Kubernetes clusters and preferring imperative \texttt{kubectl} workflows. This choice is rarely grounded in empirical evidence that weighs GitOps's full potential, including human-out-of-the-loop automation, full declarative coverage, and dependency orchestration, against its control-plane resource footprint and the engineering effort required to replicate comparable automation imperatively.
+Operations teams often hesitate to adopt GitOps, viewing it as overengineering for medium-scale Kubernetes clusters and preferring imperative \texttt{kubectl} workflows. Conversely, prior evaluations largely compare GitOps against manual or periodic polling baselines, confounding reconciliation architecture with trigger latency.
 
-We conduct a controlled comparative experiment on a multi-service InvenioRDM stack (26 Kubernetes objects) to map these trade-offs directly. To remove human reaction time and periodic polling delay, the imperative workflow is automated with a standalone watch-based checker (834 lines of Python) executing a fixed \texttt{kubectl} runbook, while the GitOps workflow runs ArgoCD v2.12.0 with \textit{auto-sync} and \textit{self-heal} enabled (55 lines of declarative YAML). Both reference a single frozen manifest (identical SHA-256) and alternate in randomized seeded order under a separate read-only observer (sub-second watch stream with 1-second full-state confirmation).
+We conduct a controlled comparative experiment on a multi-service InvenioRDM stack (26 Kubernetes objects) to isolate these trade-offs. To eliminate human reaction variance and polling delay, the imperative workflow is automated with an external watch-based checker executing a fixed \texttt{kubectl} runbook, while GitOps runs ArgoCD v2.12.0 with \textit{auto-sync} and \textit{self-heal} enabled. Both reference a single frozen manifest (identical SHA-256) and alternate in randomized paired order under a separate read-only observer.
 
-The main experiment comprises 100 runs: 80 runs across four managed drift scenarios (image-tag drift, ConfigMap drift, Deployment deletion, and memory-limit drift), 10 runs for a manifest-evolution boundary test via a non-selector label mutation, and 10 runs for image-reference rollback. We supplement this dataset with 5 explicit Git webhook rollback verification runs and a source-code analysis of ArgoCD v2.12.0.
+The main experiment comprises 140 runs: 120 runs across four managed drift scenarios ($n=15$ pairs per scenario), 10 runs for a manifest-evolution test via a non-selector label mutation, and 10 runs for image-reference rollback. We supplement this with 10 explicit webhook rollback ablation runs (5 with \textit{sync-wave} annotations enabled and 5 with \textit{sync-wave} annotations removed) and a source-level analysis of ArgoCD v2.12.0.
 
-Of the 100 main runs, 95 completed for full timing analysis while five imperative manifest-evolution runs were right-censored. When a declared non-selector label (\texttt{app.kubernetes.io/part-of}) drifted without modifying checker code, GitOps recovered 5/5 runs (median 2.391 s), whereas the allowlist-based imperative checker missed all 5 runs (0/5). Across 50 runs per method, ArgoCD's resident control plane consumed a median background load of 0.2215--0.2405 CPU cores and 697.5--699.9 MiB memory, compared to 0.010 s median CPU per run and 26.7 MiB RSS for the external imperative checker. On image-reference rollback, GitOps took a median of 25.574 s in the main batch and 24.152 s with explicit webhook delivery (HTTP 200; \texttt{CompareAppState} in 1.7 s), versus 1.507 s for imperative-watch; controller logs confirm that roughly 20 s of post-webhook latency stems from ordered \textit{sync-wave} orchestration (waves \texttt{-1} through \texttt{3}) across all 26 objects rather than periodic polling. In timing verification across the four managed drift scenarios, detection was equivalent at 0.07--0.13 s (Holm $p=1.000$), while imperative-watch recovered 0.93--1.27 s faster on three in-place mutations (Holm $p=0.0156$) with no significant difference on Deployment deletion ($p=0.0684$).
+Of 140 main runs, 133 completed for full timing analysis, 5 imperative manifest-evolution runs were right-censored, and 2 GitOps runs failed instrumentation due to transient API timeouts. When a declared non-selector label (\texttt{app.kubernetes.io/part-of}) drifted without editing checker code, GitOps recovered 4/4 valid runs (median 3.069 s; watch 1.960 s), whereas the allowlist-based imperative checker missed all 5 (0/5). Across the four managed drift scenarios, external observer visibility was equivalent at 0.078--0.126 s (Holm $p \ge 0.1279$), while imperative-watch recovered 1.3--2.0 s faster on three in-place mutations (Holm $p=0.0005$; Cliff's $\delta=-1.00$; confirmed at sub-second watch precision: 0.55--0.58 s vs.\ 1.84--2.43 s) with no significant difference on Deployment deletion ($p=0.6753$). On rollback, webhook ablation causally demonstrates that removing \textit{sync-wave} annotations (\texttt{-1..4}) cuts median GitOps rollback from 24.350 s to 9.294 s (-61.8\%), versus 1.323 s for imperative-watch. Exploratory telemetry indicates ArgoCD's resident control plane occupies $\sim$0.25 CPU cores and $<$700 MiB RAM on a three-node cluster.
 
-These findings indicate that GitOps is not mere overengineering for multi-service stacks. Its practical value lies in eliminating both human-in-the-loop operations and brittle custom allowlist maintenance while guaranteeing full declarative coverage and dependency-ordered orchestration at a modest, predictable control-plane footprint.
+These findings show that GitOps's primary value for multi-service stacks lies in full declarative coverage under manifest evolution and ordered dependency orchestration, rather than raw recovery speed.
 \par\vspace{0.1cm}
-\noindent\textbf{Keywords:} configuration drift, Kubernetes, GitOps, automated imperative procedure, resource utilization, sync waves
+\noindent\textbf{Keywords:} configuration drift, Kubernetes, GitOps, automated imperative procedure, sync-wave ablation, ArgoCD
 \endabstracteng
 
 %------------------------------------------------------------

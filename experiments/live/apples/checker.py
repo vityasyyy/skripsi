@@ -28,7 +28,7 @@ import transport
 from apples import frozen as frozen_module
 
 REAPPLY_COOLDOWN_SECONDS = 5.0
-CONTROL_POLL_SECONDS = 0.25
+CONTROL_POLL_SECONDS = 0.02
 
 
 class CheckerError(Exception):

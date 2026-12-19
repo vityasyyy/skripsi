@@ -1,0 +1,146 @@
+{
+  "batch_id": "webhook-rollback-waves-20261218",
+  "experiment_branch": "exp/apparatus-no-hook-20261203",
+  "source_revision": "ab7fd096f32e0423d94de9e19ed68d0ab91e83a1",
+  "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-1eecc879@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+  "reps": 5,
+  "observed": 5,
+  "rollback_seconds": {
+    "values": [
+      20.1169,
+      25.88,
+      24.3497,
+      25.1192,
+      22.9575
+    ],
+    "median": 24.3497,
+    "min": 20.1169,
+    "max": 25.88
+  },
+  "rollback_watch_seconds": {
+    "values": [
+      19.8079,
+      25.0441,
+      24.055,
+      23.9641,
+      22.0589
+    ],
+    "median": 23.9641,
+    "min": 19.8079,
+    "max": 25.0441
+  },
+  "git_revert_push_seconds": {
+    "values": [
+      2.0302,
+      2.2545,
+      2.0979,
+      1.9258,
+      1.9003
+    ],
+    "median": 2.0302
+  },
+  "post_webhook_to_rollback_seconds": {
+    "values": [
+      17.9796,
+      23.5301,
+      22.1581,
+      23.1005,
+      20.934
+    ],
+    "median": 22.1581,
+    "min": 17.9796,
+    "max": 23.5301
+  },
+  "rows": [
+    {
+      "run_id": "webhook-rollback-waves-20261218-H-webhook-r01",
+      "rep": 1,
+      "branch": "exp/rollback-webhook-rollback-waves-20261218-r01",
+      "experiment_branch": "exp/apparatus-no-hook-20261203",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-1eecc879@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "4044ae77d0388ce30f592285f048fbd61ef2694a",
+      "revert_commit": "b5dfc539b83d2d13ab6d4a8913893f48e2db7df3",
+      "status": "confirmed",
+      "rollback_seconds": 20.1169,
+      "rollback_watch_seconds": 19.8079,
+      "rollback_confirm_seconds": 21.1349,
+      "git_revert_push_seconds": 2.0302,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.107,
+      "post_webhook_to_rollback_seconds": 17.9796,
+      "post_webhook_to_rollback_watch_seconds": 17.6706
+    },
+    {
+      "run_id": "webhook-rollback-waves-20261218-H-webhook-r02",
+      "rep": 2,
+      "branch": "exp/rollback-webhook-rollback-waves-20261218-r02",
+      "experiment_branch": "exp/apparatus-no-hook-20261203",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-1eecc879@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "0f86cabd3edd5306364e9a0846a920f7371b9b40",
+      "revert_commit": "3810d3a6cf90afb871e4e8b1a8e8cce884ce841f",
+      "status": "confirmed",
+      "rollback_seconds": 25.88,
+      "rollback_watch_seconds": 25.0441,
+      "rollback_confirm_seconds": 26.887,
+      "git_revert_push_seconds": 2.2545,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.0953,
+      "post_webhook_to_rollback_seconds": 23.5301,
+      "post_webhook_to_rollback_watch_seconds": 22.6942
+    },
+    {
+      "run_id": "webhook-rollback-waves-20261218-H-webhook-r03",
+      "rep": 3,
+      "branch": "exp/rollback-webhook-rollback-waves-20261218-r03",
+      "experiment_branch": "exp/apparatus-no-hook-20261203",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-1eecc879@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "10a41245b8263d1fe46f7e867500d8f9ce0db333",
+      "revert_commit": "af0677aa9846b2cbe29e5da264be3e734cf044da",
+      "status": "confirmed",
+      "rollback_seconds": 24.3497,
+      "rollback_watch_seconds": 24.055,
+      "rollback_confirm_seconds": 25.3639,
+      "git_revert_push_seconds": 2.0979,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.0937,
+      "post_webhook_to_rollback_seconds": 22.1581,
+      "post_webhook_to_rollback_watch_seconds": 21.8634
+    },
+    {
+      "run_id": "webhook-rollback-waves-20261218-H-webhook-r04",
+      "rep": 4,
+      "branch": "exp/rollback-webhook-rollback-waves-20261218-r04",
+      "experiment_branch": "exp/apparatus-no-hook-20261203",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-1eecc879@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "3877b1c764d1a094d748a72c77ea01756b65313d",
+      "revert_commit": "cb8e02869ed94943d6b6728e5d153a9e2ef86c4f",
+      "status": "confirmed",
+      "rollback_seconds": 25.1192,
+      "rollback_watch_seconds": 23.9641,
+      "rollback_confirm_seconds": 26.1311,
+      "git_revert_push_seconds": 1.9258,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.0928,
+      "post_webhook_to_rollback_seconds": 23.1005,
+      "post_webhook_to_rollback_watch_seconds": 21.9455
+    },
+    {
+      "run_id": "webhook-rollback-waves-20261218-H-webhook-r05",
+      "rep": 5,
+      "branch": "exp/rollback-webhook-rollback-waves-20261218-r05",
+      "experiment_branch": "exp/apparatus-no-hook-20261203",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-1eecc879@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "95d400bbc79fd490c4cf5bdd535c38bfbb3c5049",
+      "revert_commit": "8143c47413187a333f61f28f85061beb1384863c",
+      "status": "confirmed",
+      "rollback_seconds": 22.9575,
+      "rollback_watch_seconds": 22.0589,
+      "rollback_confirm_seconds": 24.0078,
+      "git_revert_push_seconds": 1.9003,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.1231,
+      "post_webhook_to_rollback_seconds": 20.934,
+      "post_webhook_to_rollback_watch_seconds": 20.0354
+    }
+  ]
+}

@@ -2,52 +2,36 @@
   \centering
   \definecolor{cBlue}{HTML}{1D4ED8}
   \definecolor{cSlate}{HTML}{334155}
-  \definecolor{cOrange}{HTML}{C2410C}
-  \definecolor{cTeal}{HTML}{0F766E}
-  \definecolor{cPurple}{HTML}{6D28D9}
-  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\sffamily\footnotesize,
     >=Stealth,
-    root/.style={draw=cBlue!85, fill=cBlue!10, rounded corners=5pt, line width=0.9pt, align=center, minimum width=6.4cm, inner sep=7pt},
-    branch/.style={draw=#1!75, fill=#1!5, rounded corners=4pt, line width=0.8pt, align=center, minimum width=3.3cm, minimum height=1.85cm, inner sep=5pt},
-    arr/.style={->, line width=0.85pt, draw=black!70}
+    root/.style={draw=cBlue!80, fill=cBlue!5, rounded corners=3pt, line width=0.85pt, align=center, minimum width=9.6cm, inner sep=6pt},
+    branch/.style={draw=cSlate!70, fill=white, rounded corners=2pt, line width=0.75pt, align=center, minimum width=4.1cm, minimum height=1.35cm, inner sep=5pt},
+    arr/.style={->, line width=0.85pt, draw=cSlate}
   ]
-
     \node[root] (top) {%
-      \textbf{Total Korpus Eksperimen Utama: 100 Percobaan + 5 Verifikasi \textit{Webhook}}\\
-      {\scriptsize 95 teramati penuh $\cdot$ 5 \textit{right-censored} (evolusi manifest imperatif) $\cdot$ 0 \texttt{detection\_missed}}};
+      \textbf{Data Eksperimen Utama (140 Percobaan) + Ablasi \textit{Webhook} (10 Percobaan)}\\
+      {\scriptsize Empat skenario drift terkelola ($n=15$/metode), evolusi label ($n=5$), \textit{rollback} ($n=5$ + ablasi \textit{sync-wave})}};
 
-    \node[branch=cTeal, below=1.0cm of top, xshift=-5.4cm] (b1) {%
-      \textbf{§4.2 Evolusi Manifest}\\[-1pt]
+    \node[branch, below=1.0cm of top, xshift=-4.5cm] (b1) {%
+      \textbf{Dimensi 1: Evolusi Manifest}\\
       {\scriptsize 10 percobaan (2 $\times$ 5)}\\
-      {\scriptsize Label \texttt{part-of} non-selektor}\\
-      {\scriptsize\textbf{5/5 vs. 0/5} $\cdot$ 55 YAML vs. 834 Py}};
+      {\scriptsize Cakupan deklaratif vs. \textit{allowlist}}};
 
-    \node[branch=cPurple, right=0.35cm of b1] (b2) {%
-      \textbf{§4.3 Sumber Daya}\\[-1pt]
-      {\scriptsize 50 + 50 percobaan}\\
-      {\scriptsize Prometheus 30 dtk + \texttt{ps}}\\
-      {\scriptsize\textbf{$\sim$0,23 core, $\sim$700 MiB} vs. 26,7 MiB}};
+    \node[branch, below=1.0cm of top] (b2) {%
+      \textbf{Dimensi 2: Waktu Respons}\\
+      {\scriptsize 120 percobaan (4 $\times$ 2 $\times$ 15)}\\
+      {\scriptsize Wilcoxon + Holm + Cliff's $\delta$}};
 
-    \node[branch=cOrange, right=0.35cm of b2] (b3) {%
-      \textbf{§4.4 Rollback}\\[-1pt]
-      {\scriptsize 10 utama + 5 \textit{webhook}}\\
-      {\scriptsize HTTP 200 \texttt{/api/webhook}}\\
-      {\scriptsize\textbf{25,6 / 24,2 dtk} vs. 1,5 dtk}};
-
-    \node[branch=cBlue, right=0.35cm of b3] (b4) {%
-      \textbf{§4.5 Verifikasi Waktu}\\[-1pt]
-      {\scriptsize 80 percobaan (4 $\times$ 2 $\times$ 10)}\\
-      {\scriptsize Wilcoxon + Holm + Cliff's $\delta$}\\
-      {\scriptsize Deteksi setara; pulih $\sim$1 dtk}};
+    \node[branch, below=1.0cm of top, xshift=4.5cm] (b3) {%
+      \textbf{Dimensi 3: \textit{Rollback} \& Ablasi}\\
+      {\scriptsize 10 utama + 10 \textit{webhook} (ON/OFF)}\\
+      {\scriptsize Isolasi efek \textit{Sync Waves}}};
 
     \draw[arr] (top.south) -- ++(0,-0.45) -| (b1.north);
-    \draw[arr] (top.south) -- ++(0,-0.45) -| (b2.north);
+    \draw[arr] (top.south) -- (b2.north);
     \draw[arr] (top.south) -- ++(0,-0.45) -| (b3.north);
-    \draw[arr] (top.south) -- ++(0,-0.45) -| (b4.north);
-  \end{tikzpicture}%
-  }
-  \caption{Pemetaan korpus 100 percobaan utama dan 5 verifikasi \textit{webhook} ke empat dimensi evaluasi pada Bab IV. Setiap kelompok dianalisis terpisah sesuai konstruknya tanpa mencampurkan uji evolusi manifest, utilisasi sumber daya, rollback, dan verifikasi waktu drift terkelola.}
+  \end{tikzpicture}
+  \caption{Pemetaan data eksperimen utama dan sesi ablasi \textit{webhook} ke tiga dimensi evaluasi pada Bab IV. Catatan eksploratif beban latar \textit{control plane} dilaporkan terpisah sebagai konteks operasional.}
   \label{fig:alur-analisis}
 \end{figure}

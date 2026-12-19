@@ -1,0 +1,1138 @@
+{
+  "arms": [
+    "gitops",
+    "imperative"
+  ],
+  "batch_id": "apples-live-20261218",
+  "cells": [
+    {
+      "arm": "gitops",
+      "index": 0,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 1,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 2,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 3,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 4,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 5,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 6,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 7,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 8,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 9,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 10,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 11,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 12,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 13,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 14,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 15,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 16,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 17,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 18,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 19,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 20,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 21,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 22,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 23,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 24,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 25,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 26,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 27,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 28,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 29,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 30,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 31,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 32,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 33,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 34,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 35,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 36,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 37,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 38,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 39,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 40,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 41,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 42,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 43,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 44,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 45,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 46,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 47,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 48,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "C"
+    },
+    {
+      "arm": "imperative",
+      "index": 49,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "C"
+    },
+    {
+      "arm": "gitops",
+      "index": 50,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 51,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 52,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 53,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 54,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 55,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 56,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 57,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 58,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 59,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 60,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 61,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 62,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 63,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 64,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 65,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 66,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 67,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 68,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 69,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 70,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 71,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 72,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 73,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 74,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 75,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 76,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 77,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "D"
+    },
+    {
+      "arm": "imperative",
+      "index": 78,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 79,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "D"
+    },
+    {
+      "arm": "gitops",
+      "index": 80,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 81,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 82,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 83,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 84,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 85,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 86,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 87,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 88,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 89,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 90,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 91,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 92,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 93,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 94,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 95,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 96,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 97,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 98,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 99,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 100,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 101,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 102,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 103,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 104,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 105,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 106,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 107,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "B"
+    },
+    {
+      "arm": "gitops",
+      "index": 108,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 109,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "B"
+    },
+    {
+      "arm": "imperative",
+      "index": 110,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 111,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 1,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 112,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 113,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 2,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 114,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 115,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 3,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 116,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 117,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 4,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 118,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 119,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 5,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 120,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 121,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 6,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 122,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 123,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 7,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 124,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 125,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 8,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 126,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 127,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 9,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 128,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 129,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 10,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 130,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 131,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 11,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 132,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 133,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 12,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 134,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 135,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 13,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 136,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 137,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 14,
+      "scenario": "E"
+    },
+    {
+      "arm": "imperative",
+      "index": 138,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "E"
+    },
+    {
+      "arm": "gitops",
+      "index": 139,
+      "interval": 1.0,
+      "phase": "core",
+      "rep": 15,
+      "scenario": "E"
+    }
+  ],
+  "cooldown_seconds": 60.0,
+  "counts": {
+    "core": 120,
+    "edge": 20,
+    "total": 140
+  },
+  "horizon_seconds": 300.0,
+  "plan_sha256": "8afad888a9462b6ef587fdd1712051f633b6e5e262d62d945618f2be72626e0c",
+  "seed": 20261218
+}

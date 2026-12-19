@@ -125,9 +125,12 @@ def wilcoxon_signed_rank(differences: list) -> dict:
             count = sum(1 for item in nonzero if abs(item) == value)
             tie_sum += count**3 - count
         variance = n * (n + 1) * (2 * n + 1) / 24.0 - tie_sum / 48.0
-        z = (abs(w_plus - mean) - 0.5) / math.sqrt(variance)
-        p_value = 2.0 * (1.0 - 0.5 * (1.0 + math.erf(z / math.sqrt(2.0))))
-        p_value = min(1.0, max(0.0, p_value))
+        if variance <= 0:
+            p_value = 1.0
+        else:
+            z = (abs(w_plus - mean) - 0.5) / math.sqrt(variance)
+            p_value = 2.0 * (1.0 - 0.5 * (1.0 + math.erf(z / math.sqrt(2.0))))
+            p_value = min(1.0, max(0.0, p_value))
         method = "normal_approximation_tie_corrected"
     total_rank = w_plus + w_minus
     rank_biserial = ((w_plus - w_minus) / total_rank) if total_rank else 0.0

@@ -77,12 +77,12 @@ def _ordered_cells(scenarios: tuple, reps_for: Any, rng: random.Random) -> list:
     return cells
 
 
-def build_matrix(seed: int = DEFAULT_SEED) -> dict:
-    """Return the locked 100-cell plan."""
+def build_matrix(seed: int = DEFAULT_SEED, core_reps: int = CORE_REPS) -> dict:
+    """Return the locked full matrix plan (default 100 cells at 10 core reps)."""
     rng = random.Random(seed)
     cells = _ordered_cells(
         (*CORE_SCENARIOS, ROLLBACK_SCENARIO, COVERAGE_SCENARIO),
-        lambda scenario: CORE_REPS if scenario in CORE_SCENARIOS else EDGE_REPS,
+        lambda scenario: core_reps if scenario in CORE_SCENARIOS else EDGE_REPS,
         rng,
     )
     planned = [
@@ -96,12 +96,16 @@ def build_matrix(seed: int = DEFAULT_SEED) -> dict:
         )
         for index, (scenario, arm, rep, interval) in enumerate(cells)
     ]
-    if len(planned) != FULL_CELLS:
-        raise ValueError(f"full matrix must have {FULL_CELLS} cells")
+    core_cells = len(CORE_SCENARIOS) * len(ARMS) * core_reps
+    full_cells = core_cells + EDGE_CELLS
+    if len(planned) != full_cells:
+        raise ValueError(f"full matrix must have {full_cells} cells")
     return {
         "seed": seed,
         "cells": planned,
-        "counts": {"core": CORE_CELLS, "edge": EDGE_CELLS, "total": FULL_CELLS},
+        "counts": {"core": core_cells, "edge": EDGE_CELLS, "total": full_cells},
+        "core_reps": core_reps,
+        "edge_reps": EDGE_REPS,
         "arms": list(ARMS),
         "scenarios": [*CORE_SCENARIOS, ROLLBACK_SCENARIO, COVERAGE_SCENARIO],
         "cooldown_seconds": DEFAULT_COOLDOWN_SECONDS,
@@ -150,6 +154,7 @@ def plan_json(plan: dict) -> dict:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", choices=("dry", "full"), default="dry")
+    parser.add_argument("--core-reps", type=int, default=CORE_REPS)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--live", action="store_true")
@@ -170,6 +175,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--baseline-timeout", type=float, default=180.0)
     parser.add_argument("--reset-timeout", type=float, default=180.0)
     parser.add_argument("--branch-prefix", default="exp/rollback-")
+    parser.add_argument("--bad-image", default=None)
     parser.add_argument("--no-costs", action="store_true")
     args = parser.parse_args(argv)
     if args.plan == "full" and args.run and not args.confirm_full_batch:
@@ -392,7 +398,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _main(args: argparse.Namespace) -> int:
-    plan = build_dry_run(args.seed) if args.plan == "dry" else build_matrix(args.seed)
+    plan = (
+        build_dry_run(args.seed)
+        if args.plan == "dry"
+        else build_matrix(args.seed, core_reps=getattr(args, "core_reps", CORE_REPS))
+    )
     plan["plan_sha256"] = plan_digest(plan)
     batch_id = _batch_id(args, plan)
     if not args.run:
@@ -436,6 +446,7 @@ def _main(args: argparse.Namespace) -> int:
                 branch_prefix=args.branch_prefix,
                 collect_costs=not args.no_costs,
                 experiment_branch=args.experiment_branch,
+                bad_image_override=getattr(args, "bad_image", None),
             )
             if row["run_id"] in seen_run_ids:
                 raise BatchError(f"duplicate run id {row['run_id']}")

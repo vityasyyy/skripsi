@@ -1,5 +1,5 @@
 %------------------------------------------------------------
-% Referensi untuk Proposal Evaluasi Empiris GitOps vs Prosedur Imperatif
+% Referensi untuk Skripsi Evaluasi Empiris GitOps vs Imperatif-Watch
 %------------------------------------------------------------
 
 % === K8s & Container Orchestration ===
@@ -61,14 +61,27 @@
   edition   = {2nd}
 }
 
-% === Programming Paradigms ===
+@inproceedings{hummer2013testing,
+  author    = {Waldemar Hummer and Florian Rosenberg and F{\'a}bio Oliveira and Tamar Eilam},
+  title     = {Testing Idempotence for Infrastructure as Code},
+  booktitle = {ACM/IFIP/USENIX International Middleware Conference (Middleware 2013)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {8275},
+  pages     = {368--388},
+  year      = {2013},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-642-45065-5_19}
+}
 
-@book{scott2015plp,
-  author    = {Michael L. Scott},
-  title     = {Programming Language Pragmatics},
-  year      = {2015},
-  publisher = {Morgan Kaufmann},
-  edition   = {4th}
+@article{rahman2019systematic,
+  author    = {Akond Rahman and Rezvan Mahdavi-Hezaveh and Laurie Williams},
+  title     = {A Systematic Mapping Study of Infrastructure as Code Research},
+  journal   = {Information and Software Technology},
+  year      = {2019},
+  volume    = {108},
+  pages     = {65--77},
+  publisher = {Elsevier},
+  doi       = {10.1016/j.infsof.2018.12.004}
 }
 
 % === GitOps ===
@@ -92,11 +105,11 @@
 % === ArgoCD ===
 
 @misc{argocd2024,
-  author    = {{Argo Project}},
-  title     = {ArgoCD Documentation},
-  year      = {2024},
-  url       = {https://argo-cd.readthedocs.io},
-  urldate   = {2025-05-10}
+  author       = {{Argo Project}},
+  title        = {ArgoCD Documentation},
+  year         = {2024},
+  howpublished = {\url{https://argo-cd.readthedocs.io}},
+  urldate      = {2025-05-10}
 }
 
 @misc{argocd2025sync,
@@ -173,18 +186,13 @@
   publisher = {IEEE}
 }
 
-@mastersthesis{paavola2021managing,
-  author    = {E. Paavola},
-  title     = {Managing Multiple Applications on Kubernetes Using GitOps Principles},
-  school    = {Turku University of Applied Sciences},
-  year      = {2021}
-}
-
-@mastersthesis{damore2021gitops,
-  author    = {M. D'Amore},
-  title     = {GitOps and ArgoCD: Continuous Deployment and Maintenance of a Full Stack Application in a Hybrid Cloud Kubernetes Environment},
-  school    = {Politecnico di Torino},
-  year      = {2021}
+@inproceedings{ghosh2025performance,
+  author    = {Saptarshi Ghosh and Ioannis Mavromatis and Konstantinos Antonakoglou and Konstantinos Katsaros},
+  title     = {Performance Evaluation of Intent-Based Networking Scenarios: A GitOps and Nephio Approach},
+  booktitle = {2025 IEEE Conference on Standards for Communications and Networking (CSCN)},
+  year      = {2025},
+  publisher = {IEEE},
+  note      = {arXiv:2509.13901}
 }
 
 @mastersthesis{matubber2025managing,
@@ -238,14 +246,6 @@
   booktitle = {2024 IEEE International Conference on Web Services (ICWS)},
   year      = {2024},
   publisher = {IEEE}
-}
-
-@article{siddiqui2023microservices,
-  author    = {H. Siddiqui and F. Khendek and M. Toeroe},
-  title     = {Microservices Based Architectures for IoT Systems---State-of-the-Art Review},
-  journal   = {Internet of Things},
-  year      = {2023},
-  publisher = {Elsevier}
 }
 
 % === Runbook / Playbook Standardization ===
@@ -305,4 +305,45 @@
   title     = {Quasi-Experimentation: Design and Analysis Issues for Field Settings},
   publisher = {Houghton Mifflin},
   year      = {1979}
+}
+
+% === Nonparametric Statistics & Effect Size ===
+
+@article{wilcoxon1945individual,
+  author    = {Frank Wilcoxon},
+  title     = {Individual Comparisons by Ranking Methods},
+  journal   = {Biometrics Bulletin},
+  year      = {1945},
+  volume    = {1},
+  number    = {6},
+  pages     = {80--83},
+  doi       = {10.2307/3001968}
+}
+
+@article{holm1979simple,
+  author    = {Sture Holm},
+  title     = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal   = {Scandinavian Journal of Statistics},
+  year      = {1979},
+  volume    = {6},
+  number    = {2},
+  pages     = {65--70}
+}
+
+@article{cliff1993dominance,
+  author    = {Norman Cliff},
+  title     = {Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions},
+  journal   = {Psychological Bulletin},
+  year      = {1993},
+  volume    = {114},
+  number    = {3},
+  pages     = {494--509},
+  doi       = {10.1037/0033-2909.114.3.494}
+}
+
+@book{efron1993bootstrap,
+  author    = {Bradley Efron and Robert J. Tibshirani},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman \& Hall/CRC},
+  year      = {1993}
 }

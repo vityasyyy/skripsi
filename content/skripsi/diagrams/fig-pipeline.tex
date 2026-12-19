@@ -1,42 +1,28 @@
 \begin{figure}[H]
   \centering
-  \definecolor{cBlue}{HTML}{1D4ED8}
   \definecolor{cSlate}{HTML}{334155}
   \definecolor{cOrange}{HTML}{C2410C}
-  \definecolor{cTeal}{HTML}{0F766E}
-  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\sffamily\footnotesize,
     >=Stealth,
-    stepbox/.style={draw=#1!75, fill=#1!6, rounded corners=4pt, line width=0.8pt, align=center, minimum width=3.4cm, minimum height=1.25cm, inner sep=5pt},
-    arr/.style={->, line width=0.9pt, draw=black!70},
-    num/.style={circle, fill=#1!85, text=white, font=\sffamily\scriptsize\bfseries, inner sep=1.8pt}
+    stepbox/.style={draw=#1!70, fill=white, rounded corners=2pt, line width=0.8pt, align=center, minimum width=3.9cm, minimum height=1.15cm, inner sep=5pt},
+    arr/.style={->, line width=0.85pt, draw=cSlate}
   ]
     % Row 1
-    \node[stepbox=cBlue] (s1) {%
-      \includegraphics[height=10pt]{diagrams/logos/git.png}\\[-1pt]
-      \textbf{Pembekuan Manifest}\\{\scriptsize Render 26 objek (SHA-256)}\\{\scriptsize + lulus \textit{dry run}}};
-    \node[stepbox=cBlue, right=0.95cm of s1] (s2) {%
-      \includegraphics[height=10pt]{diagrams/logos/kubernetes.png}\\[-1pt]
-      \textbf{Verifikasi \textit{Baseline}}\\{\scriptsize Cek inventaris, \textit{field},}\\{\scriptsize HPA, \& status sehat}};
-    \node[stepbox=cSlate, right=0.95cm of s2] (s3) {%
-      \textbf{Pengacakan Pasangan}\\{\scriptsize Urutan GitOps / Imperatif}\\{\scriptsize acak per pasangan (\textit{seed})}};
+    \node[stepbox=cSlate] (s1) {%
+      \textbf{1. Pembekuan Manifest}\\{\scriptsize Render 26 objek (hash SHA-256)}};
+    \node[stepbox=cSlate, right=0.85cm of s1] (s2) {%
+      \textbf{2. Verifikasi \textit{Baseline}}\\{\scriptsize Cek inventaris, \textit{field}, \& HPA}};
+    \node[stepbox=cSlate, right=0.85cm of s2] (s3) {%
+      \textbf{3. Pengacakan Pasangan}\\{\scriptsize Urutan metode acak per pasangan}};
 
-    % Row 2 (more vertical room for clean feedback arrow)
-    \node[stepbox=cOrange, below=1.25cm of s3] (s4) {%
-      \textbf{Injeksi Skenario ($t_0$)}\\{\scriptsize Mutasi drift, evolusi label,}\\{\scriptsize atau rollback (+ \textit{webhook})}};
-    \node[stepbox=cTeal, left=0.95cm of s4] (s5) {%
-      \textbf{Pengamatan \& Koreksi}\\{\scriptsize\textit{Read-only observer} ($t_d, t_r$)}\\{\scriptsize Horizon 300 dtk}};
-    \node[stepbox=cSlate, left=0.95cm of s5] (s6) {%
-      \textbf{Reset \& Jeda 60 dtk}\\{\scriptsize Pulihkan \textit{baseline} \& status}\\{\scriptsize ArgoCD sebelum sesi berikut}};
-
-    % Step badges
-    \node[num=cBlue] at (s1.north west) {1};
-    \node[num=cBlue] at (s2.north west) {2};
-    \node[num=cSlate] at (s3.north west) {3};
-    \node[num=cOrange] at (s4.north west) {4};
-    \node[num=cTeal] at (s5.north west) {5};
-    \node[num=cSlate] at (s6.north west) {6};
+    % Row 2
+    \node[stepbox=cOrange, below=1.15cm of s3] (s4) {%
+      \textbf{4. Injeksi Skenario ($t_0$)}\\{\scriptsize Drift, evolusi label, atau rollback}};
+    \node[stepbox=cSlate, left=0.85cm of s4] (s5) {%
+      \textbf{5. Pengamatan \& Koreksi}\\{\scriptsize\textit{Observer} ($t_{\text{obs}}, t_r$) \& log ($t_s, t_a$)}};
+    \node[stepbox=cSlate, left=0.85cm of s5] (s6) {%
+      \textbf{6. Reset \& Jeda 30 Detik}\\{\scriptsize Pulihkan \textit{baseline} \& status ArgoCD}};
 
     % Forward arrows
     \draw[arr] (s1) -- (s2);
@@ -45,10 +31,9 @@
     \draw[arr] (s4) -- (s5);
     \draw[arr] (s5) -- (s6);
 
-    % Clean feedback loop through the middle gap
-    \draw[arr, dashed] (s6.north) -- ++(0,0.62) -| node[pos=0.25, fill=white, inner sep=2pt, font=\sffamily\scriptsize, text=black!75]{ulang 100 + 5 percobaan} (s2.south);
-  \end{tikzpicture}%
-  }
-  \caption{Alur eksekusi satu sesi eksperimen terkontrol, mulai dari pembekuan \textit{frozen manifest} dan verifikasi \textit{baseline} hingga injeksi berpasangan acak, pencatatan \textit{read-only observer}, serta pemulihan kondisi awal dengan jeda 60 detik antarpercobaan.}
+    % Clean feedback loop through middle gap
+    \draw[arr, dashed] (s6.north) -- ++(0,0.57) -| node[pos=0.25, fill=white, inner sep=2pt, font=\sffamily\scriptsize, text=cSlate]{ulang untuk seluruh pasangan percobaan} (s2.south);
+  \end{tikzpicture}
+  \caption{Alur eksekusi satu sesi eksperimen terkontrol, mulai dari pembekuan \textit{frozen manifest} dan verifikasi \textit{baseline} hingga injeksi berpasangan acak, pencatatan \textit{read-only observer} beserta log pengendali, serta pemulihan kondisi awal dengan jeda 30 detik antarpercobaan.}
   \label{fig:bagan-alir-eksperimen}
 \end{figure}

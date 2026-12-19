@@ -3,54 +3,49 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.05) rectangle (13.6,7.45);
+\useasboundingbox (0,0.15) rectangle (13.6,6.45);
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 
 \tikzset{
-  step/.style={card=#1, text width=3.55cm, minimum height=0.88cm,
-               font=\linespread{1.04}\fontsize{9.2}{11.0}\selectfont,
+  step/.style={card=#1, text width=4.3cm, minimum height=1.05cm,
+               font=\linespread{1.06}\fontsize{10.0}{12.0}\selectfont,
                text=black, align=center}
 }
 
 % Frozen manifest (top)
-\node[card=ugmblue, fill=ugmblue!8, text width=6.4cm, minimum height=0.90cm,
-      font=\linespread{1.04}\fontsize{10.2}{12.2}\selectfont, align=center]
-  (man) at (6.80,6.85) {\textbf{Satu \textit{frozen manifest} (SHA-256)}\\dipakai identik oleh kedua metode};
+\node[card=ugmblue, fill=ugmblue!7, text width=8.6cm, minimum height=0.95cm,
+      font=\linespread{1.06}\fontsize{10.4}{12.4}\selectfont, align=center]
+  (man) at (6.80,5.85) {\textbf{Satu \textit{frozen manifest} (hash SHA-256 identik)}\\acuan bersama kedua metode $\cdot$ urutan acak per pasangan};
 
 % GitOps column
-\node[step=gitopsblue] (g1) at (3.00,5.20) {\textbf{GitOps}\\commit ke Git};
-\node[step=gitopsblue] (g2) at (3.00,3.75) {\textbf{ArgoCD v2.12.0}\\watch + auto-sync};
-\node[step=gitopsblue] (g3) at (3.00,2.30) {\textbf{Klaster}\\koreksi otomatis};
+\node[step=gitopsblue] (g1) at (3.20,4.05) {\textbf{GitOps (ArgoCD v2.12.0)}\\pull Git $\cdot$ \textit{watch} + \textit{auto-sync}};
+\node[step=gitopsblue] (g2) at (3.20,2.45) {\textbf{Koreksi Klaster}\\sinkronisasi penuh 26 objek};
 
 % Imperative column
-\node[step=imperativegray] (i1) at (10.60,5.20) {\textbf{Imperatif-watch}\\salinan \textit{read-only}};
-\node[step=imperativegray] (i2) at (10.60,3.75) {\textbf{Pemeriksa luar}\\watch sendiri};
-\node[step=imperativegray] (i3) at (10.60,2.30) {\textbf{Runbook \texttt{kubectl}}\\terapkan manifest};
+\node[step=imperativegray] (i1) at (10.40,4.05) {\textbf{Imperatif-\textit{watch}}\\salinan \textit{read-only} $\cdot$ \textit{watch} 4 objek};
+\node[step=imperativegray] (i2) at (10.40,2.45) {\textbf{Koreksi Klaster}\\\textit{runbook} \texttt{kubectl apply} 1 objek};
 
-% Clean orthogonal routing from frozen manifest
-\draw[accentarrow=ugmblue] (man.south) -- ++(0,-0.36) -| (g1.north);
-\draw[accentarrow=ugmblue] (man.south) -- ++(0,-0.36) -| (i1.north);
+% Orthogonal arrows
+\draw[accentarrow=ugmblue] (man.south) -- ++(0,-0.32) -| (g1.north);
+\draw[accentarrow=ugmblue] (man.south) -- ++(0,-0.32) -| (i1.north);
 \draw[accentarrow=gitopsblue] (g1.south) -- (g2.north);
-\draw[accentarrow=gitopsblue] (g2.south) -- (g3.north);
 \draw[accentarrow=imperativegray] (i1.south) -- (i2.north);
-\draw[accentarrow=imperativegray] (i2.south) -- (i3.north);
 
-% Equal authority badge in center gap
-\node[chip=okgreen!75!black, fill=okgreen!8, text width=2.75cm, minimum height=1.10cm,
-      font=\linespread{1.08}\fontsize{8.8}{10.6}\selectfont, text=okgreen!55!black, align=center]
-  at (6.80,3.75) {\textbf{Otoritas setara}\\watch sama,\\urutan acak/pasangan};
+% Subtle center note (no floating green pill)
+\node[align=center, font=\fontsize{9.0}{11.0}\selectfont, text=imperativegray]
+  at (6.80,3.25) {otoritas setara\\pemicu \textit{watch} sama};
 
 % Neutral observer (bottom)
-\node[card=ugmblue, fill=ugmblue!6, text width=11.8cm, minimum height=0.98cm,
-      font=\linespread{1.04}\fontsize{9.6}{11.6}\selectfont, align=center]
-  (obs) at (6.80,0.68) {\textbf{\textit{Read-only observer} terpisah}: \textit{watch stream} + keadaan penuh 1 dtk\\mendeteksi ketidakcocokan ($t_d$) dan pemulihan ($t_r$) tanpa mengoreksi};
+\node[card=ugmblue, fill=ugmblue!5, text width=11.8cm, minimum height=0.98cm,
+      font=\linespread{1.06}\fontsize{9.8}{11.8}\selectfont, align=center]
+  (obs) at (6.80,0.75) {\textbf{\textit{Read-only observer} terpisah}: aliran \textit{watch} subdetik + konfirmasi penuh 1 detik\\mencatat visibilitas drift ($t_{\mathrm{obs}}$) dan pemulihan ($t_r$) tanpa mengoreksi};
 
-% Observation arrows from both arms to neutral observer
-\draw[arrow, dashed, draw=ugmblue!75] (g3.south) -- (g3.south |- obs.north)
-  node[midway, right, font=\fontsize{8.2}{9.8}\selectfont, text=ugmblue!80] {baca keadaan \& $t_s$};
-\draw[arrow, dashed, draw=ugmblue!75] (i3.south) -- (i3.south |- obs.north)
-  node[midway, left, font=\fontsize{8.2}{9.8}\selectfont, text=ugmblue!80] {baca keadaan \& $t_s$};
+% Observation arrows
+\draw[arrow, dashed, draw=ugmblue!75] (g2.south) -- (g2.south |- obs.north)
+  node[midway, right, font=\fontsize{8.6}{10.2}\selectfont, text=ugmblue!85] {baca status saja};
+\draw[arrow, dashed, draw=ugmblue!75] (i2.south) -- (i2.south |- obs.north)
+  node[midway, left, font=\fontsize{8.6}{10.2}\selectfont, text=ugmblue!85] {baca status saja};
 
 \end{tikzpicture}
 \end{document}
