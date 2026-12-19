@@ -72,7 +72,7 @@ func (m *appStateManager) CompareAppState(
 }
 \end{lstlisting}
 
-Rangkaian lima tahap ini menjelaskan dua konsekuensi arsitektural sekaligus. Pertama, reaksi terhadap drift di klaster berjalan subdetik sebelum siklus sinkronisasi berkala tiba. Kedua, setiap pemulihan ArgoCD menanggung latensi tambahan sekitar satu detik dibandingkan skrip \texttt{kubectl apply} langsung karena ArgoCD merender manifest, menormalisasi seluruh 26 objek, menjaga konkurensi, dan memperbarui status CRD sebelum menulis perbaikan ke API Kubernetes.
+Rangkaian lima tahap ini menjelaskan dua konsekuensi arsitektural sekaligus. Pertama, reaksi terhadap drift di klaster berjalan berbasis kejadian tanpa menunggu siklus sinkronisasi berkala. Kedua, setiap pemulihan ArgoCD berpotensi menanggung tambahan \textit{overhead} komputasi dan komunikasi dibandingkan skrip \texttt{kubectl apply} langsung karena ArgoCD merender manifest, menormalisasi seluruh 26 objek, menjaga konkurensi, dan memperbarui status CRD sebelum menulis perbaikan ke API Kubernetes.
 
 \subsection{Cakupan Deklaratif Penuh versus Daftar Atribut (\textit{Allowlist})}
 
@@ -111,7 +111,7 @@ func (a *ArgoCDWebhookHandler) HandleEvent(payload interface{}) {
 }
 \end{lstlisting}
 
-Temuan kode dan manifest ini menjadi kunci untuk menafsirkan hasil \textit{rollback} pada Bab IV. Bahkan ketika \textit{webhook} diterima seketika dan \texttt{CompareAppState} selesai dalam kurang dari dua detik, penerapan ulang \texttt{Deployment/invenio-web} pada gelombang ke-3 tetap harus melewati empat tahap gelombang sebelumnya (\texttt{-1} sampai \texttt{2}). Perilaku ini kontras dengan \textit{runbook} imperatif yang langsung menimpa satu objek tanpa memverifikasi dependensi lintas \textit{stack}.
+Temuan kode dan manifest ini menjadi kunci untuk menafsirkan hasil \textit{rollback} pada Bab IV. Sekalipun \textit{webhook} diterima langsung dan perbandingan status selesai cepat, penerapan ulang \texttt{Deployment/invenio-web} pada gelombang ke-3 secara struktural tetap harus melewati empat tahap gelombang sebelumnya (\texttt{-1} sampai \texttt{2}). Perilaku ini kontras dengan \textit{runbook} imperatif yang langsung menimpa satu objek tanpa memverifikasi dependensi lintas \textit{stack}.
 
 \section{Studi Empiris Terkait dan Celah Penelitian}
 

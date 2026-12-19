@@ -8,7 +8,7 @@ Selamat pagi Bapak/Ibu penguji. Saya Muhammad Argya Vityasy. Hari ini saya mempr
 
 ## 2. Latar Belakang & Rumusan Masalah (0:55)
 
-Kesalahan konfigurasi Kubernetes berdampak besar: studi Zhang dan kawan-kawan (2021) menunjukkan 74,1 persen (533 dari 719) cacat konfigurasi statis berujung *crash*, perilaku keliru, atau *outage*. Di lapangan, banyak tim bertahan pada alur imperatif `kubectl` karena meragukan apakah GitOps benar-benar lebih unggul secara arsitektural atau sekadar lebih rumit.
+Kesalahan konfigurasi Kubernetes berdampak besar: studi Zhang dan kawan-kawan (2026) menunjukkan 74,1 persen (533 dari 719) cacat konfigurasi statis berujung *crash*, perilaku keliru, atau *outage*. Di lapangan, banyak tim bertahan pada alur imperatif `kubectl` karena meragukan apakah GitOps benar-benar lebih unggul secara arsitektural atau sekadar lebih rumit.
 
 Masalahnya, perbandingan sebelumnya sering tidak setara karena membandingkan GitOps berbasis *event* melawan operator manual atau pemeriksaan berkala (*polling*). Karena itu, penelitian ini menyamakan pemicu *watch* pada kedua metode untuk menjawab tiga pertanyaan: (1) seberapa jauh kecepatan pemulihan berbeda saat pemicu sama, (2) bagaimana ketahanan cakupan saat manifest berkembang, dan (3) apa penyebab utama latensi *rollback* pada GitOps.
 
