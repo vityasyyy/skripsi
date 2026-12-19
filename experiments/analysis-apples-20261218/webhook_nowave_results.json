@@ -1,0 +1,146 @@
+{
+  "batch_id": "webhook-rollback-nowave-20261218",
+  "experiment_branch": "exp/apparatus-no-hook-nowave-20261218",
+  "source_revision": "7f03b3287fd19157609baa09b0b22d45a17faf92",
+  "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-ffdafda9@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+  "reps": 5,
+  "observed": 5,
+  "rollback_seconds": {
+    "values": [
+      9.2936,
+      8.864,
+      8.5965,
+      9.4313,
+      14.0838
+    ],
+    "median": 9.2936,
+    "min": 8.5965,
+    "max": 14.0838
+  },
+  "rollback_watch_seconds": {
+    "values": [
+      8.1184,
+      7.9567,
+      8.2001,
+      8.3391,
+      13.4671
+    ],
+    "median": 8.2001,
+    "min": 7.9567,
+    "max": 13.4671
+  },
+  "git_revert_push_seconds": {
+    "values": [
+      1.8922,
+      1.8767,
+      1.8563,
+      2.021,
+      1.9397
+    ],
+    "median": 1.8922
+  },
+  "post_webhook_to_rollback_seconds": {
+    "values": [
+      7.3157,
+      6.8952,
+      6.6456,
+      7.3102,
+      12.0543
+    ],
+    "median": 7.3102,
+    "min": 6.6456,
+    "max": 12.0543
+  },
+  "rows": [
+    {
+      "run_id": "webhook-rollback-nowave-20261218-H-webhook-r01",
+      "rep": 1,
+      "branch": "exp/rollback-webhook-rollback-nowave-20261218-r01",
+      "experiment_branch": "exp/apparatus-no-hook-nowave-20261218",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-ffdafda9@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "9d1f513ffebf2419f16329213741734fd60577b6",
+      "revert_commit": "4b97c89ce1b60d154109d86ad7dbd54d405cc2e9",
+      "status": "confirmed",
+      "rollback_seconds": 9.2936,
+      "rollback_watch_seconds": 8.1184,
+      "rollback_confirm_seconds": 10.3077,
+      "git_revert_push_seconds": 1.8922,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.0855,
+      "post_webhook_to_rollback_seconds": 7.3157,
+      "post_webhook_to_rollback_watch_seconds": 6.1405
+    },
+    {
+      "run_id": "webhook-rollback-nowave-20261218-H-webhook-r02",
+      "rep": 2,
+      "branch": "exp/rollback-webhook-rollback-nowave-20261218-r02",
+      "experiment_branch": "exp/apparatus-no-hook-nowave-20261218",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-ffdafda9@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "d65bcda7ba5cf283268007113c1d9014c5878daa",
+      "revert_commit": "8563d26f692ef7c33659780fb119acfcf5676f7f",
+      "status": "confirmed",
+      "rollback_seconds": 8.864,
+      "rollback_watch_seconds": 7.9567,
+      "rollback_confirm_seconds": 9.8819,
+      "git_revert_push_seconds": 1.8767,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.092,
+      "post_webhook_to_rollback_seconds": 6.8952,
+      "post_webhook_to_rollback_watch_seconds": 5.9879
+    },
+    {
+      "run_id": "webhook-rollback-nowave-20261218-H-webhook-r03",
+      "rep": 3,
+      "branch": "exp/rollback-webhook-rollback-nowave-20261218-r03",
+      "experiment_branch": "exp/apparatus-no-hook-nowave-20261218",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-ffdafda9@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "ef8955091c6df63c8a28265e3270555fbc609585",
+      "revert_commit": "72f379ed31e3847a9280a1597d6c75f8057b3ad3",
+      "status": "confirmed",
+      "rollback_seconds": 8.5965,
+      "rollback_watch_seconds": 8.2001,
+      "rollback_confirm_seconds": 9.6002,
+      "git_revert_push_seconds": 1.8563,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.0946,
+      "post_webhook_to_rollback_seconds": 6.6456,
+      "post_webhook_to_rollback_watch_seconds": 6.2491
+    },
+    {
+      "run_id": "webhook-rollback-nowave-20261218-H-webhook-r04",
+      "rep": 4,
+      "branch": "exp/rollback-webhook-rollback-nowave-20261218-r04",
+      "experiment_branch": "exp/apparatus-no-hook-nowave-20261218",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-ffdafda9@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "ffc3b03a9cdeb584b3cebeb46507b179a1709f6a",
+      "revert_commit": "45eb99b70cf8c90da499e15a533462c73a9c8739",
+      "status": "confirmed",
+      "rollback_seconds": 9.4313,
+      "rollback_watch_seconds": 8.3391,
+      "rollback_confirm_seconds": 10.5071,
+      "git_revert_push_seconds": 2.021,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.1,
+      "post_webhook_to_rollback_seconds": 7.3102,
+      "post_webhook_to_rollback_watch_seconds": 6.218
+    },
+    {
+      "run_id": "webhook-rollback-nowave-20261218-H-webhook-r05",
+      "rep": 5,
+      "branch": "exp/rollback-webhook-rollback-nowave-20261218-r05",
+      "experiment_branch": "exp/apparatus-no-hook-nowave-20261218",
+      "bad_image": "ghcr.io/vityasyyy/invenio-ugm:rollback-ffdafda9@sha256:52645b7b3804fca0178d4428994372356669569dd31b560f096615fdf343a357",
+      "bad_commit": "d7b93a35365652ec1f78f849273cce0569f1cf00",
+      "revert_commit": "ec73084574f141eb7d18a42be1be66c7ab699b97",
+      "status": "confirmed",
+      "rollback_seconds": 14.0838,
+      "rollback_watch_seconds": 13.4671,
+      "rollback_confirm_seconds": 15.0628,
+      "git_revert_push_seconds": 1.9397,
+      "webhook_http_status": 200,
+      "webhook_latency_seconds": 0.0897,
+      "post_webhook_to_rollback_seconds": 12.0543,
+      "post_webhook_to_rollback_watch_seconds": 11.4375
+    }
+  ]
+}

@@ -51,11 +51,15 @@ def finite(value: Any) -> bool:
 
 
 def paired_comparisons(
-    rows: list[dict], bootstrap: int, seed: int
+    rows: list[dict],
+    bootstrap: int,
+    seed: int,
+    expected_reps: int | None = None,
+    metrics: tuple[tuple[str, str], ...] = METRICS,
 ) -> tuple[list[dict], list[float], list[float | None]]:
     comparisons: list[dict] = []
     for scenario in SCENARIOS:
-        for metric, label in METRICS:
+        for metric, label in metrics:
             arms: dict[int, dict[str, float]] = {}
             for row in rows:
                 if row.get("scenario") != scenario or row.get("status") != "observed":
@@ -72,7 +76,10 @@ def paired_comparisons(
             imperative = [pair[1] for pair in pairs]
             gitops = [pair[2] for pair in pairs]
             differences = [left - right for left, right in zip(imperative, gitops)]
-            paired = len(pairs) == 10 and len(pairs) >= core.MIN_PAIRS
+            target_reps = expected_reps if expected_reps is not None else len(arms)
+            paired = len(pairs) >= core.MIN_PAIRS and (
+                target_reps <= 0 or len(pairs) == target_reps
+            )
             if paired:
                 test = stats.wilcoxon_signed_rank(differences)
                 method = "wilcoxon_signed_rank"
@@ -422,11 +429,39 @@ def main(argv: list[str] | None = None) -> int:
     batch_id = str(plan.get("batch_id") or "apples")
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    comparisons, p_values, adjusted = paired_comparisons(rows, args.bootstrap, args.seed)
+    expected_reps = int(plan.get("core_reps") or 0) or None
+    if expected_reps is None:
+        core_cells = [
+            cell
+            for cell in (plan.get("cells") or [])
+            if cell.get("scenario") == "B" and cell.get("arm") == "gitops"
+        ]
+        expected_reps = len(core_cells) or 10
+    comparisons, p_values, adjusted = paired_comparisons(
+        rows, args.bootstrap, args.seed, expected_reps=expected_reps
+    )
+    watch_comparisons, _, _ = paired_comparisons(
+        rows,
+        args.bootstrap,
+        args.seed,
+        expected_reps=expected_reps,
+        metrics=(("recovery_watch_seconds", "recovery_watch"),),
+    )
+    controller_comparisons, _, _ = paired_comparisons(
+        rows,
+        args.bootstrap,
+        args.seed,
+        expected_reps=expected_reps,
+        metrics=(
+            ("controller_signal_seconds", "controller_signal"),
+            ("controller_write_seconds", "controller_write"),
+        ),
+    )
     cost = cost_summary(rows, batch_id, args.seed)
     paired = {
         "batch_id": batch_id,
         "plan_sha256": plan.get("plan_sha256"),
+        "expected_core_reps": expected_reps,
         "rows": len(rows),
         "seed": args.seed,
         "bootstrap_resamples": args.bootstrap,
@@ -438,12 +473,16 @@ def main(argv: list[str] | None = None) -> int:
             "comparisons."
         ),
         "comparisons": comparisons,
+        "watch_recovery_comparisons": watch_comparisons,
+        "controller_timing_comparisons": controller_comparisons,
         "p_values": p_values,
         "holm_adjusted": adjusted,
         "warnings": [],
     }
-    if any(item["n_pairs"] != 10 for item in comparisons):
-        paired["warnings"].append("not every B-E scenario/metric has 10 complete pairs")
+    if any(item["n_pairs"] != expected_reps for item in comparisons):
+        paired["warnings"].append(
+            f"not every B-E scenario/metric has {expected_reps} complete pairs"
+        )
     (out / "apples_live_paired.json").write_text(
         json.dumps(paired, indent=2, sort_keys=True) + "\n"
     )

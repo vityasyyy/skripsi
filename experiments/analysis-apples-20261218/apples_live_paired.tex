@@ -1,0 +1,40 @@
+\begin{table}[H]
+  \centering
+  \caption{Perbandingan berpasangan B--E: selisih median (imperatif - GitOps), uji, dan Cliff's \texorpdfstring{$\delta$}{delta}.}
+  \label{tab:apples-paired}
+  \begin{tabular}{llrrrlrr}
+    \hline
+    Skenario & Metrik & n & Median I & Median G & Selisih [95\% CI] & p & Holm \\
+    \hline
+    B & detection & 15 & 0,121 & 0,126 & -0,010 [-0,039; 0,029] & 0,454 & 1,000 \\
+    B & recovery & 15 & 1,106 & 2,647 & -1,315 [-1,888; -1,009] & $<0{,}001$ & $<0{,}001$ \\
+    C & detection & 15 & 0,101 & 0,112 & -0,013 [-0,026; -0,002] & 0,026 & 0,128 \\
+    C & recovery & 15 & 1,101 & 3,048 & -1,915 [-4,089; -1,023] & $<0{,}001$ & $<0{,}001$ \\
+    D & detection & 15 & 0,078 & 0,081 & -0,001 [-0,016; 0,004] & 0,421 & 1,000 \\
+    D & recovery & 15 & 1,095 & 1,167 & -0,087 [-0,221; 0,027] & 0,169 & 0,675 \\
+    E & detection & 15 & 0,122 & 0,117 & -0,004 [-0,031; 0,006] & 0,421 & 1,000 \\
+    E & recovery & 15 & 1,104 & 3,146 & -2,031 [-2,737; -1,501] & $<0{,}001$ & $<0{,}001$ \\
+    \hline
+  \end{tabular}
+  \par\smallskip
+  \footnotesize Selisih positif berarti imperatif lebih lambat. Uji Wilcoxon signed-rank bila 10 blok berpasangan lengkap; Mann--Whitney fallback bila tidak. Holm atas 8 perbandingan (4 skenario x deteksi/pemulihan).
+\end{table}
+\begin{table}[H]
+  \centering
+  \caption{Ukuran efek Cliff's \texorpdfstring{$\delta$}{delta} dengan CI bootstrap untuk B--E.}
+  \label{tab:apples-effects}
+  \begin{tabular}{llrr}
+    \hline
+    Skenario & Metrik & $\delta$ [95\% CI] & Arah \\
+    \hline
+    B & detection & -0,129 [-0,538; 0,280] & I lebih cepat \\
+    B & recovery & -1,000 [-1,000; -1,000] & I lebih cepat \\
+    C & detection & -0,538 [-0,911; -0,084] & I lebih cepat \\
+    C & recovery & -1,000 [-1,000; -1,000] & I lebih cepat \\
+    D & detection & -0,236 [-0,582; 0,138] & I lebih cepat \\
+    D & recovery & -0,351 [-0,733; 0,102] & I lebih cepat \\
+    E & detection & 0,013 [-0,316; 0,351] & I lebih lambat \\
+    E & recovery & -1,000 [-1,000; -1,000] & I lebih cepat \\
+    \hline
+  \end{tabular}
+\end{table}

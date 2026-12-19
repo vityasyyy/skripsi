@@ -1,0 +1,738 @@
+{
+  "alpha": 0.05,
+  "batch_id": "apples-live-20261218",
+  "bootstrap_resamples": 2000,
+  "comparisons": [
+    {
+      "cliffs_delta": -0.1288888888888889,
+      "cliffs_delta_ci": [
+        -0.5377777777777778,
+        0.28
+      ],
+      "holm_adjusted_p": 1.0,
+      "mann_whitney": null,
+      "median_difference": -0.01023033302044496,
+      "median_difference_ci": [
+        -0.03867145802360028,
+        0.028730249032378197
+      ],
+      "median_gitops": 0.12566554202931002,
+      "median_imperative": 0.12143537495285273,
+      "method": "wilcoxon_signed_rank",
+      "metric": "detection",
+      "metric_field": "detection_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.45428466796875,
+      "paired_complete": true,
+      "scenario": "B",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.45428466796875,
+        "rank_biserial": -0.23333333333333334,
+        "statistic": 46.0,
+        "w_minus": 74.0,
+        "w_plus": 46.0
+      }
+    },
+    {
+      "cliffs_delta": -1.0,
+      "cliffs_delta_ci": [
+        -1.0,
+        -1.0
+      ],
+      "holm_adjusted_p": 0.00048828125,
+      "mann_whitney": null,
+      "median_difference": -1.3152511249645613,
+      "median_difference_ci": [
+        -1.8882064589997754,
+        -1.009429374942556
+      ],
+      "median_gitops": 2.6471937500173226,
+      "median_imperative": 1.1057588339899667,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery",
+      "metric_field": "recovery_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "B",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": -1.0,
+        "statistic": 0,
+        "w_minus": 120.0,
+        "w_plus": 0
+      }
+    },
+    {
+      "cliffs_delta": -0.5377777777777778,
+      "cliffs_delta_ci": [
+        -0.9111111111111111,
+        -0.08444444444444445
+      ],
+      "holm_adjusted_p": 0.12786865234375,
+      "mann_whitney": null,
+      "median_difference": -0.01320908300112933,
+      "median_difference_ci": [
+        -0.02641562494682148,
+        -0.00205745903076604
+      ],
+      "median_gitops": 0.11206174996914342,
+      "median_imperative": 0.10113466699840501,
+      "method": "wilcoxon_signed_rank",
+      "metric": "detection",
+      "metric_field": "detection_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.02557373046875,
+      "paired_complete": true,
+      "scenario": "C",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.02557373046875,
+        "rank_biserial": -0.65,
+        "statistic": 21.0,
+        "w_minus": 99.0,
+        "w_plus": 21.0
+      }
+    },
+    {
+      "cliffs_delta": -1.0,
+      "cliffs_delta_ci": [
+        -1.0,
+        -1.0
+      ],
+      "holm_adjusted_p": 0.00048828125,
+      "mann_whitney": null,
+      "median_difference": -1.9154811669141054,
+      "median_difference_ci": [
+        -4.088684041984379,
+        -1.0233327510068193
+      ],
+      "median_gitops": 3.048254958994221,
+      "median_imperative": 1.101469959015958,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery",
+      "metric_field": "recovery_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "C",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": -1.0,
+        "statistic": 0,
+        "w_minus": 120.0,
+        "w_plus": 0
+      }
+    },
+    {
+      "cliffs_delta": -0.23555555555555555,
+      "cliffs_delta_ci": [
+        -0.5822222222222222,
+        0.13777777777777778
+      ],
+      "holm_adjusted_p": 1.0,
+      "mann_whitney": null,
+      "median_difference": -0.0012526659993454814,
+      "median_difference_ci": [
+        -0.01564012502785772,
+        0.0042323750094510615
+      ],
+      "median_gitops": 0.08085958298761398,
+      "median_imperative": 0.0779873330029659,
+      "method": "wilcoxon_signed_rank",
+      "metric": "detection",
+      "metric_field": "detection_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.42120361328125,
+      "paired_complete": true,
+      "scenario": "D",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.42120361328125,
+        "rank_biserial": -0.25,
+        "statistic": 45.0,
+        "w_minus": 75.0,
+        "w_plus": 45.0
+      }
+    },
+    {
+      "cliffs_delta": -0.3511111111111111,
+      "cliffs_delta_ci": [
+        -0.7333333333333333,
+        0.10222222222222223
+      ],
+      "holm_adjusted_p": 0.67529296875,
+      "mann_whitney": null,
+      "median_difference": -0.08676408405881375,
+      "median_difference_ci": [
+        -0.22096495801815763,
+        0.027178292046301067
+      ],
+      "median_gitops": 1.1672210830147378,
+      "median_imperative": 1.0947874580160715,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery",
+      "metric_field": "recovery_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.1688232421875,
+      "paired_complete": true,
+      "scenario": "D",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.1688232421875,
+        "rank_biserial": -0.4166666666666667,
+        "statistic": 35.0,
+        "w_minus": 85.0,
+        "w_plus": 35.0
+      }
+    },
+    {
+      "cliffs_delta": 0.013333333333333334,
+      "cliffs_delta_ci": [
+        -0.31555555555555553,
+        0.3511111111111111
+      ],
+      "holm_adjusted_p": 1.0,
+      "mann_whitney": null,
+      "median_difference": -0.004255375999491662,
+      "median_difference_ci": [
+        -0.03052737598773092,
+        0.00624891696497798
+      ],
+      "median_gitops": 0.11685195902828127,
+      "median_imperative": 0.12176516704494134,
+      "method": "wilcoxon_signed_rank",
+      "metric": "detection",
+      "metric_field": "detection_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.42120361328125,
+      "paired_complete": true,
+      "scenario": "E",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.42120361328125,
+        "rank_biserial": -0.25,
+        "statistic": 45.0,
+        "w_minus": 75.0,
+        "w_plus": 45.0
+      }
+    },
+    {
+      "cliffs_delta": -1.0,
+      "cliffs_delta_ci": [
+        -1.0,
+        -1.0
+      ],
+      "holm_adjusted_p": 0.00048828125,
+      "mann_whitney": null,
+      "median_difference": -2.0305205829790793,
+      "median_difference_ci": [
+        -2.7366741260048,
+        -1.5011000410304405
+      ],
+      "median_gitops": 3.1462924579973333,
+      "median_imperative": 1.1035466670291498,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery",
+      "metric_field": "recovery_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "E",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": -1.0,
+        "statistic": 0,
+        "w_minus": 120.0,
+        "w_plus": 0
+      }
+    }
+  ],
+  "controller_timing_comparisons": [
+    {
+      "cliffs_delta": 0.5288888888888889,
+      "cliffs_delta_ci": [
+        0.1288888888888889,
+        0.8577777777777778
+      ],
+      "holm_adjusted_p": 0.1507568359375,
+      "mann_whitney": null,
+      "median_difference": 0.14313366701640562,
+      "median_difference_ci": [
+        0.007692137862653665,
+        0.4697564999844767
+      ],
+      "median_gitops": -0.021571,
+      "median_imperative": 0.12156266701640561,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_signal",
+      "metric_field": "controller_signal_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.0301513671875,
+      "paired_complete": true,
+      "scenario": "B",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.0301513671875,
+        "rank_biserial": 0.6333333333333333,
+        "statistic": 98.0,
+        "w_minus": 22.0,
+        "w_plus": 98.0
+      }
+    },
+    {
+      "cliffs_delta": 0.8666666666666667,
+      "cliffs_delta_ci": [
+        0.6,
+        1.0
+      ],
+      "holm_adjusted_p": 0.0091552734375,
+      "mann_whitney": null,
+      "median_difference": 0.2961171250306107,
+      "median_difference_ci": [
+        0.09526887497265264,
+        0.5899695830348581
+      ],
+      "median_gitops": -0.021571,
+      "median_imperative": 0.2729337500059046,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_write",
+      "metric_field": "controller_write_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.00152587890625,
+      "paired_complete": true,
+      "scenario": "B",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.00152587890625,
+        "rank_biserial": 0.8666666666666667,
+        "statistic": 112.0,
+        "w_minus": 8.0,
+        "w_plus": 112.0
+      }
+    },
+    {
+      "cliffs_delta": 0.3333333333333333,
+      "cliffs_delta_ci": [
+        -0.2,
+        0.7333333333333333
+      ],
+      "holm_adjusted_p": 0.375244140625,
+      "mann_whitney": null,
+      "median_difference": 0.07024958304776252,
+      "median_difference_ci": [
+        -0.026109142739621095,
+        0.29256504101197794
+      ],
+      "median_gitops": 0.029744,
+      "median_imperative": 0.1000179160037078,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_signal",
+      "metric_field": "controller_signal_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.22930908203125,
+      "paired_complete": true,
+      "scenario": "C",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.22930908203125,
+        "rank_biserial": 0.36666666666666664,
+        "statistic": 82.0,
+        "w_minus": 38.0,
+        "w_plus": 82.0
+      }
+    },
+    {
+      "cliffs_delta": 0.5911111111111111,
+      "cliffs_delta_ci": [
+        0.19111111111111112,
+        0.9733333333333334
+      ],
+      "holm_adjusted_p": 0.1650390625,
+      "mann_whitney": null,
+      "median_difference": 0.16089433303516731,
+      "median_difference_ci": [
+        0.06340696633135237,
+        0.3794787909950465
+      ],
+      "median_gitops": 0.029744,
+      "median_imperative": 0.20252454100409523,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_write",
+      "metric_field": "controller_write_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.041259765625,
+      "paired_complete": true,
+      "scenario": "C",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.041259765625,
+        "rank_biserial": 0.6,
+        "statistic": 96.0,
+        "w_minus": 24.0,
+        "w_plus": 96.0
+      }
+    },
+    {
+      "cliffs_delta": 1.0,
+      "cliffs_delta_ci": [
+        1.0,
+        1.0
+      ],
+      "holm_adjusted_p": 0.00048828125,
+      "mann_whitney": null,
+      "median_difference": 0.4599862499767058,
+      "median_difference_ci": [
+        0.40517929198821634,
+        0.7967506659809649
+      ],
+      "median_gitops": -0.381742,
+      "median_imperative": 0.07704537501558661,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_signal",
+      "metric_field": "controller_signal_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "D",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": 1.0,
+        "statistic": 120.0,
+        "w_minus": 0,
+        "w_plus": 120.0
+      }
+    },
+    {
+      "cliffs_delta": 1.0,
+      "cliffs_delta_ci": [
+        1.0,
+        1.0
+      ],
+      "holm_adjusted_p": 0.00048828125,
+      "mann_whitney": null,
+      "median_difference": 0.6791837919758708,
+      "median_difference_ci": [
+        0.5311147919964232,
+        0.9541848749980479
+      ],
+      "median_gitops": -0.381742,
+      "median_imperative": 0.20994166698073968,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_write",
+      "metric_field": "controller_write_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "D",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": 1.0,
+        "statistic": 120.0,
+        "w_minus": 0,
+        "w_plus": 120.0
+      }
+    },
+    {
+      "cliffs_delta": 0.40444444444444444,
+      "cliffs_delta_ci": [
+        0.004444444444444445,
+        0.7688888888888888
+      ],
+      "holm_adjusted_p": 0.375244140625,
+      "mann_whitney": null,
+      "median_difference": 0.13613949998640643,
+      "median_difference_ci": [
+        0.0014318750108554823,
+        0.34477804198825734
+      ],
+      "median_gitops": -0.013748,
+      "median_imperative": 0.12832350004464388,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_signal",
+      "metric_field": "controller_signal_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.1876220703125,
+      "paired_complete": true,
+      "scenario": "E",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.1876220703125,
+        "rank_biserial": 0.4,
+        "statistic": 84.0,
+        "w_minus": 36.0,
+        "w_plus": 84.0
+      }
+    },
+    {
+      "cliffs_delta": 0.6,
+      "cliffs_delta_ci": [
+        0.2086666666666667,
+        0.9735555555555544
+      ],
+      "holm_adjusted_p": 0.16607666015625,
+      "mann_whitney": null,
+      "median_difference": 0.221249582975965,
+      "median_difference_ci": [
+        0.10737208296628295,
+        0.43896279197587446
+      ],
+      "median_gitops": -0.013748,
+      "median_imperative": 0.23346808296628296,
+      "method": "wilcoxon_signed_rank",
+      "metric": "controller_write",
+      "metric_field": "controller_write_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.05535888671875,
+      "paired_complete": true,
+      "scenario": "E",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.05535888671875,
+        "rank_biserial": 0.5666666666666667,
+        "statistic": 94.0,
+        "w_minus": 26.0,
+        "w_plus": 94.0
+      }
+    }
+  ],
+  "expected_core_reps": 15,
+  "family_size": 8,
+  "holm_adjusted": [
+    1.0,
+    0.00048828125,
+    0.12786865234375,
+    0.00048828125,
+    1.0,
+    0.67529296875,
+    1.0,
+    0.00048828125
+  ],
+  "method_note": "Wilcoxon signed-rank with complete B-E pairs; Mann-Whitney fallback otherwise; Cliff's delta with paired bootstrap CI; Holm across 8 comparisons.",
+  "p_values": [
+    0.45428466796875,
+    6.103515625e-05,
+    0.02557373046875,
+    6.103515625e-05,
+    0.42120361328125,
+    0.1688232421875,
+    0.42120361328125,
+    6.103515625e-05
+  ],
+  "plan_sha256": "8afad888a9462b6ef587fdd1712051f633b6e5e262d62d945618f2be72626e0c",
+  "rows": 140,
+  "seed": 20261218,
+  "warnings": [],
+  "watch_recovery_comparisons": [
+    {
+      "cliffs_delta": -1.0,
+      "cliffs_delta_ci": [
+        -1.0,
+        -1.0
+      ],
+      "holm_adjusted_p": 0.000244140625,
+      "mann_whitney": null,
+      "median_difference": -1.3124841659446247,
+      "median_difference_ci": [
+        -1.4667929169954732,
+        -1.2122984160087071
+      ],
+      "median_gitops": 1.843149791995529,
+      "median_imperative": 0.5497208750457503,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery_watch",
+      "metric_field": "recovery_watch_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "B",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": -1.0,
+        "statistic": 0,
+        "w_minus": 120.0,
+        "w_plus": 0
+      }
+    },
+    {
+      "cliffs_delta": -1.0,
+      "cliffs_delta_ci": [
+        -1.0,
+        -1.0
+      ],
+      "holm_adjusted_p": 0.000244140625,
+      "mann_whitney": null,
+      "median_difference": -1.8868361259810627,
+      "median_difference_ci": [
+        -3.27654958300991,
+        -1.2858183750649914
+      ],
+      "median_gitops": 2.434140124998521,
+      "median_imperative": 0.5787487080087885,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery_watch",
+      "metric_field": "recovery_watch_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "C",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": -1.0,
+        "statistic": 0,
+        "w_minus": 120.0,
+        "w_plus": 0
+      }
+    },
+    {
+      "cliffs_delta": -0.44,
+      "cliffs_delta_ci": [
+        -0.84,
+        -0.022000000000001213
+      ],
+      "holm_adjusted_p": 0.12054443359375,
+      "mann_whitney": null,
+      "median_difference": -0.08583820896456018,
+      "median_difference_ci": [
+        -0.10522066702833399,
+        0.013084751029964536
+      ],
+      "median_gitops": 0.622247375024017,
+      "median_imperative": 0.5303528330405243,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery_watch",
+      "metric_field": "recovery_watch_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 0.12054443359375,
+      "paired_complete": true,
+      "scenario": "D",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 0.12054443359375,
+        "rank_biserial": -0.4666666666666667,
+        "statistic": 32.0,
+        "w_minus": 88.0,
+        "w_plus": 32.0
+      }
+    },
+    {
+      "cliffs_delta": -1.0,
+      "cliffs_delta_ci": [
+        -1.0,
+        -1.0
+      ],
+      "holm_adjusted_p": 0.000244140625,
+      "mann_whitney": null,
+      "median_difference": -1.5030231249984354,
+      "median_difference_ci": [
+        -2.4417519589769654,
+        -1.2868970420095138
+      ],
+      "median_gitops": 2.078065332956612,
+      "median_imperative": 0.5625866249902174,
+      "method": "wilcoxon_signed_rank",
+      "metric": "recovery_watch",
+      "metric_field": "recovery_watch_seconds",
+      "n_gitops": 15,
+      "n_imperative": 15,
+      "n_pairs": 15,
+      "p_value": 6.103515625e-05,
+      "paired_complete": true,
+      "scenario": "E",
+      "wilcoxon": {
+        "method": "exact_sign_flip",
+        "n_nonzero": 15,
+        "n_pairs": 15,
+        "p_value": 6.103515625e-05,
+        "rank_biserial": -1.0,
+        "statistic": 0,
+        "w_minus": 120.0,
+        "w_plus": 0
+      }
+    }
+  ]
+}

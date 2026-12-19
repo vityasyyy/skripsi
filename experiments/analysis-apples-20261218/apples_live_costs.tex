@@ -1,0 +1,23 @@
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan biaya per lengan. Nilai resident adalah median snapshot 30 s; checker hanya pada lengan imperatif.}
+  \label{tab:apples-costs}
+  \begin{tabular}{lrr}
+    \hline
+    Metrik & GitOps & Imperatif \\
+    \hline
+    Sel (n) & 70 & 70 \\
+    ArgoCD CPU (cores) & 0,2523 & 0,2497 \\
+    ArgoCD memori (MiB) & 688,1 & 674,7 \\
+    Checker CPU total (s) & -- & 20,720 \\
+    Checker CPU median (s) & -- & 0,050 \\
+    Checker RSS median (MiB) & -- & 26,7 \\
+    Reconcile count total (zero cells) & 1632 (53/69 zero) & 1619 (57/70 zero) \\
+    Reconcile duration total & 1772 (52/69 zero) & 2106 (58/70 zero) \\
+    API requests total (zero cells) & 4957 (57/69 zero) & 0 (70/70 zero) \\
+    Cluster events total (zero cells) & 2095 (54/69 zero) & 1700 (56/70 zero) \\
+    \hline
+  \end{tabular}
+  \par\smallskip
+  \footnotesize Prometheus scrape 30 s; snapshot/rate dan increment per sel bersifat resolution-limited; sel nol bukan bukti nol event. ArgoCD resident adalah lantai bersama, bukan atribusi perlakuan.
+\end{table}

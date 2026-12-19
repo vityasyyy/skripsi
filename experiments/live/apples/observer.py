@@ -91,14 +91,35 @@ def derive_endpoints(
                 continue
             if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is True:
                 confirmed_index, confirmed = eligible[position + 1]
+                confirmed_mono = float(confirmed["finished_mono"])
+                watch_matches = [
+                    (w_idx, w_ev)
+                    for w_idx, w_ev in enumerate(events)
+                    if w_ev.get("type") == "watch"
+                    and w_ev.get("match") is True
+                    and _event_time(w_ev, "observed_mono") is not None
+                    and start <= float(w_ev["observed_mono"]) <= confirmed_mono
+                ]
+                watch_first = (
+                    min(watch_matches, key=lambda item: float(item[1]["observed_mono"]))
+                    if watch_matches
+                    else None
+                )
                 return {
                     "status": "confirmed",
                     "first_mono": float(event["finished_mono"]),
                     "first_utc": event.get("utc"),
                     "first_index": event_index,
-                    "confirmed_mono": float(confirmed["finished_mono"]),
+                    "confirmed_mono": confirmed_mono,
                     "confirmed_utc": confirmed.get("utc"),
                     "confirmed_index": confirmed_index,
+                    "watch_first_mono": float(watch_first[1]["observed_mono"])
+                    if watch_first is not None
+                    else None,
+                    "watch_first_utc": watch_first[1].get("utc")
+                    if watch_first is not None
+                    else None,
+                    "watch_first_index": watch_first[0] if watch_first is not None else None,
                 }
             isolated.append(
                 {

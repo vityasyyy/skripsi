@@ -135,30 +135,48 @@ class GitRepo:
         if commands is not None:
             commands.append(result)
 
-    def commit_bad_image(self, tag: str, message: str, commands: list | None = None) -> str:
-        if not tag or ":" in tag or "/" in tag:
+    def commit_bad_image(
+        self,
+        tag: str | None,
+        message: str,
+        commands: list | None = None,
+        *,
+        digest: str | None = None,
+    ) -> str:
+        if tag is not None and (not tag or ":" in tag or "/" in tag):
             raise GitOpsError("bad image tag must be a plain tag")
+        if tag is None and not digest:
+            raise GitOpsError("bad image must specify a tag or digest")
         path = self.path / IMAGE_PIN
         try:
             text = path.read_text()
         except OSError as error:
             raise GitOpsError(f"cannot read image pin: {type(error).__name__}") from None
         lines = text.splitlines(keepends=True)
-        replaced = False
-        for index, line in enumerate(lines):
-            if re.match(r"^\s*newTag:\s*", line):
-                indent = line[: len(line) - len(line.lstrip())]
-                lines[index] = f"{indent}newTag: {tag}\n"
-                replaced = True
-                break
-        if not replaced:
+        replaced_tag = False
+        replaced_digest = False
+        if digest:
             for index, line in enumerate(lines):
                 if re.match(r"^\s*digest:\s*", line):
                     indent = line[: len(line) - len(line.lstrip())]
-                    lines.insert(index, f"{indent}newTag: {tag}\n")
-                    replaced = True
+                    lines[index] = f"{indent}digest: {digest}\n"
+                    replaced_digest = True
                     break
-        if not replaced:
+        if tag is not None:
+            for index, line in enumerate(lines):
+                if re.match(r"^\s*newTag:\s*", line):
+                    indent = line[: len(line) - len(line.lstrip())]
+                    lines[index] = f"{indent}newTag: {tag}\n"
+                    replaced_tag = True
+                    break
+            if not replaced_tag:
+                for index, line in enumerate(lines):
+                    if re.match(r"^\s*digest:\s*", line):
+                        indent = line[: len(line) - len(line.lstrip())]
+                        lines.insert(index, f"{indent}newTag: {tag}\n")
+                        replaced_tag = True
+                        break
+        if not replaced_tag and not replaced_digest:
             raise GitOpsError("image pin has no digest or newTag field")
         path.write_text("".join(lines))
         for argv in (["add", str(IMAGE_PIN)], ["commit", "-m", message]):
@@ -493,12 +511,23 @@ def create_release(
     )
     try:
         repo.create_branch(branch, base_branch, release.commands)
-        tag = image.split("@")[0].rsplit(":", 1)[-1]
-        release.bad_commit = repo.commit_bad_image(
-            tag,
-            f"test(experiment): probe rollback release {branch}",
-            release.commands,
-        )
+        repo_part, _, digest_part = image.partition("@")
+        digest = digest_part or None
+        last_segment = repo_part.rsplit("/", 1)[-1]
+        tag = last_segment.rsplit(":", 1)[-1] if ":" in last_segment else None
+        if digest is not None:
+            release.bad_commit = repo.commit_bad_image(
+                tag,
+                f"test(experiment): probe rollback release {branch}",
+                release.commands,
+                digest=digest,
+            )
+        else:
+            release.bad_commit = repo.commit_bad_image(
+                tag,
+                f"test(experiment): probe rollback release {branch}",
+                release.commands,
+            )
         repo.push(branch, release.commands)
         release.pushed = True
         release.commands.extend(set_target_revision(kubectl, app, namespace, branch))
