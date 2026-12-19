@@ -8,7 +8,7 @@ Kedua metode tidak dijalankan pada dua klaster terpisah. Pada setiap percobaan m
 
 Eksperimen utama dirancang sebagai perbandingan \textit{watch-only}. Kedua metode memakai \textit{watch} terhadap empat sumber daya kontrak yang sama tanpa pemeriksaan berkala (\textit{polling}), sehingga selisih yang teramati mencerminkan perbedaan cakupan kontrak dan jalur koreksi secara langsung. Seluruh pengukuran eksternal dicatat oleh satu \textit{read-only observer} terpisah, sementara reaksi internal pengendali dicatat dari log masing-masing komponen. Kedua metode berjalan bergantian dalam setiap pasangan skenario-pengulangan dengan urutan acak per pasangan berdasarkan \textit{seed} tercatat.
 
-Matriks utama terdiri atas 140 percobaan pada enam skenario: 120 percobaan untuk empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori; dua metode, 15 pengulangan berpasangan per skenario), 10 percobaan untuk uji evolusi manifest melalui perubahan label non-selektor (dua metode, 5 pengulangan), dan 10 percobaan untuk \textit{rollback} \textit{digest image} nyata (dua metode, 5 pengulangan). Sebagai tindak lanjut kausal atas temuan kode \texttt{util/webhook/webhook.go} dan anotasi \textit{sync-wave}, kami menjalankan sesi ablasi \textit{webhook} eksplisit sebanyak 10 percobaan \textit{rollback} GitOps dengan pengiriman HTTP \texttt{POST /api/webhook} ke \texttt{argocd-server}: 5 pengulangan dengan \textit{sync-wave} aktif (\texttt{-1} hingga \texttt{4}) dan 5 pengulangan tanpa anotasi \textit{sync-wave}. Ringkasan studi pendahuluan berbasis \textit{polling} (210 percobaan interval 5 detik dan 80 percobaan interval 1 detik) disajikan terpisah pada Bab IV dan Lampiran A sebagai konteks perancangan.
+Matriks utama terdiri atas 140 percobaan pada enam skenario: 120 percobaan untuk empat skenario drift terkelola (drift \textit{tag image}, drift ConfigMap, penghapusan Deployment, dan drift batas memori; dua metode, 15 pengulangan berpasangan per skenario), 10 percobaan untuk uji evolusi manifest melalui perubahan label non-selektor (dua metode, 5 pengulangan), dan 10 percobaan untuk \textit{rollback} referensi \textit{image} (dua metode, 5 pengulangan). Sebagai tindak lanjut kausal atas temuan kode \texttt{util/webhook/webhook.go} dan anotasi \textit{sync-wave}, kami menjalankan sesi ablasi \textit{webhook} eksplisit sebanyak 10 percobaan \textit{rollback} GitOps dengan pengiriman HTTP \texttt{POST /api/webhook} ke \texttt{argocd-server}: 5 pengulangan dengan \textit{sync-wave} aktif (\texttt{-1} hingga \texttt{4}) dan 5 pengulangan tanpa anotasi \textit{sync-wave}. Ringkasan studi pendahuluan berbasis \textit{polling} (210 percobaan interval 5 detik dan 80 percobaan interval 1 detik) disajikan terpisah pada Bab IV dan Lampiran A sebagai konteks perancangan.
 
 Lingkungan, manifest, \textit{image}, dan instrumen dibekukan sebelum pengumpulan dimulai dan tidak diubah selama sesi berlangsung. Karena pengulangan berjalan bergantian pada satu \textit{stack} dan satu periode pengamatan, percobaan tidak sepenuhnya independen dan tidak dimaksudkan sebagai inferensi populasi \citep{cook1979quasi}. Pengacakan urutan per pasangan mengurangi bias urutan, sedangkan efek periode yang tersisa dibahas pada bagian Ancaman terhadap Validitas.
 
@@ -145,7 +145,7 @@ Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu per
     \hline
     Drift label non-selektor & Mengubah label \texttt{app.\allowbreak kubernetes.io/\allowbreak part-of} pada Deployment web & Evolusi manifest (10 percobaan) & Uji beban perawatan: atribut ada di manifest acuan tetapi belum masuk \textit{allowlist} pemeriksa imperatif \\
     \hline
-    \textit{Rollback} referensi \textit{image} & Mengembalikan referensi \textit{image} dari $R_2$ ke $R_1$ (\textit{digest} dikendalikan tetap) & \textit{Rollback} (10 utama + 10 ablasi \textit{webhook}) & Menahan \textit{digest} tetap untuk mengisolasi latensi orkestrasi \textit{control plane} dari waktu \textit{boot} kontainer ($\sim$130 detik); diuji dengan dan tanpa \textit{sync-wave} \\
+    \textit{Rollback} referensi \textit{image} & Mengembalikan referensi \textit{image} dari $R_2$ ke $R_1$ (\textit{digest} dikendalikan tetap) & \textit{Rollback} (10 utama + 10 ablasi \textit{webhook}) & Menahan \textit{digest} tetap untuk mengisolasi latensi orkestrasi \textit{control plane} dari waktu unduh \textit{image} dan \textit{boot} kontainer; diuji dengan dan tanpa \textit{sync-wave} \\
     \hline
   \end{tabularx}
 \end{table}
@@ -164,7 +164,7 @@ Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu per
     \hline
     Empat drift terkelola & Drift terkelola & Ya & Bab IV §Verifikasi Waktu Respons dan Uji Statistik & 4 skenario; 15 pasangan/skenario; 8 perbandingan utama \\
     \hline
-    \textit{Rollback} \textit{digest image} & \textit{Rollback} & Tidak & Bab IV §Mekanisme \textit{Rollback} dan Ablasi \textit{Sync-Wave} & 5 pengulangan/metode (utama) + 5 \textit{webhook} (\textit{wave} aktif) + 5 \textit{webhook} (tanpa \textit{wave}) \\
+    \textit{Rollback} referensi \textit{image} & \textit{Rollback} & Tidak & Bab IV §Mekanisme \textit{Rollback} dan Ablasi \textit{Sync-Wave} & 5 pengulangan/metode (utama) + 5 \textit{webhook} (\textit{wave} aktif) + 5 \textit{webhook} (tanpa \textit{wave}) \\
     \hline
   \end{tabularx}
 \end{table}
@@ -223,7 +223,7 @@ Gambar~\ref{fig:timeline-pengukuran} memetakan $t_0$, $t_{\text{obs}}$, $t_s$, $
 Untuk kelompok uji utama (empat skenario drift terkelola pada kondisi \textit{watch-only}, $n=15$ pasangan per skenario, taraf signifikansi $\alpha=0{,}05$ dua arah dengan koreksi Holm):
 \begin{itemize}
   \item \textbf{Hipotesis kesetaraan visibilitas eksternal ($H_{0,\text{obs}}$ vs. $H_{1,\text{obs}}$):} $H_{0,\text{obs}}$ menyatakan median selisih berpasangan $t_{\text{obs}} - t_0$ antara imperatif-\textit{watch} dan GitOps sama dengan nol; $H_{1,\text{obs}}$ menyatakan tidak sama dengan nol. Pengujian ini memverifikasi bahwa pengamat melihat mutasi secara setara pada kedua metode.
-  \item \textbf{Hipotesis waktu pemulihan ($H_{0,\text{rec}}$ vs. $H_{1,\text{rec}}$):} $H_{0,\text{rec}}$ menyatakan median selisih berpasangan waktu pemulihan ($t_r - t_0$) antara imperatif-\textit{watch} dan GitOps sama dengan nol; $H_{1,\text{rec}}$ menyatakan terdapat perbedaan signifikan akibat overhead rekonsiliasi penuh 26 objek di ArgoCD dibandingkan \texttt{kubectl apply} langsung pada satu objek.
+  \item \textbf{Hipotesis waktu pemulihan ($H_{0,\text{rec}}$ vs. $H_{1,\text{rec}}$):} $H_{0,\text{rec}}$ menyatakan median selisih berpasangan waktu pemulihan ($t_r - t_0$) antara imperatif-\textit{watch} dan GitOps sama dengan nol; $H_{1,\text{rec}}$ menyatakan median selisih berpasangan waktu pemulihan tidak sama dengan nol (terdapat perbedaan signifikan antara kedua metode).
 \end{itemize}
 
 \section{Protokol Pengulangan dan Penanganan Kegagalan}
