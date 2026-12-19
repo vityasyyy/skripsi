@@ -124,7 +124,7 @@ Tabel~\ref{tab:matriks-studi-terkait} memetakan posisi penelitian ini terhadap s
   \scriptsize
   \caption{Perbandingan studi empiris terkait pengelolaan konfigurasi Kubernetes}
   \label{tab:matriks-studi-terkait}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}X|}
     \hline
     Studi & Beban uji & Pembanding & Pemicu setara? & Pengamat terpisah? & Celah yang tersisa \\
     \hline
@@ -143,7 +143,7 @@ Tabel~\ref{tab:matriks-studi-terkait} memetakan posisi penelitian ini terhadap s
   \end{tabularx}
 \end{table}
 
-Pemetaan pada Tabel~\ref{tab:matriks-studi-terkait} memperlihatkan celah penelitian yang jelas. Belum ada evaluasi empiris pada beban uji multi-service nyata yang secara bersamaan: (1) menguji cakupan deklaratif saat manifest berkembang di luar kontrak pemeriksa imperatif, (2) menyamakan pemicu \textit{watch} dan \textit{frozen manifest} di bawah satu \textit{read-only observer} terpisah untuk membuktikan apakah keunggulan kecepatan GitOps berasal dari bias \textit{polling}, (3) membuktikan secara kausal peran \textit{webhook} eksplisit dan \textit{sync-wave} dalam \textit{rollback} multi-service melalui eksperimen ablasi, serta (4) menelusuri kode ArgoCD v2.12.0 untuk menjelaskan penyebab mekanis di balik setiap angka empiris.
+Pemetaan pada Tabel~\ref{tab:matriks-studi-terkait} memperlihatkan celah penelitian yang jelas. Belum ada evaluasi empiris pada beban uji multi-service nyata yang secara bersamaan: (1) menguji cakupan deklaratif saat manifest berkembang di luar kontrak pemeriksa imperatif, (2) menyetarakan pemicu \textit{watch} dan \textit{frozen manifest} di bawah satu \textit{read-only observer} terpisah untuk mengukur perbedaan arsitektur secara murni, (3) menguji secara kausal peran \textit{webhook} eksplisit dan \textit{sync-wave} dalam \textit{rollback} multi-service melalui eksperimen ablasi, serta (4) menelusuri kode ArgoCD v2.12.0 untuk menjelaskan penyebab mekanis di balik setiap angka empiris.
 
 \section{Landasan Evaluasi Eksperimen}
 

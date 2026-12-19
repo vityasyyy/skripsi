@@ -3,6 +3,7 @@
   \definecolor{cBlue}{HTML}{1D4ED8}
   \definecolor{cSlate}{HTML}{334155}
   \definecolor{cOrange}{HTML}{C2410C}
+  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\sffamily\footnotesize,
     >=Stealth,
@@ -17,7 +18,7 @@
       \textbf{Repositori Git (Sumber Acuan Tunggal)}\\{\scriptsize\textit{Frozen manifest} 26 objek $\cdot$ hash SHA-256 identik}};
 
     % --- LEFT: RKE2 Cluster ---
-    \node[comp=cBlue, below left=1.05cm and -0.4cm of git, minimum width=4.6cm] (argocd) {%
+    \node[comp=cBlue, below left=1.25cm and 0.1cm of git, minimum width=4.7cm] (argocd) {%
       \textbf{\texttt{ns: argocd} (ArgoCD v2.12.0)}\\{\scriptsize Controller, Repo-Server, API, Redis}\\{\scriptsize \textit{Auto-sync} + \textit{self-heal} (26 objek)}};
 
     \node[comp=cBlue, below=0.85cm of argocd, minimum width=4.6cm] (invenio) {%
@@ -26,13 +27,13 @@
     \node[comp=cSlate, below=0.85cm of invenio, minimum width=4.6cm] (prom) {%
       \textbf{Prometheus Monitoring}\\{\scriptsize\textit{Scrape} 30 detik (catatan eksploratif)}};
 
-    \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=cBlue] (tCluster) at ([yshift=0.14cm]argocd.north) {Klaster RKE2 v1.32.6 (3 Node)};
+    \node[anchor=south west, font=\sffamily\footnotesize\bfseries, text=cBlue] (tCluster) at ([yshift=0.14cm]argocd.north west) {Klaster RKE2 v1.32.6 (3 Node)};
     \begin{scope}[on background layer]
       \node[zone=cBlue, fit=(argocd)(invenio)(prom)(tCluster)] (cluster) {};
     \end{scope}
 
     % --- RIGHT: Experiment Host ---
-    \node[comp=cSlate, below right=1.05cm and -0.4cm of git, minimum width=4.6cm] (imp) {%
+    \node[comp=cSlate, below right=1.25cm and 0.1cm of git, minimum width=4.7cm] (imp) {%
       \textbf{Imperatif-\textit{watch} (Luar Klaster)}\\{\scriptsize\texttt{checker.py} + \texttt{frozen.py}}\\{\scriptsize\textit{Watch} 4 objek + \textit{runbook} \texttt{kubectl}}};
 
     \node[comp=cSlate, below=0.85cm of imp, minimum width=4.6cm] (obs) {%
@@ -41,20 +42,21 @@
     \node[comp=cOrange, below=0.85cm of obs, minimum width=4.6cm] (inj) {%
       \textbf{Injektor \& \textit{Harness}}\\{\scriptsize Pasangan acak (\textit{seed}), reset, jeda 30 detik}\\{\scriptsize Kirim \textit{webhook} \texttt{/api/webhook}}};
 
-    \node[anchor=south, font=\sffamily\footnotesize\bfseries, text=cSlate] (tHost) at ([yshift=0.14cm]imp.north) {Host Eksperimen (Luar Klaster)};
+    \node[anchor=south east, font=\sffamily\footnotesize\bfseries, text=cSlate] (tHost) at ([yshift=0.14cm]imp.north east) {Host Eksperimen (Luar Klaster)};
     \begin{scope}[on background layer]
       \node[zone=cSlate, fit=(imp)(obs)(inj)(tHost)] (host) {};
     \end{scope}
 
     % --- ARROWS ---
-    \draw[arr=cBlue] (git.south west) -- ++(0,-0.32) -| node[lbl, pos=0.25, above=1pt, text=cBlue]{\textit{pull} manifest} (argocd.north);
-    \draw[darr=cSlate] (git.south east) -- ++(0,-0.32) -| node[lbl, pos=0.25, above=1pt, text=cSlate]{salinan \textit{read-only}} (imp.north);
+    \draw[arr=cBlue] (git.south west) ++(1.1,0) |- node[lbl, pos=0.18, right=2pt, text=cBlue]{\textit{pull} manifest} ([yshift=8pt]argocd.east);
+    \draw[darr=cSlate] (git.south east) ++(-1.1,0) |- node[lbl, pos=0.18, left=2pt, text=cSlate]{salinan \textit{read-only}} ([yshift=8pt]imp.west);
     \draw[arr=cBlue] (argocd.south) -- node[lbl, right=3pt, text=cBlue]{\textit{watch} + \textit{sync}/\textit{self-heal}} (invenio.north);
     \draw[darr=cSlate] (prom.west) -- ++(-0.55,0) |- node[lbl, pos=0.25, left=2pt, text=cSlate, align=right]{metrik\\ArgoCD} (argocd.west);
-    \draw[arr=cSlate] (imp.west) -- ++(-0.95,0) |- node[lbl, pos=0.18, above=1pt, text=cSlate]{\texttt{kubectl apply}} ([yshift=8pt]invenio.east);
+    \draw[arr=cSlate] ([yshift=-8pt]imp.west) -- ++(-1.1,0) |- node[lbl, pos=0.18, above=1pt, text=cSlate]{\texttt{kubectl apply}} ([yshift=8pt]invenio.east);
     \draw[darr=cSlate] (invenio.east) -- node[lbl, midway, text=cSlate]{baca status saja} (obs.west);
     \draw[arr=cOrange] (inj.west) -- ++(-0.95,0) |- node[lbl, pos=0.18, below=1pt, text=cOrange]{injeksi drift} ([yshift=-8pt]invenio.east);
-  \end{tikzpicture}
+  \end{tikzpicture}%
+  }
   \caption{Arsitektur runtime eksperimen pada klaster RKE2 tiga node. Git menyediakan satu \textit{frozen manifest} (hash SHA-256 identik) bagi ArgoCD di dalam klaster dan salinan \textit{read-only} bagi pemeriksa imperatif-\textit{watch} di host eksperimen. \textit{Read-only observer} merekam kondisi klaster secara independen tanpa melakukan koreksi, sementara Prometheus mencatat metrik \textit{control plane} ArgoCD.}
   \label{fig:arsitektur-runtime}
 \end{figure}

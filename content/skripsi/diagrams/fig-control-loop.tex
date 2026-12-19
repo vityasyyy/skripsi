@@ -42,7 +42,7 @@
     \end{scope}
 
     % --- BOTTOM LANE: Imperatif-watch ---
-    \node[box=cSlate, below=2.25cm of k8s1, minimum width=2.4cm] (k8s2) {%
+    \node[box=cSlate, below=2.75cm of k8s1, minimum width=2.4cm] (k8s2) {%
       \textbf{Klaster API}\\{\scriptsize\textit{Watch} 4 objek}};
     \node[box=cSlate, right=0.9cm of k8s2, minimum width=3.9cm] (chk) {%
       \textbf{Pemeriksa Imperatif-\textit{watch}}\\{\scriptsize\texttt{checker.py} + \texttt{frozen.py} (\textit{allowlist})}};
@@ -56,7 +56,7 @@
     \draw[darr=cOrange] (chk.south) -- ++(0,-0.45) -| node[pos=0.25, below=2pt, font=\sffamily\scriptsize, text=cOrange] (lblMiss) {di luar \textit{allowlist} (evolusi manifest)} (miss.south);
     \draw[arr=cSlate] (rb.north) -- ++(0,0.45) -| node[pos=0.25, above=2pt, font=\sffamily\scriptsize, text=cSlate] (lblDirect) {tulis langsung ke 1 objek} (k8s2.north);
 
-    \node[anchor=south west, font=\sffamily\footnotesize\bfseries, text=cSlate] (tImp) at ([yshift=0.72cm]k8s2.west |- k8s2.north) {Imperatif-\textit{watch}: Pemeriksa Kustom (\textit{allowlist} eksplisit 4 objek)};
+    \node[anchor=south west, font=\sffamily\footnotesize\bfseries, text=cSlate] (tImp) at ([yshift=0.95cm]k8s2.west |- k8s2.north) {Imperatif-\textit{watch}: Pemeriksa Kustom (\textit{allowlist} eksplisit 4 objek)};
     \begin{scope}[on background layer]
       \node[lane=cSlate, fit=(k8s2)(chk)(rb)(miss)(tImp)(lblMiss)(lblDirect)] (laneImp) {};
     \end{scope}

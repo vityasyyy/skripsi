@@ -2,6 +2,7 @@
   \centering
   \definecolor{cBlue}{HTML}{1D4ED8}
   \definecolor{cSlate}{HTML}{334155}
+  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\sffamily\footnotesize,
     >=Stealth,
@@ -13,17 +14,17 @@
       \textbf{Data Eksperimen Utama (140 Percobaan) + Ablasi \textit{Webhook} (10 Percobaan)}\\
       {\scriptsize Empat skenario drift terkelola ($n=15$/metode), evolusi label ($n=5$), \textit{rollback} ($n=5$ + ablasi \textit{sync-wave})}};
 
-    \node[branch, below=1.0cm of top, xshift=-4.5cm] (b1) {%
-      \textbf{Dimensi 1: Evolusi Manifest}\\
-      {\scriptsize 10 percobaan (2 $\times$ 5)}\\
-      {\scriptsize Cakupan deklaratif vs. \textit{allowlist}}};
-
     \node[branch, below=1.0cm of top] (b2) {%
       \textbf{Dimensi 2: Waktu Respons}\\
       {\scriptsize 120 percobaan (4 $\times$ 2 $\times$ 15)}\\
       {\scriptsize Wilcoxon + Holm + Cliff's $\delta$}};
 
-    \node[branch, below=1.0cm of top, xshift=4.5cm] (b3) {%
+    \node[branch, left=0.45cm of b2] (b1) {%
+      \textbf{Dimensi 1: Evolusi Manifest}\\
+      {\scriptsize 10 percobaan (2 $\times$ 5)}\\
+      {\scriptsize Cakupan deklaratif vs. \textit{allowlist}}};
+
+    \node[branch, right=0.45cm of b2] (b3) {%
       \textbf{Dimensi 3: \textit{Rollback} \& Ablasi}\\
       {\scriptsize 10 utama + 10 \textit{webhook} (ON/OFF)}\\
       {\scriptsize Isolasi efek \textit{Sync Waves}}};
@@ -31,7 +32,8 @@
     \draw[arr] (top.south) -- ++(0,-0.45) -| (b1.north);
     \draw[arr] (top.south) -- (b2.north);
     \draw[arr] (top.south) -- ++(0,-0.45) -| (b3.north);
-  \end{tikzpicture}
+  \end{tikzpicture}%
+  }
   \caption{Pemetaan data eksperimen utama dan sesi ablasi \textit{webhook} ke tiga dimensi evaluasi pada Bab IV. Catatan eksploratif beban latar \textit{control plane} dilaporkan terpisah sebagai konteks operasional.}
   \label{fig:alur-analisis}
 \end{figure}

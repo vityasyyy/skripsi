@@ -7,7 +7,7 @@ Kami mengevaluasi cakupan deklaratif saat manifest berkembang, waktu respons pad
 Dari 140 percobaan sesi utama (133 teramati penuh, 5 percobaan evolusi manifest imperatif \textit{right-censored}, 2 kegagalan instrumentasi timeout API) dan 10 percobaan ablasi \textit{webhook} \textit{rollback} (5 dengan \textit{sync-wave} aktif + 5 tanpa \textit{sync-wave}), kami merangkum empat kesimpulan utama:
 \begin{enumerate}
   \item \textbf{Cakupan deklaratif penuh saat manifest berkembang.} Pada uji evolusi manifest (perubahan label non-selektor \texttt{app.kubernetes.io/part-of}), GitOps memulihkan 4/4 percobaan valid (median 3,069 detik; \textit{watch} 1,960 detik) tanpa menyentuh kode pengendali. Sebaliknya, pemeriksa imperatif-\textit{watch} berbasis \textit{allowlist} membiarkannya lolos pada seluruh percobaan (0/5, \textit{right-censored}) karena setiap atribut baru menuntut penyuntingan dan rilis ulang kode kontrak.
-  \item \textbf{Keunggulan kecepatan GitOps pada studi lama berasal dari bias \textit{polling}.} Saat kedua metode sama-sama memakai \textit{watch} ($n=15$ pasangan lengkap per skenario), visibilitas eksternal pengamat setara di 0,078--0,126 detik (Holm $p \ge 0{,}1279$). Pada tiga \textit{in-place mutation}, imperatif-\textit{watch} justru pulih 1,3--2,0 detik lebih cepat (Holm $p = 0{,}0005$; Cliff's $\delta = -1{,}00$; presisi \textit{watch} 0,55--0,58 detik vs. 1,84--2,43 detik) karena langsung menerapkan satu objek tanpa perbandingan penuh 26 objek. Pada penghapusan Deployment, kedua metode tidak berbeda signifikan (Holm $p = 0{,}6753$).
+  \item \textbf{Kecepatan pemulihan pada pemicu \textit{watch} yang setara.} Saat kedua metode memakai \textit{watch} ($n=15$ pasangan lengkap per skenario), visibilitas eksternal pengamat setara di 0,078--0,126 detik (Holm $p \ge 0{,}1279$). Pada tiga \textit{in-place mutation}, imperatif-\textit{watch} pulih 1,3--2,0 detik lebih cepat (Holm $p = 0{,}0005$; Cliff's $\delta = -1{,}00$; presisi \textit{watch} 0,55--0,58 detik vs. 1,84--2,43 detik) karena langsung menerapkan satu objek tanpa perbandingan penuh 26 objek. Pada penghapusan Deployment, kedua metode tidak berbeda signifikan (Holm $p = 0{,}6753$).
   \item \textbf{Orkestrasi \textit{sync-wave} adalah penyebab utama latensi \textit{rollback} GitOps.} Ablasi \textit{webhook} membuktikan secara kausal bahwa menghapus anotasi \textit{sync-wave} (\texttt{-1..4}) memangkas median \textit{rollback} GitOps dari 24,350 detik menjadi 9,294 detik (pengurangan 15,056 detik atau 61,8\%; presisi \textit{watch} 23,964 detik menjadi 8,200 detik). Sisa $\sim$7,3 detik pasca-\textit{webhook} berasal dari siklus tarik Git, render, dan perbandingan penuh 26 objek di ArgoCD, dibandingkan 1,323 detik pada \texttt{kubectl apply} langsung tanpa validasi dependensi.
   \item \textbf{Dasar rekomendasi adopsi.} Bagi tim yang mengelola \textit{stack} multi-service yang sering berkembang, GitOps layak diadopsi untuk memperoleh cakupan deklaratif menyeluruh dan orkestrasi dependensi dengan beban latar eksploratif yang moderat ($\sim$0,25 core CPU dan $<$700 MiB RAM pada klaster tiga node). Prosedur imperatif tetap memadai pada lingkungan sederhana dengan sedikit objek stabil yang masih dapat menerima daftar pemeriksaan statis.
 \end{enumerate}
@@ -23,7 +23,7 @@ Tabel~\ref{tab:peta-kapabilitas} memetakan kapabilitas serta status bukti agar p
   \small
   \caption{Peta kapabilitas dan status bukti}
   \label{tab:peta-kapabilitas}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
     \hline
     Dimensi & Mekanisme / komponen & Status bukti & Temuan utama \\
     \hline
@@ -47,7 +47,7 @@ Penelitian ini memiliki empat keterbatasan utama:
 \begin{enumerate}
   \item \textbf{Studi kasus tunggal:} pengujian memakai satu klaster RKE2, satu \textit{stack} InvenioRDM, dan satu perangkat GitOps (ArgoCD v2.12.0, tanpa Flux CD) dengan kedua metode bergantian sehingga efek periode tidak terpisah penuh.
   \item \textbf{Batas telemetri:} \textit{control plane} ArgoCD tetap menyala di latar pada kedua metode (sehingga beban CPU/memori bersifat eksploratif), stempel waktu operasi ArgoCD beresolusi 1 detik UTC, dan dua percobaan gagal akibat timeout jaringan sementara ke API server.
-  \item \textbf{Cakupan skenario khusus:} \textit{rollback} utama menahan \textit{digest image} tetap untuk mengisolasi latensi \textit{control plane} dari waktu \textit{boot} kontainer ($\sim$130 detik), dan uji evolusi manifest hanya menguji satu label non-selektor.
+  \item \textbf{Cakupan skenario khusus:} \textit{rollback} menahan \textit{digest image} tetap untuk mengisolasi latensi \textit{control plane} dari waktu \textit{boot} kontainer, dan uji evolusi manifest menguji satu label non-selektor.
   \item \textbf{Dimensi organisasi:} jejak audit API server, waktu tinjauan \textit{pull request}, penegakan kebijakan keamanan, dan total biaya kepemilikan tidak diukur.
 \end{enumerate}
 

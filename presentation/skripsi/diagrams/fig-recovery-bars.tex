@@ -5,8 +5,8 @@
 \begin{tikzpicture}[x=1cm,y=1cm]
 \useasboundingbox (0,0.10) rectangle (14.8,6.00);
 
-\def\xzero{3.45}
-\def\scale{2.45}
+\def\xzero{3.35}
+\def\scale{1.80}
 
 % Clean baseline axis only (no chart gridlines — every bar is direct-labeled)
 \draw[axis] (\xzero,1.02) -- (\xzero,5.15);
@@ -32,7 +32,7 @@
 \fill[imperativegray!72] ({\xzero},{\rowB-0.32}) rectangle ++({1.106*\scale},0.28);
 \node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.106*\scale+0.12},{\rowB-0.18}) {\textbf{1,11} \textnormal{(watch 0,55)}};
 \node[anchor=west, font=\fontsize{8.6}{10.0}\selectfont\bfseries, text=ugmblue]
-  at ({\xzero+9.35},\rowB) {* $p=0{,}0005$};
+  at ({\xzero+9.45},\rowB) {* $p=0{,}0005$};
 
 % C: 3.048 vs 1.102
 \node[anchor=east, align=right, font=\fontsize{9.6}{11.2}\selectfont, text=black]
@@ -42,7 +42,7 @@
 \fill[imperativegray!72] ({\xzero},{\rowC-0.32}) rectangle ++({1.102*\scale},0.28);
 \node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.102*\scale+0.12},{\rowC-0.18}) {\textbf{1,10} \textnormal{(watch 0,58)}};
 \node[anchor=west, font=\fontsize{8.6}{10.0}\selectfont\bfseries, text=ugmblue]
-  at ({\xzero+9.35},\rowC) {* $p=0{,}0005$};
+  at ({\xzero+9.45},\rowC) {* $p=0{,}0005$};
 
 % D: 1.167 vs 1.095
 \node[anchor=east, align=right, font=\fontsize{9.6}{11.2}\selectfont, text=black]
@@ -52,7 +52,7 @@
 \fill[imperativegray!72] ({\xzero},{\rowD-0.32}) rectangle ++({1.095*\scale},0.28);
 \node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.095*\scale+0.12},{\rowD-0.18}) {\textbf{1,10} \textnormal{(watch 0,53)}};
 \node[anchor=west, font=\fontsize{8.6}{10.0}\selectfont, text=imperativegray]
-  at ({\xzero+9.35},\rowD) {ns $p=0{,}675$};
+  at ({\xzero+9.45},\rowD) {ns $p=0{,}675$};
 
 % E: 3.146 vs 1.104
 \node[anchor=east, align=right, font=\fontsize{9.6}{11.2}\selectfont, text=black]
@@ -62,7 +62,7 @@
 \fill[imperativegray!72] ({\xzero},{\rowE-0.32}) rectangle ++({1.104*\scale},0.28);
 \node[smalllabel, anchor=west, text=imperativegray!95!black] at ({\xzero+1.104*\scale+0.12},{\rowE-0.18}) {\textbf{1,10} \textnormal{(watch 0,56)}};
 \node[anchor=west, font=\fontsize{8.6}{10.0}\selectfont\bfseries, text=ugmblue]
-  at ({\xzero+9.35},\rowE) {* $p=0{,}0005$};
+  at ({\xzero+9.45},\rowE) {* $p=0{,}0005$};
 
 \end{tikzpicture}
 \end{document}

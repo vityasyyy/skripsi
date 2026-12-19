@@ -3,28 +3,28 @@
 
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\useasboundingbox (0,0.15) rectangle (13.6,6.45);
+\useasboundingbox (0,0.05) rectangle (13.8,6.85);
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 
 \tikzset{
-  step/.style={card=#1, text width=4.3cm, minimum height=1.05cm,
-               font=\linespread{1.06}\fontsize{10.0}{12.0}\selectfont,
+  step/.style={card=#1, text width=4.6cm, minimum height=0.98cm,
+               font=\linespread{1.05}\fontsize{9.6}{11.5}\selectfont,
                text=black, align=center}
 }
 
 % Frozen manifest (top)
-\node[card=ugmblue, fill=ugmblue!7, text width=8.6cm, minimum height=0.95cm,
-      font=\linespread{1.06}\fontsize{10.4}{12.4}\selectfont, align=center]
-  (man) at (6.80,5.85) {\textbf{Satu \textit{frozen manifest} (hash SHA-256 identik)}\\acuan bersama kedua metode $\cdot$ urutan acak per pasangan};
+\node[card=ugmblue, fill=ugmblue!7, text width=9.0cm, minimum height=0.92cm,
+      font=\linespread{1.06}\fontsize{10.2}{12.0}\selectfont, align=center]
+  (man) at (6.90,6.20) {\textbf{Satu \textit{frozen manifest} (hash SHA-256 identik)}\\acuan bersama kedua metode $\cdot$ urutan acak per pasangan};
 
 % GitOps column
-\node[step=gitopsblue] (g1) at (3.20,4.05) {\textbf{GitOps (ArgoCD v2.12.0)}\\pull Git $\cdot$ \textit{watch} + \textit{auto-sync}};
-\node[step=gitopsblue] (g2) at (3.20,2.45) {\textbf{Koreksi Klaster}\\sinkronisasi penuh 26 objek};
+\node[step=gitopsblue] (g1) at (3.20,4.35) {\textbf{GitOps (ArgoCD v2.12.0)}\\pull Git $\cdot$ \textit{watch} + \textit{auto-sync}};
+\node[step=gitopsblue] (g2) at (3.20,2.55) {\textbf{Koreksi Klaster}\\sinkronisasi penuh 26 objek};
 
 % Imperative column
-\node[step=imperativegray] (i1) at (10.40,4.05) {\textbf{Imperatif-\textit{watch}}\\salinan \textit{read-only} $\cdot$ \textit{watch} 4 objek};
-\node[step=imperativegray] (i2) at (10.40,2.45) {\textbf{Koreksi Klaster}\\\textit{runbook} \texttt{kubectl apply} 1 objek};
+\node[step=imperativegray] (i1) at (10.60,4.35) {\textbf{Imperatif-\textit{watch}}\\salinan \textit{read-only} $\cdot$ \textit{watch} 4 objek};
+\node[step=imperativegray] (i2) at (10.60,2.55) {\textbf{Koreksi Klaster}\\\textit{runbook} \texttt{kubectl apply} 1 objek};
 
 % Orthogonal arrows
 \draw[accentarrow=ugmblue] (man.south) -- ++(0,-0.32) -| (g1.north);
@@ -32,20 +32,20 @@
 \draw[accentarrow=gitopsblue] (g1.south) -- (g2.north);
 \draw[accentarrow=imperativegray] (i1.south) -- (i2.north);
 
-% Subtle center note (no floating green pill)
-\node[align=center, font=\fontsize{9.0}{11.0}\selectfont, text=imperativegray]
-  at (6.80,3.25) {otoritas setara\\pemicu \textit{watch} sama};
+% Subtle center note
+\node[align=center, font=\fontsize{8.8}{10.6}\selectfont, text=imperativegray]
+  at (6.90,3.45) {otoritas setara\\pemicu \textit{watch} sama};
 
 % Neutral observer (bottom)
-\node[card=ugmblue, fill=ugmblue!5, text width=11.8cm, minimum height=0.98cm,
-      font=\linespread{1.06}\fontsize{9.8}{11.8}\selectfont, align=center]
-  (obs) at (6.80,0.75) {\textbf{\textit{Read-only observer} terpisah}: aliran \textit{watch} subdetik + konfirmasi penuh 1 detik\\mencatat visibilitas drift ($t_{\mathrm{obs}}$) dan pemulihan ($t_r$) tanpa mengoreksi};
+\node[card=ugmblue, fill=ugmblue!5, text width=12.2cm, minimum height=0.95cm,
+      font=\linespread{1.05}\fontsize{9.6}{11.5}\selectfont, align=center]
+  (obs) at (6.90,0.72) {\textbf{\textit{Read-only observer} terpisah}: aliran \textit{watch} subdetik + konfirmasi penuh 1 detik\\mencatat visibilitas drift ($t_{\mathrm{obs}}$) dan pemulihan ($t_r$) tanpa mengoreksi};
 
 % Observation arrows
 \draw[arrow, dashed, draw=ugmblue!75] (g2.south) -- (g2.south |- obs.north)
-  node[midway, right, font=\fontsize{8.6}{10.2}\selectfont, text=ugmblue!85] {baca status saja};
+  node[midway, right, font=\fontsize{8.4}{10.0}\selectfont, text=ugmblue!85] {baca status saja};
 \draw[arrow, dashed, draw=ugmblue!75] (i2.south) -- (i2.south |- obs.north)
-  node[midway, left, font=\fontsize{8.6}{10.2}\selectfont, text=ugmblue!85] {baca status saja};
+  node[midway, left, font=\fontsize{8.4}{10.0}\selectfont, text=ugmblue!85] {baca status saja};
 
 \end{tikzpicture}
 \end{document}
