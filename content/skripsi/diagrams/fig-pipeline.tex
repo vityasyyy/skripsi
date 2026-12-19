@@ -2,6 +2,7 @@
   \centering
   \definecolor{cSlate}{HTML}{334155}
   \definecolor{cOrange}{HTML}{C2410C}
+  \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     font=\sffamily\footnotesize,
     >=Stealth,
@@ -33,7 +34,8 @@
 
     % Clean feedback loop through middle gap
     \draw[arr, dashed] (s6.north) -- ++(0,0.57) -| node[pos=0.25, fill=white, inner sep=2pt, font=\sffamily\scriptsize, text=cSlate]{ulang untuk seluruh pasangan percobaan} (s2.south);
-  \end{tikzpicture}
+  \end{tikzpicture}%
+  }
   \caption{Alur eksekusi satu sesi eksperimen terkontrol, mulai dari pembekuan \textit{frozen manifest} dan verifikasi \textit{baseline} hingga injeksi berpasangan acak, pencatatan \textit{read-only observer} beserta log pengendali, serta pemulihan kondisi awal dengan jeda 30 detik antarpercobaan.}
   \label{fig:bagan-alir-eksperimen}
 \end{figure}

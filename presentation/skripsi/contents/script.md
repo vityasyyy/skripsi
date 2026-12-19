@@ -1,67 +1,66 @@
-# Script Sidang (12 menit)
+# Script Sidang (11 Slide Utama, ~10--12 Menit)
 
-Target bicara sekitar 12 menit; sisakan 2--3 menit untuk jeda dan perpindahan slide.
+Target bicara sekitar 10--11 menit agar tersisa ruang jeda, perpindahan slide, dan sesi tanya jawab. Seluruh angka mengacu pada dataset `apples-live-20261218` (140 percobaan utama) + 10 percobaan ablasi *webhook* *sync-wave*.
 
 ## 1. Judul (0:25)
 
-Selamat pagi Bapak/Ibu penguji. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan skripsi mengenai perbandingan terkontrol antara prosedur imperatif berbasis kubectl dan GitOps berbasis ArgoCD dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes.
+Selamat pagi Bapak/Ibu penguji. Saya Muhammad Argya Vityasy. Hari ini saya mempresentasikan skripsi mengenai evaluasi empiris terkontrol antara metode imperatif berbasis `kubectl` dan GitOps berbasis ArgoCD dalam menghadapi penyimpangan konfigurasi pada klaster Kubernetes.
 
-## 2. Dilema adopsi GitOps di klaster Kubernetes (0:50)
+## 2. Latar Belakang & Rumusan Masalah (0:55)
 
-Banyak tim operasional memilih bertahan pada alur imperatif kubectl karena menganggap GitOps, seperti ArgoCD, terlalu berlebihan atau overengineering untuk klaster skala menengah. Padahal dampaknya serius: studi Zhang dan kawan-kawan mencatat 533 dari 719 cacat konfigurasi statis Kubernetes, atau 74,1 persen, berujung crash, operasi keliru, atau outage.
+Kesalahan konfigurasi Kubernetes berdampak besar: studi Zhang dan kawan-kawan (2021) menunjukkan 74,1 persen (533 dari 719) cacat konfigurasi statis berujung *crash*, perilaku keliru, atau *outage*. Di lapangan, banyak tim bertahan pada alur imperatif `kubectl` karena meragukan apakah GitOps benar-benar lebih unggul secara arsitektural atau sekadar lebih rumit.
 
-Pertanyaan utama kita sederhana: ketika kita ingin menyingkirkan peran operator manusia, seberapa besar potensi otomatisasi GitOps dibandingkan biaya sumber daya control plane dan biaya rekayasa untuk menirunya secara imperatif?
+Masalahnya, perbandingan sebelumnya sering tidak setara karena membandingkan GitOps berbasis *event* melawan operator manual atau pemeriksaan berkala (*polling*). Karena itu, penelitian ini menyamakan pemicu *watch* pada kedua metode untuk menjawab tiga pertanyaan: (1) seberapa jauh kecepatan pemulihan berbeda saat pemicu sama, (2) bagaimana ketahanan cakupan saat manifest berkembang, dan (3) apa penyebab utama latensi *rollback* pada GitOps.
 
-## 3. Menyetarakan pemicu tanpa operator manusia (0:50)
+## 3. Penelitian Terkait & Posisi Studi (0:50)
 
-Agar pengujian mengukur arsitektur, bukan kecepatan mengetik operator manusia atau jeda pemeriksaan berkala, kita mengotomasi metode imperatif dengan mekanisme watch mandiri.
+Studi sebelumnya terbagi ke tiga sudut pandang. Ramadoni (2021) dan Shrestha & Ali (2024) menilai GitOps lebih cepat, tetapi membandingkan GitOps terhadap proses manual atau *polling* tanpa isolasi pemicu. Ghosh dan kawan-kawan (2025) membandingkan sesama operator GitOps (ArgoCD vs. Flux CD), bukan GitOps melawan jalur imperatif. Sementara Hummer (2013) dan Rahman (2019) menelaah *configuration drift* pada *Infrastructure as Code*, namun belum membedah rekonsiliasi Kubernetes.
 
-Studi pendahuluan kita menunjukkan mengapa langkah ini penting. Saat pemeriksa imperatif memeriksa tiap 5 detik, selisih deteksinya 4,2 sampai 4,3 detik. Begitu intervalnya dipercepat ke 1 detik, selisihnya langsung turun ke 0,25 sampai 0,32 detik. Dengan pemicu watch yang setara pada kedua metode, kita bisa menilai potensi cakupan, beban kode, dan utilisasi sumber daya secara jernih.
+Posisi studi ini jelas: melakukan eksperimen berpasangan berbasis *watch* di kedua metode, melengkapi bedah kode ArgoCD v2.12.0 dengan ablasi kausal *sync-wave*, serta menguji langsung batas perawatan kontrak saat manifest berubah.
 
-## 4. Dua implementasi watch (1:00)
+## 4. Metode 1: Arsitektur Dua Pendekatan (0:55)
 
-Kini kedua metode sama-sama bereaksi lewat watch. Pada GitOps, ArgoCD v2.12.0, cukup dengan 55 baris konfigurasi YAML, menangkap perubahan lewat LiveStateCache, memanggil handleObjectUpdated, lalu CompareAppState membandingkan seluruh 26 objek manifest sebelum memicu autoSync atau selfHeal.
+Kedua metode menggunakan pemicu *watch* Kubernetes yang sama pada klaster RKE2 tiga node dengan *stack* InvenioRDM (26 objek).
 
-Pada sisi imperatif, untuk menyingkirkan operator manusia dan menyamai watch ArgoCD, kita harus membangun 834 baris kode Python pemeriksa kustom yang mengawasi allowlist empat sumber daya kontrak lalu menjalankan runbook kubectl.
+Pada GitOps (ArgoCD v2.12.0), perubahan ditangkap `LiveStateCache`, masuk ke `appRefreshQueue`, lalu `CompareAppState` membandingkan seluruh 26 objek terhadap Git secara bawaan (*default-full*) sebelum memicu `selfHeal`. Pada metode imperatif, pemeriksa kustom berbasis Python berlangganan *watch* pada kontrak eksplisit (*allowlist*) empat sumber daya dan langsung menjalankan *runbook* `kubectl apply` untuk objek yang menyimpang.
 
-## 5. Kesetaraan perbandingan watch-only (0:45)
+## 5. Metode 2: Desain 140 Percobaan + 10 Ablasi Webhook (0:50)
 
-Agar perbandingan tetap setara, empat syarat kita jaga: satu frozen manifest dengan SHA-256 identik, satu read-only observer terpisah (watch stream subdetik ditambah konfirmasi kondisi penuh tiap 1 detik), mekanisme watch pada kedua metode, dan otoritas koreksi yang setara. Kedua metode berjalan bergantian per pasangan dengan urutan acak berdasarkan seed tercatat.
+Agar perbandingan adil, kedua metode mengacu pada satu *frozen manifest* identik, diawasi oleh satu *read-only observer* terpisah pada resolusi *watch* subdetik dan konfirmasi penuh tiap 1 detik, serta dijalankan bergantian secara acak per pasangan.
 
-## 6. Desain 100 percobaan + 5 verifikasi webhook (0:45)
+Matriks eksperimen terdiri dari 140 percobaan utama: 120 percobaan pada 4 skenario drift terkelola ($n=15$ pasangan per skenario), 10 percobaan uji evolusi manifest (label `app.kubernetes.io/part-of`), dan 10 percobaan *rollback*, ditambah 10 percobaan ablasi *webhook* (*sync-wave* ON vs. OFF).
 
-Eksperimen utama terdiri atas 100 percobaan pada stack InvenioRDM multi-service (26 objek): 10 percobaan uji evolusi manifest melalui label non-selektor, 10 percobaan rollback referensi image, dan 80 percobaan empat skenario drift terkelola (tag image, ConfigMap, hapus Deployment, dan batas memori). Kita juga menambahkan 5 percobaan verifikasi webhook eksplisit pada rollback GitOps untuk menguji mekanisme sisi Git secara langsung.
+## 6. Hasil 1: Cakupan Deklaratif pada Evolusi Manifest (0:55)
 
-## 7. Uji evolusi manifest dan beban perawatan kode (1:05)
+Pada uji evolusi manifest, satu label non-selektor (`app.kubernetes.io/part-of`) yang ada di manifest acuan diubah tanpa menyunting kode pemeriksa.
 
-Temuan pertama menjawab potensi otomatisasi tanpa manusia. Kita mensimulasikan evolusi manifest sehari-hari: satu label non-selektor, app.kubernetes.io/part-of, tercantum di manifest acuan tetapi belum masuk ke allowlist pemeriksa imperatif.
+Hasilnya: ArgoCD memulihkan 4 dari 4 percobaan valid dalam median 3,07 detik (*watch* 1,96 detik) tanpa perubahan kode apa pun. Sebaliknya, pemeriksa imperatif melewatkan seluruh 5 percobaan (0/5, *right-censored* >300 detik) karena label tersebut berada di luar *allowlist*. Mengganti *allowlist* dengan `kubectl diff` mentah juga bukan jalan pintas: tanpa normalisasi field dinamis seperti replika HPA, nilai baku server, dan anotasi `SealedSecret`, skrip justru memicu koreksi palsu sehingga tim akhirnya membangun ulang mesin rekonsiliasi GitOps sendiri.
 
-Hasilnya: ArgoCD memulihkannya 5 dari 5 percobaan dalam median 2,391 detik bermodal 55 baris YAML. Pemeriksa imperatif membiarkannya lolos 0 dari 5, meski kita sudah menulis 834 baris Python. Tentu kode imperatif bisa disunting untuk mengecek label itu, tetapi justru itulah biayanya: setiap kali manifest berkembang, tim harus mengubah, menguji, dan merilis ulang kode pemeriksa, sedangkan GitOps melindunginya otomatis.
+## 7. Hasil 2: Waktu Respons pada 4 Drift Terkelola (1:05)
 
-## 8. Resident footprint: apakah GitOps overengineering? (0:50)
+Pada 4 skenario drift terkelola (120/120 teramati penuh), visibilitas pengamat eksternal setara di 0,08 hingga 0,13 detik (semua Holm $p \ge 0{,}128$). Pemeriksa imperatif menerima sinyal *watch* dalam 0,08--0,13 detik dan mengirim `kubectl apply` pertama pada 0,20--0,27 detik.
 
-Lalu seberapa berat beban sumber daya ArgoCD? Karena control plane ArgoCD tetap aktif di latar saat auto-sync ditangguhkan pada percobaan imperatif, yang kita ukur adalah resident footprint absolut untuk menjalankan ArgoCD di klaster tiga node, bukan selisih konsumsi bersih antarpercobaan. Hasilnya: seluruh control plane ArgoCD hanya menempati 0,22 sampai 0,24 core CPU dan 698 sampai 700 MiB RAM. Pemeriksa imperatif luar klaster memang lebih ringan, 26,7 MiB RSS dan 0,010 detik CPU per percobaan, tetapi menuntut perawatan 834 baris kode kustom. Jejak di bawah seperempat inti CPU dan di bawah 1 GiB RAM menunjukkan bahwa GitOps bukan beban sumber daya yang berlebihan bagi stack multi-service.
+Pada waktu pemulihan, imperatif-*watch* justru pulih 1,3 hingga 2,0 detik lebih cepat pada tiga mutasi *in-place* — drift *tag image*, ConfigMap, dan batas memori — dengan Holm $p = 0{,}0005$ dan Cliff's $\delta = -1{,}00$, yang terkonfirmasi identik pada presisi *watch* subdetik (0,55--0,58 detik vs. 1,84--2,43 detik). Penyebabnya sesuai bedah kode: `kubectl apply` langsung menimpa satu objek lokal, sedangkan ArgoCD membandingkan seluruh 26 objek dan memperbarui status CRD. Pada penghapusan Deployment, keduanya hampir setara (1,10 vs. 1,17 detik, $p = 0{,}675$) karena objek yang hilang langsung dibuat ulang dari *live state cache*.
 
-## 9. Rollback: orkestrasi Sync Waves vs. apply langsung (1:10)
+## 8. Hasil 3: Rollback dan Ablasi Kausal Sync-Wave (1:05)
 
-Temuan ketiga muncul di rollback referensi image. Imperatif-watch selesai dalam 1,507 detik, sedangkan GitOps sesi utama memakan 25,574 detik.
+Pada skenario *rollback* referensi *image* (dengan *digest* tetap untuk mengisolasi latensi *control plane*), imperatif-*watch* selesai dalam 1,32 detik (*watch* 0,34 detik), sedangkan GitOps memakan 23,75 detik pada sesi utama dan 24,35 detik saat dipicu *webhook* GitHub langsung (HTTP 200 dalam 0,10 detik).
 
-Untuk menguji apakah angka itu berasal dari jeda polling Git 30 detik, kita menjalankan 5 pengulangan tambahan dengan mengirim HTTP POST webhook GitHub langsung ke /api/webhook ArgoCD. Webhook diterima HTTP 200 dalam kurang dari 0,1 detik dan CompareAppState selesai hanya dalam 1,7 detik, tanpa jeda polling, tetapi rollback tetap memakan 24,152 detik. Log pengendali membuktikan penyebabnya: sekitar 20 detik berasal dari orkestrasi Sync Waves berurutan (-1 sampai 3) yang memverifikasi kesehatan Namespace, Quota, Secret, layanan data, dan PVC sebelum menyentuh Deployment web, sedangkan imperatif melewati semua gerbang dependensi itu.
+Untuk membuktikan penyebabnya secara kausal, kami menjalankan ablasi dengan cabang kembar 26 objek yang hanya menghapus anotasi `argocd.argoproj.io/sync-wave`. Median *rollback* GitOps langsung turun dari 24,35 detik menjadi 9,29 detik — terpangkas 15,06 detik atau 61,8 persen (Mann--Whitney eksak $p = 0{,}0079$). Ini membuktikan bahwa orkestrasi *sync-wave* secara kausal adalah penyumbang terbesar latensi *rollback* GitOps.
 
-## 10. Verifikasi waktu deteksi dan pemulihan (1:15)
+## 9. Pembahasan: Peta Kompromi untuk Keputusan Adopsi (0:50)
 
-Sebagai verifikasi waktu pada empat drift terkelola (80 percobaan), deteksi kedua metode setara di 0,07 sampai 0,13 detik dengan Holm p sama dengan 1,000.
+Temuan ini membentuk peta kompromi yang jelas bagi keputusan adopsi:
+1. Jangan mengadopsi GitOps semata demi kecepatan mentah — pada pemicu *watch* setara, skrip imperatif justru lebih cepat 1,3--2,0 detik.
+2. Pilih GitOps ketika manifest multi-layanan rutin berkembang, karena model deklaratif penuh menghilangkan beban perawatan kode kontrak (4/4 vs. 0/5).
+3. Terima latensi ekstra *sync-wave* pada *rollback* ketika urutan dependensi antar-layanan wajib dijaga; catatan eksploratif menunjukkan *control plane* ArgoCD hanya menempati sekitar 0,25 core CPU dan 675--688 MiB RAM pada klaster tiga node.
 
-Pada pemulihan, imperatif-watch lebih cepat 0,93 sampai 1,27 detik pada tiga mutasi in-place (Holm p 0,0156), sedangkan hapus Deployment tidak berbeda signifikan (p 0,0684). Selisih sekitar satu detik ini selaras dengan pembedahan kode sumber: runbook imperatif langsung menimpa 1 objek lokal, sementara ArgoCD menjalankan perbandingan penuh 26 objek di CompareAppState.
+## 10. Batasan Studi (0:35)
 
-## 11. Implikasi bagi keputusan adopsi (0:45)
+Temuan ini dibaca sebagai bukti empiris terkontrol pada satu klaster RKE2 tiga node, satu *stack* InvenioRDM (26 objek), dan ArgoCD v2.12.0 tanpa Flux CD. *Control plane* ArgoCD tetap aktif di latar saat pengujian bergantian sehingga beban sumber daya dilaporkan sebagai konteks operasional. *Rollback* menahan *digest* tetap untuk mengisolasi latensi *control plane*, dan dimensi organisasi seperti audit log, tinjauan *pull request*, serta TCO berada di luar lingkup pengukuran.
 
-Implikasinya jelas: GitOps bukan overengineering pada stack multi-service. Dengan biaya sumber daya di bawah 0,25 core CPU dan 1 GiB RAM, GitOps menyingkirkan operator manusia sekaligus beban perawatan 834 baris skrip allowlist kustom, sambil memberi cakupan deklaratif penuh dan orkestrasi dependensi Sync Waves sejak awal.
+## 11. Kesimpulan & Saran (0:45)
 
-## 12. Batasan studi (0:35)
+Kesimpulannya, dari 140 percobaan utama (133 valid, 5 *right-censored*, 2 timeout API) dan 10 ablasi *webhook*: keunggulan GitOps bukan pada kecepatan pemulihan mentah, melainkan pada cakupan deklaratif penuh saat manifest berkembang (4/4 vs. 0/5) serta disiplin orkestrasi dependensi *sync-wave* yang secara kausal menyumbang 15,06 detik (-61,8 persen saat dihapus) pada *rollback*.
 
-Temuan ini bersifat eksploratif pada satu stack InvenioRDM, satu klaster RKE2, dan ArgoCD v2.12.0. Kedua metode berjalan bergantian, rollback hanya mengubah metadata tag dengan digest konstan, metrik Prometheus beresolusi 30 detik, dan aspek organisasi seperti jejak audit API server, tinjauan kode, serta kebijakan keamanan tidak diukur.
-
-## 13. Kesimpulan (0:40)
-
-Singkatnya: untuk stack multi-service, keunggulan GitOps bukanlah kecepatan subdetik, melainkan cakupan deklaratif penuh saat manifest berkembang (5/5 vs. 0/5; 55 YAML vs. 834 Python), biaya sumber daya control plane yang moderat (~0,23 core, ~700 MiB), dan disiplin dependensi Sync Waves pada rollback. Terima kasih, saya siap menerima pertanyaan.
+Untuk pekerjaan lanjutan, kami menyarankan replikasi pada beberapa *stack* terisolasi, pembandingan terhadap Flux CD, uji drift *stateful* serta *rolling update* penuh, dan integrasi admisi kebijakan seperti Kyverno atau OPA. Terima kasih, saya siap menerima pertanyaan dari Bapak/Ibu penguji.
