@@ -24,7 +24,7 @@ Lingkungan, manifest, \textit{image}, dan instrumen dibekukan sebelum pengumpula
   \item \textbf{Pembacaan kondisi penuh berkala (interval 1 detik):} memeriksa inventaris dan seluruh \textit{field} kontrak setiap satu detik sebagai jaring pengaman apabila kejadian terlewat sekaligus menjadi syarat konfirmasi pemulihan (dua pembacaan cocok berturut-turut, $t_r$).
 \end{enumerate}
 
-Pemisahan peran ini menjaga validitas konstruk pengukuran. Karena satu pengamat yang sama membaca API server yang sama pada kedua metode, durasi $t_{\text{obs}} - t_0$ berfungsi sebagai **cek kesetaraan visibilitas eksternal**, bukan ukuran kecepatan deteksi internal masing-masing pengendali. Reaksi internal pengendali dicatat terpisah melalui waktu sinyal pertama ($t_s$) dan permintaan tulis perbaikan pertama ($t_a$) dari log \texttt{checker.py} serta status operasi ArgoCD.
+Pemisahan peran ini menjaga validitas konstruk pengukuran. Karena satu pengamat yang sama membaca API server yang sama pada kedua metode, durasi $t_{\text{obs}} - t_0$ berfungsi sebagai \textbf{cek kesetaraan visibilitas eksternal}, bukan ukuran kecepatan deteksi internal masing-masing pengendali. Reaksi internal pengendali dicatat terpisah melalui waktu sinyal pertama ($t_s$) dan permintaan tulis perbaikan pertama ($t_a$) dari log \texttt{checker.py} serta status operasi ArgoCD.
 
 \subsection{Pemeriksa Imperatif-\textit{Watch} dan Batas Kontrak Deklaratif}
 \label{subsec:pemeriksa-watch}
@@ -169,7 +169,7 @@ Intervensi adalah satu perubahan terkontrol terhadap objek target dalam satu per
   \end{tabularx}
 \end{table}
 
-Tabel~\ref{tab:peta-skenario} memetakan peran setiap kelompok skenario agar analisis evolusi manifest dan \textit{rollback} tidak tercampur dengan pengujian waktu drift terkelola. Pada skenario drift label non-selektor, label \texttt{app.kubernetes.io/part-of} dipilih sebagai **uji beban perawatan**: skenario ini mensimulasikan kondisi rutin saat manifest aplikasi bertambah satu atribut baru tanpa pengembang memperbarui kode pemeriksa. Skenario ini mengukur apakah proteksi berjalan otomatis dari deklarasi atau menuntut penyuntingan dan rilis ulang kode pemeriksa.
+Tabel~\ref{tab:peta-skenario} memetakan peran setiap kelompok skenario agar analisis evolusi manifest dan \textit{rollback} tidak tercampur dengan pengujian waktu drift terkelola. Pada skenario drift label non-selektor, label \texttt{app.kubernetes.io/part-of} dipilih sebagai \textbf{uji beban perawatan}: skenario ini mensimulasikan kondisi rutin saat manifest aplikasi bertambah satu atribut baru tanpa pengembang memperbarui kode pemeriksa. Skenario ini mengukur apakah proteksi berjalan otomatis dari deklarasi atau menuntut penyuntingan dan rilis ulang kode pemeriksa.
 
 \section{Protokol \textit{Rollback} Referensi \textit{Image} dan Ablasi \textit{Sync-Wave}}
 \label{sec:protokol-rollback}

@@ -29,7 +29,7 @@ Tabel~\ref{tab:peta-kapabilitas} memetakan kapabilitas serta status bukti agar p
     \hline
     Evolusi manifest & Diff penuh \texttt{CompareAppState} vs. \textit{allowlist} 4 objek & \texttt{terukur} & Label non-selektor 4/4 valid vs. 0/5 \\
     \hline
-    Drift terkelola (\textit{watch}) & \textit{Watch} + \textit{self-heal} vs. \textit{checker} + \texttt{kubectl apply} & \texttt{terukur} & Imp. lebih cepat 1,3--2,0 dtk pada B, C, E ($p=0{,}0005$); D setara ($p=0{,}675$) \\
+    Drift terkelola (\textit{watch}) & \textit{Watch} + \textit{self-heal} vs. \textit{checker} + \texttt{kubectl apply} & \texttt{terukur} & Imp. lebih cepat 1,3--2,0 dtk pada 3 mutasi \textit{in-place} ($p=0{,}0005$); hapus Deployment setara ($p=0{,}675$) \\
     \hline
     \textit{Rollback} \& ablasi & \textit{Revert} Git + \textit{webhook} (\textit{wave} ON/OFF) vs. \textit{runbook} & \texttt{terukur} & 24,35 dtk (\textit{wave} ON) $\rightarrow$ 9,29 dtk (OFF) vs. 1,32 dtk \\
     \hline

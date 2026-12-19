@@ -174,9 +174,9 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \toprule
         \textbf{Kelompok skenario} & \textbf{Jumlah} & \textbf{Peran analisis} \\
         \midrule
-        4 drift terkelola (B--E) & 120 ($n=15$ psg) & Uji utama: Wilcoxon + Holm + Cliff's $\delta$ + presisi \textit{watch} \\
-        Evolusi label \texttt{part-of} (I) & 10 ($n=5$ psg) & Uji batas perawatan kontrak \textit{allowlist} vs. deklaratif penuh \\
-        \textit{Rollback} + ablasi (H) & 10 + 10 \textit{webhook} & Ablasi kausal \textit{sync-wave} ON (\texttt{-1..4}) vs. OFF \\
+        4 drift terkelola & 120 ($n=15$ psg) & Uji utama: Wilcoxon + Holm + Cliff's $\delta$ + presisi \textit{watch} \\
+        Evolusi label \texttt{part-of} & 10 ($n=5$ psg) & Uji batas perawatan kontrak \textit{allowlist} vs. deklaratif penuh \\
+        \textit{Rollback} + ablasi & 10 + 10 \textit{webhook} & Ablasi kausal \textit{sync-wave} ON (\texttt{-1..4}) vs. OFF \\
         \bottomrule
     \end{tabularx}}
 \end{frame}
@@ -210,7 +210,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \begin{center}
         \fullslidediagram[0.44\textheight]{fig-recovery-bars.pdf}
     \end{center}
-    \note{Seluruh 120/120 percobaan teramati penuh. Presisi \textit{watch} subdetik menunjukkan pola identik ($p=0{,}00006$ pada B, C, E; $p=0{,}121$ pada D). Pemeriksa imperatif mengirim \texttt{kubectl apply} dalam $t_a =$ 0,20--0,27 dtk.}
+    \note{Seluruh 120/120 percobaan teramati penuh. Presisi \textit{watch} subdetik menunjukkan pola identik ($p=0{,}00006$ pada 3 mutasi \textit{in-place}; $p=0{,}121$ pada hapus Deployment). Pemeriksa imperatif mengirim \texttt{kubectl apply} dalam $t_a =$ 0,20--0,27 dtk.}
 \end{frame}
 
 % =============================================
@@ -246,7 +246,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \midrule
         Kecepatan mentah & Imperatif lebih cepat 1,3--2,0 dtk (\textit{watch}) & Jangan adopsi GitOps semata demi kecepatan \\
         Evolusi manifest & GitOps 4/4 otomatis vs. imperatif 0/5 & Pilih GitOps bila manifest rutin berkembang \\
-        \textit{Rollback} terkelola & \textit{Sync-wave} tambah +15,1 dtk (+62\%) & Terima latensi ekstra bila urutan wajib aman \\
+        \textit{Rollback} terkelola & Hapus \textit{sync-wave} pangkas -15,1 dtk (-61,8\%) & Terima latensi ekstra bila urutan wajib aman \\
         Beban latar & ArgoCD $\sim$0,25 core, 675--688 MiB & Moderat untuk klaster multi-service 3 node \\
         \bottomrule
     \end{tabularx}}
@@ -279,7 +279,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \lead{Dari 140 percobaan utama (133 valid, 5 \textit{right-censored}, 2 timeout API) dan 10 ablasi \textit{webhook} (10/10 valid):}
     {\fontsize{9.4}{11.6}\selectfont
     \begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-        \item \textbf{Kecepatan pemulihan pada pemicu \textit{watch} setara ($n=15$):} imperatif-\textit{watch} pulih 1,3--2,0 dtk lebih cepat pada B, C, E ($p=0{,}0005$) dan setara pada D ($p=0{,}675$).
+        \item \textbf{Kecepatan pemulihan pada pemicu \textit{watch} setara ($n=15$):} imperatif-\textit{watch} pulih 1,3--2,0 dtk lebih cepat pada 3 mutasi \textit{in-place} ($p=0{,}0005$) dan setara pada hapus Deployment ($p=0{,}675$).
         \item \textbf{Cakupan deklaratif penuh:} label baru pulih otomatis 4/4 tanpa edit kode pengendali vs. 0/5 pada \textit{allowlist} imperatif.
         \item \textbf{Ablasi kausal \textit{sync-wave}:} menghapus \textit{sync-wave} memangkas \textit{rollback} GitOps dari 24,35 dtk ke 9,29 dtk (-61,8\%).
     \end{enumerate}
@@ -299,10 +299,10 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \toprule
         \textbf{Skenario} & \textbf{Git $t_{\text{obs}}$} & \textbf{Imp $t_{\text{obs}}$} & \textbf{Imp $t_s$ / $t_a$} & \textbf{Git $t_r$ (\textit{watch})} & \textbf{Imp $t_r$ (\textit{watch})} & \textbf{Holm $p$ ($t_r$)} \\
         \midrule
-        Tag \textit{image} (B) & 0,126 & 0,121 & 0,122 / 0,273 & 2,647 (1,843) & 1,106 (0,550) & 0,0005 \\
-        ConfigMap (C) & 0,112 & 0,101 & 0,100 / 0,203 & 3,048 (2,434) & 1,102 (0,579) & 0,0005 \\
-        Hapus Deploy (D) & 0,081 & 0,078 & 0,077 / 0,210 & 1,167 (0,622) & 1,095 (0,530) & 0,6753 \\
-        Batas memori (E) & 0,117 & 0,122 & 0,128 / 0,233 & 3,146 (2,078) & 1,104 (0,563) & 0,0005 \\
+        Tag \textit{image} & 0,126 & 0,121 & 0,122 / 0,273 & 2,647 (1,843) & 1,106 (0,550) & 0,0005 \\
+        ConfigMap & 0,112 & 0,101 & 0,100 / 0,203 & 3,048 (2,434) & 1,101 (0,579) & 0,0005 \\
+        Hapus Deploy & 0,081 & 0,078 & 0,077 / 0,210 & 1,167 (0,622) & 1,095 (0,530) & 0,6753 \\
+        Batas memori & 0,117 & 0,122 & 0,128 / 0,233 & 3,146 (2,078) & 1,104 (0,563) & 0,0005 \\
         \bottomrule
     \end{tabularx}}
     \note{Seluruh satuan dalam detik (median). $t_{\text{obs}}$: visibilitas pengamat (semua Holm $p \ge 0{,}128$). $t_s, t_a$: sinyal \textit{watch} dan \texttt{kubectl apply} pertama dari \texttt{checker.py}.}
@@ -356,7 +356,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         $t_{\text{obs}}$ & Kejadian \textit{watch} pertama pada \textit{read-only observer} yang menangkap drift \\
         $t_s, t_a$ & Sinyal drift pertama ($t_s$) dan permintaan tulis API pertama ($t_a$) di log pengendali \\
         $t_{r,\text{watch}}, t_r$ & Pemulihan \textit{watch} subdetik ($t_{r,\text{watch}}$) dan konfirmasi dua sampel penuh berturut-turut ($t_r$) \\
-        \textit{Right-censored} & Melampaui horizon 300 dtk; tidak pernah diisi nol (5/5 imperatif pada skenario I) \\
+        \textit{Right-censored} & Melampaui horizon 300 dtk; tidak pernah diisi nol (5/5 imperatif pada uji evolusi label) \\
         \bottomrule
     \end{tabularx}}
 \end{frame}
