@@ -1,5 +1,6 @@
 """Offline regressions for the apples-to-apples observer/checker apparatus."""
 
+import contextlib
 import copy
 import io
 import json
@@ -320,10 +321,11 @@ class CheckerTests(unittest.TestCase):
             horizon=10,
         )
         value._writer = out.open("w")
+        self.addCleanup(value._writer.close)
         return value, fake, frozen_value, control, out
 
     def test_checker_has_no_scenario_argument(self):
-        with self.assertRaises(SystemExit):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             checker.parse_args(["--scenario", "B"])
         import inspect
 
@@ -531,6 +533,7 @@ class CheckerWatchTests(unittest.TestCase):
         )
         checker_holder[0] = value
         value._writer = out.open("w")
+        self.addCleanup(value._writer.close)
         value._watch_loop("Deployment/invenio-web", "Deployment", "invenio-web")
         value._writer.close()
         events = [json.loads(line) for line in out.read_text().splitlines()]
@@ -977,6 +980,7 @@ class CoverageScenarioTests(unittest.TestCase):
         )
         (Path(checker_temp.name) / "control").mkdir()
         checker_value._writer = (Path(checker_temp.name) / "checker.jsonl").open("w")
+        self.addCleanup(checker_value._writer.close)
         checker_value._cache = {frozen_mod_id(obj): obj for obj in objects}
         checker_value._evaluate("watch:MODIFIED")
         self.assertEqual(checker_value.kubectl.applied, [])
@@ -1379,7 +1383,7 @@ class AuditTests(unittest.TestCase):
 class IndependenceTests(unittest.TestCase):
     def test_observer_and_checker_cli_do_not_accept_scenario(self):
         for parser in (observer.parse_args, checker.parse_args):
-            with self.assertRaises(SystemExit):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 parser(["--scenario", "B"])
 
     def test_observer_source_is_only_four_resources(self):

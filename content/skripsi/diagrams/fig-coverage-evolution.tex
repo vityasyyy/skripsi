@@ -1,0 +1,37 @@
+\begin{figure}[H]
+  \centering
+  \definecolor{cBlue}{HTML}{1D4ED8}
+  \definecolor{cOrange}{HTML}{C2410C}
+  \definecolor{cMuted}{HTML}{64748B}
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily\footnotesize, x=1cm, y=1cm]
+    % Axis baseline
+    \draw[cMuted!60, line width=0.6pt] (3.5, 0.25) -- (3.5, 2.75);
+    \draw[cMuted!45, line width=0.5pt] (3.5, 0.25) -- (11.5, 0.25);
+    \foreach \pct/\x in {0/3.5, 25/5.5, 50/7.5, 75/9.5, 100/11.5}{
+      \draw[cMuted!45, line width=0.4pt] (\x, 0.25) -- (\x, 0.15);
+      \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (\x, 0.12) {\pct\%};
+    }
+
+    % Row 1: GitOps (ArgoCD) - 4/4 valid (100%)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries, text=cBlue] at (3.3, 2.15) {GitOps (ArgoCD)};
+    \node[anchor=east, font=\sffamily\scriptsize, text=cMuted] at (3.3, 1.80) {\textit{Default-full} 26 objek};
+    \fill[cBlue!85, rounded corners=1.5pt] (3.5, 1.72) rectangle (11.5, 2.38);
+    \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cBlue] at (11.7, 2.17) {4/4 valid (100\%)};
+    \node[anchor=west, font=\sffamily\scriptsize, text=cMuted] at (11.7, 1.82) {pulih 3,07 dtk (\textit{watch} 1,96 dtk)};
+
+    % Row 2: Imperatif-watch - 0/5 (0%, right-censored)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries, text=cOrange] at (3.3, 1.05) {Imperatif-\textit{watch}};
+    \node[anchor=east, font=\sffamily\scriptsize, text=cMuted] at (3.3, 0.70) {\textit{Allowlist} 4 objek};
+    \draw[cOrange!70, dashed, line width=0.8pt, rounded corners=1.5pt] (3.5, 0.62) rectangle (11.5, 1.28);
+    \fill[cOrange!90] (3.5, 0.62) rectangle (3.62, 1.28);
+    \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cOrange] at (3.85, 0.95) {0/5 pulih (\textit{right-censored} $>$300 dtk)};
+    \node[anchor=west, font=\sffamily\scriptsize, text=cMuted] at (11.75, 0.95) {butuh edit kode kontrak};
+
+    % X-axis label
+    \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (7.5, -0.25) {Persentase percobaan valid yang pulih otomatis tanpa menyunting kode pengendali};
+  \end{tikzpicture}%
+  }
+  \caption{Perbandingan cakupan pemulihan otomatis pada uji evolusi manifest (perubahan label non-selektor \texttt{app.kubernetes.io/part-of}). GitOps memulihkan seluruh 4/4 percobaan valid secara otomatis, sedangkan pemeriksa imperatif-\textit{watch} gagal pada seluruh 5 percobaan (0/5, \textit{right-censored} hingga 300 detik).}
+  \label{fig:cakupan-evolusi}
+\end{figure}

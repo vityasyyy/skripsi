@@ -6,7 +6,7 @@ import io
 import subprocess
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -35,7 +35,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("python3 -m experiments", buf.getvalue())
 
     def test_unknown_command_exits_with_error(self) -> None:
-        with self.assertRaises(SystemExit) as ctx:
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as ctx:
             cli.main(["does-not-exist"])
         self.assertEqual(ctx.exception.code, 2)
 

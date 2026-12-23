@@ -114,7 +114,7 @@ all-docker: proposal-docker skripsi-docker presentation-docker presentation-skri
 
 # Experiment apparatus verification (dry-run/offline only; no cluster access)
 test-experiments:
-	python3 -m unittest discover -s experiments/tests -v
+	python3 -W error::ResourceWarning -m unittest discover -s experiments/tests -v
 
 lint-experiments:
 	uv run --with-requirements experiments/requirements-dev.txt ruff check experiments

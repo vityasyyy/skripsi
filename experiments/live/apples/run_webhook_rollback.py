@@ -29,8 +29,8 @@ import transport  # noqa: E402
 from apples import frozen as frozen_module  # noqa: E402
 from apples import gitops  # noqa: E402
 from apples import observer as observer_module  # noqa: E402
+from apples import preflight as preflight_module  # noqa: E402
 from apples import process as process_module  # noqa: E402
-from apples import runner as runner_module  # noqa: E402
 
 RENDER_FILE = (
     LIVE_ROOT.parent / "evidence-local" / "freeze-20261203-nohook" / "invenio-frozen-render.json"
@@ -177,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
             flush=True,
         )
 
-        bad_image = runner_module._bad_image(contract_value, batch_id, args.bad_image)
+        bad_image = preflight_module._bad_image(contract_value, batch_id, args.bad_image)
         for rep in range(1, reps + 1):
             run_id = f"{batch_id}-H-webhook-r{rep:02d}"
             cell_dir = out_dir / run_id
@@ -229,10 +229,10 @@ def main(argv: list[str] | None = None) -> int:
                     source_revision,
                     experiment_branch,
                 )
-                if not runner_module._wait_bad_image(kubectl, WORKLOAD_NS, bad_image, 180):
+                if not preflight_module.wait_bad_image(kubectl, WORKLOAD_NS, bad_image, 180):
                     raise RuntimeError(f"rep {rep}: ArgoCD did not sync bad release")
                 process_module.wait_for(
-                    lambda out=observer_out, t0m=t0_mono: runner_module._observer_detected(
+                    lambda out=observer_out, t0m=t0_mono: preflight_module.observer_detected(
                         process_module.events(out), t0m
                     ),
                     30,

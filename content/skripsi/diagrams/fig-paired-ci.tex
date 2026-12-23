@@ -1,0 +1,66 @@
+\begin{figure}[H]
+  \centering
+  \definecolor{cBlue}{HTML}{1D4ED8}
+  \definecolor{cOrange}{HTML}{C2410C}
+  \definecolor{cMuted}{HTML}{64748B}
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily\footnotesize, x=1cm, y=1cm]
+    % X-axis range: -4.5 s to +0.5 s -> x = 3.5 to 12.5 (1.8 cm per second; 0 at x = 11.6)
+    \def\xzero{11.6}
+    \def\scale{1.8}
+
+    % Zero reference line
+    \draw[cMuted!75, dashed, line width=0.8pt] (\xzero, 0.35) -- (\xzero, 4.95);
+    \node[anchor=south, font=\sffamily\scriptsize\bfseries, text=cMuted] at (\xzero, 5.00) {0 (setara)};
+    \node[anchor=south east, font=\sffamily\scriptsize, text=cOrange] at ({\xzero - 1.35}, 5.00) {$\leftarrow$ Imperatif lebih cepat};
+
+    % Bottom axis
+    \draw[cMuted!50, line width=0.5pt] (3.5, 0.35) -- (12.5, 0.35);
+    \foreach \v in {-4, -3, -2, -1, 0}{
+      \pgfmathsetmacro{\xx}{\xzero + \v * \scale}
+      \draw[cMuted!50, line width=0.4pt] (\xx, 0.35) -- (\xx, 0.25);
+      \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (\xx, 0.22) {\v};
+    }
+
+    % Row 1: Drift tag image (y=4.45 t_obs, 4.10 t_r)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.25, 4.27) {Drift \textit{tag image}};
+    \draw[cBlue!85, line width=1.4pt] ({\xzero - 0.039*\scale}, 4.48) -- ({\xzero + 0.029*\scale}, 4.48);
+    \fill[cBlue!90] ({\xzero - 0.010*\scale}, 4.48) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at (12.65, 4.48) {$t_{\text{obs}}$: $-0{,}01$ dtk};
+    \draw[cOrange!90, line width=1.8pt] ({\xzero - 1.888*\scale}, 4.08) -- ({\xzero - 1.009*\scale}, 4.08);
+    \fill[cOrange!95] ({\xzero - 1.315*\scale}, 4.08) circle (2.6pt);
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=cOrange] at (12.65, 4.08) {$t_r$: $-1{,}32$ dtk*};
+
+    % Row 2: Drift ConfigMap (y=3.35 t_obs, 2.95 t_r)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.25, 3.15) {Drift ConfigMap};
+    \draw[cBlue!85, line width=1.4pt] ({\xzero - 0.026*\scale}, 3.35) -- ({\xzero - 0.002*\scale}, 3.35);
+    \fill[cBlue!90] ({\xzero - 0.013*\scale}, 3.35) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at (12.65, 3.35) {$t_{\text{obs}}$: $-0{,}01$ dtk};
+    \draw[cOrange!90, line width=1.8pt] ({\xzero - 4.089*\scale}, 2.95) -- ({\xzero - 1.023*\scale}, 2.95);
+    \fill[cOrange!95] ({\xzero - 1.916*\scale}, 2.95) circle (2.6pt);
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=cOrange] at (12.65, 2.95) {$t_r$: $-1{,}92$ dtk*};
+
+    % Row 3: Penghapusan Deployment (y=2.20 t_obs, 1.80 t_r)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.25, 2.00) {Hapus Deployment};
+    \draw[cBlue!85, line width=1.4pt] ({\xzero - 0.016*\scale}, 2.20) -- ({\xzero + 0.004*\scale}, 2.20);
+    \fill[cBlue!90] ({\xzero - 0.001*\scale}, 2.20) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at (12.65, 2.20) {$t_{\text{obs}}$: $-0{,}001$ dtk};
+    \draw[cMuted!85, line width=1.8pt] ({\xzero - 0.221*\scale}, 1.80) -- ({\xzero + 0.027*\scale}, 1.80);
+    \fill[cMuted!95] ({\xzero - 0.087*\scale}, 1.80) circle (2.6pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cMuted] at (12.65, 1.80) {$t_r$: $-0{,}09$ dtk (n.s.)};
+
+    % Row 4: Drift batas memori (y=1.05 t_obs, 0.65 t_r)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.25, 0.85) {Drift batas memori};
+    \draw[cBlue!85, line width=1.4pt] ({\xzero - 0.031*\scale}, 1.05) -- ({\xzero + 0.006*\scale}, 1.05);
+    \fill[cBlue!90] ({\xzero - 0.004*\scale}, 1.05) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at (12.65, 1.05) {$t_{\text{obs}}$: $-0{,}004$ dtk};
+    \draw[cOrange!90, line width=1.8pt] ({\xzero - 2.737*\scale}, 0.65) -- ({\xzero - 1.501*\scale}, 0.65);
+    \fill[cOrange!95] ({\xzero - 2.031*\scale}, 0.65) circle (2.6pt);
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=cOrange] at (12.65, 0.65) {$t_r$: $-2{,}03$ dtk*};
+
+    \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (8.0, -0.18) {Median selisih berpasangan imperatif $-$ GitOps dengan 95\% CI \textit{bootstrap} (detik; *Holm $p=0{,}0005$)};
+  \end{tikzpicture}%
+  }
+  \caption{Plot selisih berpasangan (imperatif $-$ GitOps) beserta 95\% interval kepercayaan \textit{bootstrap} ($n=15$ pasangan). Seluruh titik visibilitas ($t_{\text{obs}}$) berhimpit di sekitar nol, sedangkan waktu pemulihan ($t_r$) pada tiga mutasi \textit{in-place} terpisah tegas di sisi negatif tanpa menyentuh nol.}
+  \label{fig:selisih-berpasangan}
+\end{figure}

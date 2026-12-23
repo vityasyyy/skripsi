@@ -1,0 +1,63 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \useasboundingbox (-0.1,-0.35) rectangle (14.4,4.85);
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+
+  \def\xstart{4.1}
+  \def\sc{0.31}
+
+  % Top key
+  \fill[imperativegray!60] (4.1, 4.45) rectangle (4.42, 4.68);
+  \node[anchor=west, font=\fontsize{8}{9.5}\selectfont] at (4.50, 4.56) {\texttt{git revert/push}};
+  \fill[recoveryorange] (7.5, 4.45) rectangle (7.82, 4.68);
+  \node[anchor=west, font=\fontsize{8}{9.5}\selectfont] at (7.90, 4.56) {\textit{Webhook} HTTP 200};
+  \fill[gitopsblue] (10.9, 4.45) rectangle (11.22, 4.68);
+  \node[anchor=west, font=\fontsize{8}{9.5}\selectfont] at (11.30, 4.56) {Rekonsiliasi pasca-\textit{webhook}};
+
+  % Axes
+  \draw[imperativegray!65, line width=0.6pt] (\xstart, 0.35) -- (\xstart, 4.20);
+  \draw[imperativegray!45, line width=0.5pt] (\xstart, 0.35) -- (12.1, 0.35);
+  \foreach \s in {0, 5, 10, 15, 20, 25}{
+    \pgfmathsetmacro{\xx}{\xstart + \s * \sc}
+    \draw[imperativegray!18, line width=0.4pt] (\xx, 0.35) -- (\xx, 4.10);
+    \draw[imperativegray!50, line width=0.4pt] (\xx, 0.35) -- (\xx, 0.25);
+    \node[anchor=north, font=\fontsize{8}{9.5}\selectfont, text=imperativegray] at (\xx, 0.20) {\s};
+  }
+
+  % Row 1: Wave ON (24.35)
+  \node[anchor=east, font=\fontsize{9}{10.5}\selectfont\bfseries, text=gitopsblue] at (3.9, 3.72) {GitOps \textit{wave} ON (\texttt{-1..4})};
+  \fill[imperativegray!60] (\xstart, 3.48) rectangle ({\xstart + 2.030*\sc}, 3.96);
+  \fill[recoveryorange] ({\xstart + 2.030*\sc}, 3.48) rectangle ({\xstart + 2.200*\sc}, 3.96);
+  \fill[gitopsblue, rounded corners=1.5pt] ({\xstart + 2.200*\sc}, 3.48) rectangle ({\xstart + 24.350*\sc}, 3.96);
+  \node[anchor=west, font=\fontsize{9}{10.5}\selectfont\bfseries, text=gitopsblue] at ({\xstart + 24.350*\sc + 0.16}, 3.72) {24,35 dtk};
+
+  % Row 2: Main GitOps (23.75)
+  \node[anchor=east, font=\fontsize{9}{10.5}\selectfont] at (3.9, 2.86) {GitOps utama (\textit{wave} ON)};
+  \fill[gitopsblue!55, rounded corners=1.5pt] (\xstart, 2.62) rectangle ({\xstart + 23.745*\sc}, 3.10);
+  \node[anchor=west, font=\fontsize{9}{10.5}\selectfont, text=gitopsblue] at ({\xstart + 23.745*\sc + 0.16}, 2.86) {23,75 dtk};
+
+  % Row 3: Wave OFF (9.29)
+  \node[anchor=east, font=\fontsize{9}{10.5}\selectfont\bfseries, text=okgreen!80!black] at (3.9, 1.92) {GitOps \textit{wave} OFF (ablasi)};
+  \fill[imperativegray!60] (\xstart, 1.68) rectangle ({\xstart + 1.892*\sc}, 2.16);
+  \fill[recoveryorange] ({\xstart + 1.892*\sc}, 1.68) rectangle ({\xstart + 2.050*\sc}, 2.16);
+  \fill[okgreen!85!black, rounded corners=1.5pt] ({\xstart + 2.050*\sc}, 1.68) rectangle ({\xstart + 9.294*\sc}, 2.16);
+  \node[anchor=west, font=\fontsize{9}{10.5}\selectfont\bfseries, text=okgreen!80!black] at ({\xstart + 9.294*\sc + 0.16}, 1.92) {9,29 dtk};
+
+  % Callout between Wave OFF and Wave ON
+  \draw[recoveryorange, <->, line width=0.9pt] ({\xstart + 9.294*\sc}, 1.24) -- ({\xstart + 24.350*\sc}, 1.24);
+  \draw[recoveryorange!50, dotted, line width=0.6pt] ({\xstart + 9.294*\sc}, 1.24) -- ({\xstart + 9.294*\sc}, 1.68);
+  \draw[recoveryorange!50, dotted, line width=0.6pt] ({\xstart + 24.350*\sc}, 1.24) -- ({\xstart + 24.350*\sc}, 3.48);
+  \node[anchor=south, font=\fontsize{8.2}{9.8}\selectfont\bfseries, text=recoveryorange] at ({\xstart + 16.82*\sc}, 1.28) {$-15{,}06$ dtk ($-61{,}8\%$; $p=0{,}0079$)};
+
+  % Row 4: Imperative (1.32)
+  \node[anchor=east, font=\fontsize{9}{10.5}\selectfont\bfseries, text=imperativegray] at (3.9, 0.72) {Imperatif-\textit{watch} langsung};
+  \fill[imperativegray!85, rounded corners=1.5pt] (\xstart, 0.48) rectangle ({\xstart + 1.323*\sc}, 0.96);
+  \node[anchor=west, font=\fontsize{9}{10.5}\selectfont\bfseries, text=imperativegray] at ({\xstart + 1.323*\sc + 0.16}, 0.72) {1,32 dtk (\textit{watch} 0,34 dtk)};
+
+  \node[anchor=north, font=\fontsize{8}{9.5}\selectfont, text=imperativegray] at (8.1, -0.05) {Median durasi \textit{rollback} terkonfirmasi $t_H - t_{0,H}$ (detik)};
+\end{tikzpicture}
+\end{document}

@@ -36,7 +36,8 @@ DEFAULT_SEED = 20261203
 
 
 def load_rows(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open() if line.strip()]
+    with path.open() as handle:
+        return [json.loads(line) for line in handle if line.strip()]
 
 
 def load_plan(path: Path) -> dict:

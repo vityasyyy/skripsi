@@ -11,6 +11,7 @@ omit =
     experiments/live/transport.py
     experiments/live/contract.py
     experiments/live/sampling.py
+    experiments/live/baseline.py
     experiments/live/scenarios.py
     experiments/live/apples/*
     experiments/analysis/core.py

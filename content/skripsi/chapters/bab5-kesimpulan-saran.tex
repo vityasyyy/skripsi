@@ -7,73 +7,18 @@ Kami mengevaluasi cakupan deklaratif saat manifest berkembang, waktu respons pad
 Dari 140 percobaan sesi utama (133 teramati penuh, 5 percobaan evolusi manifest imperatif \textit{right-censored}, 2 kegagalan instrumentasi timeout API) dan 10 percobaan ablasi \textit{webhook} \textit{rollback} (5 dengan \textit{sync-wave} aktif + 5 tanpa \textit{sync-wave}), kami merangkum empat kesimpulan utama:
 \begin{enumerate}
   \item \textbf{Cakupan deklaratif penuh saat manifest berkembang.} Pada uji evolusi manifest (perubahan label non-selektor \texttt{app.kubernetes.io/part-of}), GitOps memulihkan 4/4 percobaan valid (median 3,069 detik; \textit{watch} 1,960 detik) tanpa menyentuh kode pengendali. Sebaliknya, pemeriksa imperatif-\textit{watch} berbasis \textit{allowlist} membiarkannya lolos pada seluruh percobaan (0/5, \textit{right-censored}) karena setiap atribut baru menuntut penyuntingan dan rilis ulang kode kontrak.
-  \item \textbf{Kecepatan pemulihan pada pemicu \textit{watch} yang setara.} Saat kedua metode memakai \textit{watch} ($n=15$ pasangan lengkap per skenario), visibilitas eksternal pengamat setara di 0,078--0,126 detik (Holm $p \ge 0{,}1279$). Pada tiga \textit{in-place mutation}, imperatif-\textit{watch} pulih 1,3--2,0 detik lebih cepat (Holm $p = 0{,}0005$; Cliff's $\delta = -1{,}00$; presisi \textit{watch} 0,55--0,58 detik vs. 1,84--2,43 detik) karena langsung menerapkan satu objek tanpa perbandingan penuh 26 objek. Pada penghapusan Deployment, kedua metode tidak berbeda signifikan (Holm $p = 0{,}6753$).
-  \item \textbf{Orkestrasi \textit{sync-wave} adalah penyebab utama latensi \textit{rollback} GitOps.} Ablasi \textit{webhook} membuktikan secara kausal bahwa menghapus anotasi \textit{sync-wave} (\texttt{-1..4}) memangkas median \textit{rollback} GitOps dari 24,350 detik menjadi 9,294 detik (pengurangan 15,056 detik atau 61,8\%; presisi \textit{watch} 23,964 detik menjadi 8,200 detik). Sisa $\sim$7,3 detik pasca-\textit{webhook} berasal dari siklus tarik Git, render, dan perbandingan penuh 26 objek di ArgoCD, dibandingkan 1,323 detik pada \texttt{kubectl apply} langsung tanpa validasi dependensi.
-  \item \textbf{Dasar rekomendasi adopsi.} Bagi tim yang mengelola \textit{stack} multi-service yang sering berkembang, GitOps layak diadopsi untuk memperoleh cakupan deklaratif menyeluruh dan orkestrasi dependensi dengan beban latar eksploratif yang moderat ($\sim$0,25 core CPU dan $<$700 MiB RAM pada klaster tiga node). Prosedur imperatif tetap memadai pada lingkungan sederhana dengan sedikit objek stabil yang masih dapat menerima daftar pemeriksaan statis.
+  \item \textbf{Kecepatan pemulihan pada pemicu \textit{watch} yang setara.} Saat kedua metode memakai \textit{watch} ($n=15$ pasangan lengkap per skenario), visibilitas eksternal pengamat tidak berbeda signifikan setelah koreksi Holm di kisaran 0,078--0,126 detik (selisih median $\le 13$ ms; Holm $p \ge 0{,}1279$). Pada tiga \textit{in-place mutation}, imperatif-\textit{watch} pulih 1,3--2,0 detik lebih cepat (Holm $p = 0{,}0005$; Cliff's $\delta = -1{,}00$; presisi \textit{watch} 0,55--0,58 detik vs. 1,84--2,43 detik) karena langsung menerapkan satu objek tanpa perbandingan penuh 26 objek. Pada penghapusan Deployment, kedua metode tidak berbeda signifikan (Holm $p = 0{,}6753$).
+  \item \textbf{Orkestrasi \textit{sync-wave} menjadi penyebab utama latensi \textit{rollback} GitOps.} Ablasi \textit{webhook} membuktikan secara kausal bahwa menghapus anotasi \textit{sync-wave} (\texttt{-1..4}) memangkas median \textit{rollback} GitOps dari 24,350 detik menjadi 9,294 detik (pengurangan 15,056 detik atau 61,8\%; presisi \textit{watch} 23,964 detik menjadi 8,200 detik). Sisa $\sim$7,3 detik pasca-\textit{webhook} berasal dari siklus tarik Git, render, dan perbandingan penuh 26 objek di ArgoCD, dibandingkan 1,323 detik pada \texttt{kubectl apply} langsung tanpa validasi dependensi.
+  \item \textbf{Dasar rekomendasi adopsi.} Bagi tim yang mengelola \textit{stack} multi-service yang sering berkembang, GitOps layak diadopsi untuk memperoleh cakupan deklaratif menyeluruh dan orkestrasi dependensi dengan beban latar eksploratif yang moderat (median $\sim$0,25 core CPU dan median 675--688 MiB RAM pada klaster tiga node). Prosedur imperatif tetap memadai pada lingkungan sederhana dengan sedikit objek stabil yang masih dapat menerima daftar pemeriksaan statis.
 \end{enumerate}
 
-\section{Peta Kapabilitas dan Status Bukti}
-\label{sec:peta-kapabilitas}
-\label{sec:biaya-overhead}
-
-Tabel~\ref{tab:peta-kapabilitas} memetakan kapabilitas serta status bukti agar pembedaan antara bukti terukur, catatan eksploratif, dan aspek di luar lingkup tetap jelas.
-
-\begin{table}[H]
-  \centering
-  \small
-  \caption{Peta kapabilitas dan status bukti}
-  \label{tab:peta-kapabilitas}
-  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
-    \hline
-    Dimensi & Mekanisme / komponen & Status bukti & Temuan utama \\
-    \hline
-    Evolusi manifest & Diff penuh \texttt{CompareAppState} vs. \textit{allowlist} 4 objek & \texttt{terukur} & Label non-selektor 4/4 valid vs. 0/5 \\
-    \hline
-    Drift terkelola (\textit{watch}) & \textit{Watch} + \textit{self-heal} vs. \textit{checker} + \texttt{kubectl apply} & \texttt{terukur} & Imp. lebih cepat 1,3--2,0 dtk pada 3 mutasi \textit{in-place} ($p=0{,}0005$); hapus Deployment setara ($p=0{,}675$) \\
-    \hline
-    \textit{Rollback} \& ablasi & \textit{Revert} Git + \textit{webhook} (\textit{wave} ON/OFF) vs. \textit{runbook} & \texttt{terukur} & 24,35 dtk (\textit{wave} ON) $\rightarrow$ 9,29 dtk (OFF) vs. 1,32 dtk \\
-    \hline
-    Beban latar \textit{control plane} & Prometheus 30 dtk (ArgoCD) & \texttt{eksploratif} & $\sim$0,25 core CPU, 675--688 MiB RAM (satuan berbeda dari \texttt{ps}) \\
-    \hline
-    Jejak audit \& TCO & Riwayat Git, \textit{pull request}, log audit API, jam kerja & \texttt{luar lingkup} & Tidak diukur dalam eksperimen ini \\
-    \hline
-  \end{tabularx}
-\end{table}
-
-\section{Keterbatasan Penelitian}
-\label{sec:keterbatasan}
-
-Penelitian ini memiliki empat keterbatasan utama:
-\begin{enumerate}
-  \item \textbf{Studi kasus tunggal:} pengujian memakai satu klaster RKE2, satu \textit{stack} InvenioRDM, dan satu perangkat GitOps (ArgoCD v2.12.0, tanpa Flux CD) dengan kedua metode bergantian sehingga efek periode tidak terpisah penuh.
-  \item \textbf{Batas telemetri:} \textit{control plane} ArgoCD tetap menyala di latar pada kedua metode (sehingga beban CPU/memori bersifat eksploratif), stempel waktu operasi ArgoCD beresolusi 1 detik UTC, dan dua percobaan gagal akibat timeout jaringan sementara ke API server.
-  \item \textbf{Cakupan skenario khusus:} \textit{rollback} menahan \textit{digest image} tetap untuk mengisolasi latensi \textit{control plane} dari waktu \textit{boot} kontainer, dan uji evolusi manifest menguji satu label non-selektor.
-  \item \textbf{Dimensi organisasi:} jejak audit API server, waktu tinjauan \textit{pull request}, penegakan kebijakan keamanan, dan total biaya kepemilikan tidak diukur.
-\end{enumerate}
-
-\section{Saran dan Pekerjaan Lanjutan}
+\section{Saran}
 \label{sec:pekerjaan-lanjutan}
 
-Tabel~\ref{tab:lanjutan} merangkum prioritas penelitian lanjutan berdasarkan nilai inferensial terhadap sumber daya yang dibutuhkan.
+Penelitian lanjutan sebaiknya mereplikasi eksperimen pada minimal tiga \textit{stack} atau klaster terisolasi agar kedua metode dapat diukur secara independen tanpa berbagi periode waktu yang sama. Replikasi lintas klaster juga memungkinkan pengukuran varians antar-\textit{stack} dan perbandingan konsumsi CPU serta memori \textit{control plane} secara inferensial dengan \textit{baseline} klaster tanpa ArgoCD.
 
-\begin{table}[H]
-  \centering
-  \small
-  \caption{Prioritas pekerjaan lanjutan}
-  \label{tab:lanjutan}
-  \begin{tabularx}{\textwidth}{|c|X|X|c|}
-    \hline
-    Prioritas & Pekerjaan & Nilai utama & Sumber daya \\
-    \hline
-    1 & Replikasi pada minimal tiga \textit{stack} terisolasi & Memisahkan efek urutan dan mengukur varians antar-\textit{stack} & Tinggi \\
-    \hline
-    2 & Perbandingan dengan perangkat GitOps lain (misalnya Flux CD) & Menguji generalitas pola cakupan, beban latar, dan orkestrasi dependensi & Sedang \\
-    \hline
-    3 & Uji \textit{rollback} \textit{digest} berbeda dan drift \textit{stateful} (DB/PVC) & Melengkapi isolasi \textit{control plane} dengan dinamika \textit{rolling update} penuh & Sedang \\
-    \hline
-    4 & Pengukuran total biaya kepemilikan dan jam kerja perawatan skrip & Melengkapi catatan beban latar dengan biaya rekayasa jangka panjang & Sedang \\
-    \hline
-    5 & Audit log API server dan penegakan kebijakan (Kyverno/OPA) & Mengukur jejak audit \textit{out-of-band} dan pencegahan drift di gerbang admisi & Tinggi \\
-    \hline
-  \end{tabularx}
-\end{table}
+Untuk memperluas generalitas temuan, penelitian berikutnya dapat membandingkan ArgoCD dengan operator GitOps lain seperti Flux CD atau ConfigSync pada beban uji multi-service yang sama. Pengujian terhadap perangkat lain akan menunjukkan apakah kompromi antara cakupan deklaratif penuh, beban latar, dan durasi orkestrasi dependensi bersifat khas ArgoCD atau berlaku umum pada arsitektur GitOps.
+
+Pada tingkat skenario, pengujian \textit{rollback} perlu diperluas ke pergantian \textit{digest image} berbeda dan drift pada komponen \textit{stateful} seperti basis data serta \textit{PersistentVolumeClaim} (PVC). Skenario itu akan melengkapi isolasi latensi \textit{control plane} dengan dinamika \textit{rolling update} penuh, termasuk waktu \textit{startup} kontainer dan pemeriksaan \textit{readiness probe}.
+
+Dari sisi operasional dan tata kelola organisasi, penelitian lanjutan dapat mengukur total biaya kepemilikan serta jam kerja perawatan skrip imperatif dalam jangka panjang, lalu menggabungkannya dengan evaluasi log audit API server dan penegakan kebijakan di gerbang admisi menggunakan Kyverno atau Open Policy Agent (OPA). Pendekatan itu akan melengkapi pemulihan pasca-drift dengan pencegahan penyimpangan sejak permintaan tulis pertama masuk ke klaster.

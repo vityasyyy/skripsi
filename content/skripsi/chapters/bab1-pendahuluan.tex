@@ -6,9 +6,9 @@ Kubernetes mengelola aplikasi berdasarkan \textit{desired state} (keadaan acuan 
 
 Kesalahan konfigurasi pada Kubernetes berdampak langsung pada keandalan layanan. \citet{zhang2026configuration} menemukan 719 cacat konfigurasi statis pada 2.260 skrip Kubernetes, dan 533 di antaranya (74,1\%) memicu \textit{crash}, operasi keliru, atau \textit{outage}. \citet{rahman2023security} juga mencatat bahwa kesalahan konfigurasi keamanan pada manifest Kubernetes \textit{open-source} berulang dalam 11 kategori. Pada tingkat pengendali, studi keandalan seperti Sieve \citep{sun2022sieve} dan Acto \citep{gu2023acto} menunjukkan bahwa kegagalan konvergensi pada loop rekonsiliasi dapat membiarkan penyimpangan bertahan di klaster.
 
-Untuk mengelola konfigurasi aplikasi di Kubernetes, banyak tim operasional memilih bertahan pada alur imperatif berbasis \texttt{kubectl} karena menganggap GitOps, misalnya ArgoCD, terlalu berlebihan (\textit{overengineering}) bagi klaster skala menengah \citep{beetz2022gitops}. Kekhawatiran yang lazim muncul mencakup tambahan komponen \textit{control plane} di klaster, beban belajar alur deklaratif, dan anggapan bahwa skrip \texttt{kubectl} sudah memadai untuk kebutuhan sehari-hari. Sebaliknya, bertahan pada prosedur imperatif berarti tim tetap mengandalkan intervensi manual berulang untuk menangani drift, atau harus menulis dan merawat sendiri pemeriksa kustom yang secara bertahap meniru logika pengendali GitOps.
+Untuk mengelola konfigurasi aplikasi di Kubernetes, banyak tim operasional memilih bertahan pada alur imperatif berbasis \texttt{kubectl} karena menilai pendekatan deklaratif seperti GitOps membawa beban operasional dan kurva belajar tambahan bagi klaster skala kecil hingga menengah \citep{kaggantinataraja2025security, matubber2025managing}. Kekhawatiran yang lazim muncul mencakup tambahan komponen \textit{control plane} di klaster, beban belajar alur deklaratif, dan anggapan bahwa skrip \texttt{kubectl} sudah memadai untuk kebutuhan sehari-hari. Sebaliknya, bertahan pada prosedur imperatif berarti tim tetap mengandalkan intervensi manual berulang untuk menangani drift, atau harus menulis dan merawat sendiri pemeriksa kustom yang secara bertahap meniru logika pengendali GitOps.
 
-Studi sebelumnya, seperti \citet{ramadoni2021analysis}, \citet{shrestha2024configuration}, \citet{kaggantinataraja2025security}, dan \citet{matubber2025managing}, umumnya mengevaluasi GitOps pada beban uji sederhana atau membandingkannya terhadap alur manual maupun \textit{polling} berkala. Akibatnya, keunggulan kecepatan GitOps sering tercampur dengan perbedaan mekanisme pemicu (\textit{event-driven watch} melawan \textit{polling}). Sementara itu, studi pembandingan operator GitOps terbaru seperti \citet{ghosh2025performance} membandingkan ArgoCD, Flux, dan ConfigSync satu sama lain, belum menguji kompromi GitOps terhadap otomasi imperatif berbasis \textit{watch} pada aplikasi multi-service.
+Studi sebelumnya, seperti \citet{damore2021gitops}, \citet{kaggantinataraja2025security}, dan \citet{matubber2025managing}, umumnya mengevaluasi GitOps pada beban uji sederhana atau membandingkannya terhadap alur manual maupun semi-otomatis berbasis skrip, sementara kajian empiris otomasi konfigurasi seperti \citet{carreira2025ultimate} menyoroti tantangan pemeliharaan \textit{playbook} prosedural (Ansible). Akibatnya, keunggulan kecepatan GitOps sering tercampur dengan perbedaan mekanisme pemicu (\textit{event-driven watch} melawan \textit{polling} atau eksekusi manual). Sementara itu, studi pembandingan operator GitOps terbaru seperti \citet{ghosh2025performance} membandingkan ArgoCD, Flux, dan ConfigSync satu sama lain, belum menguji kompromi GitOps terhadap otomasi imperatif berbasis \textit{watch} pada aplikasi multi-service.
 
 Untuk mengisi celah bukti ini secara terkontrol, kami merancang eksperimen komparatif pada satu \textit{stack} InvenioRDM multi-service (26 objek Kubernetes). Kedua metode disetarakan pada tingkat pemicu: prosedur imperatif diotomasi lewat pemeriksa mandiri berbasis \textit{watch} yang menjalankan \textit{runbook} \texttt{kubectl}, sedangkan metode GitOps memakai ArgoCD v2.12.0 dengan \textit{auto-sync} dan \textit{self-heal} aktif. Keduanya merujuk satu \textit{frozen manifest} (hash SHA-256 identik), memiliki kewenangan koreksi setara, dan diamati oleh satu \textit{read-only observer} terpisah.
 
@@ -16,18 +16,11 @@ Rancangan ini memetakan tiga dimensi utama pada satu lingkungan nyata: (1) cakup
 
 \section{Rumusan Masalah}
 
-Tim operasional yang mengelola \textit{stack} multi-service di Kubernetes kerap menghadapi dilema: bertahan pada prosedur imperatif berbasis \texttt{kubectl} yang terasa ringan, atau mengadopsi GitOps (ArgoCD) yang kerap dianggap berlebihan. Tanpa pemetaan empiris yang memisahkan bias pemicu dari batas arsitektur, keputusan adopsi mudah bertumpu pada asumsi. Karena itu, penelitian ini merumuskan masalah utama sebagai berikut:
+Tim operasional yang mengelola \textit{stack} multi-service di Kubernetes kerap menghadapi dilema: bertahan pada prosedur imperatif berbasis \texttt{kubectl} yang terasa ringan, atau mengadopsi GitOps (ArgoCD) yang dinilai menambah beban operasional. Tanpa pemetaan empiris yang memisahkan bias pemicu dari batas arsitektur, keputusan adopsi mudah bertumpu pada asumsi. Karena itu, kami merumuskan masalah penelitian sebagai berikut:
 
 \begin{quote}
 Bagaimana perbandingan cakupan deklaratif saat manifest berkembang, waktu respons pada kondisi pemicu \textit{watch} yang setara, serta mekanisme \textit{rollback} multi-service antara prosedur imperatif-\textit{watch} otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD dalam menangani penyimpangan konfigurasi pada klaster Kubernetes?
 \end{quote}
-
-Masalah utama diuraikan ke dalam tiga dimensi evaluasi:
-\begin{enumerate}
-  \item \textbf{Cakupan deklaratif dan evolusi manifest:} bagaimana respons kedua metode ketika manifest aplikasi berkembang dengan atribut baru di luar daftar objek dan \textit{field} yang dipantau (\textit{allowlist}) pemeriksa imperatif, tanpa mengubah kode pengendali.
-  \item \textbf{Waktu respons pada pemicu \textit{watch} yang setara:} bagaimana perbandingan reaksi internal pengendali ($t_s, t_a$) dan waktu pemulihan ($t_r - t_0$) kedua metode pada empat skenario drift terkelola ketika keduanya sama-sama menggunakan pemicu \textit{watch}.
-  \item \textbf{Mekanisme \textit{rollback} multi-service:} bagaimana arsitektur internal ArgoCD v2.12.0, termasuk \texttt{LiveStateCache}, \texttt{CompareAppState}, \textit{webhook} Git, dan orkestrasi \textit{sync-wave}, menentukan durasi \textit{rollback} ($t_H - t_{0,H}$) dibandingkan \texttt{kubectl apply} langsung.
-\end{enumerate}
 
 \section{Batasan Masalah}
 
@@ -45,20 +38,20 @@ Ruang lingkup penelitian dibatasi sebagai berikut:
 
 \section{Tujuan Penelitian}
 
-Penelitian ini memetakan secara empiris kompromi arsitektur antara prosedur imperatif-\textit{watch} otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD pada beban uji multi-service InvenioRDM. Secara khusus, penelitian ini menargetkan tiga keluaran utama:
+Kami memetakan secara empiris kompromi arsitektur antara prosedur imperatif-\textit{watch} otomatis berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD pada beban uji multi-service InvenioRDM. Secara khusus, penelitian ini menargetkan tiga keluaran utama:
 \begin{enumerate}
-  \item menguji batas cakupan deklaratif kedua metode saat manifest berkembang dengan atribut baru di luar kontrak pemeriksa imperatif;
-  \item memverifikasi secara statistik nonparametrik waktu respons kedua metode (reaksi internal pengendali dan waktu pemulihan) pada empat skenario drift terkelola ketika pemicu \textit{watch} disetarakan; serta
-  \item membedah kode ArgoCD v2.12.0 serta mengisolasi dan mengukur secara kausal pengaruh \textit{webhook} Git dan orkestrasi \textit{sync-wave} terhadap durasi \textit{rollback} multi-service melalui eksperimen ablasi.
+  \item Menguji batas cakupan deklaratif kedua metode saat manifest berkembang dengan atribut baru di luar kontrak pemeriksa imperatif.
+  \item Memverifikasi secara statistik nonparametrik waktu respons kedua metode (reaksi internal pengendali dan waktu pemulihan) pada empat skenario drift terkelola ketika pemicu \textit{watch} disetarakan.
+  \item Membedah kode ArgoCD v2.12.0 serta mengisolasi dan mengukur secara kausal pengaruh \textit{webhook} Git dan orkestrasi \textit{sync-wave} terhadap durasi \textit{rollback} multi-service melalui eksperimen ablasi.
 \end{enumerate}
 
 \section{Manfaat Penelitian}
 
 Hasil penelitian ini memberikan tiga manfaat praktis dan akademis:
 \begin{enumerate}
-  \item menyediakan dasar keputusan empiris bagi tim operasional yang mempertimbangkan adopsi GitOps pada klaster multi-service dengan memetakan secara seimbang cakupan deklaratif, kecepatan pemulihan, dan perilaku \textit{rollback};
-  \item memperlihatkan batas perawatan skrip imperatif kustom ketika manifest aplikasi berkembang, serta beban latar operasional \textit{control plane} ArgoCD secara eksploratif; serta
-  \item menyediakan bukti kausal dan protokol eksperimen yang dapat direplikasi mengenai pengaruh orkestrasi \textit{sync-wave} dan arsitektur rekonsiliasi ArgoCD terhadap durasi \textit{rollback} multi-service dibandingkan penerapan langsung \texttt{kubectl}.
+  \item Menyediakan dasar keputusan empiris bagi tim operasional yang mempertimbangkan adopsi GitOps pada klaster multi-service dengan memetakan secara seimbang cakupan deklaratif, kecepatan pemulihan, dan perilaku \textit{rollback}.
+  \item Memperlihatkan batas perawatan skrip imperatif kustom ketika manifest aplikasi berkembang, serta beban latar operasional \textit{control plane} ArgoCD secara eksploratif.
+  \item Menyediakan bukti kausal dan protokol eksperimen yang dapat direplikasi mengenai pengaruh orkestrasi \textit{sync-wave} dan arsitektur rekonsiliasi ArgoCD terhadap durasi \textit{rollback} multi-service dibandingkan penerapan langsung \texttt{kubectl}.
 \end{enumerate}
 
 \section{Sistematika Penulisan}
@@ -67,7 +60,7 @@ Skripsi ini disusun dalam lima bab:
 \begin{itemize}
   \item \textbf{Bab I (Pendahuluan)} memuat latar belakang, rumusan masalah, batasan masalah, tujuan, manfaat, dan sistematika penulisan.
   \item \textbf{Bab II (Tinjauan Pustaka)} membahas \textit{configuration drift}, paradigma imperatif versus GitOps, pembedahan kode ArgoCD v2.12.0 lengkap dengan cuplikan kode inti, matriks studi empiris terkait, serta landasan statistik dan evaluasi eksperimen.
-  \item \textbf{Bab III (Metode Penelitian)} menjelaskan desain eksperimen, hipotesis uji, kontrak perbandingan yang setara, pengamat \textit{read-only} terpisah, konfigurasi ArgoCD dan pemeriksa imperatif-\textit{watch}, enam skenario intervensi beserta protokol ablasi \textit{webhook}, definisi metrik, metode analisis, dan ancaman validitas.
+  \item \textbf{Bab III (Metode Penelitian)} menjelaskan desain eksperimen, tiga dimensi evaluasi, hipotesis uji, kontrak perbandingan yang setara, pengamat \textit{read-only} terpisah, konfigurasi ArgoCD dan pemeriksa imperatif-\textit{watch}, enam skenario intervensi beserta protokol ablasi \textit{webhook}, definisi metrik, metode analisis, dan ancaman validitas.
   \item \textbf{Bab IV (Hasil dan Analisis)} menyajikan ringkasan kelengkapan data, hasil uji evolusi manifest, verifikasi waktu respons beserta uji statistik nonparametriknya, hasil \textit{rollback} dan ablasi kausal \textit{sync-wave}, catatan eksploratif beban latar \textit{control plane}, serta sintesis kompromi arsitektur dan konteks studi pendahuluan.
-  \item \textbf{Bab V (Kesimpulan dan Saran)} merangkum temuan utama per dimensi evaluasi, peta kapabilitas, keterbatasan penelitian, serta saran pekerjaan lanjutan.
+  \item \textbf{Bab V (Kesimpulan dan Saran)} merangkum temuan utama per dimensi evaluasi serta saran pekerjaan lanjutan.
 \end{itemize}
