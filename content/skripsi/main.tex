@@ -188,7 +188,7 @@ Kami melakukan eksperimen komparatif terkontrol pada aplikasi multi-service Inve
 
 Hasil pengujian menunjukkan tiga temuan utama. Pertama, saat pemicu \textit{watch} disetarakan, imperatif-\textit{watch} justru pulih 1,3--2,0 detik lebih cepat pada tiga skenario mutasi langsung (Holm $p=0{,}0005$) dan setara pada penghapusan Deployment ($p=0{,}6753$). Kedua, saat satu label baru di luar kontrak pemeriksa imperatif berubah, GitOps memulihkannya secara otomatis (4/4 percobaan valid), sedangkan pemeriksa imperatif gagal seluruhnya (0/5). Ketiga, pada \textit{rollback}, menghapus anotasi \textit{sync-wave} memangkas median waktu GitOps dari 24,35 detik menjadi 9,29 detik (-61,8\%), dibandingkan 1,32 detik pada imperatif-\textit{watch}.
 
-Temuan ini menunjukkan bahwa nilai utama GitOps pada aplikasi multi-service bukan kecepatan mentah, melainkan cakupan deklaratif penuh saat manifest berkembang dan orkestrasi urutan dependensi antarlayanan, dengan beban latar ArgoCD sekitar 0,25 core CPU dan di bawah 700 MiB RAM.
+Temuan ini menunjukkan bahwa nilai utama GitOps pada aplikasi multi-service bukan kecepatan mentah, melainkan cakupan deklaratif penuh saat manifest berkembang dan orkestrasi urutan dependensi antarlayanan, dengan beban latar eksploratif ArgoCD pada median sekitar 0,25 core CPU dan median di bawah 700 MiB RAM.
 \par\vspace{0.1cm}
 \noindent\textbf{Kata Kunci:} penyimpangan konfigurasi, Kubernetes, GitOps, prosedur imperatif otomatis, \textit{sync-wave}, ArgoCD
 \endabstractind
@@ -200,7 +200,7 @@ We conduct a controlled comparative experiment on a multi-service InvenioRDM wor
 
 Three main findings emerge. First, once both methods use event-driven \textit{watch}, imperative-watch recovers 1.3--2.0 s faster on three in-place mutations (Holm $p=0.0005$) and performs equivalently on Deployment deletion ($p=0.6753$). Second, when a newly declared label outside the imperative allowlist drifts, GitOps recovers automatically (4/4 valid runs), whereas the imperative checker misses every run (0/5). Third, on rollback, removing \textit{sync-wave} annotations cuts median GitOps duration from 24.35 s to 9.29 s (-61.8\%), compared to 1.32 s for direct imperative apply.
 
-These results show that GitOps's primary advantage for multi-service workloads is not raw recovery speed, but automatic full-manifest coverage as configurations evolve and dependency-ordered orchestration, at a modest background footprint of roughly 0.25 CPU cores and under 700 MiB RAM.
+These results show that GitOps's primary advantage for multi-service workloads is not raw recovery speed, but automatic full-manifest coverage as configurations evolve and dependency-ordered orchestration, at an exploratory background median footprint of roughly 0.25 CPU cores and under 700 MiB RAM.
 \par\vspace{0.1cm}
 \noindent\textbf{Keywords:} configuration drift, Kubernetes, GitOps, automated imperative procedure, sync waves, ArgoCD
 \endabstracteng

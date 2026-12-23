@@ -1,0 +1,67 @@
+\begin{figure}[H]
+  \centering
+  \definecolor{cBlue}{HTML}{1D4ED8}
+  \definecolor{cSlate}{HTML}{475569}
+  \definecolor{cOrange}{HTML}{C2410C}
+  \definecolor{cTeal}{HTML}{0F766E}
+  \definecolor{cMuted}{HTML}{64748B}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily\footnotesize, x=1cm, y=1cm]
+    % Scale: 0..26 s -> x = 4.2 .. 12.0 (0.30 cm per second)
+    \def\xstart{4.2}
+    \def\sc{0.30}
+
+    % Spaced inline key at top (zero collision)
+    \fill[cSlate!55] (4.2, 4.95) rectangle (4.52, 5.17);
+    \node[anchor=west, font=\sffamily\scriptsize] at (4.60, 5.06) {\texttt{git revert/push}};
+    \fill[cOrange!85] (7.8, 4.95) rectangle (8.12, 5.17);
+    \node[anchor=west, font=\sffamily\scriptsize] at (8.20, 5.06) {\textit{Webhook} HTTP 200};
+    \fill[cBlue!85] (11.3, 4.95) rectangle (11.62, 5.17);
+    \node[anchor=west, font=\sffamily\scriptsize] at (11.70, 5.06) {Rekonsiliasi pasca-\textit{webhook}};
+
+    % Axes
+    \draw[cMuted!65, line width=0.6pt] (\xstart, 0.40) -- (\xstart, 4.65);
+    \draw[cMuted!45, line width=0.5pt] (\xstart, 0.40) -- (12.2, 0.40);
+    \foreach \s in {0, 5, 10, 15, 20, 25}{
+      \pgfmathsetmacro{\xx}{\xstart + \s * \sc}
+      \draw[cMuted!20, line width=0.4pt] (\xx, 0.40) -- (\xx, 4.55);
+      \draw[cMuted!50, line width=0.4pt] (\xx, 0.40) -- (\xx, 0.30);
+      \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (\xx, 0.27) {\s};
+    }
+
+    % Row 1: GitOps + webhook, sync-wave ON (24.350)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries, text=cBlue] at (4.0, 4.10) {GitOps \textit{wave} ON (\texttt{-1..4})};
+    \fill[cSlate!55] (\xstart, 3.85) rectangle ({\xstart + 2.030*\sc}, 4.35);
+    \fill[cOrange!85] ({\xstart + 2.030*\sc}, 3.85) rectangle ({\xstart + 2.200*\sc}, 4.35);
+    \fill[cBlue!85, rounded corners=1pt] ({\xstart + 2.200*\sc}, 3.85) rectangle ({\xstart + 24.350*\sc}, 4.35);
+    \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cBlue] at ({\xstart + 24.350*\sc + 0.16}, 4.10) {24,35 dtk};
+
+    % Row 2: GitOps sesi utama (23.745)
+    \node[anchor=east, font=\sffamily\footnotesize] at (4.0, 3.18) {GitOps sesi utama (\textit{wave} ON)};
+    \fill[cBlue!55, rounded corners=1pt] (\xstart, 2.93) rectangle ({\xstart + 23.745*\sc}, 3.43);
+    \node[anchor=west, font=\sffamily\footnotesize, text=cBlue] at ({\xstart + 23.745*\sc + 0.16}, 3.18) {23,75 dtk};
+
+    % Row 3: GitOps + webhook, sync-wave OFF (9.294)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries, text=cTeal] at (4.0, 2.10) {GitOps \textit{wave} OFF (ablasi)};
+    \fill[cSlate!55] (\xstart, 1.85) rectangle ({\xstart + 1.892*\sc}, 2.35);
+    \fill[cOrange!85] ({\xstart + 1.892*\sc}, 1.85) rectangle ({\xstart + 2.050*\sc}, 2.35);
+    \fill[cTeal!85, rounded corners=1pt] ({\xstart + 2.050*\sc}, 1.85) rectangle ({\xstart + 9.294*\sc}, 2.35);
+    \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cTeal] at ({\xstart + 9.294*\sc + 0.16}, 2.10) {9,29 dtk};
+
+    % Causal callout cleanly in open whitespace between Row 3 and Row 4
+    \draw[cOrange, <->, line width=0.9pt] ({\xstart + 9.294*\sc}, 1.42) -- ({\xstart + 24.350*\sc}, 1.42);
+    \draw[cOrange!50, dotted, line width=0.6pt] ({\xstart + 9.294*\sc}, 1.42) -- ({\xstart + 9.294*\sc}, 1.85);
+    \draw[cOrange!50, dotted, line width=0.6pt] ({\xstart + 24.350*\sc}, 1.42) -- ({\xstart + 24.350*\sc}, 3.85);
+    \node[anchor=south, font=\sffamily\scriptsize\bfseries, text=cOrange] at ({\xstart + 16.82*\sc}, 1.46) {$-15{,}06$ dtk ($-61{,}8\%$; $p=0{,}0079$)};
+
+    % Row 4: Imperatif-watch (1.323)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries, text=cSlate] at (4.0, 0.78) {Imperatif-\textit{watch} langsung};
+    \fill[cSlate!80, rounded corners=1pt] (\xstart, 0.54) rectangle ({\xstart + 1.323*\sc}, 1.02);
+    \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cSlate] at ({\xstart + 1.323*\sc + 0.16}, 0.78) {1,32 dtk (\textit{watch} 0,34 dtk)};
+
+    \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (8.2, -0.10) {Median durasi \textit{rollback} terkonfirmasi $t_H - t_{0,H}$ (detik)};
+  \end{tikzpicture}%
+  }
+  \caption{Dekomposisi durasi \textit{rollback} dan hasil ablasi kausal \textit{sync-wave}. Menghapus anotasi \texttt{argocd.argoproj.io/sync-wave} pada cabang kembar 26 objek memangkas median \textit{rollback} GitOps dari 24,35 detik menjadi 9,29 detik ($-15{,}06$ detik atau $-61{,}8\%$; uji Mann--Whitney eksak $p=0{,}0079$), sementara \texttt{kubectl apply} langsung selesai dalam 1,32 detik tanpa validasi dependensi.}
+  \label{fig:ablasi-rollback}
+\end{figure}

@@ -56,12 +56,12 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 
 \newcommand{\lead}[1]{%
     \vspace{0.02cm}%
-    \begingroup\raggedright\fontsize{10.8}{13.0}\selectfont\color{imperativegray}#1\par\endgroup
+    \begingroup\raggedright\fontsize{10.6}{12.8}\selectfont\color{imperativegray}#1\par\endgroup
     \vspace{0.08cm}%
 }
 \renewcommand{\note}[1]{%
     \par\vfill
-    \begingroup\raggedright\fontsize{9.0}{11.0}\selectfont\color{imperativegray}#1\par\endgroup
+    \begingroup\raggedright\fontsize{8.9}{10.9}\selectfont\color{imperativegray}#1\par\endgroup
     \vspace{0.06cm}%
 }
 
@@ -112,179 +112,251 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 \end{frame}
 
 % =============================================
-% 2. Latar Belakang & Rumusan Masalah (Bab I)
+% 2. Latar Belakang: Configuration Drift di Kubernetes
 % =============================================
-\begin{frame}{Latar belakang dan rumusan masalah}
-    \lead{Konfigurasi Kubernetes rentan terhadap perubahan langsung (533/719 cacat memicu gangguan; Zhang et al., 2026), tetapi tim kerap ragu apakah GitOps berlebihan bagi klaster skala menengah.}
+\begin{frame}{Latar belakang: \textit{configuration drift} di Kubernetes}
+    \lead{Kondisi aktual klaster mudah menyimpang dari deklarasi acuan saat terjadi perubahan langsung (\texttt{kubectl edit/patch}) atau rilis yang tidak sinkron.}
     \begin{center}
-        \fullslidediagram[0.24\textheight]{fig-drift.pdf}
+        \fullslidediagram[0.26\textheight]{fig-drift.pdf}
     \end{center}
-    {\fontsize{9.6}{11.6}\selectfont
-    \textbf{Tiga dimensi yang kita uji pada \textit{stack} InvenioRDM (26 objek):}
-    \begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
-        \item \textbf{Evolusi manifest:} apakah atribut baru di luar kontrak tetap pulih otomatis?
-        \item \textbf{Waktu respons \textit{watch-only}:} bagaimana kecepatan pemulihan saat pemicu \textit{watch} setara?
-        \item \textbf{Mekanisme \textit{rollback}:} seberapa besar peran \textit{webhook} dan \textit{sync-wave} secara kausal?
-    \end{enumerate}}
+    {\fontsize{9.6}{11.8}\selectfont
+    \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+        \item \textbf{Dampak nyata salah konfigurasi:} Zhang et al. (2026) mencatat 533 dari 719 cacat konfigurasi Kubernetes (74,1\%) memicu \textit{crash}, operasi keliru, atau gangguan layanan; Rahman et al. (2023) menemukan 11 kategori miskonfigurasi keamanan berulang.
+        \item \textbf{Beda drift dan cacat statis:} drift menandai ketidakselarasan \textit{runtime} terhadap deklarasi acuan, bahkan sebelum layanan gagal.
+    \end{itemize}}
 \end{frame}
 
 % =============================================
-% 3. Penelitian Terkait & Celah Riset (Bab II)
+% 3. Dilema Adopsi GitOps & Rumusan Masalah
+% =============================================
+\begin{frame}{Dilema adopsi GitOps dan rumusan masalah}
+    \lead{Tim operasional skala menengah kerap ragu: bertahan pada skrip \texttt{kubectl} yang terasa ringan, atau memasang \textit{control plane} GitOps seperti ArgoCD.}
+    \vspace{0.06cm}
+    {\fontsize{9.8}{12.0}\selectfont
+    \begin{columns}[T,onlytextwidth]
+        \column{0.48\textwidth}
+        \textbf{Bertahan pada jalur imperatif}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+            \item Terasa langsung dan ringan tanpa komponen klaster tambahan.
+            \item Bergantung pada intervensi manual atau skrip pemeriksa kustom yang harus terus dirawat saat manifest bertambah.
+        \end{itemize}
+        \column{0.48\textwidth}
+        \textbf{Mengadopsi GitOps (ArgoCD)}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+            \item Rekonsiliasi otomatis dari Git sebagai \textit{single source of truth}.
+            \item Dinilai menambah beban operasional dan kurva belajar (Kagganti Nataraja, 2025; Matubber, 2025).
+        \end{itemize}
+    \end{columns}
+    \vspace{0.14cm}
+    \textbf{Rumusan masalah:} bagaimana perbandingan cakupan deklaratif saat manifest berkembang, waktu respons pada pemicu \textit{watch} setara, serta mekanisme \textit{rollback} multi-service antara prosedur imperatif-\textit{watch} berbasis \texttt{kubectl} dan GitOps berbasis ArgoCD?}
+\end{frame}
+
+% =============================================
+% 4. Penelitian Terkait & Celah Riset
 % =============================================
 \begin{frame}{Penelitian terkait dan celah riset}
-    \lead{Studi terdahulu umumnya membandingkan GitOps terhadap alur manual/\textit{polling} atau sesama operator GitOps, tanpa menyetarakan pemicu \textit{watch} maupun menguji ablasi \textit{sync-wave}.}
+    \lead{Studi terdahulu membandingkan GitOps terhadap alur manual/semi-otomatis atau sesama operator GitOps, tanpa menyetarakan pemicu \textit{watch} maupun menguji ablasi \textit{sync-wave}.}
     \vspace{0.02cm}
-    {\fontsize{9.2}{11.2}\selectfont
+    {\fontsize{8.8}{10.6}\selectfont
     \begin{tabularx}{\textwidth}{@{}L{2.8cm}L{2.7cm}L{2.1cm}Y@{}}
         \toprule
         \textbf{Studi} & \textbf{Pembanding} & \textbf{Pemicu setara?} & \textbf{Celah yang tersisa} \\
         \midrule
-        Ramadoni (2021) & Push CI/CD vs. ArgoCD & Tidak & Fokus alur rilis; tanpa uji evolusi drift \\
-        Shrestha \& Ali (2024) & Ansible vs. GitOps & Tidak (\textit{push}) & Pemicu berkala melawan \textit{watch} \\
+        D'Amore (2021) & Push CI/CD vs. ArgoCD & Tidak & Ukur \textit{re-sync} ArgoCD; tanpa imperatif-\textit{watch} setara \\
+        Carreira et al. (2026) & Studi Ansible (59 rb post) & N/A & Kendala \textit{playbook}; bukan drift K8s \\
         Ghosh et al. (2025) & ArgoCD vs. Flux vs. ConfigSync & Sesama GitOps & Tidak menguji imperatif-\textit{watch} \\
         Matubber (2025) & Semi-otomatis vs. GitOps & Tidak & Masih bergantung pemicu manual \\
         \midrule
         \textbf{Penelitian ini} & \textbf{Imperatif-\textit{watch} vs. ArgoCD} & \textbf{Ya (\textit{watch} + \textit{webhook})} & \textbf{Evolusi manifest, presisi \textit{watch}, ablasi \textit{sync-wave}, bedah kode} \\
         \bottomrule
     \end{tabularx}}
+    \vspace{0.08cm}
     \note{Diperkuat kajian keandalan pengendali Kubernetes (Sieve, OSDI 2022; Acto, SOSP 2023) dan fondasi IaC (Hummer 2013; Rahman 2019).}
 \end{frame}
 
 % =============================================
-% 4. Metode 1: Dua Mekanisme Watch (Bab II-III)
+% 5. Konsep & Bedah Kode ArgoCD v2.12.0
 % =============================================
-\begin{frame}{Metode: dua mekanisme \textit{watch} yang dibandingkan}
-    \lead{Keduanya bereaksi terhadap kejadian \textit{watch} API server; bedanya terletak pada cakupan deklaratif penuh 26 objek versus kontrak \textit{allowlist} 4 objek.}
-    \begin{center}
-        \fullslidediagram[0.48\textheight]{fig-mechanism.pdf}
-    \end{center}
-    \note{Bedah kode ArgoCD v2.12.0: \texttt{controller/appcontroller.go}, \texttt{controller/state.go}, dan \texttt{util/webhook/webhook.go}.}
+\begin{frame}{Arsitektur internal ArgoCD v2.12.0: dua jalur pemicu}
+    \lead{ArgoCD bukan sekadar \textit{polling} periodik; bedah kode v2.12.0 memperlihatkan jalur \textit{watch} untuk drift klaster dan \textit{webhook}/jadwal untuk perubahan Git.}
+    \vspace{0.04cm}
+    {\fontsize{9.4}{11.6}\selectfont
+    \begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+        \item \textbf{\texttt{LiveStateCache} (\textit{informer watch}):} menangkap mutasi objek klaster secara langsung tanpa menunggu jadwal sinkronisasi 30 detik.
+        \item \textbf{\texttt{handleObjectUpdated} (\texttt{controller/appcontroller.go}):} memetakan objek ke \texttt{Application} pemilik, lalu memasukkan tugas ke \texttt{appRefreshQueue}.
+        \item \textbf{\texttt{CompareAppState} (\texttt{controller/state.go}):} memanggil \texttt{GetRepoObjs} via gRPC ke \texttt{repo-server} dan membandingkan seluruh 26 objek (\textit{default-full}).
+        \item \textbf{\texttt{autoSync} \& \textit{Sync Waves}:} jika \texttt{OutOfSync}, menerapkan perbaikan otomatis; pada rilis/\textit{rollback} Git (\texttt{util/webhook/webhook.go}), objek dieksekusi bertahap mengikuti gelombang \texttt{-1} hingga \texttt{4}.
+    \end{enumerate}}
+    \note{Pembandingan penuh 26 objek memberi proteksi menyeluruh secara bawaan, tetapi berpotensi menambah latensi komputasi dan komunikasi dibanding patch satu objek.}
 \end{frame}
 
 % =============================================
-% 5. Metode 2: Kesetaraan & Matriks 140 + 10 (Bab III)
+% 6. Perbandingan Dua Mekanisme Watch
 % =============================================
-\begin{frame}{Metode: desain 140 percobaan utama + 10 ablasi \textit{webhook}}
-    \lead{Satu \textit{frozen manifest} (26 objek InvenioRDM), satu \textit{read-only observer} terpisah, urutan acak per pasangan pada klaster RKE2 3 node.}
+\begin{frame}{Perbandingan mekanisme: ArgoCD vs. imperatif-\textit{watch}}
+    \lead{Kita menghilangkan bias manusia dan \textit{polling} dengan mengotomasi jalur imperatif lewat pemeriksa \textit{watch} kustom (\texttt{checker.py}).}
     \begin{center}
-        \fullslidediagram[0.26\textheight]{fig-fairness.pdf}
+        \fullslidediagram[0.44\textheight]{fig-mechanism.pdf}
     \end{center}
-    {\fontsize{9.2}{11.4}\selectfont
+    \note{Perbedaan arsitektural utamanya ada di kontrak: ArgoCD melindungi 26 objek secara bawaan (\textit{denylist} lewat \texttt{ignoreDifferences}), sedangkan \texttt{checker.py} memakai \textit{allowlist} eksplisit 4 objek.}
+\end{frame}
+
+% =============================================
+% 7. Rancangan Eksperimen & Kontrak Kesetaraan
+% =============================================
+\begin{frame}{Desain eksperimen, kontrak kesetaraan, dan 3 dimensi}
+    \lead{Kedua metode berbagi satu \textit{frozen manifest} (26 objek InvenioRDM, hash SHA-256 identik) pada klaster RKE2 tiga node dan satu \textit{read-only observer} terpisah.}
+    \begin{center}
+        \fullslidediagram[0.27\textheight]{fig-fairness.pdf}
+    \end{center}
+    {\fontsize{9.3}{11.4}\selectfont
+    \textbf{Tiga dimensi evaluasi (Bab III):}
+    \begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+        \item \textbf{Evolusi manifest:} respons terhadap perubahan atribut baru di luar \textit{allowlist} imperatif.
+        \item \textbf{Waktu respons \textit{watch-only}:} visibilitas eksternal ($t_{\text{obs}}$), reaksi internal ($t_s, t_a$), dan pemulihan ($t_r, t_{r,\text{watch}}$).
+        \item \textbf{Mekanisme \textit{rollback}:} isolasi kausal peran \textit{webhook} Git dan \textit{sync-wave} terhadap \texttt{kubectl apply}.
+    \end{enumerate}}
+\end{frame}
+
+% =============================================
+% 8. Matriks Skenario & Garis Waktu Pengukuran
+% =============================================
+\begin{frame}{Matriks 140 + 10 percobaan dan penanda pengukuran}
+    \lead{Urutan metode diacak per pasangan (\textit{seed} tercatat), dengan horizon 300 detik dan jeda 30 detik antarpercobaan.}
+    \vspace{0.02cm}
+    {\fontsize{9.1}{11.2}\selectfont
     \begin{tabularx}{\textwidth}{@{}L{3.5cm}L{2.5cm}Y@{}}
         \toprule
-        \textbf{Kelompok skenario} & \textbf{Jumlah} & \textbf{Peran analisis} \\
+        \textbf{Kelompok skenario} & \textbf{Jumlah} & \textbf{Peran dan metode uji} \\
         \midrule
-        4 drift terkelola & 120 ($n=15$ psg) & Uji utama: Wilcoxon + Holm + Cliff's $\delta$ + presisi \textit{watch} \\
-        Evolusi label \texttt{part-of} & 10 ($n=5$ psg) & Uji batas perawatan kontrak \textit{allowlist} vs. deklaratif penuh \\
-        \textit{Rollback} + ablasi & 10 + 10 \textit{webhook} & Ablasi kausal \textit{sync-wave} ON (\texttt{-1..4}) vs. OFF \\
-        \bottomrule
-    \end{tabularx}}
-\end{frame}
-
-% =============================================
-% 6. Hasil 1: Evolusi Manifest (Bab IV)
-% =============================================
-\begin{frame}{Hasil 1: cakupan deklaratif pada evolusi manifest}
-    \lead{Saat label baru \texttt{app.kubernetes.io/part-of} berubah di luar kontrak pemeriksa imperatif, GitOps pulih otomatis sedangkan \textit{allowlist} imperatif gagal seluruhnya.}
-    \vspace{0.08cm}
-    {\fontsize{10.0}{12.4}\selectfont
-    \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{2.0cm}L{2.9cm}Y@{}}
-        \toprule
-        \textbf{Metode} & \textbf{Cakupan} & \textbf{Median pulih} & \textbf{Implikasi perawatan} \\
-        \midrule
-        \textbf{GitOps (ArgoCD)} & \textbf{4/4 valid} & \textbf{3,07 dtk} \textnormal{(\textit{watch} 1,96)} & \textit{Default-full} 26 objek; 0 edit kode pengendali \\
-        Imperatif-\textit{watch} & 0/5 & \textit{right-censored} ($>$300 dtk) & Wajib menyunting \& merilis ulang kode kontrak \\
+        4 drift terkelola & 120 ($n=15$ psg) & Tag \textit{image}, ConfigMap, hapus Deployment, batas memori (Wilcoxon + Holm + Cliff's $\delta$) \\
+        Evolusi label \texttt{part-of} & 10 ($n=5$ psg) & Label non-selektor di luar \textit{allowlist}; uji beban perawatan \\
+        \textit{Rollback} + ablasi & 10 + 10 \textit{webhook} & Cabang kembar 26 objek dengan \textit{sync-wave} ON (\texttt{-1..4}) vs. OFF \\
         \bottomrule
     \end{tabularx}}
     \vspace{0.10cm}
-    {\fontsize{10.0}{12.4}\selectfont
-    \textbf{Mengapa tidak cukup \texttt{kubectl diff} sederhana?} Tanpa normalisasi dan pengecualian (replika HPA, \textit{default} sisi server, anotasi \texttt{SealedSecret}), skrip naif memicu koreksi palsu sehingga tim akhirnya membangun ulang logika pengendali GitOps sendiri.}
-    \note{Satu percobaan GitOps dikeluarkan akibat timeout sementara \texttt{metrics-server}; seluruh 5 percobaan imperatif mencapai horizon 300 detik.}
+    {\fontsize{9.2}{11.4}\selectfont
+    \textbf{Pemisahan penanda waktu:} $t_{\text{obs}} - t_0$ memverifikasi kesetaraan pengamatan API server; $t_s, t_a$ mencatat reaksi internal pengendali; $t_{r,\text{watch}}$ mencatat pemulihan subdetik; $t_r$ mengonfirmasi 2 sampel penuh berturut-turut; kegagalan hingga 300 dtk dicatat \textit{right-censored}.}
 \end{frame}
 
 % =============================================
-% 7. Hasil 2: Waktu Respons Drift Terkelola (Bab IV)
+% 9. Hasil 1: Evolusi Manifest
+% =============================================
+\begin{frame}{Hasil 1: cakupan deklaratif pada evolusi manifest}
+    \lead{Saat label non-selektor \texttt{app.kubernetes.io/part-of} berubah di luar \textit{allowlist} imperatif, GitOps pulih otomatis sedangkan imperatif-\textit{watch} gagal seluruhnya.}
+    \begin{center}
+        \fullslidediagram[0.29\textheight]{fig-coverage-bars.pdf}
+    \end{center}
+    {\fontsize{9.5}{11.8}\selectfont
+    \textbf{Mengapa tidak cukup menggantinya dengan \texttt{kubectl diff}?} Tanpa logika normalisasi dan pengecualian untuk field dinamis (replika HPA, nilai baku sisi server, anotasi \texttt{SealedSecret}), skrip naif memicu koreksi palsu berulang sehingga tim tetap harus membangun ulang pengendali GitOps sendiri.}
+    \note{Satu percobaan GitOps dikeluarkan akibat timeout sementara \texttt{metrics-server} sebelum injeksi; seluruh 5 percobaan imperatif mencapai batas 300 detik.}
+\end{frame}
+
+% =============================================
+% 10. Hasil 2: Waktu Respons Drift Terkelola
 % =============================================
 \begin{frame}{Hasil 2: waktu respons pada 4 drift terkelola ($n=15$ pasangan)}
-    \lead{Visibilitas pengamat setara ($t_{\text{obs}}$ 0,08--0,13 dtk; Holm $p \ge 0{,}128$). Pada pemulihan, imperatif-\textit{watch} lebih cepat 1,3--2,0 dtk pada 3 \textit{in-place mutation}, dan setara pada penghapusan Deployment.}
+    \lead{Begitu pemicu \textit{watch} disetarakan, keunggulan kecepatan GitOps berbalik: imperatif-\textit{watch} pulih 1,3–2,0 detik lebih cepat pada tiga mutasi \textit{in-place}.}
     \begin{center}
         \fullslidediagram[0.44\textheight]{fig-recovery-bars.pdf}
     \end{center}
-    \note{Seluruh 120/120 percobaan teramati penuh. Presisi \textit{watch} subdetik menunjukkan pola identik ($p=0{,}00006$ pada 3 mutasi \textit{in-place}; $p=0{,}121$ pada hapus Deployment). Pemeriksa imperatif mengirim \texttt{kubectl apply} dalam $t_a =$ 0,20--0,27 dtk.}
+    \note{Seluruh 120/120 percobaan teramati penuh. Visibilitas pengamat ($t_{\text{obs}}$) tidak berbeda signifikan setelah koreksi Holm (0,08–0,13 detik; selisih median $\le 13$ ms, semua Holm $p \ge 0{,}128$).}
 \end{frame}
 
 % =============================================
-% 8. Hasil 3: Rollback & Ablasi Kausal Sync-Wave (Bab IV)
+% 11. Hasil 2 (Lanjutan): Mekanisme & Verifikasi Statistik
+% =============================================
+\begin{frame}{Hasil 2 (lanjutan): verifikasi statistik dan penyebab mekanis}
+    \lead{Pola identik pada konfirmasi dua sampel ($t_r$) maupun aliran \textit{watch} subdetik ($t_{r,\text{watch}}$), dan keduanya terjelaskan langsung dari kode ArgoCD.}
+    \vspace{0.04cm}
+    {\fontsize{9.5}{11.8}\selectfont
+    \begin{itemize}\setlength{\itemsep}{4pt}
+        \item \textbf{Tiga mutasi \textit{in-place} (tag \textit{image}, ConfigMap, batas memori):} imperatif-\textit{watch} menang pada 15/15 pasangan (Holm $p=0{,}0005$; Cliff's $\delta = -1{,}00$; presisi \textit{watch} 0,55–0,58 dtk vs. 1,84–2,43 dtk). \texttt{checker.py} mengirim \texttt{kubectl apply} 1 objek dalam $t_a =$ 0,20–0,27 dtk, sedangkan ArgoCD melewati antrean refresh dan \texttt{CompareAppState} penuh atas 26 objek.
+        \item \textbf{Penghapusan Deployment:} kedua metode setara secara statistik (1,10 vs. 1,17 dtk; Holm $p=0{,}6753$; \textit{watch} 0,53 vs. 0,62 dtk). Kejadian \texttt{DELETE} langsung menandai objek \textit{missing} di \texttt{LiveStateCache} sehingga ArgoCD segera membuat ulang objek tanpa normalisasi \textit{patch} berlapis.
+    \end{itemize}}
+    \note{Rincian interval kepercayaan \textit{bootstrap} (2.000 resampling, seed \texttt{20261218}) tersedia pada Backup B1 dan B2.}
+\end{frame}
+
+% =============================================
+% 12. Hasil 3: Rollback & Ablasi Kausal Sync-Wave
 % =============================================
 \begin{frame}{Hasil 3: \textit{rollback} dan ablasi kausal \textit{sync-wave}}
-    \lead{Menghapus anotasi \textit{sync-wave} memangkas median \textit{rollback} GitOps sebesar \textbf{15,06 detik (-61,8\%)}, membuktikan secara kausal penyebab utama latensi \textit{rollback}.}
-    \vspace{0.06cm}
-    {\fontsize{9.4}{11.8}\selectfont
-    \begin{tabularx}{\textwidth}{@{}L{3.9cm}L{1.9cm}L{1.6cm}Y@{}}
-        \toprule
-        \textbf{Kondisi} & \textbf{Konfirmasi} & \textbf{\textit{Watch}} & \textbf{Mekanisme terisolasi} \\
-        \midrule
-        Imperatif-\textit{watch} ($n=5$) & \textbf{1,32 dtk} & 0,34 dtk & \texttt{kubectl apply} 1 Deployment tanpa validasi dependensi \\
-        GitOps sesi utama ($n=4$ valid) & 23,75 dtk & 23,32 dtk & \texttt{git revert} + \texttt{push} + \textit{sync-wave} \texttt{-1..4} \\
-        GitOps + \textit{webhook} (\textit{wave} ON, $n=5$) & \textbf{24,35 dtk} & 23,96 dtk & HTTP 200 (0,10 dtk) + pasca-\textit{webhook} 22,16 dtk \\
-        \textbf{GitOps + \textit{webhook} (\textit{wave} OFF, $n=5$)} & \textbf{9,29 dtk} & \textbf{8,20 dtk} & HTTP 200 (0,09 dtk) + pasca-\textit{webhook} 7,31 dtk \\
-        \bottomrule
-    \end{tabularx}}
-    \note{Digest image ditahan tetap untuk memisahkan latensi rekonsiliasi \textit{control plane} dari waktu unduh dan \textit{startup} kontainer.}
+    \lead{Menghapus anotasi \textit{sync-wave} pada cabang kembar 26 objek memangkas median \textit{rollback} GitOps sebesar \textbf{15,06 detik (-61,8\%)}, dengan \textit{webhook} diterima seketika.}
+    \begin{center}
+        \fullslidediagram[0.44\textheight]{fig-rollback-bars.pdf}
+    \end{center}
+    \note{Seluruh 10 percobaan ablasi menerima HTTP 200 dari \texttt{/api/webhook} dalam 0,09–0,12 dtk. Uji Mann–Whitney U dua sisi eksak: $p=0{,}0079$, Cliff's $\delta = 1{,}00$.}
 \end{frame}
 
 % =============================================
-% 9. Pembahasan & Rekomendasi Adopsi (Bab IV-V)
+% 13. Mengapa Sync-Wave Penting (Kompromi Kecepatan vs. Urutan)
+% =============================================
+\begin{frame}{Makna ablasi \textit{sync-wave}: kecepatan versus urutan dependensi}
+    \lead{Ablasi ini adalah diagnostik kausal, bukan anjuran menonaktifkan \textit{sync-wave} di produksi.}
+    \vspace{0.04cm}
+    {\fontsize{9.5}{11.8}\selectfont
+    \begin{itemize}\setlength{\itemsep}{4pt}
+        \item \textbf{Bukan bias \textit{polling} Git:} \textit{webhook} langsung membangunkan ArgoCD dalam $\sim$0,10 detik; porsi $\sim$15,1 detik muncul karena ArgoCD memverifikasi kesehatan setiap gelombang dependensi secara berurutan:
+        \begin{itemize}\setlength{\itemsep}{1pt}
+            \item \texttt{wave -1}: \texttt{Namespace} $\rightarrow$ \texttt{wave 0}: \texttt{ConfigMap}, RBAC, \texttt{SealedSecret} $\rightarrow$ \texttt{wave 1}: DB, Redis, Search $\rightarrow$ \texttt{wave 2}: PVC $\rightarrow$ \texttt{wave 3}: Deployment Web/Worker $\rightarrow$ \texttt{wave 4}: HPA, PDB, Ingress.
+        \end{itemize}
+        \item \textbf{Sisa $\sim$7,3 detik pasca-\textit{webhook} tanpa \textit{wave}:} berasal dari tarik Git, render 26 objek di \texttt{repo-server}, dan perbandingan penuh, dibanding 1,32 detik pada \texttt{kubectl apply} satu objek tanpa validasi dependensi.
+    \end{itemize}}
+    \note{Digest image ditahan tetap pada eksperimen untuk memisahkan latensi orkestrasi \textit{control plane} dari waktu unduh dan \textit{startup} kontainer aplikasi.}
+\end{frame}
+
+% =============================================
+% 14. Pembahasan: Kerangka Keputusan Adopsi & Beban Latar
 % =============================================
 \begin{frame}{Pembahasan: peta kompromi untuk keputusan adopsi}
-    \lead{GitOps unggul pada cakupan deklaratif penuh saat manifest berkembang dan orkestrasi dependensi, bukan pada kecepatan pemulihan mentah.}
-    \vspace{0.06cm}
-    {\fontsize{9.8}{12.2}\selectfont
-    \begin{tabularx}{\textwidth}{@{}L{3.0cm}L{4.5cm}Y@{}}
+    \lead{Nilai utama GitOps pada aplikasi multi-service bukan kecepatan mentah, melainkan cakupan deklaratif penuh dan orkestrasi urutan dependensi.}
+    \vspace{0.04cm}
+    {\fontsize{9.6}{12.0}\selectfont
+    \begin{tabularx}{\textwidth}{@{}L{2.9cm}L{4.6cm}Y@{}}
         \toprule
-        \textbf{Dimensi} & \textbf{Bukti empiris} & \textbf{Keputusan adopsi} \\
+        \textbf{Dimensi} & \textbf{Bukti empiris} & \textbf{Implikasi keputusan} \\
         \midrule
-        Kecepatan mentah & Imperatif lebih cepat 1,3--2,0 dtk (\textit{watch}) & Jangan adopsi GitOps semata demi kecepatan \\
+        Kecepatan mentah & Imperatif lebih cepat 1,3–2,0 dtk (\textit{watch}) & Jangan adopsi GitOps semata demi kecepatan \\
         Evolusi manifest & GitOps 4/4 otomatis vs. imperatif 0/5 & Pilih GitOps bila manifest rutin berkembang \\
         \textit{Rollback} terkelola & Hapus \textit{sync-wave} pangkas -15,1 dtk (-61,8\%) & Terima latensi ekstra bila urutan wajib aman \\
-        Beban latar & ArgoCD $\sim$0,25 core, 675--688 MiB & Moderat untuk klaster multi-service 3 node \\
+        Beban latar & Median $\sim$0,25 core CPU, 675–688 MiB RAM & Moderat untuk klaster multi-service 3 node \\
         \bottomrule
     \end{tabularx}}
-    \note{Prosedur imperatif tetap memadai pada lingkungan kecil dengan sedikit objek statis tanpa orkestrasi multi-layanan.}
+    \note{Catatan beban latar bersifat eksploratif (Prometheus 30 dtk vs. \texttt{ps}). Prosedur imperatif tetap memadai pada lingkungan kecil dengan sedikit objek stabil.}
 \end{frame}
 
 % =============================================
-% 10. Batasan Studi (Bab V)
+% 15. Batasan Studi & Ancaman Validitas
 % =============================================
-\begin{frame}{Batasan studi}
+\begin{frame}{Batasan studi dan ancaman validitas}
     \lead{Seluruh temuan dibaca sebagai bukti empiris terkontrol pada konfigurasi uji, bukan generalisasi populasi umum.}
-    \vspace{0.06cm}
-    {\fontsize{10.0}{12.4}\selectfont
+    \vspace{0.04cm}
+    {\fontsize{9.8}{12.2}\selectfont
     \begin{tabularx}{\textwidth}{@{}L{3.2cm}Y@{}}
         \toprule
         \textbf{Aspek} & \textbf{Batas dan mitigasi} \\
         \midrule
         Studi kasus tunggal & 1 klaster RKE2 (3 node), 1 \textit{stack} InvenioRDM (26 objek), ArgoCD v2.12.0 (tanpa Flux CD); urutan metode diacak per pasangan. \\
-        Telemetri beban latar & ArgoCD tetap aktif di latar pada pengujian bergantian dan satuan Prometheus berbeda dari \texttt{ps}; dilaporkan sebagai konteks operasional. \\
-        Skenario khusus & \textit{Rollback} menahan digest tetap untuk mengisolasi latensi \textit{control plane} dari waktu \textit{boot} kontainer; 2/140 percobaan gagal timeout API. \\
-        Dimensi organisasi & Audit log API, tinjauan \textit{pull request}, kebijakan keamanan, dan TCO organisasi di luar lingkup pengukuran. \\
+        Telemetri beban latar & ArgoCD tetap menyala di latar pada pengujian bergantian dan satuan Prometheus berbeda dari \texttt{ps}; dilaporkan sebagai konteks eksploratif. \\
+        Skenario khusus & \textit{Rollback} menahan digest tetap untuk mengisolasi \textit{control plane}; 2/140 percobaan gagal timeout API dan dipisahkan transparan. \\
+        Dimensi organisasi & Audit log API, tinjauan \textit{pull request}, kebijakan keamanan, dan TCO organisasi berada di luar lingkup pengukuran. \\
         \bottomrule
     \end{tabularx}}
 \end{frame}
 
 % =============================================
-% 11. Kesimpulan & Saran (Bab V)
+% 16. Kesimpulan & Saran
 % =============================================
 \begin{frame}{Kesimpulan dan saran pekerjaan lanjutan}
     \lead{Dari 140 percobaan utama (133 valid, 5 \textit{right-censored}, 2 timeout API) dan 10 ablasi \textit{webhook} (10/10 valid):}
-    {\fontsize{9.4}{11.6}\selectfont
+    {\fontsize{9.3}{11.5}\selectfont
     \begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-        \item \textbf{Kecepatan pemulihan pada pemicu \textit{watch} setara ($n=15$):} imperatif-\textit{watch} pulih 1,3--2,0 dtk lebih cepat pada 3 mutasi \textit{in-place} ($p=0{,}0005$) dan setara pada hapus Deployment ($p=0{,}675$).
-        \item \textbf{Cakupan deklaratif penuh:} label baru pulih otomatis 4/4 tanpa edit kode pengendali vs. 0/5 pada \textit{allowlist} imperatif.
-        \item \textbf{Ablasi kausal \textit{sync-wave}:} menghapus \textit{sync-wave} memangkas \textit{rollback} GitOps dari 24,35 dtk ke 9,29 dtk (-61,8\%).
+        \item \textbf{Cakupan deklaratif penuh:} atribut baru di luar kontrak pulih otomatis 4/4 pada GitOps tanpa edit kode pengendali vs. 0/5 pada \textit{allowlist} imperatif.
+        \item \textbf{Kecepatan pada pemicu \textit{watch} setara ($n=15$):} imperatif-\textit{watch} pulih 1,3–2,0 dtk lebih cepat pada 3 mutasi \textit{in-place} ($p=0{,}0005$) dan setara pada hapus Deployment ($p=0{,}675$).
+        \item \textbf{Ablasi kausal \textit{sync-wave}:} menghapus \textit{sync-wave} memangkas \textit{rollback} GitOps dari 24,35 dtk ke 9,29 dtk (-61,8\%; $p=0{,}0079$).
     \end{enumerate}
     \vspace{0.06cm}
-    \textbf{Saran:} replikasi $\ge 3$ \textit{stack} terisolasi, pembandingan Flux CD, uji drift \textit{stateful} (DB/PVC) \& \textit{rolling update} penuh, dan admisi kebijakan (Kyverno/OPA).}
+    \textbf{Saran lanjutan:} replikasi pada $\ge 3$ klaster terisolasi, pembandingan dengan Flux CD/ConfigSync, uji \textit{rollback} digest berbeda dan drift \textit{stateful} (DB/PVC), serta integrasi audit API dan admisi kebijakan (Kyverno/OPA).}
 \end{frame}
 
 % =============================================
@@ -294,8 +366,9 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 
 % B1: Tabel Lengkap Visibilitas, Reaksi, & Pemulihan
 \begin{frame}{Backup B1: tabel lengkap waktu respons ($n=15$ pasangan)}
-    {\fontsize{9.6}{12.2}\selectfont
-    \begin{tabularx}{\textwidth}{@{}L{2.8cm}rrrrrr@{}}
+    \vspace{0.08cm}
+    {\fontsize{8.4}{10.8}\selectfont\setlength{\tabcolsep}{4pt}%
+    \begin{tabularx}{\textwidth}{@{}L{2.1cm}*{6}{>{\raggedleft\arraybackslash}X}@{}}
         \toprule
         \textbf{Skenario} & \textbf{Git $t_{\text{obs}}$} & \textbf{Imp $t_{\text{obs}}$} & \textbf{Imp $t_s$ / $t_a$} & \textbf{Git $t_r$ (\textit{watch})} & \textbf{Imp $t_r$ (\textit{watch})} & \textbf{Holm $p$ ($t_r$)} \\
         \midrule
@@ -310,6 +383,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 
 % B2: Uji Berpasangan & Cliff's delta
 \begin{frame}{Backup B2: uji Wilcoxon berpasangan dan Cliff's $\delta$ ($n=15$)}
+    \vspace{0.08cm}
     {\fontsize{9.4}{12.0}\selectfont
     \begin{tabularx}{\textwidth}{@{}L{2.8cm}L{1.5cm}L{3.4cm}L{1.4cm}Y@{}}
         \toprule
@@ -330,15 +404,16 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 
 % B3: Rincian Ablasi Webhook
 \begin{frame}{Backup B3: rincian ablasi \textit{webhook} (\textit{sync-wave} ON vs. OFF)}
+    \vspace{0.08cm}
     {\fontsize{9.6}{12.0}\selectfont
-    \begin{tabularx}{\textwidth}{@{}L{2.8cm}crrrrr@{}}
+    \begin{tabularx}{\textwidth}{@{}Ycrrrrr@{}}
         \toprule
         \textbf{Kondisi} & \textbf{Rep} & \textbf{\texttt{git push}} & \textbf{\textit{Webhook}} & \textbf{Pasca-WH} & \textbf{Total ($t_H$)} & \textbf{\textit{Watch}} \\
         \midrule
-        \textit{Wave} ON (\texttt{-1..4}) & 1--5 & 1,90--2,25 & 0,09--0,12 & 17,98--23,53 & 20,12--25,88 & 19,81--25,04 \\
+        \textit{Wave} ON (\texttt{-1..4}) & 1–5 & 1,90–2,25 & 0,09–0,12 & 17,98–23,53 & 20,12–25,88 & 19,81–25,04 \\
         \textbf{Median (ON)} & \textbf{5/5} & \textbf{2,030} & \textbf{0,095} & \textbf{22,158} & \textbf{24,350} & \textbf{23,964} \\
         \midrule
-        \textit{Wave} OFF & 1--5 & 1,86--2,02 & 0,09--0,10 & 6,65--12,05 & 8,60--14,08 & 7,96--13,47 \\
+        \textit{Wave} OFF & 1–5 & 1,86–2,02 & 0,09–0,10 & 6,65–12,05 & 8,60–14,08 & 7,96–13,47 \\
         \textbf{Median (OFF)} & \textbf{5/5} & \textbf{1,892} & \textbf{0,092} & \textbf{7,310} & \textbf{9,294} & \textbf{8,200} \\
         \bottomrule
     \end{tabularx}}
@@ -347,6 +422,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 
 % B4: Definisi Penanda Waktu
 \begin{frame}{Backup B4: definisi penanda waktu dan penanganan data}
+    \vspace{0.08cm}
     {\fontsize{10.4}{13.0}\selectfont
     \begin{tabularx}{\textwidth}{@{}L{2.8cm}Y@{}}
         \toprule
@@ -363,27 +439,29 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 
 % B5: Konteks Beban Latar Control Plane
 \begin{frame}{Backup B5: konteks beban latar \textit{control plane}}
+    \vspace{0.08cm}
     {\fontsize{10.4}{13.0}\selectfont
     \begin{tabularx}{\textwidth}{@{}L{3.6cm}L{3.9cm}Y@{}}
         \toprule
         \textbf{Komponen} & \textbf{Nilai median} & \textbf{Sumber telemetri} \\
         \midrule
-        \textit{Control plane} ArgoCD ($n=69$--$70$) & 0,250--0,252 core CPU; 675--688 MiB RAM & Prometheus 30 dtk (tetap menyala di latar pada klaster 3 node) \\
+        \textit{Control plane} ArgoCD ($n=69$–$70$) & 0,250–0,252 core CPU; 675–688 MiB RAM & Prometheus 30 dtk (tetap menyala di latar pada klaster 3 node) \\
         Pemeriksa imperatif ($n=70$) & 0,050 dtk CPU/sel (total 20,72 dtk); 26,7 MiB RSS & Snapshot \texttt{ps} luar klaster (satuan berbeda) \\
         \bottomrule
     \end{tabularx}}
-    \note{ArgoCD API requests tercatat 4.957 pada sisi GitOps; permintaan API sisi imperatif tidak diukur melalui Prometheus (\texttt{--}).}
+    \note{Pada sisi GitOps tercatat 4.957 kenaikan \texttt{argocd\_app\_k8s\_request\_total}; pada sisi imperatif tercatat 0 kenaikan di 70 sel (metrik ini milik ArgoCD, bukan \texttt{checker.py}, dan resolusi 30 dtk tidak membuktikan nol permintaan).}
 \end{frame}
 
 % B6: Studi Pendahuluan Polling
 \begin{frame}{Backup B6: ringkasan studi pendahuluan (interval \textit{polling})}
-    {\fontsize{10.2}{12.8}\selectfont
-    \begin{tabularx}{\textwidth}{@{}L{3.8cm}L{2.2cm}L{2.5cm}Y@{}}
+    \vspace{0.08cm}
+    {\fontsize{9.4}{12.0}\selectfont
+    \begin{tabularx}{\textwidth}{@{}L{4.1cm}L{2.2cm}L{2.3cm}Y@{}}
         \toprule
         \textbf{Sesi pendahuluan} & \textbf{Percobaan} & \textbf{Selisih deteksi} & \textbf{Temuan kunci} \\
         \midrule
-        Pemeriksa \textit{poll} 5 dtk (\texttt{formal-20261029}) & 210 (207 valid) & 4,2--4,3 dtk & Selisih besar didominasi jeda \textit{polling} 5 detik \\
-        Pemeriksa \textit{poll} 1 dtk (\texttt{matched1s-20261127b}) & 80 (79 valid) & 0,25--0,32 dtk & Pemulihan ConfigMap berbalik lebih cepat di imperatif \\
+        Pemeriksa \textit{poll} 5 dtk (\texttt{formal-20261029}) & 211* (207 valid) & 4,2–4,3 dtk & Selisih besar didominasi jeda \textit{polling} 5 detik (*210 sel + 1 \textit{retry}, 4 eksklusi) \\
+        Pemeriksa \textit{poll} 1 dtk (\texttt{matched1s-20261127b}) & 80 (79 valid) & 0,29–0,31 dtk & Pemulihan ConfigMap berbalik lebih cepat di imperatif \\
         \bottomrule
     \end{tabularx}}
     \note{Data pendahuluan tidak digabungkan ke analisis utama Bab IV (\texttt{apples-live-20261218}).}
@@ -391,24 +469,26 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
 
 % B7: Reproduksibilitas & Jalur Kode Aktif
 \begin{frame}{Backup B7: reproduksibilitas dan jalur kode aktif}
-    {\fontsize{10.0}{12.6}\selectfont
+    \vspace{0.08cm}
+    {\fontsize{9.2}{11.8}\selectfont\raggedright
     \begin{itemize}\setlength{\itemsep}{3pt}
         \item \textbf{CLI eksperimen:} \texttt{python3 -m experiments \{matrix, webhook, analyze-paired\}}
         \item \textbf{Apparatus aktif:} \texttt{experiments/live/apples/\{runner, checker, observer, gitops, run\_webhook\_rollback\}.py}
         \item \textbf{Analisis statistik:} \texttt{experiments/analysis/\{analyze\_apples\_paired, stats\}.py} (86/86 unit test lulus)
-        \item \textbf{Bukti integritas di Git:} \texttt{experiments/analysis-apples-20261218/\{PROVENANCE.json, SHA256SUMS, apples\_live\_paired.json, webhook\_waves\_results.json, webhook\_nowave\_results.json\}}
+        \item \textbf{Bukti integritas di Git:} \texttt{experiments/analysis-apples-20261218/\{PROVENANCE.json, SHA256SUMS, apples\_live\_paired.json, apples\_live\_costs.json, webhook\_waves\_results.json, webhook\_nowave\_results.json\}} (+ baris mentah H/I di \texttt{live/runs/apples-live-20261218/})
     \end{itemize}}
 \end{frame}
 
 % B8: Referensi Utama
 \begin{frame}{Backup B8: referensi utama}
+    \vspace{0.08cm}
     {\fontsize{9.4}{12.0}\selectfont
     \begin{itemize}\setlength{\itemsep}{2pt}
-        \item Zhang et al. (2026). \textit{Configuration Defects in Kubernetes}. IEEE TSE, 52(3), 1125--1144.
+        \item Zhang et al. (2026). \textit{Configuration Defects in Kubernetes}. IEEE TSE, 52(3), 1125–1144.
         \item Ghosh et al. (2025). \textit{Performance Evaluation of Intent-Based Networking Scenarios: A GitOps and Nephio Approach}. IEEE CSCN 2025 (arXiv:2509.13901).
-        \item Shrestha \& Ali (2024). \textit{Configuration Management in Kubernetes Environments: A GitOps Approach}. IEEE/ACM UCC 2024.
+        \item Carreira et al. (2026). \textit{The Ultimate Configuration Management Tool? Lessons from a Mixed Methods Study of Ansible's Challenges}. arXiv:2504.08678v4.
         \item Gu et al. (2023) SOSP '23 (\textit{Acto}) \& Sun et al. (2022) OSDI '22 (\textit{Sieve}).
-        \item Beetz \& Harrer (2022). \textit{GitOps: The Evolution of DevOps?} IEEE Software, 39(4), 70--75.
+        \item D'Amore (2021, Politecnico di Torino), Kagganti Nataraja (2025, NCI), \& Matubber (2025, KTH).
         \item Rahman et al. (2019, IST; 2023, ACM TOSEM) \& Hummer et al. (2013, Middleware).
         \item Statistik: Wilcoxon (1945), Holm (1979), Cliff (1993), Efron \& Tibshirani (1993).
     \end{itemize}}

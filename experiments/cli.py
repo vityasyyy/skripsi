@@ -13,7 +13,10 @@ ANALYSIS_ROOT = EXPERIMENTS_ROOT / "analysis"
 
 COMMANDS: dict[str, tuple[str, Path | None, list[str]]] = {
     "matrix": (
-        "Run the paired watch-only drift experiment matrix (dry or full 100-cell batch)",
+        (
+            "Run the paired watch-only drift experiment matrix "
+            "(dry, default 100-cell, or --core-reps 15 for 140-cell)"
+        ),
         LIVE_ROOT,
         ["-m", "apples.matrix"],
     ),

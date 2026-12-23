@@ -72,3 +72,6 @@ docs/plans/
 
 experiments/pilot2-*/
 experiments/pilot3-*/
+
+# Local downloaded papers and cloned reference repos (never committed)
+local-refs/

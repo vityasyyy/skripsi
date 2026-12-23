@@ -1,0 +1,75 @@
+\begin{figure}[H]
+  \centering
+  \definecolor{cBlue}{HTML}{1D4ED8}
+  \definecolor{cSlate}{HTML}{475569}
+  \definecolor{cOrange}{HTML}{C2410C}
+  \definecolor{cMuted}{HTML}{64748B}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily\footnotesize, x=1cm, y=1cm]
+    % Scale: 0..3.5 s mapped to x = 3.2 .. 11.6 (2.4 cm per second)
+    % Inline direct legend at top-right
+    \fill[cBlue!85] (5.2, 5.45) rectangle (5.55, 5.68);
+    \node[anchor=west, font=\sffamily\scriptsize] at (5.65, 5.56) {GitOps (ArgoCD) konfirmasi ($t_r$)};
+    \fill[cSlate!80] (5.2, 5.10) rectangle (5.55, 5.33);
+    \node[anchor=west, font=\sffamily\scriptsize] at (5.65, 5.21) {Imperatif-\textit{watch} konfirmasi ($t_r$)};
+    \draw[cBlue!95, line width=1.4pt] (11.8, 5.56) -- (12.15, 5.56);
+    \fill[cBlue!95] (11.98, 5.56) circle (1.8pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cMuted] at (12.25, 5.56) {Titik: presisi \textit{watch} ($t_{r,\text{watch}}$)};
+
+    % Axes
+    \draw[cMuted!65, line width=0.6pt] (3.2, 0.35) -- (3.2, 4.95);
+    \draw[cMuted!45, line width=0.5pt] (3.2, 0.35) -- (11.6, 0.35);
+    \foreach \s in {0, 1, 2, 3}{
+      \pgfmathsetmacro{\xx}{3.2 + \s * 2.4}
+      \draw[cMuted!20, line width=0.4pt] (\xx, 0.35) -- (\xx, 4.85);
+      \draw[cMuted!50, line width=0.4pt] (\xx, 0.35) -- (\xx, 0.25);
+      \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (\xx, 0.22) {\s,0};
+    }
+
+    % Scenario 1: Drift tag image (y=4.35 / 3.95)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.0, 4.15) {Drift \textit{tag image}};
+    \fill[cBlue!80, rounded corners=1pt] (3.2, 4.20) rectangle ({3.2 + 2.647*2.4}, 4.52);
+    \fill[cBlue!95] ({3.2 + 1.843*2.4}, 4.36) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at ({3.2 + 2.647*2.4 + 0.12}, 4.36) {2,65 dtk (\textit{watch} 1,84)};
+    \fill[cSlate!75, rounded corners=1pt] (3.2, 3.80) rectangle ({3.2 + 1.106*2.4}, 4.12);
+    \fill[cSlate!95] ({3.2 + 0.550*2.4}, 3.96) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cSlate] at ({3.2 + 1.106*2.4 + 0.12}, 3.96) {1,11 dtk (\textit{watch} 0,55)};
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=cOrange] at (13.65, 4.15) {Holm $p=0{,}0005$ ($\delta=-1{,}00$)};
+
+    % Scenario 2: Drift ConfigMap (y=3.20 / 2.80)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.0, 3.00) {Drift ConfigMap};
+    \fill[cBlue!80, rounded corners=1pt] (3.2, 3.05) rectangle ({3.2 + 3.048*2.4}, 3.37);
+    \fill[cBlue!95] ({3.2 + 2.434*2.4}, 3.21) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at ({3.2 + 3.048*2.4 + 0.12}, 3.21) {3,05 dtk (\textit{watch} 2,43)};
+    \fill[cSlate!75, rounded corners=1pt] (3.2, 2.65) rectangle ({3.2 + 1.101*2.4}, 2.97);
+    \fill[cSlate!95] ({3.2 + 0.579*2.4}, 2.81) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cSlate] at ({3.2 + 1.101*2.4 + 0.12}, 2.81) {1,10 dtk (\textit{watch} 0,58)};
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=cOrange] at (13.65, 3.00) {Holm $p=0{,}0005$ ($\delta=-1{,}00$)};
+
+    % Scenario 3: Penghapusan Deployment (y=2.05 / 1.65)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.0, 1.85) {Hapus Deployment};
+    \fill[cBlue!80, rounded corners=1pt] (3.2, 1.90) rectangle ({3.2 + 1.167*2.4}, 2.22);
+    \fill[cBlue!95] ({3.2 + 0.622*2.4}, 2.06) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at ({3.2 + 1.167*2.4 + 0.12}, 2.06) {1,17 dtk (\textit{watch} 0,62)};
+    \fill[cSlate!75, rounded corners=1pt] (3.2, 1.50) rectangle ({3.2 + 1.095*2.4}, 1.82);
+    \fill[cSlate!95] ({3.2 + 0.530*2.4}, 1.66) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cSlate] at ({3.2 + 1.095*2.4 + 0.12}, 1.66) {1,10 dtk (\textit{watch} 0,53)};
+    \node[anchor=west, font=\sffamily\scriptsize, text=cMuted] at (13.65, 1.85) {Setara (Holm $p=0{,}6753$)};
+
+    % Scenario 4: Drift batas memori (y=0.90 / 0.50)
+    \node[anchor=east, font=\sffamily\footnotesize\bfseries] at (3.0, 0.70) {Drift batas memori};
+    \fill[cBlue!80, rounded corners=1pt] (3.2, 0.75) rectangle ({3.2 + 3.146*2.4}, 1.07);
+    \fill[cBlue!95] ({3.2 + 2.078*2.4}, 0.91) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cBlue] at ({3.2 + 3.146*2.4 + 0.12}, 0.91) {3,15 dtk (\textit{watch} 2,08)};
+    \fill[cSlate!75, rounded corners=1pt] (3.2, 0.35) rectangle ({3.2 + 1.104*2.4}, 0.67);
+    \fill[cSlate!95] ({3.2 + 0.563*2.4}, 0.51) circle (2.2pt);
+    \node[anchor=west, font=\sffamily\scriptsize, text=cSlate] at ({3.2 + 1.104*2.4 + 0.12}, 0.51) {1,10 dtk (\textit{watch} 0,56)};
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=cOrange] at (13.65, 0.70) {Holm $p=0{,}0005$ ($\delta=-1{,}00$)};
+
+    % X-axis caption
+    \node[anchor=north, font=\sffamily\scriptsize, text=cMuted] at (7.4, -0.15) {Median waktu pemulihan sejak injeksi (detik; $n=15$ pasangan/skenario)};
+  \end{tikzpicture}%
+  }
+  \caption{Median waktu pemulihan terkonfirmasi ($t_r - t_0$, batang) dan presisi \textit{watch} subdetik ($t_{r,\text{watch}} - t_0$, titik) pada empat skenario drift terkelola. Pada tiga mutasi \textit{in-place}, imperatif-\textit{watch} pulih lebih cepat secara konsisten (Holm $p=0{,}0005$, Cliff's $\delta=-1{,}00$), sedangkan penghapusan Deployment tidak berbeda signifikan ($p=0{,}6753$).}
+  \label{fig:pemulihan-drift}
+\end{figure}

@@ -51,7 +51,7 @@ Tabel~\ref{tab:lampiran-b-webhook} menyajikan hasil per pengulangan dari kedua s
   \setlength{\tabcolsep}{3.5pt}
   \caption{Hasil per pengulangan ablasi \textit{rollback} GitOps dengan \textit{webhook} eksplisit (detik)}
   \label{tab:lampiran-b-webhook}
-  \begin{tabularx}{\textwidth}{|l|c|r|r|r|r|r|}
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|r|r|r|r|r|}
     \hline
     Kondisi & Rep & \texttt{git push} & \textit{Webhook} & Pasca-\textit{webhook} & Total ($t_H$) & \textit{Watch} ($t_{H,\text{watch}}$) \\
     \hline
@@ -97,9 +97,9 @@ Sebelum eksperimen utama \textit{watch-only}, kami menjalankan dua sesi pendahul
     \hline
     Sesi pendahuluan & Direncanakan & Dianalisis & Selisih deteksi & Temuan kunci \\
     \hline
-    Pemeriksa \textit{poll} 5 detik (\texttt{formal-20261029}) & 210 & 207 & 4,2--4,3 detik & Selisih besar didominasi jeda pemeriksaan berkala 5 detik (3 gagal status, 1 \textit{batch stop}) \\
+    Pemeriksa \textit{poll} 5 detik (\texttt{formal-20261029}) & 211* & 207 & 4,2--4,3 detik & Selisih besar didominasi jeda pemeriksaan berkala 5 detik (4 eksklusi: 3 gagal status, 1 \textit{batch stop}; *210 sel + 1 \textit{retry}) \\
     \hline
-    Pemeriksa \textit{poll} 1 detik (\texttt{matched1s-20261127b}) & 80 & 79 & 0,25--0,32 detik & Mempercepat interval ke 1 detik menyusutkan selisih dan membalik pemulihan ConfigMap (1 gagal status) \\
+    Pemeriksa \textit{poll} 1 detik (\texttt{matched1s-20261127b}) & 80 & 79 & 0,29--0,31 detik & Mempercepat interval ke 1 detik menyusutkan selisih dan membalik pemulihan ConfigMap (1 gagal status) \\
     \hline
   \end{tabularx}
 \end{table}
