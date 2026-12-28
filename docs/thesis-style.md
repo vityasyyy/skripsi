@@ -1,64 +1,45 @@
 # Thesis style rules
 
-Scope: `content/skripsi/main.tex`, `content/skripsi/chapters/`,
-`content/skripsi/lampiran/`, and diagram captions in
-`content/skripsi/diagrams/*.tex`. The presentation deck is a separate artifact
-and is not audited by this ruleset.
+Scope audited by `scripts/check_thesis_style.py`:
+- Thesis: `content/skripsi/main.tex`, `content/skripsi/chapters/*.tex`,
+  `content/skripsi/lampiran/*.tex`, and `content/skripsi/diagrams/*.tex`
+- Deck & defense notes: `presentation/skripsi/contents/slides.tex`,
+  `presentation/skripsi/contents/script.md`,
+  `docs/defense/defense-master-guide.md`, `docs/defense/qa.md`, and
+  `experiments/README.md`
 
-## Terminology
+## Indonesian prose & translationese
 
-| Use | Avoid | Note |
-|---|---|---|
-| prosedur imperatif otomatis (first use), then mode imperatif / prosedur imperatif | manual, baseline manual, mode manual | No human timing is measured. "manual" survives only in the proposal change log. |
-| satu pertanyaan penelitian with two timing metrics: detection and recovery | RQ1 / RQ2 / tiga metrik utama | Detection is `t_d - t_0`; recovery is `t_r - t_0`. Evidence is a diagnostic. |
-| pemeriksaan kecocokan konfigurasi | R1 / validitas manipulasi | The check verifies that the four selected resources match the declaration; it is not a comparative outcome. |
-| selang pengamatan / interval pemeriksaan | cadence | The 5 s checker and 1 s recorder are the design fact. |
-| mode | arm | One treatment in the comparison. |
-| percobaan | run | One execution of the protocol for one cell. |
-| sesi pengumpulan | batch | One collection protocol run. |
-| angka acak untuk urutan | seed, in prose | The exact value stays in Lampiran A. |
-| pengamatan berhenti sebelum peristiwa terjadi | penyensoran | A censored observation is not a failure and is never zero. |
-| pemeriksaan pengaman | guardrail | Health is checked before injection and after recovery. |
-| pemeriksaan setelah pemulihan | postcondition | Health is not scored or compared. |
-| ditetapkan sebelum pengujian dan tidak diubah | pembekuan, dibekukan | The apparatus identity is fixed, not frozen. |
-| protokol yang sama dipakai di semua pengujian | pembakuan protokol | No need for the nominalisation. |
-| detik in Indonesian prose and tables, s in the English abstract | mixed units | Do not write "det" or "sec". |
+- Write directly in Indonesian; do not translate English sentence structure.
+- Register: `kami` (active, formal) in thesis; `kita` (spoken, concise) in
+  slides and script.
+- Avoid translationese and pseudo-Indonesian terms checked by
+  `scripts/check_thesis_style.py`:
+  - `berbasis dorong/tarik`, `tarik Git`, `tulis perbaikan`, `jeda batas waktu`
+  - `tersebut`, `hal ini`, `dengan demikian`, `sebagaimana`, `adapun`,
+    `terdapat`, `dikarenakan`, `di mana` / `yang mana`, `merupakan`,
+    `memiliki kemampuan`, `dapat dilihat bahwa`,
+    `melakukan pengujian/pengukuran/pengecekan`
+  - `apparatus`, `kadence`, `atribusi`, `predikat`, `estimand`, `penantian`
+  - em-dash (`—`) inside Indonesian prose (use comma, colon, or period)
+- Keep established technical terms consistent (`GitOps`, `ArgoCD`, `Kubernetes`,
+  `drift`, `field`, `watch`, `allowlist`, `default-full`, `sync-wave`,
+  `right-censored`).
 
-## Claims
+## Structure & visuals
 
-- The detection result is about the observation interval. Do not write
-  "GitOps lebih cepat" without the qualifier "pada sinyal yang teramati di
-  bawah selang pengamatan masing-masing." The 4.2–4.3 s gap is close to the
-  1 s versus 5 s interval difference.
-- Recovery is mixed: B and C are smaller and B is not a clear advantage; D is
-  the largest; E is moderate but more consistent than B. A single summary
-  number is not enough.
-- G is descriptive and unattributed. Do not generalise it to ArgoCD failure or
-  to a permissions problem.
-- The conclusion is contextual. Do not claim population estimates, universal
-  superiority, or equivalence.
-- Cost and qualitative aspects were not measured. Present them as things to
-  measure, never as findings.
-
-## Statistics split
-
-- Bab IV: plain narrative and simple median tables. No p-values, confidence
-  intervals, Greek letters, test names, Holm, Cliff's delta, Kaplan–Meier,
-  RMST, pseudoreplicates, or censoring terminology.
-- Bab III: one compact paragraph naming the tests and pointing to Lampiran B.
-- Lampiran B: definitions, full 12-row test table, effect-size table,
-  sensitivity table, censoring/survival, and "Cara Membaca Hasil".
-- Lampiran A: apparatus identity, commands, schema, raw IDs, seed, audit table,
-  and exclusion table.
+- Zero orphan headings: do not create a section with only one subsection, nor a
+  subsection with only one subsubsection.
+- Every table, figure, and chart must serve a clear informational role rather
+  than duplicating adjacent text or tables.
 
 ## Typography
 
 - Indonesian decimal comma (`0,48`), English decimal point (`0.48`).
-- One space after punctuation; no space before punctuation; no double spaces in
-  prose.
 - Use `mis.`, `yaitu`, `dsb.` in Indonesian prose, not `e.g.`, `i.e.`, `etc.`.
-- Keep quotes consistent; do not mix curly and straight quotes in one paragraph.
-- Prefer a concrete noun over "tersebut". The audit reports the count.
+- One space after punctuation; no double spaces in prose.
+- In Beamer slides using `\gamasans`, use `\ndash` instead of raw Unicode
+  en-dash (`U+2013`) so glyphs never render as missing-character boxes.
 
 ## Report-only audit
 
@@ -66,10 +47,9 @@ and is not audited by this ruleset.
 make thesis-style
 ```
 
-`scripts/check_thesis_style.py` is stdlib-only and always exits 0. It reports
-counts and `file:line` for banned phrases, term drift, label collisions, Latin
-abbreviations, prose double spaces, and "tersebut" occurrences.
-
-Lines that must mention proposal history can carry the marker
-`% style-allow: proposal-history`; the audit skips those lines. The marker is
-limited to the proposal change log.
+`scripts/check_thesis_style.py` is stdlib-only and always exits 0. It checks:
+1. Banned phrases and unqualified `"GitOps lebih cepat"` claims
+2. Translationese and pseudo-Indonesian patterns (including prose em-dashes)
+3. Orphan subsections / subsubsections (including optional `[short]` titles)
+4. Latin abbreviations (`e.g.`, `i.e.`, `etc.`) in Indonesian prose
+5. Double spaces in prose

@@ -15,7 +15,7 @@ COMMANDS: dict[str, tuple[str, Path | None, list[str]]] = {
     "matrix": (
         (
             "Run the paired watch-only drift experiment matrix "
-            "(dry, default 100-cell, or --core-reps 15 for 140-cell)"
+            "(dry, edge 20-cell H/I, default 100-cell, or --core-reps 15 for 140-cell)"
         ),
         LIVE_ROOT,
         ["-m", "apples.matrix"],

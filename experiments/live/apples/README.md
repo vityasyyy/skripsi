@@ -27,21 +27,18 @@ file checks; it does not poll resources on a 1 s/5 s matrix loop.
 
 | Block | Scenarios | Arms | Reps | Cells |
 |---|---|---|---:|---:|
-| Core | B, C, D, E | 2 | 10 | 80 |
+| Core | B, C, D, E | 2 | 10 (15 with `--core-reps 15`) | 80 (120) |
 | Edge | H, I | 2 | 5 | 20 |
 
-The only live plan is 100 cells. The dry run is 10 cells: B, C, D, H, I × 2
-arms × 1 rep. Each cell uses a 300 s horizon and a 60 s cooldown; arms are
-interleaved within each scenario/rep from a recorded seed. F, G, A, the old
-5 s block, and the old poll arm are not part of the new plan.
+Supported plans are `dry` (10 cells: B, C, D, H, I × 2 arms × 1 rep), `edge` (20 cells: H, I × 2 arms × 5 reps), and `full` (100 cells default, or 140 cells with `--core-reps 15`). Each cell uses a 300 s horizon and configurable cooldown (30 s in `apples-live-20261218`); arms are interleaved within each scenario/rep from a recorded seed. F, G, A, the old 5 s block, and the old poll arm are not part of the watch-only plan.
 
 ```bash
-cd experiments/live
-python3 -m apples.matrix --plan dry --seed 20261203
-python3 -m apples.matrix --plan full --seed 20261203
+python3 -m experiments matrix --plan dry --seed 20261218
+python3 -m experiments matrix --plan edge --seed 20261228
+python3 -m experiments matrix --plan full --core-reps 15 --seed 20261218
 ```
 
-A full 100-cell run requires `--confirm-full-batch`.
+A full run requires `--confirm-full-batch`.
 
 ## Scenario I
 
@@ -83,11 +80,11 @@ The read-only reporting tool runs from the repository root on the frozen rows
 and plan:
 
 ```bash
-python3 experiments/analysis/analyze_apples_paired.py \
-  --in experiments/live/runs/apples-live-20261203.rows.jsonl \
-  --plan experiments/live/runs/apples-live-20261203.plan.json \
-  --out-dir experiments/live/runs/apples-live-20261203-analysis \
-  --bootstrap 2000 --seed 20261203
+python3 -m experiments analyze-paired \
+  --in experiments/live/runs/apples-live-20261218.rows.jsonl \
+  --plan experiments/live/runs/apples-live-20261218.plan.json \
+  --out-dir experiments/analysis-apples-20261218 \
+  --bootstrap 2000 --seed 20261218
 ```
 
 It writes `apples_live_paired.json`, `apples_live_paired.tex`,

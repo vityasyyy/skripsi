@@ -5,13 +5,21 @@ on:
     branches: [ main, master ]
     paths:
       - 'experiments/**'
+      - 'scripts/**'
       - 'Makefile'
+      - 'ruff.toml'
+      - 'mypy.ini'
+      - 'pyrightconfig.json'
       - '.github/workflows/experiments-ci.yml'
   pull_request:
     branches: [ main, master ]
     paths:
       - 'experiments/**'
+      - 'scripts/**'
       - 'Makefile'
+      - 'ruff.toml'
+      - 'mypy.ini'
+      - 'pyrightconfig.json'
       - '.github/workflows/experiments-ci.yml'
   workflow_dispatch:
 
@@ -59,11 +67,14 @@ jobs:
           coverage report --rcfile=experiments/.coveragerc --fail-under=100
 
       - name: Ruff lint
-        run: ruff check experiments
+        run: ruff check experiments scripts
 
       - name: Ruff format check
-        run: ruff format --check experiments
+        run: ruff format --check experiments scripts
 
-      - name: Mypy
+      - name: Mypy (root)
+        run: mypy
+
+      - name: Mypy (experiments)
         working-directory: experiments
         run: mypy

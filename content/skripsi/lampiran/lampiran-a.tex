@@ -8,7 +8,7 @@ Lampiran ini memuat identitas sesi eksperimen utama dan ablasi \textit{webhook},
 \section{Identitas Sesi Eksperimen Utama dan Ablasi}
 \label{sec:lampiran-identitas-baru}
 
-Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas teknis sesi eksperimen utama dan kedua sesi ablasi \textit{webhook}. Repositori manifest \textit{stack} InvenioRDM dan konfigurasi ArgoCD tersedia secara publik di \url{https://github.com/vityasyyy/invenio-rdm-gitops}, sedangkan berkas \texttt{PROVENANCE.json} dan \texttt{SHA256SUMS} tersimpan pada \texttt{experiments/analysis-apples-20261218/}.
+Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas teknis sesi eksperimen utama, sesi ulang evolusi manifest, dan kedua sesi ablasi \textit{webhook}. Repositori manifest \textit{stack} InvenioRDM dan konfigurasi ArgoCD tersedia secara publik di \url{https://github.com/vityasyyy/invenio-rdm-gitops}, sedangkan berkas \texttt{PROVENANCE.json} dan \texttt{SHA256SUMS} tersimpan pada \texttt{experiments/\allowbreak analysis-\allowbreak apples-\allowbreak 20261218/} dan \texttt{experiments/\allowbreak analysis-\allowbreak apples-\allowbreak 20261228/}.
 
 \begin{table}[H]
   \centering
@@ -30,6 +30,8 @@ Tabel~\ref{tab:lampiran-identitas-baru} merangkum identitas teknis sesi eksperim
     Klaster dan perangkat & RKE2 v1.32.6 (3 node Ubuntu 24.04), ArgoCD v2.12.0, Python 3.12.8, kustomize v5.8.3 \\
     \hline
     Matriks utama & 140 percobaan: 120 empat drift terkelola (2 $\times$ 15); 10 evolusi manifest label (2 $\times$ 5); 10 \textit{rollback} (2 $\times$ 5) \\
+    \hline
+    Sesi ulang cakupan & \texttt{apples-edge-20261228} (28 Desember 2026, \textit{seed} \texttt{20261228}): 5/5 GitOps evolusi manifest + 5/5 imperatif \textit{right-censored} \\
     \hline
     Sesi ablasi \textit{webhook} & \texttt{webhook-rollback-waves-20261218} (5 rep, \textit{wave} \texttt{-1..4}) dan \texttt{webhook-rollback-nowave-20261218} (5 rep, tanpa \textit{wave}) \\
     \hline

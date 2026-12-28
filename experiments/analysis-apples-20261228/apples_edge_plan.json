@@ -1,0 +1,177 @@
+{
+  "arms": [
+    "gitops",
+    "imperative"
+  ],
+  "batch_id": "apples-edge-20261228",
+  "cells": [
+    {
+      "arm": "gitops",
+      "index": 0,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 1,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 2,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 3,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 4,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 5,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 6,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 7,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "H"
+    },
+    {
+      "arm": "gitops",
+      "index": 8,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 9,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "H"
+    },
+    {
+      "arm": "imperative",
+      "index": 10,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 11,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 1,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 12,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 13,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 2,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 14,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 15,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 3,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 16,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 17,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 4,
+      "scenario": "I"
+    },
+    {
+      "arm": "gitops",
+      "index": 18,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "I"
+    },
+    {
+      "arm": "imperative",
+      "index": 19,
+      "interval": 1.0,
+      "phase": "edge",
+      "rep": 5,
+      "scenario": "I"
+    }
+  ],
+  "cooldown_seconds": 60.0,
+  "counts": {
+    "edge": 20,
+    "total": 20
+  },
+  "horizon_seconds": 300.0,
+  "plan_sha256": "ad8c9bb5764d2d13c07f91674fe44be6c1ab1822cc54c6a2fa5413aadc9aa19a",
+  "seed": 20261228
+}
