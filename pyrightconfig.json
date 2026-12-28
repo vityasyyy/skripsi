@@ -1,0 +1,24 @@
+{
+  "include": [
+    "experiments/cli.py",
+    "experiments/live",
+    "experiments/analysis",
+    "experiments/tests",
+    "scripts"
+  ],
+  "exclude": [
+    "experiments/evidence-local",
+    "experiments/analysis/outputs",
+    "experiments/live/runs",
+    "local-refs",
+    ".worktrees",
+    "**/__pycache__"
+  ],
+  "extraPaths": [
+    "experiments",
+    "experiments/live",
+    "experiments/analysis"
+  ],
+  "pythonVersion": "3.9",
+  "typeCheckingMode": "basic"
+}

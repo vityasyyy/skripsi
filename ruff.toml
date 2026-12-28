@@ -1,0 +1,7 @@
+extend = "experiments/ruff.toml"
+extend-exclude = [
+    "experiments/analysis/outputs",
+    "experiments/evidence-local",
+    "local-refs",
+    ".worktrees",
+]

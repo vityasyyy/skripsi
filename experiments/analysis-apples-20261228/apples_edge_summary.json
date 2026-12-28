@@ -1,0 +1,258 @@
+{
+  "batch_id": "apples-edge-20261228",
+  "plan_sha256": "ad8c9bb5764d2d13c07f91674fe44be6c1ab1822cc54c6a2fa5413aadc9aa19a",
+  "scenarios": {
+    "H": {
+      "gitops": {
+        "failures": 1,
+        "median_seconds": 26.7832,
+        "observed": 4,
+        "planned": 5,
+        "range_seconds": [
+          25.8928,
+          26.876
+        ],
+        "right_censored": 0,
+        "runs": [
+          {
+            "error": "Argo Application invenio-bootstrap is not Synced/Healthy",
+            "rep": 1,
+            "run_id": "apples-edge-20261228-H-gitops-r01-1s",
+            "seconds": null,
+            "status": "baseline_failure",
+            "stop_reason": "failure",
+            "watch_seconds": null
+          },
+          {
+            "error": null,
+            "rep": 2,
+            "run_id": "apples-edge-20261228-H-gitops-r02-1s",
+            "seconds": 25.8928,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 24.808
+          },
+          {
+            "error": null,
+            "rep": 3,
+            "run_id": "apples-edge-20261228-H-gitops-r03-1s",
+            "seconds": 26.7179,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 25.7205
+          },
+          {
+            "error": null,
+            "rep": 4,
+            "run_id": "apples-edge-20261228-H-gitops-r04-1s",
+            "seconds": 26.8485,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 25.7127
+          },
+          {
+            "error": null,
+            "rep": 5,
+            "run_id": "apples-edge-20261228-H-gitops-r05-1s",
+            "seconds": 26.876,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 25.7819
+          }
+        ],
+        "watch_median_seconds": 25.7166,
+        "watch_range_seconds": [
+          24.808,
+          25.7819
+        ]
+      },
+      "imperative": {
+        "failures": 0,
+        "median_seconds": 1.2192,
+        "observed": 5,
+        "planned": 5,
+        "range_seconds": [
+          0.8622,
+          1.3846
+        ],
+        "right_censored": 0,
+        "runs": [
+          {
+            "error": null,
+            "rep": 1,
+            "run_id": "apples-edge-20261228-H-imperative-r01-1s",
+            "seconds": 0.8622,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 0.3509
+          },
+          {
+            "error": null,
+            "rep": 2,
+            "run_id": "apples-edge-20261228-H-imperative-r02-1s",
+            "seconds": 1.356,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 0.2736
+          },
+          {
+            "error": null,
+            "rep": 3,
+            "run_id": "apples-edge-20261228-H-imperative-r03-1s",
+            "seconds": 1.1572,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 0.2607
+          },
+          {
+            "error": null,
+            "rep": 4,
+            "run_id": "apples-edge-20261228-H-imperative-r04-1s",
+            "seconds": 1.2192,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 0.2534
+          },
+          {
+            "error": null,
+            "rep": 5,
+            "run_id": "apples-edge-20261228-H-imperative-r05-1s",
+            "seconds": 1.3846,
+            "status": "observed",
+            "stop_reason": "rollback",
+            "watch_seconds": 0.3416
+          }
+        ],
+        "watch_median_seconds": 0.2736,
+        "watch_range_seconds": [
+          0.2534,
+          0.3509
+        ]
+      }
+    },
+    "I": {
+      "gitops": {
+        "failures": 0,
+        "median_seconds": 2.7562,
+        "observed": 5,
+        "planned": 5,
+        "range_seconds": [
+          2.3737,
+          4.9649
+        ],
+        "right_censored": 0,
+        "runs": [
+          {
+            "error": null,
+            "rep": 1,
+            "run_id": "apples-edge-20261228-I-gitops-r01-1s",
+            "seconds": 2.8879,
+            "status": "observed",
+            "stop_reason": "recovery",
+            "watch_seconds": 1.7455
+          },
+          {
+            "error": null,
+            "rep": 2,
+            "run_id": "apples-edge-20261228-I-gitops-r02-1s",
+            "seconds": 4.9649,
+            "status": "observed",
+            "stop_reason": "recovery",
+            "watch_seconds": 4.6814
+          },
+          {
+            "error": null,
+            "rep": 3,
+            "run_id": "apples-edge-20261228-I-gitops-r03-1s",
+            "seconds": 2.5585,
+            "status": "observed",
+            "stop_reason": "recovery",
+            "watch_seconds": 1.5226
+          },
+          {
+            "error": null,
+            "rep": 4,
+            "run_id": "apples-edge-20261228-I-gitops-r04-1s",
+            "seconds": 2.3737,
+            "status": "observed",
+            "stop_reason": "recovery",
+            "watch_seconds": 1.9312
+          },
+          {
+            "error": null,
+            "rep": 5,
+            "run_id": "apples-edge-20261228-I-gitops-r05-1s",
+            "seconds": 2.7562,
+            "status": "observed",
+            "stop_reason": "recovery",
+            "watch_seconds": 2.345
+          }
+        ],
+        "watch_median_seconds": 1.9312,
+        "watch_range_seconds": [
+          1.5226,
+          4.6814
+        ]
+      },
+      "imperative": {
+        "failures": 0,
+        "median_seconds": null,
+        "observed": 0,
+        "planned": 5,
+        "range_seconds": null,
+        "right_censored": 5,
+        "runs": [
+          {
+            "error": null,
+            "rep": 1,
+            "run_id": "apples-edge-20261228-I-imperative-r01-1s",
+            "seconds": null,
+            "status": "right_censored",
+            "stop_reason": "timeout",
+            "watch_seconds": null
+          },
+          {
+            "error": null,
+            "rep": 2,
+            "run_id": "apples-edge-20261228-I-imperative-r02-1s",
+            "seconds": null,
+            "status": "right_censored",
+            "stop_reason": "timeout",
+            "watch_seconds": null
+          },
+          {
+            "error": null,
+            "rep": 3,
+            "run_id": "apples-edge-20261228-I-imperative-r03-1s",
+            "seconds": null,
+            "status": "right_censored",
+            "stop_reason": "timeout",
+            "watch_seconds": null
+          },
+          {
+            "error": null,
+            "rep": 4,
+            "run_id": "apples-edge-20261228-I-imperative-r04-1s",
+            "seconds": null,
+            "status": "right_censored",
+            "stop_reason": "timeout",
+            "watch_seconds": null
+          },
+          {
+            "error": null,
+            "rep": 5,
+            "run_id": "apples-edge-20261228-I-imperative-r05-1s",
+            "seconds": null,
+            "status": "right_censored",
+            "stop_reason": "timeout",
+            "watch_seconds": null
+          }
+        ],
+        "watch_median_seconds": null,
+        "watch_range_seconds": null
+      }
+    }
+  },
+  "seed": 20261228,
+  "total_cells": 20
+}

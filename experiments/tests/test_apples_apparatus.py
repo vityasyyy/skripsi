@@ -700,6 +700,28 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario == "H"), 10)
         self.assertEqual(sum(1 for cell in plan["cells"] if cell.scenario == "I"), 10)
 
+    def test_edge_plan_has_20_paired_cells(self):
+        plan = matrix.build_edge_plan(20261228)
+        cells = plan["cells"]
+        self.assertEqual(len(cells), 20)
+        self.assertEqual(plan["counts"], {"edge": 20, "total": 20})
+        self.assertEqual([cell.index for cell in cells], list(range(20)))
+        self.assertEqual({cell.scenario for cell in cells}, {"H", "I"})
+        for scenario in ("H", "I"):
+            for rep in range(1, 6):
+                pair = {cell.arm for cell in cells if cell.scenario == scenario and cell.rep == rep}
+                self.assertEqual(pair, {"gitops", "imperative"})
+        args = matrix.parse_args(
+            ["--plan", "edge", "--seed", "20261228", "--cooldown-seconds", "30", "--horizon", "120"]
+        )
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            self.assertEqual(matrix._main(args), 0)
+        emitted = json.loads(stdout.getvalue())
+        self.assertEqual(emitted["cooldown_seconds"], 30.0)
+        self.assertEqual(emitted["horizon_seconds"], 120.0)
+        self.assertEqual(len(emitted["cells"]), 20)
+
 
 class MatrixSafetyTests(unittest.TestCase):
     def test_duplicate_plan_ids_are_refused(self):
@@ -757,6 +779,48 @@ class ExperimentBranchTests(unittest.TestCase):
         ):
             matrix._prepare_experiment_branch(args, "batch")
         restore.assert_called_once()
+
+    def test_wait_for_revision_requires_synced_and_healthy(self):
+        clock = FakeClock()
+        states = [
+            {
+                "status": {
+                    "sync": {"revision": "abc", "status": "Synced"},
+                    "health": {"status": "Progressing"},
+                }
+            },
+            {
+                "status": {
+                    "sync": {"revision": "abc", "status": "Synced"},
+                    "health": {"status": "Healthy"},
+                }
+            },
+        ]
+        with mock.patch.object(gitops, "get_application", side_effect=states) as get_app:
+            ok = gitops.wait_for_revision(
+                mock.Mock(), "invenio-bootstrap", "argocd", "abc", 10.0, clock, sleep=lambda _: None
+            )
+        self.assertTrue(ok)
+        self.assertEqual(get_app.call_count, 2)
+
+        timeout_clock = FakeClock()
+        progressing = {
+            "status": {
+                "sync": {"revision": "abc", "status": "Synced"},
+                "health": {"status": "Progressing"},
+            }
+        }
+        with mock.patch.object(gitops, "get_application", return_value=progressing):
+            timed_out = gitops.wait_for_revision(
+                mock.Mock(),
+                "invenio-bootstrap",
+                "argocd",
+                "abc",
+                2.0,
+                timeout_clock,
+                sleep=lambda _seconds: None,
+            )
+        self.assertFalse(timed_out)
 
     def test_main_returns_nonzero_on_restore_failure(self):
         temp = tempfile.TemporaryDirectory()

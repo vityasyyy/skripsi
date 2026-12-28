@@ -117,8 +117,9 @@ test-experiments:
 	python3 -W error::ResourceWarning -m unittest discover -s experiments/tests -v
 
 lint-experiments:
-	uv run --with-requirements experiments/requirements-dev.txt ruff check experiments
-	uv run --with-requirements experiments/requirements-dev.txt ruff format --check experiments
+	uv run --with-requirements experiments/requirements-dev.txt ruff check experiments scripts
+	uv run --with-requirements experiments/requirements-dev.txt ruff format --check experiments scripts
+	uv run --with-requirements experiments/requirements-dev.txt mypy
 	cd experiments && uv run --with-requirements requirements-dev.txt mypy
 
 coverage-experiments:

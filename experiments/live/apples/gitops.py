@@ -279,8 +279,14 @@ def wait_for_revision(
     deadline = clock.now().mono + timeout
     while clock.now().mono < deadline:
         current = get_application(kubectl, app, namespace)
-        sync = (current.get("status") or {}).get("sync") or {}
-        if sync.get("revision") == revision and sync.get("status") == "Synced":
+        status = current.get("status") or {}
+        sync = status.get("sync") or {}
+        health = status.get("health") or {}
+        if (
+            sync.get("revision") == revision
+            and sync.get("status") == "Synced"
+            and health.get("status") == "Healthy"
+        ):
             return True
         sleep(1.0)
     return False

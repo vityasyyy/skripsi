@@ -113,6 +113,29 @@ def build_matrix(seed: int = DEFAULT_SEED, core_reps: int = CORE_REPS) -> dict:
     }
 
 
+def build_edge_plan(seed: int = DEFAULT_SEED) -> dict:
+    """Return the 20-cell paired edge-scenario plan (H and I x 2 arms x 5 reps)."""
+    rng = random.Random(seed)
+    scenarios = (ROLLBACK_SCENARIO, COVERAGE_SCENARIO)
+    cells = _ordered_cells(scenarios, lambda _scenario: EDGE_REPS, rng)
+    planned = [
+        Cell(index=index, phase="edge", scenario=scenario, arm=arm, rep=rep, interval=interval)
+        for index, (scenario, arm, rep, interval) in enumerate(cells)
+    ]
+    if len(planned) != EDGE_CELLS:
+        raise ValueError(f"edge plan must have {EDGE_CELLS} cells")
+    return {
+        "seed": seed,
+        "cells": planned,
+        "counts": {"edge": EDGE_CELLS, "total": EDGE_CELLS},
+        "edge_reps": EDGE_REPS,
+        "arms": list(ARMS),
+        "scenarios": list(scenarios),
+        "cooldown_seconds": DEFAULT_COOLDOWN_SECONDS,
+        "horizon_seconds": DEFAULT_HORIZON,
+    }
+
+
 def build_dry_run(seed: int = DEFAULT_SEED) -> dict:
     """Return the 10-cell live trial plan (B, C, D, H, I x 2 arms x 1 rep)."""
     rng = random.Random(seed)
@@ -153,7 +176,7 @@ def plan_json(plan: dict) -> dict:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", choices=("dry", "full"), default="dry")
+    parser.add_argument("--plan", choices=("dry", "edge", "full"), default="dry")
     parser.add_argument("--core-reps", type=int, default=CORE_REPS)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--run", action="store_true")
@@ -398,11 +421,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _main(args: argparse.Namespace) -> int:
-    plan = (
-        build_dry_run(args.seed)
-        if args.plan == "dry"
-        else build_matrix(args.seed, core_reps=getattr(args, "core_reps", CORE_REPS))
-    )
+    if args.plan == "dry":
+        plan = build_dry_run(args.seed)
+    elif args.plan == "edge":
+        plan = build_edge_plan(args.seed)
+    else:
+        plan = build_matrix(args.seed, core_reps=getattr(args, "core_reps", CORE_REPS))
+    plan["cooldown_seconds"] = args.cooldown_seconds
+    plan["horizon_seconds"] = args.horizon
     plan["plan_sha256"] = plan_digest(plan)
     batch_id = _batch_id(args, plan)
     if not args.run:

@@ -1,0 +1,21 @@
+{
+  "batch_id": "apples-edge-20261228",
+  "branch": "exp/apparatus-no-hook-20261203",
+  "cooldown_seconds": 30.0,
+  "edge_reps": 5,
+  "effective_cooldown_seconds": 30.0,
+  "horizon_seconds": 300.0,
+  "object_count": 26,
+  "plan_field_default_cooldown_seconds": 60.0,
+  "plan_field_note": "Raw apples-edge-20261228.plan.json was emitted before matrix._main recorded CLI cooldown overrides, so its cooldown_seconds field reflects DEFAULT_COOLDOWN_SECONDS (60.0). Actual run cooldowns in report.json cooldowns[].requested_seconds were 30.0 s.",
+  "purpose": "Dedicated paired edge-scenario rerun confirming full 5/5 GitOps coverage on Scenario I (manifest evolution) without metrics-server timeout; Scenario H recorded 4/5 GitOps observed + 1 baseline_failure (r01) and 5/5 imperative observed.",
+  "raw_artifact_sha256": {
+    "experiments/live/runs/apples-edge-20261228.experiment.json": "38b811d9bc91dde2ce84f383b8fec9c19ac4ddbac732b689a0c1ac3d31f17e2c",
+    "experiments/live/runs/apples-edge-20261228.plan.json": "31cd985fa8d5ef4f0b175833fc9f6472872c170a8dcc899a7e534a8acbd61458",
+    "experiments/live/runs/apples-edge-20261228.report.json": "b93fd71e8b8041e8f2998698e039df13d5de77b90f58889f88ece007ea1255ab",
+    "experiments/live/runs/apples-edge-20261228.rows.jsonl": "049acb67722432c2d0c3af0534ecc318c0409e4f4b7974589f548b8d03d6a7c4"
+  },
+  "render_sha256": "804ac4fc0efaa94c298582210eea1475fed94e9e0a1a33147024940e8408b015",
+  "seed": 20261228,
+  "source_revision": "ab7fd096f32e0423d94de9e19ed68d0ab91e83a1"
+}
