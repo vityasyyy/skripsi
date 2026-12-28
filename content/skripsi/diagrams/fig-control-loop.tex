@@ -56,13 +56,13 @@
     \draw[arr=cSlate] (k8s2) -- (chk);
     \draw[arr=cSlate] (chk) -- node[lbl=cSlate, above=2pt]{cocok kontrak} (rb);
     \draw[darr=cOrange] (chk.south) -- ++(0,-0.45) -| node[pos=0.25, below=2pt, font=\sffamily\scriptsize, text=cOrange] (lblMiss) {di luar \textit{allowlist} (evolusi manifest)} (miss.south);
-    \draw[arr=cSlate] (rb.north) -- ++(0,0.45) -| node[pos=0.25, above=2pt, font=\sffamily\scriptsize, text=cSlate] (lblDirect) {tulis langsung ke 1 objek} (k8s2.north);
+    \draw[arr=cSlate] (rb.north) -- ++(0,0.45) -| node[pos=0.25, above=2pt, font=\sffamily\scriptsize, text=cSlate] (lblDirect) {kirim langsung ke 1 objek} (k8s2.north);
 
     \begin{scope}[on background layer]
       \node[lane=cSlate, fit=(k8s2)(chk)(rb)(miss)(tImp)(lblMiss)(lblDirect)] (laneImp) {};
     \end{scope}
   \end{tikzpicture}%
   }
-  \caption{Perbandingan mekanisme rekonsiliasi ArgoCD v2.12.0 dan pemeriksa imperatif-\textit{watch}. ArgoCD memproses mutasi klaster lewat \texttt{LiveStateCache} dan membandingkan seluruh 26 objek di \texttt{CompareAppState} (serta mendukung \textit{webhook} Git dan \textit{sync-wave}), sedangkan pemeriksa imperatif langsung menerapkan satu objek lokal dalam batas \textit{allowlist} 4 sumber daya.}
+  \caption[Perbandingan mekanisme rekonsiliasi ArgoCD v2.12.0 dan imperatif-\textit{watch}]{Perbandingan mekanisme rekonsiliasi ArgoCD v2.12.0 dan pemeriksa imperatif-\textit{watch}. ArgoCD memproses mutasi klaster lewat \texttt{LiveStateCache} dan membandingkan seluruh 26 objek di \texttt{CompareAppState} (serta mendukung \textit{webhook} Git dan \textit{sync-wave}), sedangkan pemeriksa imperatif langsung menerapkan satu objek lokal dalam batas \textit{allowlist} 4 sumber daya.}
   \label{fig:kontrol-loop-imperatif-gitops}
 \end{figure}
