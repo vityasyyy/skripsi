@@ -123,11 +123,11 @@
 
 @misc{argocd2024source,
   author       = {{Argo Project}},
-  title        = {{Argo CD v2.12.0 Source Code: \texttt{controller/appcontroller.go}, \texttt{controller/cache/cache.go}, \texttt{controller/state.go}, and \texttt{util/webhook/webhook.go}}},
+  title        = {{Argo CD v2.12.0 Source Code: \texttt{controller/appcontroller.go}, \texttt{controller/cache/cache.go}, \texttt{controller/state.go}, \texttt{controller/sync.go}, and \texttt{util/webhook/webhook.go}}},
   year         = {2024},
   howpublished = {\url{https://github.com/argoproj/argo-cd/tree/v2.12.0}},
   urldate      = {2026-12-10},
-  note         = {Tag v2.12.0; fungsi \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, \texttt{processAppRefreshQueueItem}, \texttt{CompareAppState}, \texttt{autoSync}, dan \texttt{HandleEvent}}
+  note         = {Tag v2.12.0; fungsi \texttt{handleObjectUpdated}, \texttt{requestAppRefresh}, \texttt{processAppRefreshQueueItem}, \texttt{CompareAppState}, \texttt{autoSync}, \texttt{delayBetweenSyncWaves}, dan \texttt{HandleEvent}}
 }
 
 @misc{cncf2025gitops,
@@ -186,7 +186,7 @@
 }
 
 @mastersthesis{matubber2025managing,
-  author    = {M. E. Matubber},
+  author    = {Eashin Matubber},
   title     = {Managing 5G Kubernetes Infrastructures Using GitOps Principles},
   school    = {KTH Royal Institute of Technology},
   year      = {2025}
@@ -207,22 +207,23 @@
 }
 
 @article{rahman2023security,
-  author    = {A. Rahman and S. I. Shamim and D. B. Bose and others},
+  author    = {Akond Rahman and Shazibul Islam Shamim and Dibyendu Brinto Bose and Rahul Pandita},
   title     = {Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study},
   journal   = {ACM Transactions on Software Engineering and Methodology},
   year      = {2023},
-  publisher = {ACM}
+  publisher = {ACM},
+  doi       = {10.1145/3579639}
 }
 
 @mastersthesis{kaggantinataraja2025security,
-  author    = {P. Kagganti Nataraja},
+  author    = {Prajwal Kagganti Nataraja},
   title     = {A Security-Centric Analysis of Declarative and Imperative Deployment Approaches in Kubernetes-Based Application Environments},
   school    = {National College of Ireland},
   year      = {2025}
 }
 
 @mastersthesis{pohjola2025mitigating,
-  author    = {O. Pohjola},
+  author    = {Otso Pohjola},
   title     = {Mitigating Configuration Drift in Infrastructure-as-Code Systems},
   school    = {Aalto University},
   year      = {2025}
@@ -231,7 +232,7 @@
 % === Workload Taxonomy & Microservice Classification ===
 
 @inproceedings{aghili2024workload,
-  author    = {R. Aghili and Q. Qin and H. Li and F. Khomh},
+  author    = {Roozbeh Aghili and Qiaolin Qin and Heng Li and Foutse Khomh},
   title     = {Understanding Web Application Workloads and Their Applications: Systematic Literature Review and Characterization},
   booktitle = {2024 IEEE International Conference on Web Services (ICWS)},
   year      = {2024},
