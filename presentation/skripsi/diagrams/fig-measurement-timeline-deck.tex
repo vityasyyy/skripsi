@@ -1,0 +1,55 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fix-cm}
+\usepackage{amsmath}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  dot/.style={circle, fill=#1, inner sep=2.6pt},
+  ev/.style={align=center, font=\fontsize{8.2}{9.8}\selectfont, inner sep=2pt}
+]
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+
+  % Main axis with break before horizon
+  \draw[line width=1.1pt, imperativegray] (0,0) -- (11.2,0);
+  \draw[line width=0.9pt, imperativegray] (11.1,-0.16) -- (11.3,0.16);
+  \draw[line width=0.9pt, imperativegray] (11.35,-0.16) -- (11.55,0.16);
+  \draw[->, line width=1.1pt, imperativegray] (11.45,0) -- (13.8,0) node[right, font=\fontsize{8.5}{10}\selectfont\bfseries]{Waktu (detik)};
+
+  % Event coordinates
+  \coordinate (t0) at (0.8,0);
+  \coordinate (td) at (2.8,0);
+  \coordinate (ts) at (5.0,0);
+  \coordinate (ta) at (7.4,0);
+  \coordinate (tr) at (10.1,0);
+  \coordinate (th) at (12.6,0);
+
+  % Dots & horizon tick
+  \node[dot=recoveryorange] at (t0) {};
+  \node[dot=imperativegray] at (td) {};
+  \node[dot=imperativegray] at (ts) {};
+  \node[dot=imperativegray] at (ta) {};
+  \node[dot=gitopsblue] at (tr) {};
+  \draw[line width=1.1pt, recoveryorange, dashed] (th) ++(0,-0.42) -- ++(0,0.84);
+
+  % Labels above
+  \node[ev, above=0.32cm of t0, text=recoveryorange] {\textbf{$t_0$}\\Injeksi\\dimulai};
+  \node[ev, above=0.32cm of td, text=imperativegray] {\textbf{$t_{\text{obs}}$}\\Visibilitas\\\textit{observer}};
+  \node[ev, above=0.32cm of ts, text=imperativegray] {\textbf{$t_s$}\\Sinyal\\pengendali};
+  \node[ev, above=0.32cm of ta, text=imperativegray] {\textbf{$t_a$}\\Perbaikan\\API pertama};
+  \node[ev, above=0.32cm of tr, text=gitopsblue] {\textbf{$t_{r,\text{watch}}$ \& $t_r$}\\Pulih (\textit{watch})\\+ konfirmasi 2 sampel};
+  \node[ev, above=0.45cm of th, text=recoveryorange] {\textbf{Horizon}\\300 detik\\(\textit{right-censored})};
+
+  % Interval brackets below
+  \draw[<->, line width=0.85pt, imperativegray] (0.8,-0.62) -- node[below, font=\fontsize{8.0}{9.6}\selectfont, text=imperativegray]{Cek kesetaraan visibilitas ($t_{\text{obs}} - t_0$)} (2.8,-0.62);
+  \draw[<->, line width=0.95pt, gitopsblue] (0.8,-1.35) -- node[below, font=\fontsize{8.2}{9.8}\selectfont\bfseries, text=gitopsblue]{Waktu pemulihan ($t_{r,\text{watch}} - t_0$ dan $t_r - t_0$)} (10.1,-1.35);
+
+  % Dotted guide lines
+  \draw[dotted, imperativegray!60] (t0) -- (0.8,-1.45);
+  \draw[dotted, imperativegray!60] (td) -- (2.8,-0.72);
+  \draw[dotted, gitopsblue!60] (tr) -- (10.1,-1.45);
+\end{tikzpicture}
+\end{document}

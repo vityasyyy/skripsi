@@ -1,0 +1,66 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  node distance=0.45cm and 0.55cm,
+  lane/.style={draw=#1!45, fill=#1!4, rounded corners=3pt, line width=0.8pt, inner sep=9pt},
+  box/.style={draw=#1!75, fill=white, rounded corners=2pt, line width=0.75pt, align=center, minimum height=0.95cm, inner xsep=5pt, inner ysep=4pt, font=\fontsize{8.5}{10.2}\selectfont},
+  arr/.style={->, line width=0.9pt, draw=#1!85},
+  darr/.style={->, line width=0.85pt, dashed, draw=#1!80},
+  lbl/.style={font=\fontsize{7.8}{9.2}\selectfont, fill=white, inner sep=1.5pt, text=#1!90}
+]
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+
+  % --- TOP LANE: GitOps (ArgoCD v2.12.0) ---
+  \node[box=gitopsblue, minimum width=2.25cm] (k8s1) {%
+    \textbf{Klaster API}\\{\fontsize{7.5}{9}\selectfont\textit{Informer watch}}};
+  \node[box=gitopsblue, right=of k8s1, minimum width=2.65cm] (cache) {%
+    \textbf{\texttt{LiveStateCache}}\\{\fontsize{7.5}{9}\selectfont\texttt{handleObjectUpdated}}};
+  \node[box=gitopsblue, right=of cache, minimum width=2.55cm] (queue) {%
+    \textbf{\texttt{appRefreshQueue}}\\{\fontsize{7.5}{9}\selectfont\textit{workqueue} berbatas laju}};
+  \node[box=gitopsblue, right=of queue, minimum width=2.85cm] (comp) {%
+    \textbf{\texttt{CompareAppState}}\\{\fontsize{7.5}{9}\selectfont\texttt{GetRepoObjs} (26 objek)}};
+  \node[box=gitopsblue, right=of comp, minimum width=2.55cm] (sync) {%
+    \textbf{\texttt{autoSync} / \texttt{selfHeal}}\\{\fontsize{7.5}{9}\selectfont\textit{Sync Waves} \texttt{-1..4}}};
+
+  \node[box=recoveryorange, above=0.58cm of queue, minimum width=3.9cm] (git) {%
+    \textbf{Git + \texttt{/api/webhook}}\\{\fontsize{7.5}{9}\selectfont\texttt{HandleEvent} atau \textit{fallback} 30 dtk}};
+
+  \draw[arr=gitopsblue] (k8s1) -- (cache);
+  \draw[arr=gitopsblue] (cache) -- (queue);
+  \draw[arr=gitopsblue] (queue) -- (comp);
+  \draw[arr=gitopsblue] (comp) -- (sync);
+  \draw[darr=recoveryorange] (git) -- node[lbl=recoveryorange, right=3pt]{\texttt{RefreshApp}} (queue);
+  \draw[arr=gitopsblue] (sync.south) -- ++(0,-0.40) -| node[pos=0.25, below=2pt, font=\fontsize{7.8}{9.2}\selectfont, text=gitopsblue] (lblApply) {\textit{Apply} terkelola ke API Server} (k8s1.south);
+
+  \node[anchor=south west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=gitopsblue] (tGitops) at ([yshift=0.14cm]k8s1.west |- git.north) {GitOps: ArgoCD v2.12.0 (cakupan deklaratif penuh 26 objek)};
+  \begin{scope}[on background layer]
+    \node[lane=gitopsblue, fit=(k8s1)(cache)(queue)(comp)(sync)(git)(tGitops)(lblApply)] (laneGitops) {};
+  \end{scope}
+
+  % --- BOTTOM LANE: Imperatif-watch ---
+  \node[anchor=north west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=imperativegray] (tImp) at ([yshift=-0.52cm]k8s1.west |- laneGitops.south) {Imperatif-\textit{watch}: Pemeriksa Kustom (\textit{allowlist} eksplisit 4 objek)};
+
+  \node[box=imperativegray, anchor=north west, minimum width=2.25cm] (k8s2) at ([yshift=-0.82cm]tImp.south west) {%
+    \textbf{Klaster API}\\{\fontsize{7.5}{9}\selectfont\textit{Watch} 4 objek}};
+  \node[box=imperativegray, right=0.80cm of k8s2, minimum width=3.55cm] (chk) {%
+    \textbf{Pemeriksa Imperatif-\textit{watch}}\\{\fontsize{7.5}{9}\selectfont\texttt{checker.py} + \texttt{frozen.py}}};
+  \node[box=imperativegray, right=1.65cm of chk, minimum width=3.05cm] (rb) {%
+    \textbf{\textit{Runbook} \texttt{kubectl apply}}\\{\fontsize{7.5}{9}\selectfont 1 objek lokal (tanpa \textit{wave})}};
+  \node[box=recoveryorange, right=0.75cm of rb, minimum width=2.65cm] (miss) {%
+    \textbf{Atribut di luar kontrak}\\{\fontsize{7.5}{9}\selectfont Lolos tanpa koreksi (0/5)}};
+
+  \draw[arr=imperativegray] (k8s2) -- (chk);
+  \draw[arr=imperativegray] (chk) -- node[lbl=imperativegray, above=2pt]{cocok kontrak} (rb);
+  \draw[darr=recoveryorange] (chk.south) -- ++(0,-0.40) -| node[pos=0.25, below=2pt, font=\fontsize{7.8}{9.2}\selectfont, text=recoveryorange] (lblMiss) {di luar \textit{allowlist} (evolusi manifest)} (miss.south);
+  \draw[arr=imperativegray] (rb.north) -- ++(0,0.40) -| node[pos=0.25, above=2pt, font=\fontsize{7.8}{9.2}\selectfont, text=imperativegray] (lblDirect) {kirim langsung ke 1 objek} (k8s2.north);
+
+  \begin{scope}[on background layer]
+    \node[lane=imperativegray, fit=(k8s2)(chk)(rb)(miss)(tImp)(lblMiss)(lblDirect)] (laneImp) {};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

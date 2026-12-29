@@ -6,14 +6,14 @@
 
 ## 1. 60-Second Summary
 
-- **Research question:** When both sides use an event-driven Kubernetes `watch` trigger on a real 26-object multi-service stack (InvenioRDM on a 3-node RKE2 cluster), how do an automated imperative `kubectl` loop (`imperative-watch`) and GitOps (`ArgoCD v2.12.0`) trade off across **recovery speed**, **declarative coverage on manifest evolution**, and **multi-service rollback orchestration**?
+- **Research question (first principles):** Once unequal trigger latency (manual/polling vs. event-driven) is removed, what intrinsic architectural trade-offs emerge between automated imperative procedures and declarative GitOps in keeping a multi-service Kubernetes cluster aligned across runtime drift, manifest evolution, and rollbacks, and what internal controller mechanisms drive those differences?
 - **The one architectural boundary that matters:**
   - **Imperative-watch (`checker.py`)** diffs an **explicit allowlist** of 4 resources / ~15 fields ([`declaration.py:156-193`](../../experiments/live/declaration.py#L156-L193)) and patches 1 object directly via `kubectl apply`.
   - **GitOps (`ArgoCD v2.12.0`)** diffs **all 26 declared YAML objects by default** (`default-full`, only excluding `ignoreDifferences` like HPA `/spec/replicas`) via `LiveStateCache → appRefreshQueue → CompareAppState → autoSync`, and executes Git rollbacks sequentially through **Sync Waves (`-1..4`)**.
 - **Core findings (`apples-live-20261218`, 140 main runs + `apples-edge-20261228`, 10-run Scenario I rerun + 10 webhook ablation runs):**
   1. **Speed flips once polling bias is removed:** Imperative-watch recovers **1.3–2.0 s faster** on the 3 in-place mutations (`Holm p = 0.0005`, `Cliff's δ = -1.00`, confirmed at sub-second watch precision `0.55–0.58 s` vs `1.84–2.43 s`), and ties on Deployment deletion (`p = 0.6753`).
   2. **Coverage on manifest evolution:** When a declared non-selector label (`app.kubernetes.io/part-of`) drifts without editing checker code, GitOps heals **5/5** in the complete paired rerun `apples-edge-20261228` (`2.76 s` confirmed / `1.93 s` watch; consistent with `4/4` valid in `apples-live-20261218`), while imperative-watch misses **0/5** (`right-censored >300 s`).
-  3. **Causal rollback ablation:** Even with an instant GitHub webhook (`POST /api/webhook`, HTTP 200 in `0.095 s`), GitOps rollback takes `24.35 s` vs `1.32 s` imperative. Removing `argocd.argoproj.io/sync-wave` on an identical 26-object twin branch cuts GitOps rollback to **`9.29 s` (`-15.06 s`, `-61.8%`, exact Mann–Whitney `p = 0.0079`)** — causally proving the ~15 s is the deliberate safety tax of ordered multi-service dependencies.
+  3. **Causal rollback ablation:** Even with an instant GitHub webhook (`POST /api/webhook`, HTTP 200 in `0.095 s`), GitOps rollback takes `24.35 s` vs `1.32 s` imperative. Removing `argocd.argoproj.io/sync-wave` on an identical 26-object twin branch cuts GitOps rollback to **`9.29 s` (`-15.06 s`, `-61.8%`, exact Mann–Whitney `p = 0.0079`)**, matching ArgoCD's built-in `delayBetweenSyncWaves` (`controller/sync.go:517–529`, 5 wave transitions × 2 s `time.Sleep` = 10 s default delay plus ~5 s total inter-wave health verification).
 
 ---
 
@@ -21,8 +21,8 @@
 
 | Thesis Chapter | Core Argument / Content | Backing Code & Artifacts |
 |---|---|---|
-| **Bab I** ([`bab1-pendahuluan.tex`](../../content/skripsi/chapters/bab1-pendahuluan.tex)) | Problem: misconfigurations break K8s (`74.1%`, Zhang et al., 2026), teams debate whether GitOps is overengineering, prior studies mix GitOps `watch` against polling/manual runs. Defines 3 evaluation dimensions: coverage, watch-parity response time, multi-service rollback. | Design contract enforced in [`matrix.py:22-115`](../../experiments/live/apples/matrix.py#L22-L115) |
-| **Bab II** ([`bab2-tinjauan-pustaka.tex`](../../content/skripsi/chapters/bab2-tinjauan-pustaka.tex)) | Configuration drift vs static defects; imperative vs GitOps; **ArgoCD v2.12.0 Go source analysis** (`handleObjectUpdated`, `CompareAppState`, `ArgoCDWebhookHandler.HandleEvent`, Sync Waves `-1..4`); related work matrix (D'Amore 2021, Carreira 2026, Ghosh 2025, etc.); nonparametric stats foundations. | ArgoCD v2.12.0 snippets cited verbatim; InvenioRDM manifests in `vityasyyy/invenio-rdm-gitops` |
+| **Bab I** ([`bab1-pendahuluan.tex`](../../content/skripsi/chapters/bab1-pendahuluan.tex)) | First-principles problem derivation: desired vs. actual state alignment, verified empirical fragility (Zhang et al. 2026: 719 defects / 15 categories / 74.1% impactful; Rahman et al. 2023: 1,051 misconfigs / 11 categories; Sieve 46 bugs; Acto 56 bugs), imperative vs. GitOps dilemma, and trigger-vs-architecture problem statement. | Scope instantiated in Bab III ([`matrix.py:22-145`](../../experiments/live/apples/matrix.py#L22-L145)) |
+| **Bab II** ([`bab2-tinjauan-pustaka.tex`](../../content/skripsi/chapters/bab2-tinjauan-pustaka.tex)) | Configuration drift vs static defects (all 15 Zhang & 11 Rahman categories enumerated); imperative vs GitOps (Carreira 2026 7 challenge themes, OpenGitOps 4 principles); **ArgoCD v2.12.0 Go source analysis** (`handleObjectUpdated`, `CompareAppState`, `delayBetweenSyncWaves` in `controller/sync.go:517–529`, `ArgoCDWebhookHandler.HandleEvent`, Sync Waves `-1..4`); related work matrix; nonparametric stats foundations. | ArgoCD v2.12.0 snippets cited verbatim; InvenioRDM manifests in `vityasyyy/invenio-rdm-gitops` |
 | **Bab III** ([`bab3-metodologi.tex`](../../content/skripsi/chapters/bab3-metodologi.tex)) | Controlled paired watch-only case study: single SHA-256 frozen manifest, separate read-only observer (`t_obs`, `t_r_watch`, `t_r`), separate imperative checker (`t_s`, `t_a`), 6 scenarios (140 main + 10 webhook ablation), exact Wilcoxon + Holm + Cliff's `δ`, threats to validity. | [`cli.py`](../../experiments/cli.py), [`matrix.py`](../../experiments/live/apples/matrix.py), [`runner.py`](../../experiments/live/apples/runner.py), [`observer.py`](../../experiments/live/apples/observer.py), [`checker.py`](../../experiments/live/apples/checker.py), [`scenarios.py`](../../experiments/live/scenarios.py), [`run_webhook_rollback.py`](../../experiments/live/apples/run_webhook_rollback.py) |
 | **Bab IV** ([`bab4-hasil-analisis.tex`](../../content/skripsi/chapters/bab4-hasil-analisis.tex)) | Data completeness (`133 observed + 5 right-censored + 2 API-timeout` + complete `apples-edge-20261228` coverage rerun), Scenario I (`5/5` vs `0/5`), Scenarios B–E (`120/120`, Holm `p=0.0005` on B/C/E, `p=0.6753` on D), Scenario H + Sync-Wave ON/OFF ablation (`24.35 s → 9.29 s`), exploratory control-plane footprint (`~0.25 CPU`, `675–688 MiB`). | [`analyze_apples_paired.py`](../../experiments/analysis/analyze_apples_paired.py), [`stats.py`](../../experiments/analysis/stats.py), [`experiments/analysis-apples-20261218/`](../../experiments/analysis-apples-20261218), [`experiments/analysis-apples-20261228/`](../../experiments/analysis-apples-20261228) |
 | **Bab V** ([`bab5-kesimpulan-saran.tex`](../../content/skripsi/chapters/bab5-kesimpulan-saran.tex)) | Per-dimension conclusions (§5.1) and 4 narrative future-work paragraphs (§5.2: multi-stack replication, Flux CD/ConfigSync, different-digest & stateful drift, API audit + Kyverno/OPA). | Defense deck [`slides.tex`](../../presentation/skripsi/contents/slides.tex), [`script.md`](../../presentation/skripsi/contents/script.md), [`qa.md`](../../docs/defense/qa.md) |
@@ -76,7 +76,7 @@ flowchart TD
 
 ## 5. Runtime Lifecycle of the 3 Experiment Flows
 
-### Flow A: Managed Drift Cell (Scenarios B, C, D, E — 120 runs, `n=15` pairs/scenario)
+### Flow A: Managed Drift Cell (Scenarios B, C, D, E: 120 runs, `n=15` pairs/scenario)
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +102,7 @@ sequenceDiagram
 
 **Interpretation:** `t_obs - t_0` measures external API visibility from the neutral observer (verifying both arms see drift equally in `0.078–0.126 s`). `t_r_watch - t_0` and `t_r - t_0` prove the `1.3–2.0 s` imperative lead on B, C, E is real and not a 1-second polling quantization artifact.
 
-### Flow B: Manifest-Evolution Coverage Cell (Scenario I — 10 runs, `n=5` pairs)
+### Flow B: Manifest-Evolution Coverage Cell (Scenario I: 10 runs, `n=5` pairs)
 
 1. **Pre-check (`runner.py:123-150`):** Confirms `app.kubernetes.io/part-of: invenio-rdm` is present on `Deployment/invenio-web` and is NOT in `spec.selector.matchLabels`.
 2. **Observer setup:** Harness launches `observer.py` with `--include-label app.kubernetes.io/part-of` ([`observer.py:233-247`](../../experiments/live/apples/observer.py#L233-L247)). `checker.py` does **not** receive this flag (it stays blind to scenario identity).
@@ -111,7 +111,7 @@ sequenceDiagram
    - **GitOps:** ArgoCD's `CompareAppState` diffs full YAML → detects label mismatch → `selfHeal` restores `"invenio-rdm"` in **`1.931 s` watch / `2.756 s` confirmed** (**5/5** in complete rerun `apples-edge-20261228`; consistent with **4/4 valid** in `apples-live-20261218`, where 1 cell timed out on `metrics-server` pre-injection).
    - **Imperative:** `checker.py` receives the K8s watch event, calls `declaration.selected_fields(obj)` ([`declaration.py:159-172`](../../experiments/live/declaration.py#L159-L172)), sees 0 diffs because `metadata.labels` is not in the allowlist, does nothing for 300 s → **0/5 (`right-censored`)**. Harness then runs `reset_i()` ([`scenarios.py:694-704`](../../experiments/live/scenarios.py#L694-L704)) to restore baseline.
 
-### Flow C: Rollback & Causal Sync-Wave Ablation (Scenario H — 10 main + 10 webhook runs)
+### Flow C: Rollback & Causal Sync-Wave Ablation (Scenario H: 10 main + 10 webhook runs)
 
 1. **Controlled isolation:** Both revisions $R_1$ and $R_2$ hold the same SHA-256 image digest (`bad_image_equals_good = true`) while changing the release tag so control-plane orchestration is isolated from `invenio-web` WSGI startup (~130 s).
 2. **Twin branches (identical 26 objects):**

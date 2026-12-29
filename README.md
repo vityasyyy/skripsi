@@ -9,9 +9,9 @@ Repositori ini berisi naskah LaTeX skripsi, slide sidang, dan perangkat eksperim
 | Artefak | Lokasi | Ringkasan |
 |---|---|---|
 | Naskah Skripsi | [`content/skripsi/main.pdf`](content/skripsi/main.pdf) | Bab I–V + Lampiran A, 7 diagram dan grafik vektor TikZ, cuplikan kode ArgoCD v2.12.0 |
-| Slide Sidang | [`presentation/skripsi/main.pdf`](presentation/skripsi/main.pdf) | 24 slide (16 utama + 8 cadangan B1–B8), naskah bicara di [`presentation/skripsi/contents/script.md`](presentation/skripsi/contents/script.md) |
+| Slide Sidang | [`presentation/skripsi/main.pdf`](presentation/skripsi/main.pdf) | 37 slide (29 utama: 24 isi + 5 transisi bab, dan 8 cadangan B1–B8; target 20–25 menit), naskah bicara di [`presentation/skripsi/contents/script.md`](presentation/skripsi/contents/script.md) |
 | Perangkat Eksperimen | [`experiments/README.md`](experiments/README.md) | Matriks *watch-only* 140 percobaan (`apples-live-20261218`) + sesi ulang cakupan penuh (`apples-edge-20261228`) + ablasi *webhook* 10 percobaan + 88 *unit test* |
-| Panduan & Q&A Sidang | [`docs/defense/defense-master-guide.md`](docs/defense/defense-master-guide.md) | Walkthrough 16 slide, rujukan baris kode dan kutipan PDF, serta bank Q&A di [`docs/defense/qa.md`](docs/defense/qa.md) |
+| Panduan & Q&A Sidang | [`docs/defense/defense-master-guide.md`](docs/defense/defense-master-guide.md) | Walkthrough 29 slide utama, rujukan baris kode (termasuk `delayBetweenSyncWaves` di ArgoCD v2.12.0) dan kutipan PDF, serta bank Q&A di [`docs/defense/qa.md`](docs/defense/qa.md) |
 | Manifest *Stack* Uji | [invenio-rdm-gitops](https://github.com/vityasyyy/invenio-rdm-gitops) | Repositori manifest InvenioRDM dan konfigurasi ArgoCD |
 
 ## Alur Eksperimen Singkat

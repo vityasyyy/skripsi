@@ -1,0 +1,66 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{fix-cm}
+\usepackage{amsmath}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=0.82cm]
+  \useasboundingbox (0.5,-0.55) rectangle (14.9,5.45);
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+
+  \def\xzero{11.4}
+  \def\scale{1.75}
+
+  % Zero reference line
+  \draw[imperativegray!75, dashed, line width=0.85pt] (\xzero, 0.35) -- (\xzero, 4.95);
+  \node[anchor=south, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=imperativegray] at (\xzero, 5.02) {0 (setara)};
+  \node[anchor=south east, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=recoveryorange] at ({\xzero - 1.25}, 5.02) {$\leftarrow$ Imperatif-\textit{watch} lebih cepat};
+
+  % Bottom axis
+  \draw[imperativegray!55, line width=0.55pt] (3.6, 0.35) -- (12.3, 0.35);
+  \foreach \v in {-4, -3, -2, -1, 0}{
+    \pgfmathsetmacro{\xx}{\xzero + \v * \scale}
+    \draw[imperativegray!55, line width=0.45pt] (\xx, 0.35) -- (\xx, 0.25);
+    \node[anchor=north, font=\fontsize{8.2}{9.6}\selectfont, text=imperativegray] at (\xx, 0.20) {\v};
+  }
+
+  % Row 1: Drift tag image
+  \node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries] at (3.35, 4.28) {Drift \textit{tag image}};
+  \draw[gitopsblue!85, line width=1.5pt] ({\xzero - 0.039*\scale}, 4.48) -- ({\xzero + 0.029*\scale}, 4.48);
+  \fill[gitopsblue] ({\xzero - 0.010*\scale}, 4.48) circle (2.3pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont, text=gitopsblue] at (12.45, 4.48) {$t_{\text{obs}}$: $-0{,}01$ dtk};
+  \draw[recoveryorange, line width=1.9pt] ({\xzero - 1.888*\scale}, 4.08) -- ({\xzero - 1.009*\scale}, 4.08);
+  \fill[recoveryorange] ({\xzero - 1.315*\scale}, 4.08) circle (2.7pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=recoveryorange] at (12.45, 4.08) {$t_r$: $-1{,}32$ dtk*};
+
+  % Row 2: Drift ConfigMap
+  \node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries] at (3.35, 3.15) {Drift ConfigMap};
+  \draw[gitopsblue!85, line width=1.5pt] ({\xzero - 0.026*\scale}, 3.35) -- ({\xzero - 0.002*\scale}, 3.35);
+  \fill[gitopsblue] ({\xzero - 0.013*\scale}, 3.35) circle (2.3pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont, text=gitopsblue] at (12.45, 3.35) {$t_{\text{obs}}$: $-0{,}01$ dtk};
+  \draw[recoveryorange, line width=1.9pt] ({\xzero - 4.089*\scale}, 2.95) -- ({\xzero - 1.023*\scale}, 2.95);
+  \fill[recoveryorange] ({\xzero - 1.916*\scale}, 2.95) circle (2.7pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=recoveryorange] at (12.45, 2.95) {$t_r$: $-1{,}92$ dtk*};
+
+  % Row 3: Hapus Deployment
+  \node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries] at (3.35, 2.00) {Hapus Deployment};
+  \draw[gitopsblue!85, line width=1.5pt] ({\xzero - 0.016*\scale}, 2.20) -- ({\xzero + 0.004*\scale}, 2.20);
+  \fill[gitopsblue] ({\xzero - 0.001*\scale}, 2.20) circle (2.3pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont, text=gitopsblue] at (12.45, 2.20) {$t_{\text{obs}}$: $-0{,}001$ dtk};
+  \draw[imperativegray!85, line width=1.9pt] ({\xzero - 0.221*\scale}, 1.80) -- ({\xzero + 0.027*\scale}, 1.80);
+  \fill[imperativegray] ({\xzero - 0.087*\scale}, 1.80) circle (2.7pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont, text=imperativegray] at (12.45, 1.80) {$t_r$: $-0{,}09$ dtk (n.s.)};
+
+  % Row 4: Drift batas memori
+  \node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries] at (3.35, 0.85) {Drift batas memori};
+  \draw[gitopsblue!85, line width=1.5pt] ({\xzero - 0.031*\scale}, 1.05) -- ({\xzero + 0.006*\scale}, 1.05);
+  \fill[gitopsblue] ({\xzero - 0.004*\scale}, 1.05) circle (2.3pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont, text=gitopsblue] at (12.45, 1.05) {$t_{\text{obs}}$: $-0{,}004$ dtk};
+  \draw[recoveryorange, line width=1.9pt] ({\xzero - 2.737*\scale}, 0.65) -- ({\xzero - 1.501*\scale}, 0.65);
+  \fill[recoveryorange] ({\xzero - 2.031*\scale}, 0.65) circle (2.7pt);
+  \node[anchor=west, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=recoveryorange] at (12.45, 0.65) {$t_r$: $-2{,}03$ dtk*};
+
+  \node[anchor=north, font=\fontsize{8.0}{9.4}\selectfont, text=imperativegray] at (8.0, -0.15) {Median selisih berpasangan imperatif $-$ GitOps dengan 95\% CI \textit{bootstrap} (detik; *Holm $p=0{,}0005$, $\delta=-1{,}00$)};
+\end{tikzpicture}
+\end{document}
