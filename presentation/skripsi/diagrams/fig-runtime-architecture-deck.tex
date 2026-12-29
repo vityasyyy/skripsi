@@ -1,0 +1,60 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  zone/.style={draw=#1!45, fill=#1!4, rounded corners=3pt, line width=0.8pt, inner sep=9pt},
+  comp/.style={draw=#1!70, fill=white, rounded corners=2pt, line width=0.75pt, align=center, inner xsep=6pt, inner ysep=5pt, font=\fontsize{8.5}{10.2}\selectfont},
+  arr/.style={->, line width=0.9pt, draw=#1!85},
+  darr/.style={->, line width=0.85pt, dashed, draw=#1!80},
+  lbl/.style={font=\fontsize{7.8}{9.2}\selectfont, fill=white, inner sep=1.5pt}
+]
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+
+  % --- TOP CENTER: Git Source of Truth ---
+  \node[comp=imperativegray, minimum width=6.0cm] (git) {%
+    \textbf{Repositori Git (Sumber Acuan Tunggal)}\\{\fontsize{7.5}{9}\selectfont\textit{Frozen manifest} 26 objek $\cdot$ hash SHA-256 identik}};
+
+  % --- LEFT: RKE2 Cluster ---
+  \node[comp=gitopsblue, below left=1.15cm and 0.65cm of git, minimum width=4.65cm] (argocd) {%
+    \textbf{\texttt{ns: argocd} (ArgoCD v2.12.0)}\\{\fontsize{7.5}{9}\selectfont Controller, Repo-Server, API, Redis}\\{\fontsize{7.5}{9}\selectfont \textit{Auto-sync} + \textit{self-heal} (26 objek)}};
+
+  \node[comp=gitopsblue, below=0.78cm of argocd, minimum width=4.65cm] (invenio) {%
+    \textbf{\texttt{ns: invenio} (InvenioRDM)}\\{\fontsize{7.5}{9}\selectfont 26 objek multi-service (\textit{wave} \texttt{-1..4})}\\{\fontsize{7.5}{9}\selectfont Web, Worker, DB, Redis, Search, PVC}};
+
+  \node[comp=imperativegray, below=0.78cm of invenio, minimum width=4.65cm] (prom) {%
+    \textbf{Prometheus Monitoring}\\{\fontsize{7.5}{9}\selectfont\textit{Scrape} 30 dtk (beban latar eksploratif)}};
+
+  \node[anchor=south west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=gitopsblue] (tCluster) at ([yshift=0.12cm]argocd.north west) {Klaster RKE2 v1.32.6 (3 Node)};
+  \begin{scope}[on background layer]
+    \node[zone=gitopsblue, fit=(argocd)(invenio)(prom)(tCluster)] (cluster) {};
+  \end{scope}
+
+  % --- RIGHT: Experiment Host ---
+  \node[comp=imperativegray, below right=1.15cm and 0.65cm of git, minimum width=4.65cm] (imp) {%
+    \textbf{Imperatif-\textit{watch} (Luar Klaster)}\\{\fontsize{7.5}{9}\selectfont\texttt{checker.py} + \texttt{frozen.py}}\\{\fontsize{7.5}{9}\selectfont\textit{Watch} 4 objek + \textit{runbook} \texttt{kubectl}}};
+
+  \node[comp=imperativegray, below=0.78cm of imp, minimum width=4.65cm] (obs) {%
+    \textbf{\textit{Read-Only Observer} Terpisah}\\{\fontsize{7.5}{9}\selectfont Tanpa kredensial tulis}\\{\fontsize{7.5}{9}\selectfont\textit{Watch} subdetik + konfirmasi 1 dtk}};
+
+  \node[comp=recoveryorange, below=0.78cm of obs, minimum width=4.65cm] (inj) {%
+    \textbf{Injektor \& \textit{Harness}}\\{\fontsize{7.5}{9}\selectfont Pasangan acak (\textit{seed}), reset, jeda 30 dtk}\\{\fontsize{7.5}{9}\selectfont Kirim \textit{webhook} \texttt{/api/webhook}}};
+
+  \node[anchor=south east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=imperativegray] (tHost) at ([yshift=0.12cm]imp.north east) {Host Eksperimen (Luar Klaster)};
+  \begin{scope}[on background layer]
+    \node[zone=imperativegray, fit=(imp)(obs)(inj)(tHost)] (host) {};
+  \end{scope}
+
+  % --- ARROWS ---
+  \draw[arr=gitopsblue] (git.south west) ++(0.55,0) |- node[lbl, pos=0.22, right=2pt, text=gitopsblue]{ambil manifest} ([yshift=8pt]argocd.east);
+  \draw[darr=imperativegray] (git.south east) ++(-0.55,0) |- node[lbl, pos=0.22, left=2pt, text=imperativegray]{salinan \textit{read-only}} ([yshift=8pt]imp.west);
+  \draw[arr=gitopsblue] (argocd.south) -- node[lbl, right=3pt, text=gitopsblue]{\textit{watch} + \textit{sync}/\textit{self-heal}} (invenio.north);
+  \draw[darr=imperativegray] (prom.west) -- ++(-0.55,0) |- node[lbl, pos=0.25, left=2pt, text=imperativegray, align=right]{metrik\\ArgoCD} (argocd.west);
+  \draw[arr=imperativegray] ([yshift=-8pt]imp.west) -- ++(-1.35,0) |- node[lbl, pos=0.72, above=2pt, text=imperativegray]{\texttt{kubectl apply}} ([yshift=8pt]invenio.east);
+  \draw[darr=imperativegray] (invenio.east) -- node[lbl, midway, text=imperativegray]{baca status saja} (obs.west);
+  \draw[arr=recoveryorange] (inj.west) -- ++(-1.35,0) |- node[lbl, pos=0.72, below=2pt, text=recoveryorange]{injeksi drift} ([yshift=-8pt]invenio.east);
+\end{tikzpicture}
+\end{document}

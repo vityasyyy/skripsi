@@ -48,8 +48,8 @@
     \end{scope}
 
     % --- ARROWS ---
-    \draw[arr=cBlue] (git.south west) ++(1.1,0) |- node[lbl, pos=0.18, right=2pt, text=cBlue]{ambil manifest} ([yshift=8pt]argocd.east);
-    \draw[darr=cSlate] (git.south east) ++(-1.1,0) |- node[lbl, pos=0.18, left=2pt, text=cSlate]{salinan \textit{read-only}} ([yshift=8pt]imp.west);
+    \draw[arr=cBlue] (git.south west) ++(0.55,0) |- node[lbl, pos=0.22, right=2pt, text=cBlue]{ambil manifest} ([yshift=8pt]argocd.east);
+    \draw[darr=cSlate] (git.south east) ++(-0.55,0) |- node[lbl, pos=0.22, left=2pt, text=cSlate]{salinan \textit{read-only}} ([yshift=8pt]imp.west);
     \draw[arr=cBlue] (argocd.south) -- node[lbl, right=3pt, text=cBlue]{\textit{watch} + \textit{sync}/\textit{self-heal}} (invenio.north);
     \draw[darr=cSlate] (prom.west) -- ++(-0.55,0) |- node[lbl, pos=0.25, left=2pt, text=cSlate, align=right]{metrik\\ArgoCD} (argocd.west);
     \draw[arr=cSlate] ([yshift=-8pt]imp.west) -- ++(-1.25,0) |- node[lbl, pos=0.72, above=2pt, text=cSlate]{\texttt{kubectl apply}} ([yshift=8pt]invenio.east);
