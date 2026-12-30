@@ -288,7 +288,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
         \item \textbf{Notifikasi seketika (\texttt{HandleEvent}):} endpoint \texttt{/api/webhook} mencocokkan repositori, cabang, serta berkas berubah, lalu memanggil \texttt{RefreshApp} tanpa menunggu jadwal cadangan 30 detik.
         \item \textbf{Orkestrasi enam tahap \textit{sync-wave} pada InvenioRDM:} \texttt{-1} (\texttt{Namespace}) $\rightarrow$ \texttt{0} (\texttt{Quota}, \texttt{LimitRange}, \texttt{ConfigMap}, RBAC, \texttt{SealedSecret}) $\rightarrow$ \texttt{1} (DB, Search, Redis) $\rightarrow$ \texttt{2} (PVC) $\rightarrow$ \texttt{3} (\texttt{Deployment} Web/Worker/Scheduler) $\rightarrow$ \texttt{4} (PDB, HPA, \texttt{IngressRoute}).
-        \item \textbf{Jeda tunggu bawaan (\texttt{delayBetweenSyncWaves}):} ArgoCD menyisipkan \texttt{time.Sleep(2s)} pada setiap transisi antar-tahap agar pengendali lain sempat memperbarui status. Lima transisi pada enam tahap berarti \textbf{10 detik jeda tunggu bawaan} di luar verifikasi kesehatan antar-tahap.
+        \item \textbf{Jeda tunggu bawaan (\texttt{delayBetweenSyncWaves}):} ArgoCD menyisipkan \texttt{time.Sleep(2s)} pada setiap transisi antar-tahap agar pengendali lain sempat memperbarui status. Lima transisi penuh (\texttt{-1..4}) menambah 10 dtk jeda tunggu; hingga \texttt{Deployment/invenio-web} (tahap \texttt{3}) saja sudah melewati \textbf{4 transisi = 8 dtk} di luar rekonsiliasi tiap tahap.
     \end{itemize}}
 \end{frame}
 
@@ -522,7 +522,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \textbf{Bedah selisih -15,06 dtk pada \textit{rollback}}
         \begin{itemize}\setlength{\itemsep}{2pt}
             \item \textbf{Bukan \textit{polling} Git:} \textit{webhook} langsung memicu ArgoCD dalam $\sim$0,10 dtk.
-            \item \textbf{Jeda tunggu bawaan:} \texttt{delayBetweenSyncWaves} menyisipkan \textbf{5 transisi $\times$ 2 dtk = 10 dtk} \texttt{time.Sleep}, ditambah $\sim$5 dtk total verifikasi kesehatan antar-tahap (\texttt{-1..4}).
+            \item \textbf{Jeda tunggu bawaan:} sebelum \texttt{Deployment/invenio-web} (tahap \texttt{3}), \texttt{delayBetweenSyncWaves} menyisipkan \textbf{4 transisi $\times$ 2 dtk = 8 dtk} \texttt{time.Sleep} (5 transisi = 10 dtk penuh), ditambah $\sim$7 dtk rekonsiliasi \& cek kesehatan tahap pendahulu.
             \item \textbf{Sisa $\sim$7,3 dtk pasca-\textit{webhook}:} ambil revisi Git + render \& diff 26 objek di \texttt{repo-server} (vs. 1,32 dtk \texttt{kubectl apply} 1 objek).
         \end{itemize}
         \column{0.46\textwidth}
@@ -570,7 +570,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
     \begin{enumerate}\setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
         \item \textbf{Cakupan deklaratif penuh:} atribut baru di luar kontrak pulih otomatis 5/5 pada GitOps (2,76 dtk; \textit{watch} 1,93 dtk) tanpa mengubah kode pengendali vs. 0/5 pada \textit{allowlist} imperatif.
         \item \textbf{Kecepatan pada pemicu \textit{watch} setara ($n=15$):} imperatif-\textit{watch} pulih 1,3\ndash 2,0 dtk lebih cepat pada 3 perubahan langsung (Holm $p=0{,}0005$, $\delta=-1{,}00$) dan setara pada hapus Deployment ($p=0{,}6753$).
-        \item \textbf{Ablasi kausal \textit{sync-wave}:} menghapus \textit{sync-wave} memangkas \textit{rollback} GitOps dari 24,35 dtk ke 9,29 dtk (-61,8\%; $p=0{,}0079$), selaras dengan 5 transisi $\times$ 2 dtk \texttt{delayBetweenSyncWaves} + total cek kesehatan antar-tahap.
+        \item \textbf{Ablasi kausal \textit{sync-wave}:} menghapus \textit{sync-wave} memangkas \textit{rollback} GitOps dari 24,35 dtk ke 9,29 dtk (-61,8\%; $p=0{,}0079$), selaras dengan \texttt{delayBetweenSyncWaves} (4 transisi $\times$ 2 dtk sebelum tahap \texttt{3}, dari 5 transisi penuh) + rekonsiliasi tahap pendahulu.
         \item \textbf{Dasar adopsi:} pilih GitOps untuk \textit{stack} multi-service yang rutin berkembang; imperatif tetap memadai pada lingkungan kecil yang stabil.
     \end{enumerate}
     \vspace{0.05cm}
@@ -709,7 +709,7 @@ Penguji 2: Faizal Makhrus, S.Kom., M.Sc., Ph.D.}
         \item Carreira et al. (2026). \textit{The Ultimate Configuration Management Tool? Lessons from a Mixed Methods Study of Ansible's Challenges}. arXiv:2504.08678v4.
         \item Gu et al. (2023) SOSP '23 (\textit{Acto}) \& Sun et al. (2022) OSDI '22 (\textit{Sieve}).
         \item D'Amore (2021, Politecnico di Torino), Kagganti Nataraja (2025, NCI), Matubber (2025, KTH), \& Pohjola (2025, Aalto).
-        \item Statistik: Wilcoxon (1945), Holm (1979), Cliff (1993), Efron \& Tibshirani (1993), Kitchenham \& Madeyski (2024).
+        \item Statistik \& metode (semua \textit{open-access} lokal): Demsar (2006, JMLR), Garc\'ia \& Herrera (2008, JMLR), Hesterberg (2015), Kitchenham \& Madeyski (2024, EMSE), Runeson \& H\"ost (2009), Baltes \& Ralph (2022).
     \end{itemize}}
 \end{frame}
 
