@@ -7,7 +7,7 @@
 > - Experiment harness & raw evidence: [`experiments/`](/Users/miapalovaara/skripsi/experiments)
 > - Target stack & ArgoCD manifests: [`/Users/miapalovaara/invenio-rdm-gitops`](/Users/miapalovaara/invenio-rdm-gitops)
 > - ArgoCD `v2.12.0` (`ec30a48`) source: [`local-refs/argo-cd/`](/Users/miapalovaara/skripsi/local-refs/argo-cd)
-> - Local reference archive: [`local-refs/papers/`](/Users/miapalovaara/skripsi/local-refs/papers) (21 cited PDFs + 2 bonus) & [`local-refs/web/`](/Users/miapalovaara/skripsi/local-refs/web) (6 HTML snapshots) — **29/29 BibTeX keys verified locally (0 ghost citations)**
+> - Local reference archive: [`local-refs/papers/`](/Users/miapalovaara/skripsi/local-refs/papers) (21 cited PDFs) & [`local-refs/web/`](/Users/miapalovaara/skripsi/local-refs/web) (6 HTML snapshots) — **29/29 BibTeX keys verified locally (exact 1:1 match, 0 ghost citations)**
 
 ---
 
@@ -213,7 +213,7 @@ Don't waste mental bandwidth memorizing helper boilerplate or unrelated infra sc
 
 ### 5.1 Local Archive Coverage Status
 - **29 / 29** BibTeX entries in [`references.bib`](/Users/miapalovaara/skripsi/content/skripsi/references.bib) are actively cited (0 unused, 0 missing) and **100% (29 / 29)** have a verified local copy in [`local-refs/`](/Users/miapalovaara/skripsi/local-refs):
-  - **21 open-access PDFs** in [`local-refs/papers/`](/Users/miapalovaara/skripsi/local-refs/papers) (plus 2 uncited bonus PDFs: `abuzakuk2026riva.pdf` and `aghili2024workload.pdf`).
+  - **21 open-access PDFs** in [`local-refs/papers/`](/Users/miapalovaara/skripsi/local-refs/papers) (exact 1:1 match with `references.bib`, 0 uncited files).
   - **6 official web HTML snapshots** in [`local-refs/web/`](/Users/miapalovaara/skripsi/local-refs/web) (`opengitops2021`, `argocd2025sync`, `cncf2025gitops`, `kubernetes2025objects`, `dora2024metrics`, `inveniordm2025`).
   - **2 ArgoCD v2.12.0 repo refs** in [`local-refs/argo-cd/`](/Users/miapalovaara/skripsi/local-refs/argo-cd) (`argocd2024`, `argocd2024source`).
 - **0 unreachable/commercial-textbook ghost citations remain.** Every single citation can be opened live during the defense and verified down to the exact page number.
