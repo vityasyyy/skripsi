@@ -62,7 +62,7 @@ Pada model \textit{allowlist}, penambahan atribut atau objek baru menuntut perub
 \section{Verifikasi Waktu Respons pada Pemicu \textit{Watch} yang Setara}
 \label{sec:verifikasi-waktu}
 
-Bagian ini menguji empat skenario drift terkelola pada kondisi \textit{watch-only} (120 percobaan; $n=15$ pasangan lengkap per skenario). Analisis memakai uji berpasangan \textit{Wilcoxon signed-rank} \citep{demsar2006statistical} dengan koreksi Holm atas delapan perbandingan utama \citep{garcia2008extension} serta Cliff's $\delta$ \citep{kitchenham2024small} dengan interval kepercayaan \textit{bootstrap} 2.000 resampling ($\alpha=0{,}05$) \citep{hesterberg2015bootstrap}.
+Bagian ini menguji empat skenario drift terkelola pada kondisi \textit{watch-only} (120 percobaan; $n=15$ pasangan lengkap per skenario). Mengikuti panduan pengujian nonparametrik sampel kecil, analisis memakai uji berpasangan \textit{Wilcoxon signed-rank} \citep{demsar2006statistical} dengan koreksi \textit{adjusted p-value} Holm atas delapan perbandingan utama \citep{garcia2008extension} serta Cliff's $\delta$ \citep{kitchenham2024small} dengan interval kepercayaan \textit{bootstrap} 2.000 resampling ($\alpha=0{,}05$) \citep{hesterberg2015bootstrap}.
 
 \subsection{Kesetaraan Visibilitas Eksternal, Reaksi Pengendali, dan Pemulihan}
 \label{sec:waktu-pemulihan}
