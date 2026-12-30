@@ -13,12 +13,12 @@
 | **S3** | *Transisi: Bab I Pendahuluan* | 0:10 | Pembuka Bab I. | — |
 | **S4** | Fondasi K8s & *configuration drift* | 0:55 | Prinsip dasar *desired vs. actual state*, dua tekanan operasional (*runtime drift* & evolusi multi-service), beda drift vs. cacat statis. | — |
 | **S5** | Bukti empiris kerapuhan konfigurasi & pengendali | 1:05 | Zhang 2026 (719 cacat / 15 kategori / 533 = 74,1% + 52 *inexecutability*); Rahman 2023 (1.051 kasus / 11 kategori lengkap); Sieve (46 bug / 10 pengendali) & Acto (56 bug / 11 operator). | B8 |
-| **S6** | Dilema arsitektur & rumusan masalah | 0:55 | Prosedur imperatif (ringan, tapi rawan perawatan/drift; Carreira 2026) vs. GitOps (kontinu, tapi kurva belajar & komponen; Kagganti Nataraja 2025, Matubber 2025). Bacakan rumusan masalah *first-principles*. | — |
+| **S6** | Dilema arsitektur & rumusan masalah | 0:55 | Prosedur imperatif (ringan, tapi rawan perawatan/drift; Carreira 2026) vs. GitOps (kontinu, tapi kurva belajar & komponen; Kagganti Nataraja 2025, Matubber 2025). Sampaikan pernyataan masalah *first-principles* (tanpa blok pertanyaan). | — |
 | **S7** | Batasan, tujuan, & manfaat | 0:50 | Kunci ruang lingkup §1.3 sejak awal + 3 tujuan dan manfaat praktis/akademis (§1.4–§1.5). | — |
 | **S8** | *Transisi: Bab II Tinjauan Pustaka* | 0:10 | Pembuka Bab II. | — |
 | **S9** | Paradigma: imperatif, deklaratif, & GitOps | 1:05 | Borg/Omega *observe–compare–act*, 4 prinsip OpenGitOps v1.0.0, dan diagram `fig-control-loop-deck.pdf`. | — |
-| **S10** | Bedah kode ArgoCD v2.12.0: jalur *watch* klaster | 1:05 | `LiveStateCache` (`cache.go:573`) → `handleObjectUpdated` (`appcontroller.go:391`) → `appRefreshQueue` (`:1469`) → `CompareAppState` 26 objek (`state.go:394`) → `autoSync` (`:1831`). | — |
-| **S11** | Bedah kode ArgoCD v2.12.0: sisi Git, *webhook*, & *sync-wave* | 1:05 | `HandleEvent` (`webhook.go:242`), 6 tahap `-1..4` InvenioRDM, dan temuan `delayBetweenSyncWaves` (`controller/sync.go:517–529`: 5 transisi × 2 dtk = 10 dtk jeda tidur bawaan). | — |
+| **S10** | Bedah kode ArgoCD v2.12.0: jalur *watch* klaster | 1:05 | `LiveStateCache` → `handleObjectUpdated` → `appRefreshQueue` → `CompareAppState` 26 objek → `autoSync` (path/baris kode ada di Bagian 2 panduan ini & Backup B7). | B7 |
+| **S11** | Bedah kode ArgoCD v2.12.0: sisi Git, *webhook*, & *sync-wave* | 1:05 | `HandleEvent`, 6 tahap `-1..4` InvenioRDM, dan `delayBetweenSyncWaves` (5 transisi × 2 dtk = 10 dtk jeda tunggu bawaan di luar verifikasi kesehatan antar-tahap). | B7 |
 | **S12** | Penelitian terkait & celah riset | 1:00 | Tabel 5 studi terverifikasi (D'Amore 2021, Carreira 2026, Ghosh 2025, Kagganti Nataraja 2025, Matubber 2025) vs. posisi kita. | B8 |
 | **S13** | *Transisi: Bab III Metode Penelitian* | 0:10 | Pembuka Bab III. | — |
 | **S14** | Evolusi rancangan: *polling penalty* ke *watch-only* | 0:55 | Bukti pendahuluan: *poll* 5 dtk → 4,2–4,3 dtk; *poll* 1 dtk → 0,29–0,31 dtk & ConfigMap berbalik → alasan desain utama *watch-only*. | B6 |
@@ -28,7 +28,7 @@
 | **S18** | Enam skenario & protokol ablasi *sync-wave* | 1:00 | 120 drift terkelola ($n=15$ pasangan), 10 + 10 ulang evolusi label `part-of`, 10 *rollback* + 10 ablasi *webhook* cabang kembar ON vs. OFF. | — |
 | **S19** | Garis waktu pengukuran & strategi statistik | 1:00 | `fig-measurement-timeline-deck.pdf` ($t_0 \to t_{\text{obs}} \to t_s/t_a \to t_{r,\text{watch}} \to t_r$), alasan Wilcoxon/Holm/Cliff's $\delta$/bootstrap + *right-censored*. | B4 |
 | **S20** | *Transisi: Bab IV Hasil dan Analisis* | 0:10 | Pembuka Bab IV. | — |
-| **S21** | Kelengkapan & integritas data seluruh sesi | 0:50 | 140 utama (133 teramati + 5 *right-censored* + 2 timeout API), 10/10 sesi ulang evolusi, 10/10 ablasi *webhook*, 0 `detection_missed`. | — |
+| **S21** | Kelengkapan & integritas data seluruh sesi | 0:50 | 140 sesi utama (133 teramati + 5 *right-censored* + 2 timeout API), 10/10 sesi ulang evolusi, 10/10 ablasi *webhook*, 0 kegagalan deteksi. | B7 |
 | **S22** | **Hasil 1:** Evolusi manifest | 1:05 | Label `part-of`: GitOps **5/5 penuh** (`apples-edge-20261228`, 2,76 dtk; *watch* 1,93 dtk; konsisten 4/4 valid utama) vs. imperatif **0/5** (>300 dtk). Jelaskan kenapa `kubectl diff` mentah gagal. | — |
 | **S23** | **Hasil 2:** Waktu respons 4 drift terkelola | 1:05 | `fig-recovery-bars.pdf`: $t_{\text{obs}}$ setara (0,08–0,13 dtk, selisih berpasangan median $\le 14$ ms, Holm $p \ge 0{,}128$); **mitos kecepatan berbalik**: imperatif lebih cepat 1,3–2,0 dtk pada 3 mutasi *in-place*. | B1 |
 | **S24** | **Hasil 2 (lanjutan):** Plot CI & penyebab mekanis | 1:05 | `fig-paired-ci-deck.pdf`: 15/15 pasangan konsisten ($p=0{,}0005$, $\delta=-1{,}00$) karena `CompareAppState` 26 objek vs. `kubectl apply` 1 objek; hapus Deployment setara ($p=0{,}6753$) karena `DELETE` *missing* di `LiveStateCache`. | B1, B2 |
