@@ -1,5 +1,6 @@
 %------------------------------------------------------------
 % Referensi untuk Skripsi Evaluasi Empiris GitOps vs Imperatif-Watch
+% Seluruh referensi memiliki salinan lokal terverifikasi di local-refs/
 %------------------------------------------------------------
 
 % === K8s & Container Orchestration ===
@@ -23,6 +24,15 @@
   pages     = {1--17}
 }
 
+@misc{kubernetes2025objects,
+  author       = {{Kubernetes Documentation}},
+  title        = {Kubernetes Object Management},
+  year         = {2025},
+  howpublished = {\url{https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/}},
+  urldate      = {2026-12-30},
+  note         = {Dokumentasi resmi Kubernetes: perbandingan perintah imperatif dan konfigurasi objek deklaratif}
+}
+
 % === Version Control (Git) ===
 
 @book{chacon2014git,
@@ -30,36 +40,22 @@
   title     = {Pro Git},
   year      = {2014},
   publisher = {Apress},
-  edition   = {2nd}
-}
-
-% === Continuous Integration / Continuous Deployment ===
-
-@book{humble2010continuous,
-  author    = {Jez Humble and David Farley},
-  title     = {Continuous Delivery: Reliable Software Releases Through Build, Test, and Deployment Automation},
-  year      = {2010},
-  publisher = {Addison-Wesley Professional}
+  edition   = {2nd},
+  note      = {Edisi terbuka CC-BY-NC-SA, \url{https://git-scm.com/book/en/v2}}
 }
 
 % === Deployment Performance (DORA) ===
 
-@book{forsgren2018accelerate,
-  author    = {Nicole Forsgren and Jez Humble and Gene Kim},
-  title     = {Accelerate: The Science of Lean Software and DevOps},
-  year      = {2018},
-  publisher = {IT Revolution Press}
+@misc{dora2024metrics,
+  author       = {{DORA (DevOps Research and Assessment)}},
+  title        = {DORA's Software Delivery Metrics: The Four Keys},
+  year         = {2024},
+  howpublished = {\url{https://dora.dev/guides/dora-metrics-four-keys/}},
+  urldate      = {2026-12-30},
+  note         = {Panduan resmi metrik kinerja pengiriman perangkat lunak DORA}
 }
 
 % === Infrastructure as Code ===
-
-@book{morris2020iac,
-  author    = {Kief Morris},
-  title     = {Infrastructure as Code: Dynamic Systems for the Cloud Age},
-  year      = {2020},
-  publisher = {O'Reilly Media},
-  edition   = {2nd}
-}
 
 @inproceedings{hummer2013testing,
   author    = {Waldemar Hummer and Florian Rosenberg and F{\'a}bio Oliveira and Tamar Eilam},
@@ -92,14 +88,6 @@
   year      = {2021},
   howpublished = {\url{https://opengitops.dev}},
   urldate   = {2025-05-10}
-}
-
-@book{yuen2021gitops,
-  author    = {Billy Yuen and Alexander Matyushentsev and Jesse Suen and Thomas Ekenstam},
-  title     = {GitOps and Kubernetes: Continuous Deployment with Argo CD, Jenkins X, and Flux},
-  year      = {2021},
-  publisher = {O'Reilly Media},
-  isbn      = {978-1492094877}
 }
 
 % === ArgoCD ===
@@ -137,6 +125,17 @@
   howpublished = {\url{https://www.cncf.io/blog/2025/06/09/gitops-in-2025-from-old-school-updates-to-the-modern-way/}},
   urldate      = {2026-10-27},
   note         = {Artikel industri CNCF, bukan artikel peer-review; hanya untuk konteks}
+}
+
+% === Workload Platform ===
+
+@misc{inveniordm2025,
+  author       = {{CERN and InvenioRDM Contributors}},
+  title        = {InvenioRDM: Turn-key Research Data Management Repository},
+  year         = {2025},
+  howpublished = {\url{https://inveniosoftware.org/products/rdm/}},
+  urldate      = {2026-12-30},
+  note         = {Dokumentasi resmi platform repositori ilmiah InvenioRDM}
 }
 
 % === GitOps Academic Evaluation & Controller Reliability ===
@@ -229,25 +228,7 @@
   year      = {2025}
 }
 
-% === Workload Taxonomy & Microservice Classification ===
-
-@inproceedings{aghili2024workload,
-  author    = {Roozbeh Aghili and Qiaolin Qin and Heng Li and Foutse Khomh},
-  title     = {Understanding Web Application Workloads and Their Applications: Systematic Literature Review and Characterization},
-  booktitle = {2024 IEEE International Conference on Web Services (ICWS)},
-  year      = {2024},
-  publisher = {IEEE}
-}
-
-% === Experimentation & Research Methodology ===
-
-@book{wohlin2012experimentation,
-  author    = {Claes Wohlin and Per Runeson and Martin H{\"o}st and Magnus C. Ohlsson and Bj{\"o}rn Regnell and Anders Wessl{\'e}n},
-  title     = {Experimentation in Software Engineering},
-  publisher = {Springer},
-  year      = {2012},
-  edition   = {2nd}
-}
+% === Experimentation & Research Methodology (Open Access) ===
 
 @article{runeson2009case,
   author    = {Per Runeson and Martin H{\"o}st},
@@ -260,6 +241,18 @@
   doi       = {10.1007/s10664-008-9102-8}
 }
 
+@article{baltes2022sampling,
+  author    = {Sebastian Baltes and Paul Ralph},
+  title     = {Sampling in Software Engineering Research: A Critical Review and Guidelines},
+  journal   = {Empirical Software Engineering},
+  year      = {2022},
+  volume    = {27},
+  number    = {4},
+  pages     = {94},
+  doi       = {10.1007/s10664-021-10072-8},
+  note      = {arXiv:2002.07764}
+}
+
 @article{kitchenham2024small,
   author    = {Barbara Kitchenham and Lech Madeyski},
   title     = {Recommendations for Analysing and Meta-Analysing Small Sample Size Software Engineering Experiments},
@@ -270,50 +263,34 @@
   doi       = {10.1007/s10664-024-10504-1}
 }
 
-@book{cook1979quasi,
-  author    = {Thomas D. Cook and Donald T. Campbell},
-  title     = {Quasi-Experimentation: Design and Analysis Issues for Field Settings},
-  publisher = {Houghton Mifflin},
-  year      = {1979}
+% === Nonparametric Statistics & Resampling (Open Access) ===
+
+@article{demsar2006statistical,
+  author    = {Janez Dem{\v{s}}ar},
+  title     = {Statistical Comparisons of Classifiers over Multiple Data Sets},
+  journal   = {Journal of Machine Learning Research},
+  year      = {2006},
+  volume    = {7},
+  pages     = {1--30}
 }
 
-% === Nonparametric Statistics & Effect Size ===
-
-@article{wilcoxon1945individual,
-  author    = {Frank Wilcoxon},
-  title     = {Individual Comparisons by Ranking Methods},
-  journal   = {Biometrics Bulletin},
-  year      = {1945},
-  volume    = {1},
-  number    = {6},
-  pages     = {80--83},
-  doi       = {10.2307/3001968}
+@article{garcia2008extension,
+  author    = {Salvador Garc{\'i}a and Francisco Herrera},
+  title     = {An Extension on ``Statistical Comparisons of Classifiers over Multiple Data Sets'' for all Pairwise Comparisons},
+  journal   = {Journal of Machine Learning Research},
+  year      = {2008},
+  volume    = {9},
+  pages     = {2677--2694}
 }
 
-@article{holm1979simple,
-  author    = {Sture Holm},
-  title     = {A Simple Sequentially Rejective Multiple Test Procedure},
-  journal   = {Scandinavian Journal of Statistics},
-  year      = {1979},
-  volume    = {6},
-  number    = {2},
-  pages     = {65--70}
-}
-
-@article{cliff1993dominance,
-  author    = {Norman Cliff},
-  title     = {Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions},
-  journal   = {Psychological Bulletin},
-  year      = {1993},
-  volume    = {114},
-  number    = {3},
-  pages     = {494--509},
-  doi       = {10.1037/0033-2909.114.3.494}
-}
-
-@book{efron1993bootstrap,
-  author    = {Bradley Efron and Robert J. Tibshirani},
-  title     = {An Introduction to the Bootstrap},
-  publisher = {Chapman \& Hall/CRC},
-  year      = {1993}
+@article{hesterberg2015bootstrap,
+  author    = {Tim C. Hesterberg},
+  title     = {What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum},
+  journal   = {The American Statistician},
+  year      = {2015},
+  volume    = {69},
+  number    = {4},
+  pages     = {371--386},
+  doi       = {10.1080/00031305.2015.1089789},
+  note      = {arXiv:1411.5279}
 }

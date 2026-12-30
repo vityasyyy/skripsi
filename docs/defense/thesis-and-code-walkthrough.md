@@ -13,7 +13,7 @@
 - **Core findings (`apples-live-20261218`, 140 main runs + `apples-edge-20261228`, 10-run Scenario I rerun + 10 webhook ablation runs):**
   1. **Speed flips once polling bias is removed:** Imperative-watch recovers **1.3–2.0 s faster** on the 3 in-place mutations (`Holm p = 0.0005`, `Cliff's δ = -1.00`, confirmed at sub-second watch precision `0.55–0.58 s` vs `1.84–2.43 s`), and ties on Deployment deletion (`p = 0.6753`).
   2. **Coverage on manifest evolution:** When a declared non-selector label (`app.kubernetes.io/part-of`) drifts without editing checker code, GitOps heals **5/5** in the complete paired rerun `apples-edge-20261228` (`2.76 s` confirmed / `1.93 s` watch; consistent with `4/4` valid in `apples-live-20261218`), while imperative-watch misses **0/5** (`right-censored >300 s`).
-  3. **Causal rollback ablation:** Even with an instant GitHub webhook (`POST /api/webhook`, HTTP 200 in `0.095 s`), GitOps rollback takes `24.35 s` vs `1.32 s` imperative. Removing `argocd.argoproj.io/sync-wave` on an identical 26-object twin branch cuts GitOps rollback to **`9.29 s` (`-15.06 s`, `-61.8%`, exact Mann–Whitney `p = 0.0079`)**, matching ArgoCD's built-in `delayBetweenSyncWaves` (`controller/sync.go:517–529`, 5 wave transitions × 2 s `time.Sleep` = 10 s default delay plus ~5 s total inter-wave health verification).
+  3. **Causal rollback ablation:** Even with an instant GitHub webhook (`POST /api/webhook`, HTTP 200 in `0.095 s`), GitOps rollback takes `24.35 s` vs `1.32 s` imperative. Removing `argocd.argoproj.io/sync-wave` on an identical 26-object twin branch cuts GitOps rollback to **`9.29 s` (`-15.06 s`, `-61.8%`, exact Mann–Whitney `p = 0.0079`)**, matching ArgoCD's built-in `delayBetweenSyncWaves` (`controller/sync.go:517–529`, 4 wave transitions × 2 s `time.Sleep` = 8 s before wave `3` `Deployment/invenio-web` plus ~7 s per-wave reconciliation/health checks; 5 transitions = 10 s for a full `-1..4` sync).
 
 ---
 
@@ -105,7 +105,7 @@ sequenceDiagram
 ### Flow B: Manifest-Evolution Coverage Cell (Scenario I: 10 runs, `n=5` pairs)
 
 1. **Pre-check (`runner.py:123-150`):** Confirms `app.kubernetes.io/part-of: invenio-rdm` is present on `Deployment/invenio-web` and is NOT in `spec.selector.matchLabels`.
-2. **Observer setup:** Harness launches `observer.py` with `--include-label app.kubernetes.io/part-of` ([`observer.py:233-247`](../../experiments/live/apples/observer.py#L233-L247)). `checker.py` does **not** receive this flag (it stays blind to scenario identity).
+2. **Observer setup:** Harness launches `observer.py` unconditionally with `--include-label app.kubernetes.io/part-of` across **all** matrix cells ([`runner.py:252-253`](../../experiments/live/apples/runner.py#L252-L253), [`observer.py:233-247`](../../experiments/live/apples/observer.py#L233-L247)) so the observer stays scenario-blind. `checker.py` does **not** receive this flag.
 3. **Injection (`scenarios.py:649-691`):** `kubectl patch Deployment/invenio-web` overwrites `app.kubernetes.io/part-of` to `"invenio-rdm-coverage-<run_id>"`.
 4. **Divergent outcome:**
    - **GitOps:** ArgoCD's `CompareAppState` diffs full YAML → detects label mismatch → `selfHeal` restores `"invenio-rdm"` in **`1.931 s` watch / `2.756 s` confirmed** (**5/5** in complete rerun `apples-edge-20261228`; consistent with **4/4 valid** in `apples-live-20261218`, where 1 cell timed out on `metrics-server` pre-injection).
@@ -127,12 +127,12 @@ sequenceDiagram
 
 1. **Endpoint derivation ([`observer.py:50-153`](../../experiments/live/apples/observer.py#L50-L153)):**
    - `t_obs`: earliest event at or after `t0` with `match == False`.
-   - `t_r`: `finished_mono` of the **2nd** consecutive `sample` event with `match == True` after `t_obs` (eliminating transient single-read flicker).
+   - `t_r` (`recovery_seconds` in `reporting.py:159`): `first_mono` (`finished_mono` of the **1st** of two consecutive `sample` events with `match == True` after `t_obs`, eliminating transient single-read flicker; the 2nd sample is stored separately as `recovery_confirm_seconds`).
    - `t_r_watch`: earliest `watch` event with `match == True` between `t_obs` and `t_r` (sub-second precision).
    - If not confirmed by `t0 + 300 s`: recorded as `right-censored` (never imputed as 0 or 300 in medians).
 2. **Statistical tests ([`stats.py:38-208`](../../experiments/analysis/stats.py#L38-L208), [`analyze_apples_paired.py:53-132`](../../experiments/analysis/analyze_apples_paired.py#L53-L132)):**
    - For each paired block `(scenario, rep)`, compute `diff = imperative - gitops` (negative = imperative faster).
-   - **Exact Wilcoxon signed-rank** (`wilcoxon_signed_rank` with exact sign-flip enumeration for $n \le 20$) → minimum two-sided $p$ for $n=15$ is $2 / 2^{15} = 0.000061035$.
+   - **Exact Wilcoxon signed-rank** (`wilcoxon_signed_rank` with exact sign-flip enumeration for $n \le 16$ in `stats.py:110`) → minimum two-sided $p$ for $n=15$ is $2 / 2^{15} = 0.000061035$.
    - **Holm-Bonferroni** across the 8 primary comparisons (4 core scenarios × 2 metrics `t_obs`, `t_r`) → $8 \times 0.000061035 \approx \mathbf{0.0005}$.
    - **Cliff's $\delta$** + 2,000-resample paired bootstrap 95% CI (seed `20261218`).
 
