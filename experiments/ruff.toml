@@ -1,6 +1,6 @@
 target-version = "py39"
 line-length = 100
-exclude = ["analysis/outputs", "evidence-local"]
+exclude = ["evidence-local"]
 
 [lint]
 select = [
@@ -32,4 +32,3 @@ ignore = [
 
 [lint.per-file-ignores]
 "tests/*" = ["ARG001", "ARG002", "ARG005"]  # test doubles keep callback signatures
-"sensitivity/test_*.py" = ["ARG001", "ARG005"]  # fake analyzer keeps callback signatures

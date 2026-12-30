@@ -1,7 +1,7 @@
 # Skripsi Makefile
 # Supports local compilation (requires texlive) and Docker compilation
 
-.PHONY: help proposal skripsi skripsi-diagrams presentation presentation-diagrams presentation-skripsi presentation-skripsi-diagrams clean clean-proposal clean-skripsi clean-presentation clean-presentation-skripsi proposal-docker skripsi-docker presentation-docker presentation-diagrams-docker presentation-skripsi-docker presentation-skripsi-diagrams-docker shell test-experiments lint-experiments coverage-experiments check-experiments thesis-style
+.PHONY: help proposal skripsi presentation presentation-diagrams presentation-skripsi presentation-skripsi-diagrams clean clean-proposal clean-skripsi clean-presentation clean-presentation-skripsi proposal-docker skripsi-docker presentation-docker presentation-diagrams-docker presentation-skripsi-docker presentation-skripsi-diagrams-docker shell test-experiments lint-experiments coverage-experiments check-experiments thesis-style
 
 help:
 	@echo "Skripsi - Build Options"
@@ -10,7 +10,6 @@ help:
 	@echo "Local Compilation (requires texlive):"
 	@echo "  make proposal          - Compile content/proposal/main.tex"
 	@echo "  make skripsi           - Compile content/skripsi/main.tex"
-	@echo "  make skripsi-diagrams  - Render skripsi diagrams from local Mermaid sources (requires mmdc 11.15+ and Chrome)"
 	@echo "  make presentation      - Compile diagrams then presentation/proposal/main.tex (xelatex)"
 	@echo "  make presentation-skripsi - Compile diagrams then presentation/skripsi/main.tex (xelatex)"
 	@echo "  make presentation-diagrams - Compile only presentation diagrams"
@@ -43,9 +42,6 @@ skripsi:
 		pdflatex -interaction=nonstopmode main.tex && \
 		pdflatex -interaction=nonstopmode main.tex && \
 		pdflatex -interaction=nonstopmode main.tex
-
-skripsi-diagrams:
-	cd content/skripsi/diagrams/src && ./render.sh
 
 presentation-diagrams:
 	cd presentation/proposal/diagrams && \
