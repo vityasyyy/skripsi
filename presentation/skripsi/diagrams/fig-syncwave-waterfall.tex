@@ -14,8 +14,8 @@
 \def\bx{3.25}
 \def\bsc{0.35}
 
-\node[anchor=west, font=\fontsize{8.8}{10.2}\selectfont\bfseries, text=ugmblue]
-  at (0.05, 4.92) {Dekomposisi median \textit{rollback} dan seluruh 10 percobaan \textit{webhook} (ON vs. OFF)};
+\node[anchor=west, font=\fontsize{9.6}{11.0}\selectfont\bfseries, text=ugmblue]
+  at (0.05, 4.96) {Dekomposisi median \textit{rollback} dan seluruh 10 percobaan \textit{webhook} (ON vs. OFF)};
 
 % Axes
 \draw[cMuted!60, line width=0.6pt] (\bx, 0.65) -- (\bx, 4.35);
@@ -24,66 +24,66 @@
   \pgfmathsetmacro{\xx}{\bx + \s * \bsc}
   \draw[cMuted!18, line width=0.4pt] (\xx, 0.65) -- (\xx, 4.30);
   \draw[cMuted!50, line width=0.4pt] (\xx, 0.65) -- (\xx, 0.54);
-  \node[anchor=north, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at (\xx, 0.50) {\s};
+  \node[anchor=north, font=\fontsize{8.0}{9.2}\selectfont, text=cMuted] at (\xx, 0.50) {\s};
 }
 
-% Inline color key (spaced cleanly)
-\fill[cSlate!65] (3.25, 4.46) rectangle (3.50, 4.65);
-\node[anchor=west, font=\fontsize{6.8}{7.8}\selectfont] at (3.56, 4.555) {\texttt{git push}};
-\fill[ugmyellow!95!black] (5.00, 4.46) rectangle (5.25, 4.65);
-\node[anchor=west, font=\fontsize{6.8}{7.8}\selectfont] at (5.31, 4.555) {WH 200};
-\fill[cTeal!82] (6.70, 4.46) rectangle (6.95, 4.65);
-\node[anchor=west, font=\fontsize{6.8}{7.8}\selectfont] at (7.01, 4.555) {Repo/diff (\textit{wave} OFF)};
-\fill[cOrange!88] (9.75, 4.46) rectangle (10.00, 4.65);
-\node[anchor=west, font=\fontsize{6.8}{7.8}\selectfont] at (10.06, 4.555) {\texttt{Sleep} 4$\times$2 dtk};
-\fill[cBlue!85] (12.05, 4.46) rectangle (12.30, 4.65);
-\node[anchor=west, font=\fontsize{6.8}{7.8}\selectfont] at (12.36, 4.555) {Cek tahap};
+% Inline color key (spaced cleanly, legible at slide scale)
+\fill[cSlate!65] (1.60, 4.46) rectangle (1.90, 4.67);
+\node[anchor=west, font=\fontsize{7.8}{9.0}\selectfont] at (1.98, 4.565) {\texttt{git push}};
+\fill[ugmyellow!95!black] (3.70, 4.46) rectangle (4.00, 4.67);
+\node[anchor=west, font=\fontsize{7.8}{9.0}\selectfont] at (4.08, 4.565) {WH 200};
+\fill[cTeal!82] (5.60, 4.46) rectangle (5.90, 4.67);
+\node[anchor=west, font=\fontsize{7.8}{9.0}\selectfont] at (5.98, 4.565) {Repo/diff (\textit{wave} OFF)};
+\fill[cOrange!88] (9.10, 4.46) rectangle (9.40, 4.67);
+\node[anchor=west, font=\fontsize{7.8}{9.0}\selectfont] at (9.48, 4.565) {\texttt{Sleep} 4$\times$2 dtk};
+\fill[cBlue!85] (11.80, 4.46) rectangle (12.10, 4.67);
+\node[anchor=west, font=\fontsize{7.8}{9.0}\selectfont] at (12.18, 4.565) {Cek tahap};
 
 % Row 1: Wave ON stacked decomposition (total = 24.350)
-\node[anchor=east, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=cBlue] at ({\bx-0.15}, 3.74) {\textit{Wave} ON (\texttt{-1..4})};
-\node[anchor=east, font=\fontsize{6.8}{8}\selectfont, text=cMuted] at ({\bx-0.15}, 3.46) {5/5 rep (med 24,35 dtk)};
+\node[anchor=east, font=\fontsize{8.8}{10.2}\selectfont\bfseries, text=cBlue] at ({\bx-0.15}, 3.76) {\textit{Wave} ON (\texttt{-1..4})};
+\node[anchor=east, font=\fontsize{7.5}{8.8}\selectfont, text=cMuted] at ({\bx-0.15}, 3.45) {5/5 rep (med 24,35 dtk)};
 \fill[cSlate!65] (\bx, 3.40) rectangle ({\bx + 2.030*\bsc}, 3.92);
 \fill[ugmyellow!95!black] ({\bx + 2.030*\bsc}, 3.40) rectangle ({\bx + 2.125*\bsc}, 3.92);
 \fill[cTeal!82] ({\bx + 2.125*\bsc}, 3.40) rectangle ({\bx + 9.435*\bsc}, 3.92);
-\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\bx + 5.78*\bsc}, 3.66) {$\sim$7,3 dtk};
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries, text=white] at ({\bx + 5.78*\bsc}, 3.66) {$\sim$7,3 dtk};
 \fill[cOrange!88] ({\bx + 9.435*\bsc}, 3.40) rectangle ({\bx + 17.435*\bsc}, 3.92);
-\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\bx + 13.435*\bsc}, 3.66) {8,0 dtk};
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries, text=white] at ({\bx + 13.435*\bsc}, 3.66) {8,0 dtk};
 \fill[cBlue!85] ({\bx + 17.435*\bsc}, 3.40) rectangle ({\bx + 24.350*\bsc}, 3.92);
-\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\bx + 20.89*\bsc}, 3.66) {$\sim$6,9 dtk};
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries, text=white] at ({\bx + 20.89*\bsc}, 3.66) {$\sim$6,9 dtk};
 % Per-rep dots cleanly below ON bar
 \foreach \v in {20.117, 22.958, 24.350, 25.119, 25.880}{
-  \fill[cBlue!95] ({\bx + \v*\bsc}, 3.12) circle (2.3pt);
+  \fill[cBlue!95] ({\bx + \v*\bsc}, 3.12) circle (2.5pt);
 }
 \draw[cBlue!50, line width=0.8pt] ({\bx + 20.117*\bsc}, 3.12) -- ({\bx + 25.880*\bsc}, 3.12);
-\node[anchor=west, font=\fontsize{7.2}{8.4}\selectfont, text=cBlue] at ({\bx + 25.880*\bsc + 0.14}, 3.12) {r1-r5};
+\node[anchor=west, font=\fontsize{7.8}{9.0}\selectfont, text=cBlue] at ({\bx + 25.880*\bsc + 0.14}, 3.12) {r1-r5};
 
 % Difference bracket cleanly in open band between ON dots and OFF bar
 \draw[cOrange, <->, line width=1.0pt] ({\bx + 9.294*\bsc}, 2.66) -- ({\bx + 24.350*\bsc}, 2.66);
 \draw[cOrange!45, dotted, line width=0.6pt] ({\bx + 9.294*\bsc}, 2.30) -- ({\bx + 9.294*\bsc}, 2.66);
 \draw[cOrange!45, dotted, line width=0.6pt] ({\bx + 24.350*\bsc}, 2.66) -- ({\bx + 24.350*\bsc}, 3.40);
-\node[font=\fontsize{7.2}{8.2}\selectfont\bfseries, text=cOrange, fill=white, inner sep=2pt]
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries, text=cOrange, fill=white, inner sep=2pt]
   at ({\bx + 16.82*\bsc}, 2.66) {$-15{,}06$ dtk ($-61{,}8\%$; $p=0{,}0079$)};
 
 % Row 2: Wave OFF stacked decomposition (total = 9.294)
-\node[anchor=east, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=cTeal] at ({\bx-0.15}, 2.12) {\textit{Wave} OFF (ablasi)};
-\node[anchor=east, font=\fontsize{6.8}{8}\selectfont, text=cMuted] at ({\bx-0.15}, 1.84) {5/5 rep (med 9,29 dtk)};
+\node[anchor=east, font=\fontsize{8.8}{10.2}\selectfont\bfseries, text=cTeal] at ({\bx-0.15}, 2.14) {\textit{Wave} OFF (ablasi)};
+\node[anchor=east, font=\fontsize{7.5}{8.8}\selectfont, text=cMuted] at ({\bx-0.15}, 1.83) {5/5 rep (med 9,29 dtk)};
 \fill[cSlate!65] (\bx, 1.78) rectangle ({\bx + 1.892*\bsc}, 2.30);
 \fill[ugmyellow!95!black] ({\bx + 1.892*\bsc}, 1.78) rectangle ({\bx + 1.984*\bsc}, 2.30);
 \fill[cTeal!82] ({\bx + 1.984*\bsc}, 1.78) rectangle ({\bx + 9.294*\bsc}, 2.30);
-\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\bx + 5.64*\bsc}, 2.04) {7,31 dtk};
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries, text=white] at ({\bx + 5.64*\bsc}, 2.04) {7,31 dtk};
 % Per-rep dots below OFF bar
 \foreach \v in {8.597, 8.864, 9.294, 9.431, 14.084}{
-  \fill[cTeal!95] ({\bx + \v*\bsc}, 1.50) circle (2.3pt);
+  \fill[cTeal!95] ({\bx + \v*\bsc}, 1.50) circle (2.5pt);
 }
 \draw[cTeal!50, line width=0.8pt] ({\bx + 8.597*\bsc}, 1.50) -- ({\bx + 14.084*\bsc}, 1.50);
-\node[anchor=west, font=\fontsize{7.2}{8.4}\selectfont, text=cTeal] at ({\bx + 14.084*\bsc + 0.14}, 1.50) {r1-r5 (med 9,29)};
+\node[anchor=west, font=\fontsize{7.8}{9.0}\selectfont, text=cTeal] at ({\bx + 14.084*\bsc + 0.14}, 1.50) {r1-r5 (med 9,29)};
 
 % Row 3: Imperative direct apply reference (1.323)
-\node[anchor=east, font=\fontsize{8.2}{9.6}\selectfont\bfseries, text=cSlate] at ({\bx-0.15}, 1.00) {Imperatif-\textit{watch}};
+\node[anchor=east, font=\fontsize{8.8}{10.2}\selectfont\bfseries, text=cSlate] at ({\bx-0.15}, 1.00) {Imperatif-\textit{watch}};
 \fill[cSlate!80] (\bx, 0.80) rectangle ({\bx + 1.323*\bsc}, 1.22);
-\node[anchor=west, font=\fontsize{7.4}{8.5}\selectfont\bfseries, text=cSlate] at ({\bx + 1.323*\bsc + 0.14}, 1.01) {1,32 dtk (\textit{watch} 0,34 dtk; tanpa validasi dependensi)};
+\node[anchor=west, font=\fontsize{8.0}{9.2}\selectfont\bfseries, text=cSlate] at ({\bx + 1.323*\bsc + 0.14}, 1.01) {1,32 dtk (\textit{watch} 0,34 dtk; tanpa validasi dependensi)};
 
-\node[anchor=north, font=\fontsize{7.4}{8.6}\selectfont, text=cMuted] at (8.00, 0.10)
+\node[anchor=north, font=\fontsize{8.0}{9.2}\selectfont, text=cMuted] at (8.00, 0.10)
   {Durasi \textit{rollback} $t_H - t_{0,H}$ (detik; titik menunjukkan nilai tiap percobaan r1-r5)};
 
 \end{tikzpicture}

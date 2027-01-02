@@ -61,7 +61,7 @@
 \setbeamerfont{itemize/enumerate body}{size=\fontsize{9.6pt}{12.0}\selectfont,family=\gamasans}
 \setbeamerfont{itemize/enumerate subbody}{size=\fontsize{8.8pt}{11.0}\selectfont,family=\gamasans}
 
-\title{\texorpdfstring{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}{Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}}
+\title{\texorpdfstring{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 Perbandingan Terkontrol Prosedur Imperatif dan GitOps\\dalam Menghadapi Penyimpangan Konfigurasi\\pada Klaster Kubernetes}{Perbandingan Terkontrol Prosedur Imperatif dan GitOps dalam Menghadapi Penyimpangan Konfigurasi pada Klaster Kubernetes}}
 \subtitle{Sidang Skripsi}
 \author{Muhammad Argya Vityasy\texorpdfstring{\quad}{, }NIM 23/522547/PA/22475\texorpdfstring{\\}{, }%
 Pembimbing: Dr.techn. Guntur Budi Herwanto, S.Kom., M.Cs.}
@@ -88,7 +88,7 @@ Pembimbing: Dr.techn. Guntur Budi Herwanto, S.Kom., M.Cs.}
     \node[anchor=north west, draw=#1!60, fill=#1!5, rounded corners=2.5pt, line width=0.75pt,
           text width=2.90cm, minimum height=1.36cm, inner sep=5pt, align=left] at (0,0) {%
       {\fontsize{11.0}{12.5}\selectfont\bfseries\color{#1}#2}\par\vspace{2.5pt}
-      {\fontsize{6.8}{8.5}\selectfont\color{imperativegray}#3}};
+      {\fontsize{6.8}{8.5}\selectfont\color{imperativegray}#3\par}};
   \end{tikzpicture}%
 }
 \newcommand{\babslide}[3]{%
@@ -109,7 +109,7 @@ Pembimbing: Dr.techn. Guntur Budi Herwanto, S.Kom., M.Cs.}
     \draw [ugmyellow, line width=2.2pt] (current page.south west) +(1.2, 3.85) -- +(3.2, 3.85);
     \draw (current page.south west) +(1.2, 3.45) node[anchor=north west] {%
       \begin{minipage}[t]{10.2cm}\raggedright
-      {\fontsize{11.5pt}{14.5pt}\selectfont\gamasans\color{imperativegray}#3}
+      {\fontsize{11.5pt}{14.5pt}\selectfont\gamasans\color{imperativegray}#3\par}
       \end{minipage}};
     \draw (current page.south west) +(1.35, 0.67) node[anchor=north west] {%
       \usebeamerfont{section page ugmtagline}\usebeamercolor[fg]{section page ugmtagline}LOCALLY ROOTED, GLOBALLY RESPECTED};
@@ -168,13 +168,13 @@ Pembimbing: Dr.techn. Guntur Budi Herwanto, S.Kom., M.Cs.}
 % =============================================
 % S02. Roadmap Strip
 % =============================================
-\begin{frame}{Peta alur penelitian dari prinsip dasar ke bukti kausal}
+\begin{frame}{Peta alur penelitian menuju bukti kausal}
   \vspace{0.04cm}
   {\centering
   \begin{tikzpicture}[x=1cm,y=1cm]
     \foreach \num/\bab/\ttl/\desc/\sl/\xx/\col in {
       1/{Bab I}/{Pendahuluan}/{Drift, kerapuhan K8s, \& rumusan masalah}/{S03\ndash S07}/0.00/ugmblue,
-      2/{Bab II}/{Tinjauan Pustaka}/{Loop K8s, kode ArgoCD, \& celah riset}/{S08\ndash S12}/2.78/gitopsblue,
+      2/{Bab II}/{Tinjauan Pustaka}/{Loop K8s, \mbox{ArgoCD}, \& celah riset}/{S08\ndash S12}/2.78/gitopsblue,
       3/{Bab III}/{Metode}/{Bias \textit{polling} ke \textit{watch}, 6 skenario, \& kode}/{S13\ndash S19}/5.56/imperativegray,
       4/{Bab IV}/{Hasil \& Analisis}/{Evolusi 5/5 vs 0/5, kecepatan, \& ablasi}/{S20\ndash S28}/8.34/recoveryorange,
       5/{Bab V}/{Kesimpulan}/{Temuan, saran, kode, \& referensi}/{S29\ndash S32}/11.12/okgreen%
@@ -254,30 +254,30 @@ Pembimbing: Dr.techn. Guntur Budi Herwanto, S.Kom., M.Cs.}
   \begin{center}
   \begin{tikzpicture}[x=1cm,y=1cm]
     \node[anchor=north west, draw=imperativegray!70, fill=imperativegray!4, rounded corners=3pt,
-          line width=0.8pt, inner sep=6pt, text width=6.12cm, minimum height=2.15cm, align=left] (b1) at (0.0, 4.10) {%
-      {\fontsize{8.8}{10.2}\selectfont\bfseries\color{imperativegray}Prosedur imperatif (\texttt{kubectl} / skrip)}\\[3pt]
-      {\fontsize{7.2}{9.0}\selectfont\color{black!86}%
-        $\bullet$ Langsung dan ringan tanpa komponen di dalam klaster.\\[2pt]
-        $\bullet$ Aturan cek dirawat manual; pada 24.132 diskusi Ansible (dari 59.157) \& 20 wawancara: \textit{maintenance} = 750, drift = 5 wawancara.}};
+          line width=0.8pt, inner sep=6.5pt, text width=6.12cm, minimum height=1.88cm, align=left] (b1) at (0.0, 4.10) {%
+      {\fontsize{8.8}{10.2}\selectfont\bfseries\color{imperativegray}Prosedur imperatif (\texttt{kubectl} / skrip)}\\[3.5pt]
+      {\fontsize{7.4}{9.4}\selectfont\color{black!86}%
+        $\bullet$ Langsung dan ringan tanpa komponen di dalam klaster.\\[2.5pt]
+        $\bullet$ Aturan cek dirawat manual; pada 24.132 diskusi Ansible (dari 59.157) \& 20 wawancara: \mbox{\textit{maintenance}} = 750, drift = 5 wawancara.\par}};
 
     \node[anchor=north west, draw=gitopsblue!75, fill=gitopsblue!4, rounded corners=3pt,
-          line width=0.8pt, inner sep=6pt, text width=6.12cm, minimum height=2.15cm, align=left] (b2) at (7.10, 4.10) {%
-      {\fontsize{8.8}{10.2}\selectfont\bfseries\color{gitopsblue}Rekonsiliasi deklaratif (GitOps)}\\[3pt]
-      {\fontsize{7.2}{9.0}\selectfont\color{black!86}%
-        $\bullet$ Agen kontinu menyelaraskan seluruh deklarasi di Git.\\[2pt]
-        $\bullet$ Menambah beban \textit{control plane}, memori, dan kompleksitas orkestrasi (Kagganti Nataraja, 2025; Matubber, 2025).}};
+          line width=0.8pt, inner sep=6.5pt, text width=6.12cm, minimum height=1.88cm, align=left] (b2) at (7.10, 4.10) {%
+      {\fontsize{8.8}{10.2}\selectfont\bfseries\color{gitopsblue}Rekonsiliasi deklaratif (GitOps)}\\[3.5pt]
+      {\fontsize{7.4}{9.4}\selectfont\color{black!86}%
+        $\bullet$ Agen kontinu menyelaraskan seluruh deklarasi di Git.\\[2.5pt]
+        $\bullet$ Menambah beban \textit{control plane}, memori, dan kompleksitas orkestrasi (Kagganti Nataraja, 2025; Matubber, 2025).\par}};
 
     \node[anchor=north west, draw=ugmblue!80, fill=ugmblue!5, rounded corners=3pt,
-          line width=0.9pt, inner sep=6pt, text width=8.55cm, minimum height=1.22cm, align=left] (b3) at ($(b1.south west)+(0,-0.42)$) {%
-      {\fontsize{8.3}{9.6}\selectfont\bfseries\color{ugmblue}Rumusan masalah}\\[2pt]
-      {\fontsize{7.2}{8.9}\selectfont\color{black!88}%
-        Begitu pemicu berbasis kejadian disetarakan, bagaimana perbedaan cakupan evolusi manifest, waktu pemulihan, dan penyebab mekanis \textit{rollback} multi-service antara imperatif-\textit{watch} dan ArgoCD v2.12.0?}};
+          line width=0.9pt, inner sep=6.5pt, text width=8.55cm, minimum height=1.22cm, align=left] (b3) at ($(b1.south west)+(0,-0.42)$) {%
+      {\fontsize{8.3}{9.6}\selectfont\bfseries\color{ugmblue}Rumusan masalah}\\[2.5pt]
+      {\fontsize{7.3}{9.2}\selectfont\color{black!88}%
+        Begitu pemicu berbasis kejadian disetarakan, bagaimana perbedaan cakupan evolusi manifest, waktu pemulihan, dan penyebab mekanis \textit{rollback} multi-service antara imperatif-\textit{watch} dan ArgoCD v2.12.0?\par}};
 
     \node[anchor=north east, draw=recoveryorange!70, fill=recoveryorange!4, rounded corners=3pt,
-          line width=0.8pt, inner sep=6pt, text width=4.05cm, minimum height=1.22cm, align=left] (b4) at ($(b2.south east)+(0,-0.42)$) {%
-      {\fontsize{8.3}{9.6}\selectfont\bfseries\color{recoveryorange}Batasan utama}\\[2pt]
-      {\fontsize{7.0}{8.8}\selectfont\color{black!88}%
-        1 klaster RKE2 3 node, 1 \textit{stack} InvenioRDM (26 objek), ArgoCD saja; tanpa audit API/TCO.}};
+          line width=0.8pt, inner sep=6.5pt, text width=4.05cm, minimum height=1.22cm, align=left] (b4) at ($(b2.south east)+(0,-0.42)$) {%
+      {\fontsize{8.3}{9.6}\selectfont\bfseries\color{recoveryorange}Batasan utama}\\[2.5pt]
+      {\fontsize{7.1}{9.1}\selectfont\color{black!88}%
+        1 klaster RKE2 3 node, 1 \textit{stack} InvenioRDM (26 objek), ArgoCD saja; tanpa audit API/TCO.\par}};
   \end{tikzpicture}
   \end{center}
   \src{Bab I \S1.2\ndash \S1.3; Carreira et al. (2026), EASE 2026 (\texttt{arXiv:2504.08678v4}, hlm. 2\ndash 5); D'Amore (2021).}
@@ -428,7 +428,7 @@ func delayBetweenSyncWaves(phase common.SyncPhase, wave int, finalWave bool) err
     \fullslidediagram[0.50\textheight]{fig-polling-evolution.pdf}
   \end{center}
   {\fontsize{8.6}{10.6}\selectfont
-  \textbf{Keputusan desain:} eksperimen utama membuang \textit{polling} berkala pada kedua metode dan memakai pemicu \textit{watch-only} (data pendahuluan tidak digabung ke Bab IV).}
+  \textbf{Keputusan desain:} eksperimen utama membuang \textit{polling} berkala pada kedua metode dan memakai pemicu \textit{watch-only} (data pendahuluan tidak digabung ke Bab IV).\par}
   \src{Bab III \S3.1, Bab IV \S4.5, Lampiran A (\texttt{formal-20261029}: 210 sel + 1 \textit{retry}, 4 eksklusi; \texttt{matched1s-20261127b}: 1 gagal status).}
 \end{frame}
 
@@ -441,13 +441,12 @@ func delayBetweenSyncWaves(phase common.SyncPhase, wave int, finalWave bool) err
     \centering
     \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{fig-fairness.pdf}
     \column{0.43\textwidth}
-    {\fontsize{8.6}{10.8}\selectfont
-    \textbf{Tiga dimensi evaluasi:}
-    \begin{enumerate}\setlength{\itemsep}{3pt}
+    \textbf{\fontsize{8.6}{10.8}\selectfont Tiga dimensi evaluasi:}
+    \begin{enumerate}\setlength{\itemsep}{3pt}\setlength{\topsep}{3pt}\fontsize{8.6}{10.8}\selectfont
       \item \textbf{Cakupan evolusi:} label baru di luar \textit{allowlist}.
       \item \textbf{Waktu \textit{watch-only}:} $t_{\text{obs}}$, $t_s/t_a$, $t_{r,\text{watch}}$, $t_r$.
       \item \textbf{\textit{Rollback} multi-service:} ablasi \textit{webhook} \& \textit{sync-wave}.
-    \end{enumerate}}
+    \end{enumerate}
     \vspace{0.08cm}
     {\fontsize{6.8}{8.0}\selectfont\color{mutedgray}\texttt{declaration.py:100--108}}
 \begin{lstlisting}[language=Python]
@@ -492,9 +491,9 @@ if len(resources) != 4:
       "exactly four contract resources")
 \end{lstlisting}
     \vspace{0.03cm}
-    {\fontsize{7.5}{9.3}\selectfont\color{imperativegray}\textbf{Di luar kontrak:} \texttt{metadata.labels} (mis. \texttt{part-of}) tak pernah dicek tanpa mengubah kode.}
+    {\fontsize{7.5}{9.3}\selectfont\color{imperativegray}\textbf{Di luar kontrak:} \texttt{metadata.labels} (mis. \texttt{part-of}) tak pernah dicek tanpa mengubah kode.\par}
   \end{columns}
-  \src{4 objek kontrak: \texttt{Deployment} web (\textit{image}, CPU/mem), \texttt{ConfigMap} (\texttt{/data/*}), \texttt{SealedSecret} (anotasi), \texttt{Service} web (\texttt{type}, selektor, port).}
+  \src{4 objek kontrak: \texttt{Deployment} (\textit{image}, CPU/mem), \texttt{ConfigMap} (\texttt{/data/*}), \texttt{SealedSecret}, \& \texttt{Service} web.}
 \end{frame}
 
 % =============================================
@@ -541,7 +540,7 @@ if len(resources) != 4:
   \vspace{0.03cm}
   \begin{columns}[T,onlytextwidth]
     \column{0.51\textwidth}
-    {\fontsize{6.8}{8.0}\selectfont\color{mutedgray}\texttt{observer.py:89--95} \& \texttt{reporting.py:159--161}}
+    {\fontsize{6.8}{8.0}\selectfont\color{mutedgray}\texttt{observer.py:89--94} \& \texttt{reporting.py:159--160}}
 \begin{lstlisting}[language=Python]
 if event.get("match") is not True:
     continue
@@ -553,16 +552,15 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
 "recovery_watch_seconds": relative(recovery.get("watch_first_mono"), t0_mono),
 \end{lstlisting}
     \column{0.46\textwidth}
-    {\fontsize{8.0}{9.8}\selectfont
-    \textbf{Hipotesis ($n=15$ psg, $\alpha=0{,}05$):}
-    \begin{itemize}\setlength{\itemsep}{1.5pt}
+    \textbf{\fontsize{8.0}{9.8}\selectfont Hipotesis ($n=15$ psg, $\alpha=0{,}05$):}
+    \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}\fontsize{8.0}{9.8}\selectfont
       \item $H_{0,\text{obs}}$: med $\Delta(t_{\text{obs}}-t_0)=0$
       \item $H_{0,\text{rec}}$: med $\Delta(t_r-t_0)=0$
     \end{itemize}
-    \vspace{0.02cm}
-    \textbf{Metode statistik:} Wilcoxon eksak + Holm (8 uji), Cliff's $\delta$, 95\% CI \textit{bootstrap} 2.000 resampling; \textit{censored} $>$300 dtk tak diisi nol.}
+    \vspace{0.06cm}
+    {\fontsize{8.0}{9.8}\selectfont\textbf{Metode statistik:} Wilcoxon eksak + Holm (8 uji), Cliff's $\delta$, 95\% CI \textit{bootstrap} 2.000 resampling; \textit{censored} $>$300 dtk tak diisi nol.\par}
   \end{columns}
-  \src{Demsar (2006), JMLR; Garcia \& Herrera (2008), JMLR; Kitchenham \& Madeyski (2024), EMSE; Hesterberg (2015); Runeson \& Host (2009); Baltes \& Ralph (2022).}
+  \src{Demsar (2006), JMLR; Garc\'ia \& Herrera (2008), JMLR; Kitchenham \& Madeyski (2024), EMSE; Hesterberg (2015); Runeson \& H\"ost (2009); Baltes \& Ralph (2022).}
 \end{frame}
 
 % =============================================
@@ -628,7 +626,7 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
     D: Hapus Deploy & 1,17 (0,62) & 1,09 (0,53) & 0,08 / 0,21 & $-$0,09 [$-$0,22; +0,03] & 0,6753 & $-$0,35 \\
     E: Batas memori & 3,15 (2,08) & 1,10 (0,56) & 0,13 / 0,23 & $-$2,03 [$-$2,74; $-$1,50] & \textbf{0,0005} & \textbf{$-$1,00} \\
     \bottomrule
-  \end{tabularx}}
+  \end{tabularx}}\par
   \vspace{0.16cm}
   {\fontsize{7.8}{9.6}\selectfont\color{imperativegray}\textbf{Alasan mekanis:} pada B/C/E, ArgoCD melewati antrean \& diff penuh 26 objek; pada D, \texttt{DELETE} langsung menandai objek \textit{missing} di \texttt{LiveStateCache}.\par}
   \src{$\Delta =$ imperatif $-$ GitOps (detik, $n=15$, 2.000 \textit{bootstrap}); seluruh $t_{\text{obs}}$: med $\Delta\le 14$ ms (Holm $p$: B/D/E $=1{,}00$, C $=0{,}1279$).}
@@ -650,9 +648,9 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
 % =============================================
 \begin{frame}{Dekomposisi kausal \textit{rollback}: \textit{webhook} instan, jeda dari \texttt{Sleep}}
   \begin{center}
-    \fullslidediagram[0.47\textheight]{fig-syncwave-waterfall.pdf}
+    \fullslidediagram[0.50\textheight]{fig-syncwave-waterfall.pdf}
   \end{center}
-  \vspace{0.16cm}
+  \vspace{0.14cm}
   {\fontsize{8.0}{10.0}\selectfont
   \textbf{Kesimpulan diagnostik (bukan anjuran mematikan \textit{sync-wave}):} \textit{webhook} diterima HTTP 200 dalam \textbf{0,09\ndash 0,12 dtk}. Selisih $-$15,06 dtk berasal dari \textbf{4 transisi $\times$ 2 dtk = 8 dtk} \texttt{delayBetweenSyncWaves} + $\sim$6,9 dtk cek kesehatan tahap pendahulu.\par}
   \src{\texttt{webhook\_waves\_results.json} (ON: \textit{git push} 2,03, WH 0,095, pasca-WH 22,16 dtk) \& \texttt{webhook\_nowave\_results.json} (OFF: 1,89, 0,092, 7,31 dtk).}
@@ -661,7 +659,7 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
 % =============================================
 % S27. Resident Footprint Ranges
 % =============================================
-\begin{frame}{Beban latar eksploratif: ArgoCD $\sim$0,25 core CPU \& 675\ndash 688 MiB}
+\begin{frame}{Beban latar eksploratif: ArgoCD med. $\sim$0,25 core \& 675\ndash 688 MiB}
   \begin{center}
     \fullslidediagram[0.42\textheight]{fig-footprint-ranges.pdf}
   \end{center}
@@ -669,10 +667,10 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
     {\fontsize{7.9}{9.9}\selectfont
-    \textbf{Pemeriksa imperatif (\texttt{ps}, luar klaster, $n=70$):} median \textbf{0,050 dtk CPU/sel} (total 20,72 dtk) dan \textbf{26,7 MiB RSS} akhir (mulai 26,5 MiB).}
+    \textbf{Pemeriksa imperatif (\texttt{ps}, luar klaster, $n=70$):} median \textbf{0,050 dtk CPU/sel} (total 20,72 dtk) dan \textbf{26,7 MiB RSS} akhir (mulai 26,5 MiB).\par}
     \column{0.49\textwidth}
     {\fontsize{7.9}{9.9}\selectfont
-    \textbf{Catatan keterbandingan:} satuan Prometheus 30 dtk berbeda dari \texttt{ps} (eksploratif). Kenaikan \texttt{argocd\_app\_k8s\_request\_total}: 4.957 vs. 0 (bukan metrik \texttt{checker.py}).}
+    \textbf{Catatan keterbandingan:} satuan Prometheus 30 dtk berbeda dari \texttt{ps} (eksploratif). Kenaikan \texttt{argocd\_app\_k8s\_request\_total}: 4.957 vs. 0 (bukan metrik \texttt{checker.py}).\par}
   \end{columns}
   \src{\texttt{apples\_live\_costs.json} (ArgoCD tetap aktif di latar saat sel imperatif; tidak ada IQR tersimpan di JSON).}
 \end{frame}
@@ -690,7 +688,7 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
     Kecepatan mentah & Imp-\textit{watch} 1,3\ndash 2,0 dtk lebih cepat (B/C/E) & Jangan adopsi GitOps semata demi kecepatan \\
     Evolusi manifest & GitOps 5/5 otomatis vs. imperatif 0/5 & Pilih GitOps bila manifest rutin berkembang \\
     \textit{Rollback} terkelola & Hapus \textit{sync-wave} pangkas $-$15,1 dtk ($-$61,8\%) & Terima jeda demi urutan dependensi aman \\
-    Beban latar & Median $\sim$0,25 core CPU, 675\ndash 688 MiB RAM & Moderat di 3 node; imperatif cukup untuk objek stabil \\
+    Beban latar & Med. $\sim$0,25 core CPU; med. 675\ndash 688 MiB RAM & Moderat di 3 node; imperatif cukup untuk objek stabil \\
     \bottomrule
   \end{tabularx}}
   \vspace{0.26cm}
@@ -703,9 +701,9 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
       {Kesimpulan}/{$n=15$ psg (lantai Holm 0,0005); \textit{bootstrap} 2.000; \textit{censored} dipisah}/10.56/imperativegray%
     }{
       \node[anchor=north west, draw=\col!65, fill=\col!4, rounded corners=2.5pt,
-            line width=0.7pt, inner sep=6pt, text width=2.92cm, minimum height=1.60cm, align=left] at (\xx, 0.0) {%
+            line width=0.7pt, inner sep=6pt, text width=2.92cm, minimum height=1.45cm, align=left] at (\xx, 0.0) {%
         {\fontsize{7.8}{9.0}\selectfont\bfseries\color{\col}\ttl}\par\vspace{3pt}
-        {\fontsize{6.8}{8.7}\selectfont\color{black!85}\txt}};
+        {\fontsize{6.8}{8.7}\selectfont\color{black!85}\txt\par}};
     }
   \end{tikzpicture}\par}
   \src{Bab III \S3.8 \& Bab IV \S4.4; \textit{rollback digest} ditahan tetap untuk mengisolasi latensi \textit{control plane}.}
@@ -725,7 +723,7 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
     \kpi{okgreen}{5/5 vs. 0/5}{Evolusi otomatis (med 2,76; \textit{watch} 1,93 dtk)}\hspace{0.16cm}%
     \kpi{imperativegray}{$-$1,3\ndash 2,0 dtk}{Imp-\textit{watch} B/C/E ($p=0{,}0005$); D setara}\hspace{0.16cm}%
     \kpi{recoveryorange}{$-$15,06 dtk}{Hapus \textit{sync-wave} ($-$61,8\%, $p=0{,}0079$)}\hspace{0.16cm}%
-    \kpi{gitopsblue}{$\sim$0,25 core}{Beban latar (675\ndash 688 MiB RAM)}\par}
+    \kpi{gitopsblue}{$\sim$0,25 core}{Median latar (675\ndash 688 MiB RAM)}\par}
   \vspace{0.36cm}
   \begin{columns}[T,onlytextwidth]
     \column{0.48\textwidth}
@@ -754,7 +752,7 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
   {\centering
   \begin{tikzpicture}[x=1cm,y=1cm]
     \node[anchor=north west, draw=ugmblue!70, fill=ugmblue!4, rounded corners=2.5pt,
-          line width=0.8pt, inner sep=6pt, text width=4.00cm, minimum height=2.55cm, align=left] (c1) at (0.0, 4.10) {%
+          line width=0.8pt, inner sep=6pt, text width=4.00cm, minimum height=2.66cm, align=left] (c1) at (0.0, 4.10) {%
       {\fontsize{8.0}{9.4}\selectfont\bfseries\color{ugmblue}1. Repo \texttt{skripsi} (instrumen)}\\[4pt]
       {\fontsize{5.4}{7.5}\selectfont\color{black!88}%
         \texttt{python3 -m experiments}\\[-1pt]
@@ -762,10 +760,10 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
         \texttt{experiments/live/declaration.py}\\[2pt]
         \texttt{apples/\{runner, checker, observer,}\\[-1pt]
         \ \ \texttt{frozen, reporting\}.py}\\[3pt]
-        \textbf{88/88} unit test (\texttt{ruff}, \texttt{mypy}, 100\% cov.)}};
+        \textbf{88/88} unit test (\texttt{ruff}, \texttt{mypy}, 100\% cov.)\par}};
 
     \node[anchor=north west, draw=gitopsblue!75, fill=gitopsblue!4, rounded corners=2.5pt,
-          line width=0.8pt, inner sep=6pt, text width=4.00cm, minimum height=2.55cm, align=left] (c2) at (4.76, 4.10) {%
+          line width=0.8pt, inner sep=6pt, text width=4.00cm, minimum height=2.66cm, align=left] (c2) at (4.76, 4.10) {%
       {\fontsize{8.0}{9.4}\selectfont\bfseries\color{gitopsblue}2. ArgoCD v2.12.0 (\texttt{ec30a48})}\\[4pt]
       {\fontsize{5.4}{7.5}\selectfont\color{black!88}%
         \texttt{controller/cache/cache.go:563\ndash 573}\\[2pt]
@@ -773,10 +771,10 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
         \ \ \texttt{:391, :867, :1896}\\[2pt]
         \texttt{controller/state.go:394,452,678}\\[2pt]
         \texttt{controller/sync.go:317,517\ndash 529}\\[2pt]
-        \texttt{util/webhook/webhook.go:242,294\ndash 305}}};
+        \texttt{util/webhook/webhook.go:242,294\ndash 305}\par}};
 
     \node[anchor=north west, draw=okgreen!75, fill=okgreen!4, rounded corners=2.5pt,
-          line width=0.8pt, inner sep=6pt, text width=4.00cm, minimum height=2.55cm, align=left] (c3) at (9.52, 4.10) {%
+          line width=0.8pt, inner sep=6pt, text width=4.00cm, minimum height=2.66cm, align=left] (c3) at (9.52, 4.10) {%
       {\fontsize{8.0}{9.4}\selectfont\bfseries\color{okgreen}3. Bukti \& \texttt{SHA256SUMS}}\\[4pt]
       {\fontsize{5.4}{7.5}\selectfont\color{black!88}%
         \texttt{analysis-apples-20261218/}\\[1pt]
@@ -784,13 +782,13 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
         \ \ \texttt{webhook\_\{waves,nowave\}\_results.json}\\[3pt]
         \texttt{analysis-apples-20261228/}\\[1pt]
         \ \ \texttt{apples\_edge\_summary.json}\\[-1pt]
-        \ \ (evolusi I: 5/5 vs 0/5)}};
+        \ \ (evolusi I: 5/5 vs 0/5)\par}};
 
     \draw[->, >=Stealth, line width=1.0pt, draw=ugmblue] (c1.east) -- (c2.west);
     \draw[->, >=Stealth, line width=1.0pt, draw=gitopsblue] (c2.east) -- (c3.west);
 
     \node[anchor=north west, draw=imperativegray!65, fill=imperativegray!4, rounded corners=2.5pt,
-          line width=0.7pt, inner sep=6.5pt, text width=13.52cm, align=left] (bot) at ($(c1.south west)+(0,-0.34)$) {%
+          line width=0.7pt, inner sep=6.5pt, text width=13.45cm, align=left] (bot) at ($(c1.south west)+(0,-0.34)$) {%
       {\fontsize{7.8}{9.2}\selectfont\bfseries\color{imperativegray}Cabang \textit{frozen manifest} InvenioRDM (26 objek, \texttt{invenio-rdm-gitops})}\\[3pt]
       {\fontsize{6.0}{8.4}\selectfont\color{black!86}%
         \textbf{\textit{with\_waves}:} \texttt{exp/apparatus-no-hook-20261203} $\cdot$ rev \texttt{ab7fd096} $\cdot$ sha256 \texttt{804ac4fc0efaa94c298582210eea1475...}\\[2pt]
@@ -821,7 +819,7 @@ if position + 1 < len(eligible) and eligible[position + 1][1].get("match") is Tr
       \item D'Amore (2021, Politecnico di Torino); Kagganti Nataraja (2025, NCI).
       \item Matubber (2025, KTH); Pohjola (2025, Aalto).
       \item OpenGitOps v1.0.0; CNCF (2025); ArgoCD v2.12.0; InvenioRDM; K8s Docs; DORA (2026).
-      \item Demsar (2006) JMLR; Garcia \& Herrera (2008) JMLR; Kitchenham \& Madeyski (2024) EMSE; Hesterberg (2015); Runeson \& Host (2009); Baltes \& Ralph (2022).
+      \item Demsar (2006) JMLR; Garc\'ia \& Herrera (2008) JMLR; Kitchenham \& Madeyski (2024) EMSE; Hesterberg (2015); Runeson \& H\"ost (2009); Baltes \& Ralph (2022).
     \end{itemize}
   \end{columns}
   \vspace{0.34cm}
