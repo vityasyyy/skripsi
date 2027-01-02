@@ -1,0 +1,81 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% Palette extensions matching thesis
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cMuted}{HTML}{64748B}
+\definecolor{cBlue}{HTML}{1D4ED8}
+
+% Left panel: Top 10 of 15 defect categories (N=719, Table 3)
+% Max = 125 -> scale 4.6 cm / 125 = 0.0368 cm per defect
+\def\bx{3.65}
+\def\bsc{0.0365}
+
+\node[anchor=west, font=\fontsize{9.5}{11}\selectfont\bfseries, text=ugmblue]
+  at (0.05, 5.20) {10 kategori teratas dari 15 kategori (N = 719 cacat)};
+
+\draw[cMuted!55, line width=0.6pt] (\bx, 0.55) -- (\bx, 4.82);
+
+\foreach \lbl/\cnt/\y/\col in {
+  {Entity referencing}/125/4.52/cBlue,
+  {Unsatisfied dependency}/105/4.10/cBlue,
+  {Security}/92/3.68/cOrange,
+  {Data fields}/87/3.26/cSlate,
+  {Version incompatibility}/58/2.84/cSlate,
+  {Container provisioning}/52/2.42/cSlate,
+  {Custom resource}/46/2.00/cSlate,
+  {Conditional}/40/1.58/cSlate,
+  {Volume mounting}/30/1.16/cSlate,
+  {Probing}/22/0.74/cSlate%
+}{
+  \node[anchor=east, font=\fontsize{8.1}{9.5}\selectfont, text=black!88] at ({\bx - 0.14}, \y) {\lbl};
+  \fill[\col!82, rounded corners=1pt] (\bx, {\y - 0.14}) rectangle ({\bx + \cnt*\bsc}, {\y + 0.14});
+  \node[anchor=west, font=\fontsize{7.8}{9}\selectfont\bfseries, text=\col] at ({\bx + \cnt*\bsc + 0.10}, \y) {\cnt};
+}
+
+\node[anchor=west, font=\fontsize{7.1}{8.5}\selectfont, text=cMuted] at (0.05, 0.30)
+  {5 kategori sisanya: Namespaces (15), Incorrect Helming (13), Pod Scheduling (12), Property Annotation (12), Orphanism (10).};
+
+% Right panel: Consequences stacked vertical/horizontal summary (Table 5, N=719)
+\def\rx{9.20}
+\def\rw{5.55}
+
+\node[anchor=west, font=\fontsize{9.5}{11}\selectfont\bfseries, text=ugmblue]
+  at (\rx, 5.20) {Dampak operasional (N = 719)};
+
+% Stacked bar (total width rw = 4.60 cm)
+% Crash 161 (22.4%), InOp 194 (27.0%), Outage 178 (24.8%) => 533 (74.1%)
+% Silent CI 52 (7.2%), Lainnya 134 (18.6%)
+\pgfmathsetmacro{\wsev}{\rw * 533 / 719}
+\pgfmathsetmacro{\wsil}{\rw * 52 / 719}
+\pgfmathsetmacro{\woth}{\rw * 134 / 719}
+
+\fill[cOrange!88] (\rx, 4.10) rectangle ({\rx + \wsev}, 4.72);
+\node[font=\fontsize{8.4}{9.5}\selectfont\bfseries, text=white] at ({\rx + \wsev/2}, 4.41) {74,1\%};
+
+\fill[ugmyellow!90!black] ({\rx + \wsev}, 4.10) rectangle ({\rx + \wsev + \wsil}, 4.72);
+\fill[cSlate!35] ({\rx + \wsev + \wsil}, 4.10) rectangle ({\rx + \rw}, 4.72);
+\node[font=\fontsize{7.6}{8.5}\selectfont\bfseries, text=black!80] at ({\rx + \wsev + \wsil + \woth/2}, 4.41) {18,6\%};
+
+% Direct callout cards (clean, hairline border)
+\draw[cOrange!75, line width=0.8pt, rounded corners=2pt, fill=cOrange!5] (\rx, 2.78) rectangle ({\rx + \rw}, 3.84);
+\node[anchor=north west, font=\fontsize{8.8}{10.5}\selectfont\bfseries, text=cOrange] at ({\rx + 0.18}, 3.70) {533 cacat (74,1\%): dampak berat};
+\node[anchor=north west, font=\fontsize{7.1}{9.4}\selectfont, text=black!85] at ({\rx + 0.18}, 3.30)
+  {Crash: \textbf{161} \quad Incorrect Ops: \textbf{194} \quad Outage: \textbf{178}};
+
+\draw[ugmyellow!85!black, line width=0.8pt, rounded corners=2pt, fill=ugmyellow!10] (\rx, 1.62) rectangle ({\rx + \rw}, 2.60);
+\node[anchor=north west, font=\fontsize{8.8}{10.5}\selectfont\bfseries, text=ugmblue] at ({\rx + 0.18}, 2.46) {52 cacat (7,2\%): salah tapi diam};
+\node[anchor=north west, font=\fontsize{7.8}{10.0}\selectfont, text=black!85] at ({\rx + 0.18}, 2.06)
+  {Klaster tetap jalan tanpa \textit{crash/hang} (\textit{silent CI}).};
+
+\draw[cSlate!55, line width=0.7pt, rounded corners=2pt, fill=cSlate!4] (\rx, 0.55) rectangle ({\rx + \rw}, 1.44);
+\node[anchor=north west, font=\fontsize{8.4}{10.0}\selectfont\bfseries, text=cSlate] at ({\rx + 0.18}, 1.32) {134 lainnya (18,6\%)};
+\node[anchor=north west, font=\fontsize{6.8}{9.0}\selectfont, text=cMuted] at ({\rx + 0.18}, 0.96)
+  {Perf 35, DI 29, Hang 18, UR 16, IAG 15, CW 10, EUD 9, IR 2};
+
+\end{tikzpicture}
+\end{document}

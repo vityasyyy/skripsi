@@ -1,0 +1,94 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cMuted}{HTML}{64748B}
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+
+% Left panel: Rahman et al. (2023) Table 12 RQ2 SLI-KUBE (N=1,051; 2,039 manifests; 92 repos)
+% Max = 58.2% -> scale 4.5 cm / 60 = 0.075 cm per percent
+\def\bx{3.90}
+\def\bsc{0.066}
+
+\node[anchor=west, font=\fontsize{9.2}{10.8}\selectfont\bfseries, text=ugmblue]
+  at (0.0, 5.20) {Rahman et al. (2023), Tabel 12 (N = 1.051 kasus)};
+
+\draw[cMuted!55, line width=0.6pt] (\bx, 0.35) -- (\bx, 4.86);
+
+\foreach \lbl/\pct/\plbl/\cnt/\y/\col in {
+  {Insecure HTTP}/58.2/{58,2}/612/4.60/cOrange,
+  {Hard-coded secret}/20.8/{20,8}/219/4.20/cOrange,
+  {Tanpa \texttt{securityContext}}/7.9/{7,9}/83/3.80/cBlue,
+  {Tanpa resource limit}/7.6/{7,6}/80/3.40/cBlue,
+  {Capability misuse}/1.9/{1,9}/20/3.00/cSlate,
+  {Aktivasi \texttt{hostNetwork}}/1.3/{1,3}/14/2.60/cSlate,
+  {Privileged context}/1.0/{1,0}/10/2.20/cSlate,
+  {Aktivasi \texttt{hostPID}}/0.5/{0,5}/5/1.80/cSlate,
+  {Docker socket mount}/0.4/{0,4}/4/1.40/cSlate,
+  {Hak proses anak}/0.3/{0,3}/3/1.00/cSlate,
+  {Aktivasi \texttt{hostIPC}}/0.1/{0,1}/1/0.60/cSlate%
+}{
+  \node[anchor=east, font=\fontsize{7.9}{9.2}\selectfont, text=black!88] at ({\bx - 0.14}, \y) {\lbl};
+  \pgfmathsetmacro{\bw}{max(\pct*\bsc, 0.06)}
+  \fill[\col!82, rounded corners=0.8pt] (\bx, {\y - 0.125}) rectangle ({\bx + \bw}, {\y + 0.125});
+  \node[anchor=west, font=\fontsize{7.4}{8.8}\selectfont, text=black!80] at ({\bx + \bw + 0.09}, \y) {\textbf{\plbl\%} ({\cnt})};
+}
+
+% Right panel: Controller & Operator Reliability Bugs (Sieve + Acto)
+\def\rx{10.05}
+\def\rw{4.75}
+
+\node[anchor=west, font=\fontsize{9.2}{10.8}\selectfont\bfseries, text=ugmblue]
+  at (\rx, 5.20) {Bug pengendali Kubernetes};
+
+% Sieve card (Sun et al., OSDI 2022)
+\draw[cBlue!75, line width=0.8pt, rounded corners=2pt, fill=cBlue!4] (\rx, 2.86) rectangle ({\rx + \rw}, 4.78);
+\node[anchor=north west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=cBlue] at ({\rx + 0.18}, 4.62) {Sieve (Sun et al., OSDI 2022)};
+\node[anchor=north west, font=\fontsize{6.2}{7.8}\selectfont, text=cMuted] at ({\rx + 0.18}, 4.26) {10 pengendali OSS $\cdot$ 46 bug baru (35 konfirmasi, 22 diperbaiki)};
+
+% Stacked bar for perturbation patterns: 19 stale, 11 intermediate, 9 indirect, 7 unobserved (sum=46)
+\def\sbx{10.25}
+\def\sbw{4.35}
+\pgfmathsetmacro{\sone}{\sbw*19/46}
+\pgfmathsetmacro{\stwo}{\sbw*11/46}
+\pgfmathsetmacro{\sthr}{\sbw*9/46}
+\pgfmathsetmacro{\sfou}{\sbw*7/46}
+\fill[cBlue!88] (\sbx, 3.45) rectangle ({\sbx+\sone}, 3.83);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\sbx+\sone/2}, 3.64) {19};
+\fill[cTeal!85] ({\sbx+\sone}, 3.45) rectangle ({\sbx+\sone+\stwo}, 3.83);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\sbx+\sone+\stwo/2}, 3.64) {11};
+\fill[cOrange!85] ({\sbx+\sone+\stwo}, 3.45) rectangle ({\sbx+\sone+\stwo+\sthr}, 3.83);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\sbx+\sone+\stwo+\sthr/2}, 3.64) {9};
+\fill[cSlate!70] ({\sbx+\sone+\stwo+\sthr}, 3.45) rectangle ({\sbx+\sbw}, 3.83);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\sbx+\sone+\stwo+\sthr+\sfou/2}, 3.64) {7};
+\node[anchor=north west, font=\fontsize{6.9}{8.6}\selectfont, text=black!80] at (\sbx, 3.35)
+  {Stale 19 $\cdot$ Intermediate 11 $\cdot$ Indirect 9 $\cdot$ Unobserved 7};
+
+% Acto card (Gu et al., SOSP 2023)
+\draw[cTeal!75, line width=0.8pt, rounded corners=2pt, fill=cTeal!4] (\rx, 0.56) rectangle ({\rx + \rw}, 2.54);
+\node[anchor=north west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=cTeal] at ({\rx + 0.18}, 2.38) {Acto (Gu et al., SOSP 2023)};
+\node[anchor=north west, font=\fontsize{6.2}{7.8}\selectfont, text=cMuted] at ({\rx + 0.18}, 2.02) {11 operator OSS $\cdot$ 56 bug baru (42 konfirmasi, 30 diperbaiki)};
+
+% Stacked bar: 32 undesired, 14 error, 10 recovery failure (sum=56)
+\pgfmathsetmacro{\aone}{\sbw*32/56}
+\pgfmathsetmacro{\atwo}{\sbw*14/56}
+\pgfmathsetmacro{\athr}{\sbw*10/56}
+\fill[cOrange!88] (\sbx, 1.21) rectangle ({\sbx+\aone}, 1.59);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\sbx+\aone/2}, 1.40) {32};
+\fill[cSlate!78] ({\sbx+\aone}, 1.21) rectangle ({\sbx+\aone+\atwo}, 1.59);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\sbx+\aone+\atwo/2}, 1.40) {14};
+\fill[cBlue!85] ({\sbx+\aone+\atwo}, 1.21) rectangle ({\sbx+\sbw}, 1.59);
+\node[font=\fontsize{7.2}{8}\selectfont\bfseries, text=white] at ({\sbx+\aone+\atwo+\athr/2}, 1.40) {10};
+\node[anchor=north west, font=\fontsize{6.9}{8.6}\selectfont, text=black!80] at (\sbx, 1.11)
+  {Undesired 32 $\cdot$ Error state 14 $\cdot$ Recovery failure 10};
+
+\node[anchor=west, font=\fontsize{7.0}{8.4}\selectfont, text=cMuted] at (\rx, 0.30)
+  {Plus 6 bug runtime K8s/Go dan 630 kerentanan misoperasi.};
+
+\end{tikzpicture}
+\end{document}

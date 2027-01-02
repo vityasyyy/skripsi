@@ -1,0 +1,46 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cMuted}{HTML}{64748B}
+
+% 6 sync waves (-1..4) spaced along x = 0.0 .. 14.0
+% Each box 1.85 cm wide, gap 0.56 cm (with 2s sleep marker)
+\foreach \w/\ttl/\sub/\xx/\col in {
+  {-1}/{Namespace}/{ns \texttt{invenio}}/0.00/cSlate,
+  {0}/{Dasar}/{Quota, CM,\\RBAC, Secret}/2.41/cSlate,
+  {1}/{Layanan Data}/{DB, Search,\\Redis}/4.82/cBlue,
+  {2}/{Storage}/{PVC\\penyimpanan}/7.23/cBlue,
+  {3}/{Workload}/{Web, Worker,\\Scheduler}/9.64/cOrange,
+  {4}/{Akses \& HPA}/{PDB, HPA,\\IngressRoute}/12.05/cTeal%
+}{
+  \draw[\col, fill=\col!8, rounded corners=2.5pt, line width=0.9pt] (\xx, 0.85) rectangle ({\xx+1.85}, 2.05);
+  \node[font=\fontsize{7.8}{9}\selectfont\bfseries, text=\col] at ({\xx+0.925}, 1.82) {Wave \w};
+  \node[font=\fontsize{7.6}{8.8}\selectfont\bfseries, text=black!90] at ({\xx+0.925}, 1.50) {\ttl};
+  \node[font=\fontsize{6.6}{7.9}\selectfont, align=center, text=cMuted] at ({\xx+0.925}, 1.12) {\sub};
+}
+
+% 5 transitions marked with 2s Sleep
+\foreach \xx/\idx in {1.85/1, 4.26/2, 6.67/3, 9.08/4, 11.49/5}{
+  \draw[->, >=Stealth, cOrange, line width=1.0pt] (\xx, 1.45) -- ({\xx+0.56}, 1.45);
+  \node[font=\fontsize{6.5}{7.5}\selectfont\bfseries, text=cOrange, fill=white, inner sep=1pt] at ({\xx+0.28}, 1.72) {2 dtk};
+}
+
+% Bracket 1: 4 transitions before Wave 3 (Deployment/invenio-web) = 8 s
+\draw[cOrange, line width=1.0pt] (1.85, 0.68) -- (1.85, 0.52) -- (9.64, 0.52) -- (9.64, 0.68);
+\node[font=\fontsize{7.5}{8.8}\selectfont\bfseries, text=cOrange, fill=white, inner sep=2pt] at (5.75, 0.52)
+  {4 transisi $\times$ 2 dtk = \textbf{8 dtk} \texttt{time.Sleep} sebelum \texttt{Deployment/invenio-web}};
+
+% Bracket 2: 5 transitions full (-1..4) = 10 s
+\draw[cSlate!75, line width=0.8pt] (1.85, 0.22) -- (1.85, 0.08) -- (12.05, 0.08) -- (12.05, 0.22);
+\node[font=\fontsize{7.1}{8.3}\selectfont, text=cSlate, fill=white, inner sep=2pt] at (6.95, 0.08)
+  {Sinkronisasi penuh (\texttt{-1..4}): 5 transisi $\times$ 2 dtk = \textbf{10 dtk} jeda tunggu bawaan};
+
+\end{tikzpicture}
+\end{document}

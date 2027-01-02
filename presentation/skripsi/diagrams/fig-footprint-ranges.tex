@@ -1,0 +1,78 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cMuted}{HTML}{64748B}
+
+% Left panel: ArgoCD CPU (cores), range 0..0.50 -> width 5.10 cm (10.2 cm/core)
+\def\cx{0.40}
+\def\csc{10.2}
+
+\node[anchor=west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=ugmblue]
+  at (\cx, 3.60) {CPU \textit{control plane} ArgoCD (core)};
+\draw[cMuted!55, line width=0.5pt] (\cx, 0.85) -- ({\cx + 5.10}, 0.85);
+\foreach \v/\lbl in {0.0/0, 0.1/0{,}1, 0.2/0{,}2, 0.3/0{,}3, 0.4/0{,}4, 0.5/0{,}5}{
+  \pgfmathsetmacro{\xx}{\cx + \v * \csc}
+  \draw[cMuted!18, line width=0.4pt] (\xx, 0.85) -- (\xx, 3.10);
+  \draw[cMuted!50, line width=0.4pt] (\xx, 0.85) -- (\xx, 0.74);
+  \node[anchor=north, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at (\xx, 0.70) {\lbl};
+}
+
+% GitOps arm: n=69, min=0.178, med=0.252, max=0.419
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont\bfseries, text=cBlue] at (\cx, 2.78) {Sel GitOps ($n=69$)};
+\node[anchor=east, font=\fontsize{7.6}{9.0}\selectfont\bfseries, text=cBlue] at ({\cx + 5.10}, 2.78) {med 0,252};
+\draw[cBlue!55, line width=3.5pt, line cap=round] ({\cx + 0.178*\csc}, 2.38) -- ({\cx + 0.419*\csc}, 2.38);
+\fill[cBlue!95] ({\cx + 0.252*\csc}, 2.38) circle (3.5pt);
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\cx + 0.178*\csc}, 2.24) {0,18};
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\cx + 0.419*\csc}, 2.24) {0,42};
+
+% Imperative arm (ArgoCD stays running in background): n=70, min=0.132, med=0.250, max=0.368
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont\bfseries, text=cSlate] at (\cx, 1.74) {Sel imperatif ($n=70$, latar)};
+\node[anchor=east, font=\fontsize{7.6}{9.0}\selectfont\bfseries, text=cSlate] at ({\cx + 5.10}, 1.74) {med 0,250};
+\draw[cSlate!55, line width=3.5pt, line cap=round] ({\cx + 0.132*\csc}, 1.34) -- ({\cx + 0.368*\csc}, 1.34);
+\fill[cSlate!95] ({\cx + 0.250*\csc}, 1.34) circle (3.5pt);
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\cx + 0.132*\csc}, 1.20) {0,13};
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\cx + 0.368*\csc}, 1.20) {0,37};
+
+% Right panel: ArgoCD RAM (MiB), range 400..950 -> width 5.50 cm (0.01 cm/MiB)
+\def\mx{6.80}
+\def\msc{0.01}
+
+\node[anchor=west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=ugmblue]
+  at (\mx, 3.60) {Memori \textit{control plane} ArgoCD (MiB)};
+\draw[cMuted!55, line width=0.5pt] (\mx, 0.85) -- ({\mx + 5.50}, 0.85);
+\foreach \v in {400, 500, 600, 700, 800, 900}{
+  \pgfmathsetmacro{\xx}{\mx + (\v - 400) * \msc}
+  \draw[cMuted!18, line width=0.4pt] (\xx, 0.85) -- (\xx, 3.10);
+  \draw[cMuted!50, line width=0.4pt] (\xx, 0.85) -- (\xx, 0.74);
+  \node[anchor=north, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at (\xx, 0.70) {\v};
+}
+
+% GitOps arm: n=69, min=574.6, med=688.1, max=858.6
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont\bfseries, text=cBlue] at (\mx, 2.78) {Sel GitOps ($n=69$)};
+\node[anchor=east, font=\fontsize{7.6}{9.0}\selectfont\bfseries, text=cBlue] at ({\mx + 5.50}, 2.78) {med 688,1};
+\draw[cBlue!55, line width=3.5pt, line cap=round] ({\mx + (574.6-400)*\msc}, 2.38) -- ({\mx + (858.6-400)*\msc}, 2.38);
+\fill[cBlue!95] ({\mx + (688.1-400)*\msc}, 2.38) circle (3.5pt);
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\mx + (574.6-400)*\msc}, 2.24) {575};
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\mx + (858.6-400)*\msc}, 2.24) {859};
+
+% Imperative arm: n=70, min=540.7, med=674.7, max=828.0
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont\bfseries, text=cSlate] at (\mx, 1.74) {Sel imperatif ($n=70$, latar)};
+\node[anchor=east, font=\fontsize{7.6}{9.0}\selectfont\bfseries, text=cSlate] at ({\mx + 5.50}, 1.74) {med 674,7};
+\draw[cSlate!55, line width=3.5pt, line cap=round] ({\mx + (540.7-400)*\msc}, 1.34) -- ({\mx + (828.0-400)*\msc}, 1.34);
+\fill[cSlate!95] ({\mx + (674.7-400)*\msc}, 1.34) circle (3.5pt);
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\mx + (540.7-400)*\msc}, 1.20) {541};
+\node[anchor=north, font=\fontsize{6.6}{7.5}\selectfont, text=cMuted] at ({\mx + (828.0-400)*\msc}, 1.20) {828};
+
+% Bottom note directly encoding min-median-max meaning (no separate legend needed)
+\node[anchor=north, font=\fontsize{7.2}{8.4}\selectfont, text=cMuted] at (6.35, 0.25)
+  {Garis = rentang min-maks, titik = median (Prometheus \textit{scrape} 30 dtk; \texttt{apples\_live\_costs.json}, tanpa IQR)};
+
+\end{tikzpicture}
+\end{document}

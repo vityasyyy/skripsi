@@ -1,0 +1,73 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cMuted}{HTML}{64748B}
+
+% Horizontal axis: 0..6 s mapped to x=3.80 .. 9.80 (1.0 cm per second),
+% then broken axis gap 9.80..10.50, then ">300 s" zone at 10.50..13.20
+\def\xzero{3.80}
+\def\xbreak{9.80}
+\def\xcens{11.10}
+
+% Hairline grid
+\foreach \s in {0, 1, 2, 3, 4, 5, 6}{
+  \pgfmathsetmacro{\xx}{\xzero + \s}
+  \draw[cMuted!20, line width=0.4pt] (\xx, 0.55) -- (\xx, 3.65);
+  \draw[cMuted!50, line width=0.4pt] (\xx, 0.55) -- (\xx, 0.44);
+  \node[anchor=north, font=\fontsize{7.6}{9}\selectfont, text=cMuted] at (\xx, 0.40) {\s};
+}
+\draw[cMuted!65, line width=0.6pt] (\xzero, 0.55) -- (\xbreak, 0.55);
+\draw[cMuted!65, line width=0.6pt] (\xzero, 0.55) -- (\xzero, 3.65);
+
+% Break symbol
+\draw[cMuted!70, line width=0.7pt] (\xbreak+0.05, 0.45) -- (\xbreak+0.25, 0.65);
+\draw[cMuted!70, line width=0.7pt] (\xbreak+0.20, 0.45) -- (\xbreak+0.40, 0.65);
+\draw[cMuted!65, line width=0.6pt] (\xbreak+0.45, 0.55) -- (12.85, 0.55);
+
+% Horizon line at >300 s
+\draw[cOrange, dashed, line width=1.1pt] (\xcens, 0.55) -- (\xcens, 3.65);
+\node[anchor=north, font=\fontsize{7.8}{9}\selectfont\bfseries, text=cOrange] at (\xcens, 0.40) {300 dtk};
+\node[anchor=south, font=\fontsize{6.9}{8}\selectfont\bfseries, text=cOrange] at (\xcens, 3.68) {Horizon (\textit{censored})};
+
+% Row 1: GitOps rerun (20261228, 5/5)
+\node[anchor=east, font=\fontsize{8.4}{9.8}\selectfont\bfseries, text=cBlue] at ({\xzero-0.16}, 3.16) {GitOps (sesi ulang)};
+\node[anchor=east, font=\fontsize{7.0}{8.2}\selectfont, text=cMuted] at ({\xzero-0.16}, 2.88) {5/5 pulih ($\texttt{20261228}$)};
+\draw[cBlue!40, line width=2.4pt, line cap=round] ({\xzero+2.374}, 3.05) -- ({\xzero+4.965}, 3.05);
+\foreach \v/\dy in {2.374/0.11, 2.559/-0.11, 2.756/0.11, 2.888/-0.11, 4.965/0.0}{
+  \fill[cBlue!90] ({\xzero+\v}, {3.05+\dy}) circle (2.6pt);
+}
+\draw[cBlue, line width=1.2pt] ({\xzero+2.756}, 2.77) -- ({\xzero+2.756}, 3.33);
+\node[anchor=west, font=\fontsize{7.5}{9}\selectfont\bfseries, text=cBlue] at ({\xzero+5.12}, 3.05) {med 2,76 dtk};
+\node[anchor=south, font=\fontsize{6.6}{7.5}\selectfont, text=cBlue!80] at ({\xzero+2.756}, 3.34) {\textit{watch} 1,93};
+
+% Row 2: GitOps main (20261218, 4/4 valid)
+\node[anchor=east, font=\fontsize{8.4}{9.8}\selectfont\bfseries, text=cTeal] at ({\xzero-0.16}, 2.16) {GitOps (sesi utama)};
+\node[anchor=east, font=\fontsize{7.0}{8.2}\selectfont, text=cMuted] at ({\xzero-0.16}, 1.88) {4/4 valid ($\texttt{20261218}$)*};
+\draw[cTeal!40, line width=2.4pt, line cap=round] ({\xzero+2.729}, 2.05) -- ({\xzero+5.283}, 2.05);
+\foreach \v/\dy in {2.729/0.10, 2.944/-0.10, 3.194/0.10, 5.283/0.0}{
+  \fill[cTeal!90] ({\xzero+\v}, {2.05+\dy}) circle (2.6pt);
+}
+\draw[cTeal, line width=1.2pt] ({\xzero+3.069}, 1.77) -- ({\xzero+3.069}, 2.33);
+\node[anchor=west, font=\fontsize{7.5}{9}\selectfont\bfseries, text=cTeal] at ({\xzero+5.42}, 2.05) {med 3,07 dtk};
+
+% Row 3: Imperative-watch (0/5, all right-censored >300 s)
+\node[anchor=east, font=\fontsize{8.4}{9.8}\selectfont\bfseries, text=cOrange] at ({\xzero-0.16}, 1.16) {Imperatif-\textit{watch}};
+\node[anchor=east, font=\fontsize{7.0}{8.2}\selectfont, text=cMuted] at ({\xzero-0.16}, 0.88) {0/5 pulih (di kedua sesi)};
+\foreach \dy in {-0.26, -0.13, 0.0, 0.13, 0.26}{
+  \draw[->, >=Stealth, cOrange!88, line width=1.0pt] (\xcens-0.65, {1.05+\dy}) -- (\xcens+0.95, {1.05+\dy});
+}
+\node[anchor=west, font=\fontsize{7.5}{9}\selectfont\bfseries, text=cOrange] at ({\xcens+1.06}, 1.05) {$>$300 dtk};
+\node[anchor=west, font=\fontsize{6.9}{8.2}\selectfont, text=cMuted] at ({\xzero+0.25}, 1.05) {tidak pernah memulihkan (bukan 0 dtk)};
+
+\node[anchor=north, font=\fontsize{7.5}{9}\selectfont, text=cMuted] at (6.80, 0.05)
+  {Waktu pemulihan terkonfirmasi $t_r - t_0$ per percobaan (detik; *r01 gagal API \texttt{metrics-server})};
+
+\end{tikzpicture}
+\end{document}

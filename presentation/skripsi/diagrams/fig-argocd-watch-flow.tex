@@ -1,0 +1,60 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cMuted}{HTML}{64748B}
+
+% Horizontal 5-stage watch flow (total width ~14.7 cm)
+\node[draw=cOrange, fill=cOrange!6, rounded corners=3pt, line width=0.9pt,
+      text width=2.30cm, minimum height=1.42cm, align=center, inner sep=4pt] (n1) at (1.25, 1.35)
+  {{\fontsize{7.2}{8.4}\selectfont\bfseries\color{cOrange}1. LiveStateCache}\par\vspace{3pt}
+   {\fontsize{6.8}{8.4}\selectfont Informer \textit{watch}\\API Server}\par\vspace{3pt}
+   {\fontsize{5.9}{7.0}\selectfont\ttfamily\color{cMuted}cache.go:563--573}};
+
+\node[draw=ugmblue, fill=ugmblue!5, rounded corners=3pt, line width=0.9pt,
+      text width=2.68cm, minimum height=1.42cm, align=center, inner sep=3pt] (n2) at (4.25, 1.35)
+  {{\fontsize{6.5}{7.8}\selectfont\bfseries\color{ugmblue}2. handleObjectUpdated}\par\vspace{3pt}
+   {\fontsize{6.8}{8.4}\selectfont Peta ke \texttt{Application}\\cek shard/namespace}\par\vspace{3pt}
+   {\fontsize{5.9}{7.0}\selectfont\ttfamily\color{cMuted}appcontroller.go:391}};
+
+\node[draw=cSlate, fill=cSlate!6, rounded corners=3pt, line width=0.9pt,
+      text width=2.45cm, minimum height=1.42cm, align=center, inner sep=3pt] (n3) at (7.30, 1.35)
+  {{\fontsize{6.8}{8.0}\selectfont\bfseries\color{cSlate}3. appRefreshQueue}\par\vspace{3pt}
+   {\fontsize{6.8}{8.4}\selectfont Antrean berbatas laju\\gabung kejadian}\par\vspace{3pt}
+   {\fontsize{5.9}{7.0}\selectfont\ttfamily\color{cMuted}appcontroller.go:867}};
+
+\node[draw=cBlue, fill=cBlue!6, rounded corners=3pt, line width=1.0pt,
+      text width=2.55cm, minimum height=1.42cm, align=center, inner sep=3pt] (n4) at (10.30, 1.35)
+  {{\fontsize{6.8}{8.0}\selectfont\bfseries\color{cBlue}4. CompareAppState}\par\vspace{3pt}
+   {\fontsize{6.8}{8.4}\selectfont gRPC \texttt{GetRepoObjs}\\diff penuh 26 objek}\par\vspace{3pt}
+   {\fontsize{5.9}{7.0}\selectfont\ttfamily\color{cMuted}state.go:394,452,678}};
+
+\node[draw=cTeal, fill=cTeal!6, rounded corners=3pt, line width=0.9pt,
+      text width=2.35cm, minimum height=1.42cm, align=center, inner sep=3pt] (n5) at (13.25, 1.35)
+  {{\fontsize{7.2}{8.4}\selectfont\bfseries\color{cTeal}5. autoSync}\par\vspace{3pt}
+   {\fontsize{6.8}{8.4}\selectfont \texttt{OutOfSync} + \textit{self-heal}\\jadwalkan sinkronisasi}\par\vspace{3pt}
+   {\fontsize{5.9}{7.0}\selectfont\ttfamily\color{cMuted}appcontroller.go:1896}};
+
+\draw[accentarrow=ugmblue] (n1.east) -- (n2.west);
+\draw[accentarrow=ugmblue] (n2.east) -- (n3.west);
+\draw[accentarrow=ugmblue] (n3.east) -- (n4.west);
+\draw[accentarrow=ugmblue] (n4.east) -- (n5.west);
+
+% Top annotation: clear gap above boxes
+\draw[dashed, cTeal!80, line width=0.7pt, rounded corners=2pt, fill=cTeal!3] (0.05, 2.38) rectangle (14.48, 2.82);
+\node[font=\fontsize{7.4}{8.8}\selectfont, text=cTeal!90!black] at (7.26, 2.60)
+  {\textbf{Pemicu berbasis kejadian:} tidak menunggu \texttt{timeout.reconciliation} (30 dtk di klaster uji / 180 dtk default)};
+
+% Bottom annotation: clear gap below boxes
+\draw[cBlue!50, fill=cBlue!4, rounded corners=2pt, line width=0.6pt] (5.30, -0.10) rectangle (12.30, 0.30);
+\node[font=\fontsize{7.1}{8.4}\selectfont, text=cBlue] at (8.80, 0.10)
+  {Biaya tiap koreksi \textit{in-place}: antre + render/diff penuh 26 objek};
+
+\end{tikzpicture}
+\end{document}
