@@ -17,7 +17,7 @@
 
   % --- TOP LANE: GitOps (ArgoCD v2.12.0) ---
   \node[box=gitopsblue, minimum width=2.25cm] (k8s1) {%
-    \textbf{Klaster API}\\{\fontsize{7.5}{9}\selectfont\textit{Informer watch}}};
+    \textbf{API Kubernetes}\\{\fontsize{7.5}{9}\selectfont\textit{Informer watch}}};
   \node[box=gitopsblue, right=of k8s1, minimum width=2.65cm] (cache) {%
     \textbf{\texttt{LiveStateCache}}\\{\fontsize{7.5}{9}\selectfont\texttt{handleObjectUpdated}}};
   \node[box=gitopsblue, right=of cache, minimum width=2.55cm] (queue) {%
@@ -28,7 +28,7 @@
     \textbf{\texttt{autoSync} / \texttt{selfHeal}}\\{\fontsize{7.5}{9}\selectfont\textit{Sync Waves} \texttt{-1..4}}};
 
   \node[box=recoveryorange, above=0.58cm of queue, minimum width=3.9cm] (git) {%
-    \textbf{Git + \texttt{/api/webhook}}\\{\fontsize{7.5}{9}\selectfont\texttt{HandleEvent} atau \textit{fallback} 30 dtk}};
+    \textbf{Git + \texttt{/api/webhook}}\\{\fontsize{7.5}{9}\selectfont\texttt{HandleEvent} atau cadangan 30 dtk}};
 
   \draw[arr=gitopsblue] (k8s1) -- (cache);
   \draw[arr=gitopsblue] (cache) -- (queue);
@@ -46,11 +46,11 @@
   \node[anchor=north west, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=imperativegray] (tImp) at ([yshift=-0.52cm]k8s1.west |- laneGitops.south) {Imperatif-\textit{watch}: Pemeriksa Kustom (\textit{allowlist} eksplisit 4 objek)};
 
   \node[box=imperativegray, anchor=north west, minimum width=2.25cm] (k8s2) at ([yshift=-0.82cm]tImp.south west) {%
-    \textbf{Klaster API}\\{\fontsize{7.5}{9}\selectfont\textit{Watch} 4 objek}};
+    \textbf{API Kubernetes}\\{\fontsize{7.5}{9}\selectfont\textit{Watch} 4 objek}};
   \node[box=imperativegray, right=0.80cm of k8s2, minimum width=3.55cm] (chk) {%
     \textbf{Pemeriksa Imperatif-\textit{watch}}\\{\fontsize{7.5}{9}\selectfont Kontrak \textit{allowlist} 4 objek}};
   \node[box=imperativegray, right=1.65cm of chk, minimum width=3.05cm] (rb) {%
-    \textbf{\textit{Runbook} \texttt{kubectl apply}}\\{\fontsize{7.5}{9}\selectfont 1 objek lokal (tanpa \textit{wave})}};
+    \textbf{\textit{Runbook} \texttt{kubectl apply}}\\{\fontsize{7.5}{9}\selectfont 1 objek (tanpa \textit{wave})}};
   \node[box=recoveryorange, right=0.75cm of rb, minimum width=2.65cm] (miss) {%
     \textbf{Atribut di luar kontrak}\\{\fontsize{7.5}{9}\selectfont Lolos tanpa koreksi (0/5)}};
 

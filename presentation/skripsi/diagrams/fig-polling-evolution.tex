@@ -24,22 +24,22 @@
 }
 
 % Row 1: Poll 5s (midpoint 4.25 s, range 4.2-4.3)
-\node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=black!90] at ({\bx-0.18}, 3.16) {Studi awal: \textit{poll} 5 dtk};
-\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 2.86) {207/211* sel (\texttt{20261029})};
+\node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=black!90] at ({\bx-0.18}, 3.16) {Sesi awal: \textit{poll} 5 dtk};
+\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 2.86) {207 percobaan dianalisis};
 \fill[cOrange!85, rounded corners=1.5pt] (\bx, 2.82) rectangle ({\bx + 4.25*\bsc}, 3.24);
 \node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cOrange] at ({\bx + 4.25*\bsc + 0.14}, 3.03) {4,2\,-\,4,3 dtk};
 
 % Row 2: Poll 1s (midpoint 0.30 s, range 0.29-0.31)
-\node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=black!90] at ({\bx-0.18}, 2.16) {Studi awal: \textit{poll} 1 dtk};
-\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 1.86) {79/80 sel (\texttt{20261127b})};
+\node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=black!90] at ({\bx-0.18}, 2.16) {Sesi awal: \textit{poll} 1 dtk};
+\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 1.86) {79/80 percobaan valid};
 \fill[cSlate!78, rounded corners=1.5pt] (\bx, 1.82) rectangle ({\bx + 0.30*\bsc}, 2.24);
-\node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cSlate] at ({\bx + 0.30*\bsc + 0.14}, 2.03) {0,29\,-\,0,31 dtk \ {\normalfont\fontsize{7.6}{9}\selectfont\color{cMuted}(membalik pemulihan ConfigMap)}};
+\node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cSlate] at ({\bx + 0.30*\bsc + 0.14}, 2.03) {0,29\,-\,0,31 dtk \ {\normalfont\fontsize{7.6}{9}\selectfont\color{cMuted}(hasil ConfigMap berbalik)}};
 
 % Row 3: Watch-only (<=0.014 s)
 \node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=cTeal] at ({\bx-0.18}, 1.16) {Eksperimen utama: \textit{watch-only}};
-\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 0.86) {120/120 sel (\texttt{20261218})};
+\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 0.86) {120/120 percobaan lengkap};
 \fill[cTeal!90, rounded corners=0.8pt] (\bx, 0.82) rectangle ({\bx + 0.05}, 1.24);
-\node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cTeal] at ({\bx + 0.18}, 1.03) {$\le$0,014 dtk (14 ms) \ {\normalfont\fontsize{7.6}{9}\selectfont\color{cMuted}(bias pemicu tereliminasi)}};
+\node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cTeal] at ({\bx + 0.18}, 1.03) {$\le$0,014 dtk (14 ms) \ {\normalfont\fontsize{7.6}{9}\selectfont\color{cMuted}(jeda polling hilang)}};
 
 \node[anchor=north, font=\fontsize{7.8}{9}\selectfont, text=cMuted] at (7.85, 0.12)
   {Selisih deteksi antara metode imperatif dan GitOps (detik)};
