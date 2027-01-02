@@ -37,14 +37,14 @@
 
   % Labels above
   \node[ev, above=0.32cm of t0, text=recoveryorange] {\textbf{$t_0$}\\Injeksi\\dimulai};
-  \node[ev, above=0.32cm of td, text=imperativegray] {\textbf{$t_{\text{obs}}$}\\Visibilitas\\\textit{observer}};
+  \node[ev, above=0.32cm of td, text=imperativegray] {\textbf{$t_{\text{obs}}$}\\Visibilitas\\pengamat};
   \node[ev, above=0.32cm of ts, text=imperativegray] {\textbf{$t_s$}\\Sinyal\\pengendali};
-  \node[ev, above=0.32cm of ta, text=imperativegray] {\textbf{$t_a$}\\Perbaikan\\API pertama};
+  \node[ev, above=0.32cm of ta, text=imperativegray] {\textbf{$t_a$}\\Permintaan API\\pertama};
   \node[ev, above=0.32cm of tr, text=gitopsblue] {\textbf{$t_{r,\text{watch}}$ \& $t_r$}\\Pulih (\textit{watch})\\+ konfirmasi 2 sampel};
   \node[ev, above=0.45cm of th, text=recoveryorange] {\textbf{Horizon}\\300 detik\\(\textit{right-censored})};
 
   % Interval brackets below
-  \draw[<->, line width=0.85pt, imperativegray] (0.8,-0.62) -- node[below, font=\fontsize{8.0}{9.6}\selectfont, text=imperativegray]{Cek kesetaraan visibilitas ($t_{\text{obs}} - t_0$)} (2.8,-0.62);
+  \draw[<->, line width=0.85pt, imperativegray] (0.8,-0.62) -- node[below, font=\fontsize{8.0}{9.6}\selectfont, text=imperativegray]{Uji kesetaraan visibilitas ($t_{\text{obs}} - t_0$)} (2.8,-0.62);
   \draw[<->, line width=0.95pt, gitopsblue] (0.8,-1.35) -- node[below, font=\fontsize{8.2}{9.8}\selectfont\bfseries, text=gitopsblue]{Waktu pemulihan ($t_{r,\text{watch}} - t_0$ dan $t_r - t_0$)} (10.1,-1.35);
 
   % Dotted guide lines

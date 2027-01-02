@@ -34,11 +34,11 @@
 % Horizon line at >300 s
 \draw[cOrange, dashed, line width=1.1pt] (\xcens, 0.55) -- (\xcens, 3.65);
 \node[anchor=north, font=\fontsize{7.8}{9}\selectfont\bfseries, text=cOrange] at (\xcens, 0.40) {300 dtk};
-\node[anchor=south, font=\fontsize{6.9}{8}\selectfont\bfseries, text=cOrange] at (\xcens, 3.68) {Horizon (\textit{censored})};
+\node[anchor=south, font=\fontsize{6.9}{8}\selectfont\bfseries, text=cOrange] at (\xcens, 3.68) {Horizon 300 dtk (\textit{right-censored})};
 
 % Row 1: GitOps rerun (20261228, 5/5)
 \node[anchor=east, font=\fontsize{8.4}{9.8}\selectfont\bfseries, text=cBlue] at ({\xzero-0.16}, 3.16) {GitOps (sesi ulang)};
-\node[anchor=east, font=\fontsize{7.0}{8.2}\selectfont, text=cMuted] at ({\xzero-0.16}, 2.88) {5/5 pulih ($\texttt{20261228}$)};
+\node[anchor=east, font=\fontsize{7.0}{8.2}\selectfont, text=cMuted] at ({\xzero-0.16}, 2.88) {5/5 pulih};
 \draw[cBlue!40, line width=2.4pt, line cap=round] ({\xzero+2.374}, 3.05) -- ({\xzero+4.965}, 3.05);
 \foreach \v/\dy in {2.374/0.11, 2.559/-0.11, 2.756/0.11, 2.888/-0.11, 4.965/0.0}{
   \fill[cBlue!90] ({\xzero+\v}, {3.05+\dy}) circle (2.6pt);
@@ -49,7 +49,7 @@
 
 % Row 2: GitOps main (20261218, 4/4 valid)
 \node[anchor=east, font=\fontsize{8.4}{9.8}\selectfont\bfseries, text=cTeal] at ({\xzero-0.16}, 2.16) {GitOps (sesi utama)};
-\node[anchor=east, font=\fontsize{7.0}{8.2}\selectfont, text=cMuted] at ({\xzero-0.16}, 1.88) {4/4 valid ($\texttt{20261218}$)*};
+\node[anchor=east, font=\fontsize{7.0}{8.2}\selectfont, text=cMuted] at ({\xzero-0.16}, 1.88) {4/4 valid*};
 \draw[cTeal!40, line width=2.4pt, line cap=round] ({\xzero+2.729}, 2.05) -- ({\xzero+5.283}, 2.05);
 \foreach \v/\dy in {2.729/0.10, 2.944/-0.10, 3.194/0.10, 5.283/0.0}{
   \fill[cTeal!90] ({\xzero+\v}, {2.05+\dy}) circle (2.6pt);
@@ -64,7 +64,7 @@
   \draw[->, >=Stealth, cOrange!88, line width=1.0pt] (\xcens-0.65, {1.05+\dy}) -- (\xcens+0.95, {1.05+\dy});
 }
 \node[anchor=west, font=\fontsize{7.5}{9}\selectfont\bfseries, text=cOrange] at ({\xcens+1.06}, 1.05) {$>$300 dtk};
-\node[anchor=west, font=\fontsize{6.9}{8.2}\selectfont, text=cMuted] at ({\xzero+0.25}, 1.05) {tidak pernah memulihkan (bukan 0 dtk)};
+\node[anchor=west, font=\fontsize{6.9}{8.2}\selectfont, text=cMuted] at ({\xzero+0.25}, 1.05) {tidak pulih hingga 300 dtk (bukan 0 dtk)};
 
 \node[anchor=north, font=\fontsize{7.5}{9}\selectfont, text=cMuted] at (6.80, 0.05)
   {Waktu pemulihan terkonfirmasi $t_r - t_0$ per percobaan (detik; *r01 gagal API \texttt{metrics-server})};

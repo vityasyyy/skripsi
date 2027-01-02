@@ -28,7 +28,7 @@
 \draw[accentarrow=gitopsblue] (g3.east) -- (g4.west);
 \draw[arrow, dashed, draw=gitopsblue!80] (10.55,5.68) -- (g3.north);
 \node[smalllabel, anchor=south, text=gitopsblue!85!black] at (10.55,5.72)
-  {Git: \textit{webhook} \texttt{/api/webhook} atau \textit{fallback} 30 detik};
+  {Git: \textit{webhook} \texttt{/api/webhook} atau jadwal cadangan 30 detik};
 
 % Divider
 \draw[line width=0.5pt, dashed, draw=imperativegray!35] (0.10,3.20) -- (15.25,3.20);
@@ -47,7 +47,7 @@
 \draw[accentarrow=imperativegray] (i2.east) -- (i3.west);
 \draw[accentarrow=imperativegray] (i3.east) -- (i4.west);
 \draw[arrow, dashed] (i4.north) -- ++(0,0.34) -| (i2.north);
-\node[smalllabel, anchor=south] at (10.55,2.68) {kembali pantau \textit{watch}};
+\node[smalllabel, anchor=south] at (10.55,2.68) {kembali memantau \textit{watch}};
 
 \end{tikzpicture}
 \end{document}
