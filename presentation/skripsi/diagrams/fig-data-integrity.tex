@@ -1,0 +1,65 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cRed}{HTML}{B91C1C}
+\definecolor{cMuted}{HTML}{64748B}
+
+% Inline legend at top
+\fill[cTeal!85] (4.30, 4.02) rectangle (4.62, 4.24);
+\node[anchor=west, font=\fontsize{7.4}{9}\selectfont] at (4.70, 4.13) {Teramati penuh};
+\fill[cOrange!85] (7.25, 4.02) rectangle (7.57, 4.24);
+\node[anchor=west, font=\fontsize{7.4}{9}\selectfont] at (7.65, 4.13) {\textit{Right-censored} ($>$300 dtk)};
+\fill[cRed!80] (11.05, 4.02) rectangle (11.37, 4.24);
+\node[anchor=west, font=\fontsize{7.4}{9}\selectfont] at (11.45, 4.13) {API / \textit{baseline} gagal};
+
+% Full-width proportional stacked bars (width = 7.40 cm at x = 4.30 .. 11.70)
+\def\bx{4.30}
+\def\bw{7.40}
+
+% Bar 1: Main session (N=140: 133 obs, 5 cens, 2 API timeout)
+\node[anchor=east, font=\fontsize{8.6}{10}\selectfont\bfseries, text=ugmblue] at ({\bx-0.18}, 3.16) {Sesi utama (\texttt{20261218})};
+\node[anchor=east, font=\fontsize{7.2}{8.4}\selectfont, text=cMuted] at ({\bx-0.18}, 2.86) {120 B-E + 10 I + 10 H};
+\pgfmathsetmacro{\wone}{\bw * 133 / 140}
+\pgfmathsetmacro{\wtwo}{\bw * 5 / 140}
+\pgfmathsetmacro{\wthr}{\bw * 2 / 140}
+\fill[cTeal!85] (\bx, 2.76) rectangle ({\bx+\wone}, 3.30);
+\node[font=\fontsize{8.2}{9.2}\selectfont\bfseries, text=white] at ({\bx+\wone/2}, 3.03) {133 (95,0\%)};
+\fill[cOrange!88] ({\bx+\wone}, 2.76) rectangle ({\bx+\wone+\wtwo}, 3.30);
+\fill[cRed!85] ({\bx+\wone+\wtwo}, 2.76) rectangle ({\bx+\bw}, 3.30);
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont, text=black!85] at ({\bx+\bw+0.14}, 3.03) {\textbf{140} (5 + 2)};
+
+% Bar 2: Edge rerun Scenario I (N=10: 5 GitOps obs, 5 Imp cens)
+\node[anchor=east, font=\fontsize{8.6}{10}\selectfont\bfseries, text=ugmblue] at ({\bx-0.18}, 2.26) {Sesi ulang evolusi I (\texttt{20261228})};
+\node[anchor=east, font=\fontsize{7.2}{8.4}\selectfont, text=cMuted] at ({\bx-0.18}, 1.96) {bagian dari batch 20 sel};
+\pgfmathsetmacro{\eone}{\bw * 5 / 10}
+\fill[cTeal!85] (\bx, 1.86) rectangle ({\bx+\eone}, 2.40);
+\node[font=\fontsize{8.2}{9.2}\selectfont\bfseries, text=white] at ({\bx+\eone/2}, 2.13) {5 GitOps};
+\fill[cOrange!88] ({\bx+\eone}, 1.86) rectangle ({\bx+\bw}, 2.40);
+\node[font=\fontsize{8.2}{9.2}\selectfont\bfseries, text=white] at ({\bx+\eone+\eone/2}, 2.13) {5 Imperatif};
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont, text=black!85] at ({\bx+\bw+0.14}, 2.13) {\textbf{10} (0 gagal)};
+
+% Bar 3: Edge rerun Scenario H (N=10: 9 obs, 1 baseline fail)
+\node[anchor=east, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cSlate] at ({\bx-0.18}, 1.36) {Sesi ulang \textit{rollback} H (\texttt{20261228})};
+\node[anchor=east, font=\fontsize{7.2}{8.4}\selectfont, text=cMuted] at ({\bx-0.18}, 1.06) {tambahan di luar tabel utama};
+\pgfmathsetmacro{\hone}{\bw * 9 / 10}
+\fill[cTeal!65] (\bx, 0.96) rectangle ({\bx+\hone}, 1.50);
+\node[font=\fontsize{8.2}{9.2}\selectfont\bfseries, text=white] at ({\bx+\hone/2}, 1.23) {9 (4 Git + 5 Imp)};
+\fill[cRed!85] ({\bx+\hone}, 0.96) rectangle ({\bx+\bw}, 1.50);
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont, text=black!85] at ({\bx+\bw+0.14}, 1.23) {\textbf{10} (1 \textit{baseline})};
+
+% Bar 4: Webhook ablation (N=10: 10/10 obs)
+\node[anchor=east, font=\fontsize{8.6}{10}\selectfont\bfseries, text=ugmblue] at ({\bx-0.18}, 0.46) {Ablasi \textit{webhook} (\texttt{20261218})};
+\node[anchor=east, font=\fontsize{7.2}{8.4}\selectfont, text=cMuted] at ({\bx-0.18}, 0.16) {5 \textit{wave} ON + 5 \textit{wave} OFF};
+\fill[cBlue!85] (\bx, 0.06) rectangle ({\bx+\bw}, 0.60);
+\node[font=\fontsize{8.2}{9.2}\selectfont\bfseries, text=white] at ({\bx+\bw/2}, 0.33) {10 / 10 terkonfirmasi (HTTP 200)};
+\node[anchor=west, font=\fontsize{7.8}{9.2}\selectfont, text=black!85] at ({\bx+\bw+0.14}, 0.33) {\textbf{10} (0 gagal)};
+
+\end{tikzpicture}
+\end{document}

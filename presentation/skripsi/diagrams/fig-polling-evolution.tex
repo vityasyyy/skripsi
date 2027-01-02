@@ -1,0 +1,48 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cMuted}{HTML}{64748B}
+
+% Horizontal bar chart: detection difference (polling bias -> watch-only)
+% Scale: 0..4.5 s mapped to x = 4.0 .. 11.65 (1.70 cm per second)
+\def\bx{4.0}
+\def\bsc{1.70}
+
+\draw[cMuted!65, line width=0.7pt] (\bx, 0.70) -- (\bx, 3.65);
+\draw[cMuted!45, line width=0.5pt] (\bx, 0.70) -- (11.9, 0.70);
+\foreach \s in {0, 1, 2, 3, 4}{
+  \pgfmathsetmacro{\xx}{\bx + \s * \bsc}
+  \draw[cMuted!18, line width=0.4pt] (\xx, 0.70) -- (\xx, 3.60);
+  \draw[cMuted!55, line width=0.4pt] (\xx, 0.70) -- (\xx, 0.58);
+  \node[anchor=north, font=\fontsize{8.0}{9.5}\selectfont, text=cMuted] at (\xx, 0.54) {\s\ dtk};
+}
+
+% Row 1: Poll 5s (midpoint 4.25 s, range 4.2-4.3)
+\node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=black!90] at ({\bx-0.18}, 3.16) {Studi awal: \textit{poll} 5 dtk};
+\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 2.86) {207/211* sel (\texttt{20261029})};
+\fill[cOrange!85, rounded corners=1.5pt] (\bx, 2.82) rectangle ({\bx + 4.25*\bsc}, 3.24);
+\node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cOrange] at ({\bx + 4.25*\bsc + 0.14}, 3.03) {4,2\,-\,4,3 dtk};
+
+% Row 2: Poll 1s (midpoint 0.30 s, range 0.29-0.31)
+\node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=black!90] at ({\bx-0.18}, 2.16) {Studi awal: \textit{poll} 1 dtk};
+\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 1.86) {79/80 sel (\texttt{20261127b})};
+\fill[cSlate!78, rounded corners=1.5pt] (\bx, 1.82) rectangle ({\bx + 0.30*\bsc}, 2.24);
+\node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cSlate] at ({\bx + 0.30*\bsc + 0.14}, 2.03) {0,29\,-\,0,31 dtk \ {\normalfont\fontsize{7.6}{9}\selectfont\color{cMuted}(membalik pemulihan ConfigMap)}};
+
+% Row 3: Watch-only (<=0.014 s)
+\node[anchor=east, font=\fontsize{9.0}{10.5}\selectfont\bfseries, text=cTeal] at ({\bx-0.18}, 1.16) {Eksperimen utama: \textit{watch-only}};
+\node[anchor=east, font=\fontsize{7.4}{8.5}\selectfont, text=cMuted] at ({\bx-0.18}, 0.86) {120/120 sel (\texttt{20261218})};
+\fill[cTeal!90, rounded corners=0.8pt] (\bx, 0.82) rectangle ({\bx + 0.05}, 1.24);
+\node[anchor=west, font=\fontsize{8.6}{10}\selectfont\bfseries, text=cTeal] at ({\bx + 0.18}, 1.03) {$\le$0,014 dtk (14 ms) \ {\normalfont\fontsize{7.6}{9}\selectfont\color{cMuted}(bias pemicu tereliminasi)}};
+
+\node[anchor=north, font=\fontsize{7.8}{9}\selectfont, text=cMuted] at (7.85, 0.12)
+  {Selisih deteksi antara metode imperatif dan GitOps (detik)};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,54 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{amsmath}
+\usepackage{deckstyle}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+\definecolor{cOrange}{HTML}{C2410C}
+\definecolor{cSlate}{HTML}{475569}
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cMuted}{HTML}{64748B}
+
+\tikzset{
+  pbox/.style={draw=#1!75, fill=#1!5, rounded corners=2.5pt, line width=0.85pt,
+               align=center, minimum width=4.1cm, minimum height=1.18cm, inner sep=4pt}
+}
+
+% Row 1
+\node[pbox=ugmblue] (s1) at (2.15, 2.55) {%
+  {\fontsize{8.2}{9.5}\selectfont\bfseries\color{ugmblue}1. Kunci Manifest}\\[2pt]
+  {\fontsize{7.0}{8.4}\selectfont Render 26 objek (\texttt{SHA-256})}};
+
+\node[pbox=cSlate] (s2) at (7.05, 2.55) {%
+  {\fontsize{8.2}{9.5}\selectfont\bfseries\color{cSlate}2. Verifikasi \textit{Baseline}}\\[2pt]
+  {\fontsize{7.0}{8.4}\selectfont Inventaris, \textit{field}, HPA, ArgoCD}};
+
+\node[pbox=cBlue] (s3) at (11.95, 2.55) {%
+  {\fontsize{8.2}{9.5}\selectfont\bfseries\color{cBlue}3. Acak Urutan Pasangan}\\[2pt]
+  {\fontsize{7.0}{8.4}\selectfont \textit{Seed} tetap (\texttt{20261218} / \texttt{20261228})}};
+
+% Row 2
+\node[pbox=cOrange] (s4) at (11.95, 0.70) {%
+  {\fontsize{8.2}{9.5}\selectfont\bfseries\color{cOrange}4. Injeksi Skenario ($t_0$)}\\[2pt]
+  {\fontsize{7.0}{8.4}\selectfont Drift, label \texttt{part-of}, atau \textit{rollback}}};
+
+\node[pbox=cTeal] (s5) at (7.05, 0.70) {%
+  {\fontsize{8.2}{9.5}\selectfont\bfseries\color{cTeal}5. Amati \& Pulihkan}\\[2pt]
+  {\fontsize{7.0}{8.4}\selectfont \textit{Observer} ($t_{\text{obs}}, t_r$) \& log ($t_s, t_a$)}};
+
+\node[pbox=cSlate] (s6) at (2.15, 0.70) {%
+  {\fontsize{8.2}{9.5}\selectfont\bfseries\color{cSlate}6. Reset \& Jeda}\\[2pt]
+  {\fontsize{7.0}{8.4}\selectfont 30 dtk (utama) / 10 dtk (\textit{webhook})}};
+
+\draw[accentarrow=ugmblue] (s1.east) -- (s2.west);
+\draw[accentarrow=ugmblue] (s2.east) -- (s3.west);
+\draw[accentarrow=cOrange] (s3.south) -- (s4.north);
+\draw[accentarrow=cTeal] (s4.west) -- (s5.east);
+\draw[accentarrow=cSlate] (s5.west) -- (s6.east);
+\draw[dashed, ->, >=Stealth, line width=0.8pt, draw=cMuted]
+  (s6.north) -- (2.15, 1.62) -- (7.05, 1.62) node[midway, fill=white, inner sep=2pt, font=\fontsize{6.9}{8}\selectfont, text=cMuted]{ulang untuk setiap pasangan (horizon 300 dtk)} -- (s2.south);
+
+\end{tikzpicture}
+\end{document}
