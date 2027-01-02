@@ -1,6 +1,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{deckstyle}
 
+\RequirePackage{fix-cm}
 \RequirePackage{fontspec}
 \setsansfont{Gama-Sans}[
   Path=../fonts/,
@@ -17,11 +18,11 @@
 
 \definecolor{ugmblue}{HTML}{194168}
 \definecolor{ugmyellow}{HTML}{f6d648}
-\definecolor{gitopsblue}{RGB}{51,108,229}
-\definecolor{imperativegray}{RGB}{102,102,102}
-\definecolor{driftred}{RGB}{229,115,115}
-\definecolor{okgreen}{RGB}{76,175,80}
-\definecolor{recoveryorange}{RGB}{239,108,0}
+\definecolor{gitopsblue}{HTML}{1D4ED8}
+\definecolor{imperativegray}{HTML}{475569}
+\definecolor{driftred}{HTML}{B91C1C}
+\definecolor{okgreen}{HTML}{0F766E}
+\definecolor{recoveryorange}{HTML}{C2410C}
 
 \tikzset{
   card/.style={rounded corners=3pt, draw=#1, fill=#1!6, line width=0.9pt,
